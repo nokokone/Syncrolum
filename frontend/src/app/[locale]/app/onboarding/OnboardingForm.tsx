@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
+import { api, ApiError } from '@/lib/api';
 
 export function OnboardingForm() {
   const router = useRouter();
@@ -15,19 +16,28 @@ export function OnboardingForm() {
 
     const form = new FormData(e.currentTarget);
     try {
-      const res = await fetch('/api/syncrolum/onboarding', {
+      // Use the izikit api() wrapper so CSRF + auto-refresh are handled.
+      await api('/api/syncrolum/onboarding', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           name: String(form.get('name') || '').trim(),
           orgName: String(form.get('orgName') || '').trim(),
-        }),
+        },
       });
-      if (!res.ok) throw new Error('onboarding failed');
       router.push('/app/dashboard');
       router.refresh();
-    } catch {
-      setError('Une erreur est survenue. Réessayez.');
+    } catch (err) {
+      if (err instanceof ApiError) {
+        if (err.status === 403) {
+          setError('Session expirée. Reconnectez-vous puis réessayez.');
+        } else if (err.status === 400) {
+          setError("Nom ou nom d'entreprise invalide.");
+        } else {
+          setError('Une erreur est survenue. Réessayez.');
+        }
+      } else {
+        setError('Impossible de joindre le serveur. Vérifiez votre connexion.');
+      }
       setLoading(false);
     }
   }
@@ -35,19 +45,14 @@ export function OnboardingForm() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-ink-50 px-4">
       <div className="card w-full max-w-md p-7">
-        <h1 className="text-2xl font-bold text-ink-900">
-          Bienvenue dans Syncrolum
-        </h1>
+        <h1 className="text-2xl font-bold text-ink-900">Bienvenue dans Syncrolum</h1>
         <p className="mt-2 text-sm text-ink-600">
-          Deux dernières infos et vous êtes prêt(e) à démarrer votre essai de
-          14 jours.
+          Deux dernières infos et vous êtes prêt(e) à démarrer votre essai de 14 jours.
         </p>
 
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-ink-800">
-              Votre nom
-            </label>
+            <label className="mb-1 block text-sm font-medium text-ink-800">Votre nom</label>
             <input required name="name" type="text" className="input" />
           </div>
           <div>
@@ -58,16 +63,10 @@ export function OnboardingForm() {
           </div>
 
           {error && (
-            <p className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">
-              {error}
-            </p>
+            <p className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>
           )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn btn-primary w-full"
-          >
+          <button type="submit" disabled={loading} className="btn btn-primary w-full">
             {loading ? 'Création…' : 'Entrer dans mon espace'}
           </button>
         </form>
