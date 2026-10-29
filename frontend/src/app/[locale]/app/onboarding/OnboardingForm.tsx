@@ -1,11 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from '@/i18n/navigation';
 import { api, ApiError } from '@/lib/api';
 
 export function OnboardingForm() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -24,8 +22,10 @@ export function OnboardingForm() {
           orgName: String(form.get('orgName') || '').trim(),
         },
       });
-      router.push('/app/dashboard');
-      router.refresh();
+      // Full-URL redirect so we land on the correct locale-prefixed dashboard
+      // path without next-intl double-prefixing (defensive).
+      const locale = window.location.pathname.split('/')[1] || 'fr';
+      window.location.assign(`/${locale}/app/dashboard`);
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 403) {

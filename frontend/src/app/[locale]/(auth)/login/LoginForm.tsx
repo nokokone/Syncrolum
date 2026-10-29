@@ -10,7 +10,11 @@ export function LoginForm() {
   const tErr = useTranslations('auth.errors');
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get('next') || '/app/dashboard';
+  // `next` from middleware already carries the locale prefix (/fr/app/...),
+  // so we bypass next-intl's localized router by using window.location.assign
+  // on success. Default to the locale-less /app/dashboard — the next-intl
+  // router then prefixes the current locale correctly.
+  const rawNext = searchParams.get('next');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,8 +43,15 @@ export function LoginForm() {
         setError('Compte non vérifié ou suspendu. Vérifiez votre email ou contactez le support.');
       else if (!res.ok) setError(tErr('generic'));
       else {
-        router.push(next);
-        router.refresh();
+        // Full-URL navigation when `next` is a locale-prefixed path from the
+        // middleware (avoids /fr/fr/... double-prefix). Otherwise let the
+        // next-intl router add the locale.
+        if (rawNext && rawNext.startsWith('/')) {
+          window.location.assign(rawNext);
+        } else {
+          router.push('/app/dashboard');
+          router.refresh();
+        }
         return;
       }
     } catch {
