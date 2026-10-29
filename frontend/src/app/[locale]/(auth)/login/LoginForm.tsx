@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
+import { storeCsrfToken } from '@/lib/api';
 
 export function LoginForm() {
   const t = useTranslations('auth.login');
@@ -43,6 +44,15 @@ export function LoginForm() {
         setError('Compte non vérifié ou suspendu. Vérifiez votre email ou contactez le support.');
       else if (!res.ok) setError(tErr('generic'));
       else {
+        // Store CSRF token returned by the login response so subsequent
+        // mutating calls (onboarding, settings, …) can attach it as
+        // x-csrf-token. The izikit `api()` wrapper reads it from localStorage.
+        try {
+          const payload = (await res.clone().json()) as { csrfToken?: string };
+          if (payload?.csrfToken) storeCsrfToken(payload.csrfToken);
+        } catch {
+          /* ignore — the fallback cookie is still set by the server */
+        }
         // Full-URL navigation when `next` is a locale-prefixed path from the
         // middleware (avoids /fr/fr/... double-prefix). Otherwise let the
         // next-intl router add the locale.
