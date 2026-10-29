@@ -1,0 +1,111 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { Link, usePathname } from '@/i18n/navigation';
+import { Logo } from '@/components/ui/Logo';
+import {
+  LayoutDashboard,
+  Users,
+  LineChart,
+  CheckSquare,
+  CalendarCheck,
+  LayoutGrid,
+  Megaphone,
+  Inbox,
+  BarChart3,
+  Settings,
+  LogOut,
+} from 'lucide-react';
+import { useState } from 'react';
+
+type NavItem = {
+  href: string;
+  labelKey:
+    | 'dashboard'
+    | 'contacts'
+    | 'pipeline'
+    | 'tasks'
+    | 'calendar'
+    | 'forms'
+    | 'campaigns'
+    | 'inbox'
+    | 'reports'
+    | 'settings';
+  icon: React.ComponentType<{ className?: string }>;
+};
+
+const NAV: NavItem[] = [
+  { href: '/app/dashboard', labelKey: 'dashboard', icon: LayoutDashboard },
+  { href: '/app/contacts', labelKey: 'contacts', icon: Users },
+  { href: '/app/pipeline', labelKey: 'pipeline', icon: LineChart },
+  { href: '/app/tasks', labelKey: 'tasks', icon: CheckSquare },
+  { href: '/app/calendar', labelKey: 'calendar', icon: CalendarCheck },
+  { href: '/app/forms', labelKey: 'forms', icon: LayoutGrid },
+  { href: '/app/campaigns', labelKey: 'campaigns', icon: Megaphone },
+  { href: '/app/inbox', labelKey: 'inbox', icon: Inbox },
+  { href: '/app/reports', labelKey: 'reports', icon: BarChart3 },
+  { href: '/app/settings', labelKey: 'settings', icon: Settings },
+];
+
+export function Sidebar() {
+  const t = useTranslations('app.nav');
+  const pathname = usePathname();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function logout() {
+    setLoggingOut(true);
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } finally {
+      window.location.href = '/';
+    }
+  }
+
+  return (
+    <aside className="flex h-screen w-60 shrink-0 flex-col border-r border-ink-200 bg-white">
+      <div className="border-b border-ink-200 p-5">
+        <Link href="/app/dashboard" aria-label="Syncrolum dashboard">
+          <Logo />
+        </Link>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto p-3">
+        <ul className="space-y-0.5">
+          {NAV.map((item) => {
+            const Icon = item.icon;
+            const active =
+              pathname === item.href ||
+              pathname.startsWith(`${item.href}/`);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? 'bg-brand-50 text-brand-800'
+                      : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {t(item.labelKey)}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div className="border-t border-ink-200 p-3">
+        <button
+          type="button"
+          onClick={logout}
+          disabled={loggingOut}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ink-600 transition-colors hover:bg-ink-50 hover:text-ink-900 disabled:opacity-60"
+        >
+          <LogOut className="h-4 w-4" />
+          {t('logout')}
+        </button>
+      </div>
+    </aside>
+  );
+}

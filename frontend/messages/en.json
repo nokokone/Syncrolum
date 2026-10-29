@@ -1,0 +1,440 @@
+{
+  "meta": {
+    "title": "Syncrolum — The all-in-one platform to run your business",
+    "description": "CRM, sales pipeline, marketing automation, scheduling, forms and payments — Syncrolum brings everything into a single workspace, built for African and international businesses."
+  },
+  "nav": {
+    "features": "Features",
+    "pricing": "Pricing",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Log in",
+    "signup": "Free trial",
+    "dashboard": "Dashboard"
+  },
+  "cta": {
+    "startTrial": "Start your free trial",
+    "trialNote": "14 days — no credit card required",
+    "exploreFeatures": "Explore features",
+    "contactSales": "Contact us",
+    "getStarted": "Get started",
+    "learnMore": "Learn more",
+    "requestDemo": "Request a demo"
+  },
+  "home": {
+    "hero": {
+      "badge": "New · AI built-in for your campaigns",
+      "title": "The all-in-one platform to grow your business",
+      "subtitle": "CRM, sales pipeline, marketing automation, appointments, forms and payments. Syncrolum brings all your tools into one clear workspace, designed for African and international teams.",
+      "primaryCta": "Start my free trial",
+      "secondaryCta": "See the features",
+      "trustLine": "Join businesses replacing 8+ tools with Syncrolum"
+    },
+    "logos": {
+      "title": "Built for every business, from solopreneurs to groups"
+    },
+    "features": {
+      "title": "Everything you need, in one place",
+      "subtitle": "A unified platform to capture, convert and retain your customers.",
+      "items": {
+        "crm": {
+          "title": "CRM & Contacts",
+          "description": "Centralize all your leads and customers. History, segmentation, notes, attachments — all one click away."
+        },
+        "pipeline": {
+          "title": "Sales pipeline",
+          "description": "Visualize deals in Kanban. Drag-and-drop, customizable stages, revenue forecasts."
+        },
+        "automation": {
+          "title": "Marketing automation",
+          "description": "Trigger email, SMS or WhatsApp sequences based on your contacts' behavior."
+        },
+        "calendar": {
+          "title": "Scheduling",
+          "description": "Clients book themselves on your available slots. Google/Outlook calendar sync."
+        },
+        "forms": {
+          "title": "Forms & capture pages",
+          "description": "Build forms and landing pages without code. Every submission flows into your CRM."
+        },
+        "inbox": {
+          "title": "Unified inbox",
+          "description": "Email, SMS, WhatsApp, site chat: every conversation in the same interface."
+        },
+        "analytics": {
+          "title": "Analytics & reports",
+          "description": "Customizable dashboards. Track your sales, marketing and team KPIs in real time."
+        },
+        "teams": {
+          "title": "Teams & multi-workspace",
+          "description": "Invite collaborators, manage roles, isolate client data (agency mode)."
+        }
+      }
+    },
+    "problems": {
+      "title": "Stop juggling ten tools",
+      "subtitle": "Spending more time copy-pasting between tools than selling? Syncrolum brings it all together.",
+      "beforeTitle": "Before Syncrolum",
+      "beforeItems": [
+        "One tool for CRM, one for email, one for SMS, one for scheduling…",
+        "Data doesn't flow, teams lose context.",
+        "Monthly bill explodes when you add users.",
+        "Complex interfaces, expensive training."
+      ],
+      "afterTitle": "With Syncrolum",
+      "afterItems": [
+        "A single platform for sales, marketing and customer service.",
+        "Contacts, conversations and payments live in the same place.",
+        "Clear pricing, free trial without a card, no surprises.",
+        "Interface designed to onboard your team in one afternoon."
+      ]
+    },
+    "pricingTeaser": {
+      "title": "Clear pricing, built to grow with you",
+      "subtitle": "14-day free trial, no credit card required. Change or cancel anytime.",
+      "viewPricing": "See all plans"
+    },
+    "finalCta": {
+      "title": "Ready to centralize your business?",
+      "subtitle": "Try Syncrolum free for 14 days. No credit card required.",
+      "button": "Start now"
+    }
+  },
+  "features": {
+    "title": "All Syncrolum features",
+    "subtitle": "A complete platform to run sales, marketing and customer service.",
+    "sections": {
+      "sales": {
+        "title": "Sales & CRM",
+        "items": [
+          { "title": "Unlimited contact base", "description": "Import, enrich and segment your contacts. Custom fields." },
+          { "title": "Kanban pipeline", "description": "Visualize your deals. Customizable stages, revenue forecasts." },
+          { "title": "Tasks & reminders", "description": "Never miss a follow-up again. Email and notification reminders." },
+          { "title": "Complete history", "description": "Every interaction, email, call, note archived automatically." }
+        ]
+      },
+      "marketing": {
+        "title": "Marketing & Automations",
+        "items": [
+          { "title": "Email campaigns", "description": "Drag-and-drop editor. Ready-made templates. A/B testing." },
+          { "title": "Automated sequences", "description": "Trigger a chain of actions based on contact behavior." },
+          { "title": "SMS & WhatsApp", "description": "Reach customers on their preferred channels (variable costs per carrier)." },
+          { "title": "Landing pages", "description": "Build conversion pages without code. SEO-optimized." }
+        ]
+      },
+      "ops": {
+        "title": "Operations & Customer service",
+        "items": [
+          { "title": "Online appointments", "description": "Share your booking link. Calendar sync." },
+          { "title": "Smart forms", "description": "Capture info. Every submission creates a contact in your CRM." },
+          { "title": "Unified inbox", "description": "Reply to all channels from a single interface." },
+          { "title": "Online payments", "description": "Collect by card or Mobile Money (depending on country and configured provider)." }
+        ]
+      },
+      "data": {
+        "title": "Data & Team",
+        "items": [
+          { "title": "Dashboards", "description": "Track KPIs in real time. Share custom reports." },
+          { "title": "Roles & permissions", "description": "Give each teammate the access they need, no more." },
+          { "title": "Agency mode", "description": "Manage multiple siloed client workspaces, ideal for agencies." },
+          { "title": "Export & API", "description": "Your data is yours. CSV export, REST API, webhooks." }
+        ]
+      }
+    }
+  },
+  "pricing": {
+    "title": "Clear pricing for every stage of growth",
+    "subtitle": "14-day free trial, no credit card. Pay monthly or save with annual billing.",
+    "toggle": {
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "saveBadge": "Save 2 months"
+    },
+    "perMonth": "/ month",
+    "perMonthYearlyBilled": "/ month, billed annually",
+    "trial": "14-day free trial — no card",
+    "contactSales": "Contact us",
+    "mostPopular": "Most popular",
+    "plans": {
+      "starter": {
+        "name": "Starter",
+        "tagline": "To launch and validate your business.",
+        "features": [
+          "1 workspace",
+          "2 users",
+          "CRM + Sales pipeline",
+          "Unlimited forms",
+          "500 contacts",
+          "Transactional email (via Resend)",
+          "Email support"
+        ]
+      },
+      "growth": {
+        "name": "Growth",
+        "tagline": "For teams ready to accelerate.",
+        "features": [
+          "1 workspace",
+          "10 users",
+          "Everything in Starter",
+          "Marketing automations",
+          "Scheduling",
+          "10,000 contacts",
+          "SMS & WhatsApp (variable costs)",
+          "Priority support"
+        ]
+      },
+      "agency": {
+        "name": "Agency",
+        "tagline": "For agencies managing multiple clients.",
+        "features": [
+          "Unlimited client workspaces",
+          "Unlimited users",
+          "Everything in Growth",
+          "White label (logo, colors)",
+          "Rebill-ready billing",
+          "Unlimited contacts",
+          "Dedicated support"
+        ]
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "tagline": "For groups with specific needs.",
+        "features": [
+          "99.9% SLA",
+          "SSO (SAML / OIDC)",
+          "Dedicated region hosting",
+          "Annual security audit",
+          "Dedicated account manager",
+          "Custom integrations"
+        ]
+      }
+    },
+    "notes": {
+      "title": "Important to know",
+      "items": [
+        "Prices are displayed in US dollars (USD).",
+        "The free trial lasts 14 days with no credit card. No charge before your decision.",
+        "SMS, WhatsApp, bulk email and AI features have variable costs billed by external providers. We show each cost at activation time.",
+        "You can change plans or cancel anytime from your dashboard."
+      ]
+    }
+  },
+  "about": {
+    "title": "We help businesses grow, friction-free",
+    "intro": "Syncrolum was born from a simple observation: African and international entrepreneurs waste too much time between ten disconnected tools. We're building a single, clear and affordable platform to run sales, marketing and customer service from the same workspace.",
+    "values": {
+      "title": "Our values",
+      "items": [
+        { "title": "Clarity", "description": "Simple interfaces, readable pricing, understandable invoices." },
+        { "title": "Sovereignty", "description": "Your data is yours. Export, API, portability at any time." },
+        { "title": "Accessibility", "description": "An affordable starting price, a translated interface, a responsive support team." },
+        { "title": "Reliability", "description": "Cloud infrastructure, backups, 24/7 monitoring." }
+      ]
+    }
+  },
+  "contact": {
+    "title": "Let's talk about your project",
+    "subtitle": "Our team gets back to you within 24 business hours.",
+    "form": {
+      "name": "Your name",
+      "email": "Your email",
+      "company": "Company",
+      "message": "Your message",
+      "submit": "Send message",
+      "sending": "Sending…",
+      "success": "Thanks! We'll get back to you shortly.",
+      "error": "Something went wrong. Try again or email hello@syncrolum.com."
+    },
+    "info": {
+      "emailLabel": "Email",
+      "emailValue": "hello@syncrolum.com",
+      "supportLabel": "Support",
+      "supportValue": "support@syncrolum.com"
+    }
+  },
+  "auth": {
+    "signup": {
+      "title": "Create your Syncrolum account",
+      "subtitle": "14-day free trial, no credit card.",
+      "name": "Full name",
+      "email": "Email address",
+      "password": "Password (min 12 characters)",
+      "orgName": "Your company name",
+      "submit": "Create my account",
+      "submitting": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "terms": "By creating an account, you accept our Terms of Service and Privacy Policy."
+    },
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Log in to your Syncrolum workspace.",
+      "email": "Email address",
+      "password": "Password",
+      "submit": "Log in",
+      "submitting": "Signing in…",
+      "forgot": "Forgot password?",
+      "noAccount": "No account yet?",
+      "signupLink": "Create an account"
+    },
+    "forgot": {
+      "title": "Forgot password?",
+      "subtitle": "Enter your email, we'll send you a reset link.",
+      "email": "Email address",
+      "submit": "Send link",
+      "submitting": "Sending…",
+      "sent": "If that address exists, an email has just been sent.",
+      "backToLogin": "Back to login"
+    },
+    "errors": {
+      "invalidCredentials": "Invalid email or password.",
+      "emailExists": "An account already exists with this email.",
+      "weakPassword": "Password too short (12 characters minimum).",
+      "generic": "Something went wrong. Try again.",
+      "rateLimited": "Too many attempts. Try again in a few minutes."
+    }
+  },
+  "app": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "contacts": "Contacts",
+      "pipeline": "Pipeline",
+      "tasks": "Tasks",
+      "calendar": "Calendar",
+      "forms": "Forms",
+      "campaigns": "Campaigns",
+      "inbox": "Inbox",
+      "reports": "Reports",
+      "settings": "Settings",
+      "team": "Team",
+      "logout": "Log out"
+    },
+    "dashboard": {
+      "welcome": "Welcome, {name}",
+      "welcomeSub": "Here's your workspace activity today.",
+      "stats": {
+        "newContacts": "New contacts",
+        "openDeals": "Open deals",
+        "pendingTasks": "Pending tasks",
+        "revenue": "Revenue (30d)"
+      },
+      "demoBadge": "Demo data",
+      "demoNote": "Numbers shown are examples. From your first contacts, this dashboard will reflect your real activity.",
+      "quickActions": {
+        "title": "Quick actions",
+        "addContact": "Add a contact",
+        "newDeal": "New deal",
+        "newTask": "New task",
+        "newCampaign": "New campaign"
+      }
+    },
+    "contacts": {
+      "title": "Contacts",
+      "subtitle": "Centralize all your leads and customers.",
+      "add": "Add a contact",
+      "search": "Search…",
+      "empty": {
+        "title": "No contacts yet",
+        "description": "Import your existing contacts or add them one by one.",
+        "action": "Add a first contact"
+      },
+      "columns": {
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "stage": "Stage",
+        "owner": "Owner",
+        "created": "Created at"
+      }
+    },
+    "pipeline": {
+      "title": "Sales pipeline",
+      "subtitle": "Visualize and move your deals forward.",
+      "newDeal": "New deal",
+      "stages": {
+        "lead": "Lead",
+        "qualified": "Qualified",
+        "proposal": "Proposal",
+        "negotiation": "Negotiation",
+        "won": "Won",
+        "lost": "Lost"
+      },
+      "empty": "No deals in this stage."
+    },
+    "settings": {
+      "title": "Settings",
+      "sections": {
+        "profile": "Profile",
+        "organization": "Organization",
+        "team": "Team & roles",
+        "billing": "Billing & subscription",
+        "integrations": "Integrations",
+        "security": "Security",
+        "language": "Language"
+      },
+      "language": {
+        "title": "Interface language",
+        "subtitle": "Choose the default language for your workspace.",
+        "save": "Save"
+      }
+    }
+  },
+  "footer": {
+    "tagline": "The all-in-one platform to run your business.",
+    "product": "Product",
+    "company": "Company",
+    "resources": "Resources",
+    "legal": "Legal",
+    "links": {
+      "features": "Features",
+      "pricing": "Pricing",
+      "integrations": "Integrations",
+      "changelog": "Changelog",
+      "about": "About",
+      "contact": "Contact",
+      "careers": "Careers",
+      "blog": "Blog",
+      "docs": "Documentation",
+      "status": "Service status",
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy",
+      "security": "Security"
+    },
+    "copyright": "© {year} Syncrolum. All rights reserved.",
+    "madeIn": "Built for African and international businesses."
+  },
+  "legal": {
+    "terms": {
+      "title": "Terms of Service",
+      "lastUpdated": "Last updated: {date}",
+      "placeholder": "This is a starter template provided to get you going. Have it reviewed and validated by a lawyer before any commercial production use. It does not constitute legal advice.",
+      "sections": {
+        "acceptance": "1. Acceptance",
+        "service": "2. Service description",
+        "account": "3. User account",
+        "pricing": "4. Pricing and billing",
+        "trial": "5. Free trial",
+        "data": "6. Your data",
+        "liability": "7. Liability",
+        "termination": "8. Termination",
+        "law": "9. Applicable law",
+        "contact": "10. Contact"
+      }
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "lastUpdated": "Last updated: {date}",
+      "placeholder": "This is a starter template. To be validated by a lawyer before production use. It does not constitute legal advice.",
+      "sections": {
+        "intro": "Introduction",
+        "collected": "Data collected",
+        "use": "Use",
+        "sharing": "Sharing",
+        "retention": "Retention",
+        "rights": "Your rights",
+        "cookies": "Cookies",
+        "contact": "DPO contact"
+      }
+    }
+  }
+}

@@ -1,0 +1,565 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  // Nullable: OAuth-only users (e.g. signed up with Google) never set a
+  // password. Email/password signup still requires it; the auth route
+  // enforces presence at runtime.
+  passwordHash      String?
+  emailVerifiedAt   DateTime?
+  tokenVersion      Int       @default(0)
+  withdrawalPinHash String? // bcrypt hash of withdrawal PIN; null = no PIN set
+  // Optional display name — populated from OAuth profile on first sign-in.
+  // Email/password users can fill it later via /api/auth/me PATCH (future).
+  name              String?
+  // Optional avatar URL — populated from OAuth profile on first sign-in.
+  avatarUrl         String?
+  // App-wide role. USER is the default; ADMIN unlocks /admin back-office;
+  // SUPERADMIN can promote/demote other admins. Bootstrap an initial
+  // SUPERADMIN via `pnpm db:make-superadmin <email>` (see scripts).
+  role              String    @default("USER") // USER | ADMIN | SUPERADMIN
+  // Account status. ACTIVE = login + refresh allowed; SUSPENDED = both
+  // refused with 403 ACCOUNT_SUSPENDED. Mutated via /api/admin/users/[id]/status
+  // (ADMIN can suspend; only SUPERADMIN can restore).
+  status            String    @default("ACTIVE") // ACTIVE | SUSPENDED
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  verificationCodes VerificationCode[]
+  uploads           FileUpload[]
+  notifications     Notification[]
+  notifPrefs        NotificationPreferences?
+  orders            Order[]
+  withdrawals       Withdrawal[]
+  oauthAccounts     OAuthAccount[]
+  adminActions      AdminAction[]
+
+  // Multi-tenancy is opt-in per project: by default no resource is org-scoped.
+  // Apps that need it (marketplace, B2B SaaS, classifieds) wire owner relations
+  // on their domain models.
+  ownedOrganizations Organization[]      @relation("OrgOwner")
+  memberships        OrganizationMember[] @relation("OrgMembership")
+
+  @@index([email])
+  @@index([role])
+  @@index([status])
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// Admin audit log — every back-office mutation is recorded here so we can
+// answer "who did what when" during incidents / compliance reviews.
+//
+// `action` is a free-form dotted string the UI groups by (e.g.
+// "withdrawal.cancel", "user.role_change", "order.refund").
+// `targetType` + `targetId` reference the affected row when applicable.
+// `metadata` carries the diff or extra context as JSON.
+//
+// Retention: not pruned automatically (compliance). If your jurisdiction
+// requires deletion after N years, add a cron in backend/src/index.ts
+// modeled on the WebhookLog purge.
+// ───────────────────────────────────────────────────────────────────────
+model AdminAction {
+  id         String   @id @default(cuid())
+  actorId    String
+  actor      User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action     String
+  targetType String?
+  targetId   String?
+  metadata   Json?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// Multi-tenancy primitives — opt-in.
+//
+// Default project surface stays user-owned (`Order.userId`, `Withdrawal.userId`).
+// Apps that need orgs add `organizationId String?` to their domain models
+// case by case and use `requireOrgRole()` middleware to gate access.
+//
+// Slug must be unique app-wide (not just within an owner) so it can be
+// used as a stable URL segment.
+// ───────────────────────────────────────────────────────────────────────
+model Organization {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  ownerId   String
+  owner     User     @relation("OrgOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  members   OrganizationMember[]
+
+  // Syncrolum subscription state. Mirrored from the configured billing
+  // provider (Stripe or other) when payments are activated. During the
+  // free trial, status = TRIALING and trialEndsAt = createdAt + 14 days.
+  plan          String   @default("STARTER") // STARTER | GROWTH | AGENCY | ENTERPRISE
+  billingStatus String   @default("TRIALING") // TRIALING | ACTIVE | PAST_DUE | CANCELLED
+  trialEndsAt   DateTime?
+
+  // CRM relations.
+  contacts     Contact[]
+  pipelines    Pipeline[]
+  deals        Deal[]
+  tasks        Task[]
+  forms        Form[]
+  campaigns    Campaign[]
+  appointments Appointment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
+  @@index([billingStatus])
+}
+
+// Role precedence: OWNER > ADMIN > MEMBER. The owner is also a member row
+// (created in the same tx as the org) so list-my-orgs queries can join
+// uniformly via memberships.
+model OrganizationMember {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation("OrgMembership", fields: [userId], references: [id], onDelete: Cascade)
+  role           String       @default("MEMBER") // OWNER | ADMIN | MEMBER
+  createdAt      DateTime     @default(now())
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// OAuth identities — one User can have N linked providers (Google, GitHub, …).
+// (provider, providerAccountId) is unique so the same Google account can't
+// link twice. Email matching at sign-in is intentional: if a user signed up
+// with email/password and later "Sign in with Google" using the same email,
+// we link the Google account to the existing user instead of creating a
+// duplicate (see backend/src/routes/oauth.ts).
+// ───────────────────────────────────────────────────────────────────────
+model OAuthAccount {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          String // "google" | "github" | …
+  providerAccountId String // sub from the OIDC ID token
+  // Optional refresh token (encrypted at rest if you store one) — Google
+  // only returns it on first consent with `access_type=offline`. Most
+  // boilerplate flows don't need it; we keep the column for future use.
+  refreshToken      String?
+  createdAt         DateTime @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model VerificationCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code      String
+  type      String // EMAIL_VERIFY | PASSWORD_RESET
+  expiresAt DateTime
+  usedAt    DateTime?
+  attempts  Int       @default(0)
+  createdAt DateTime  @default(now())
+
+  @@index([userId, type])
+  @@index([code, type])
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// File uploads — Cloudinary (column names kept from the R2 era; no migration needed)
+// ───────────────────────────────────────────────────────────────────────
+model FileUpload {
+  id        String   @id @default(cuid())
+  userId    String? // nullable — uploads can be anonymous if route allows
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  key       String   @unique // Cloudinary public_id (column name historical — was R2 object key)
+  filename  String
+  mimeType  String
+  sizeBytes Int
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// Phase 2 — durable email queue rows
+// ───────────────────────────────────────────────────────────────────────
+model EmailJob {
+  id          String    @id @default(cuid())
+  to          String
+  subject     String
+  html        String
+  text        String?
+  status      String    @default("PENDING") // PENDING | SENT | FAILED | DEAD
+  attempts    Int       @default(0)
+  lastError   String?
+  scheduledAt DateTime  @default(now())
+  sentAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([status, scheduledAt])
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// Phase 2 — notifications (at-most-once via dedupeKey)
+// ───────────────────────────────────────────────────────────────────────
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String
+  data      Json?
+  dedupeKey String    @unique
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+}
+
+model NotificationPreferences {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // JSON map of { eventType: { email: bool, inApp: bool } } — flexible without migrations.
+  prefs     Json     @default("{}")
+  updatedAt DateTime @updatedAt
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// Outbox — durable side-effects (notifications, emails) emitted from
+// inside transactions (e.g. webhook handlers, withdrawal flow). Side-effect
+// rows are inserted in the same tx as the state change, then a worker
+// drains them. Survives crashes the previous postCommit-callback pattern
+// silently dropped.
+//
+// `kind` is a free-form string the dispatcher routes on
+// (e.g. "notification.payment_received", "email.payment_confirmation").
+// ───────────────────────────────────────────────────────────────────────
+model OutboxEvent {
+  id          String    @id @default(cuid())
+  kind        String
+  payload     Json
+  status      String    @default("PENDING") // PENDING | SENT | FAILED | DEAD
+  attempts    Int       @default(0)
+  lastError   String?
+  scheduledAt DateTime  @default(now())
+  sentAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([status, scheduledAt])
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// Phase 2 — webhook idempotency log
+// ───────────────────────────────────────────────────────────────────────
+model WebhookLog {
+  id          String    @id @default(cuid())
+  provider    String
+  externalId  String
+  eventType   String
+  payload     Json
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([externalId, eventType])
+  @@index([provider, createdAt])
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// Phase 3 — payments (Order + Withdrawal)
+//
+// `amount` is stored in the smallest unit of `currency` (no decimals).
+// For XOF (FCFA, Senegal) that's 1 = 1 FCFA. For USD adapt to cents
+// at the call site — the schema is currency-agnostic.
+// ───────────────────────────────────────────────────────────────────────
+model Order {
+  id              String    @id @default(cuid())
+  userId          String? // nullable — guest checkout supported
+  user            User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  amount          Int // gross amount, smallest unit
+  currency        String    @default("XOF") // ISO 4217
+  status          String    @default("PENDING") // PENDING | PAID | EXPIRED | FAILED | REFUNDED
+  customerEmail   String?
+  customerPhone   String?
+  customerName    String?
+  metadata        Json? // app-specific fields
+
+  // Stripe-grade idempotency. Required header on POST /api/orders; replay
+  // with same value returns the original Order row instead of double-charging.
+  // Nullable so existing rows pre-migration don't break the @unique constraint.
+  idempotencyKey  String?   @unique
+
+  // Provider reference
+  provider         String // e.g. "bictorys"
+  providerChargeId String? @unique
+  paymentUrl       String? // checkout/redirect URL returned by provider
+  paymentMethod    String? // WAVE | ORANGE_MONEY | FREE_MONEY (set on PAID by webhook)
+
+  // Optional commission (for marketplace-style apps)
+  commissionAmount Int?
+  netAmount        Int?
+
+  // Lifecycle
+  expiresAt DateTime // PENDING expiry; not cleared on PAID (history)
+  paidAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+  @@index([provider, providerChargeId])
+}
+
+model Withdrawal {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  amount      Int // requested amount, smallest unit
+  currency    String   @default("XOF")
+  status      String   @default("PENDING") // PENDING | PROCESSING | COMPLETED | FAILED | CANCELLED
+  destination Json // { method: "WAVE" | "ORANGE_MONEY" | ..., phone: "+221...", accountName?: "..." }
+
+  // Provider reference
+  provider         String // e.g. "bictorys"
+  providerPayoutId String? @unique
+  failureReason    String?
+
+  requestedAt DateTime  @default(now())
+  processedAt DateTime?
+  completedAt DateTime?
+
+  @@index([userId, requestedAt])
+  @@index([status, requestedAt])
+  @@index([provider, providerPayoutId])
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// SYNCROLUM CRM — contacts, pipelines, deals, tasks, forms, campaigns,
+// appointments. Every row is scoped to an Organization. Server libs must
+// pass organizationId through requireOrgRole() before any CRM query.
+// ═══════════════════════════════════════════════════════════════════════
+
+model Contact {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  firstName String?
+  lastName  String?
+  email     String?
+  phone     String?
+  company   String?
+  jobTitle  String?
+
+  // Free-form tags for segmentation. Stored as string[] (Postgres).
+  tags String[] @default([])
+
+  // Lead source: landing-form id, "import", "manual", "api", etc.
+  source String?
+
+  // CRM lifecycle stage, independent of pipeline deal stages.
+  stage String @default("LEAD") // LEAD | PROSPECT | CUSTOMER | CHURNED
+
+  // Owner (team member). Nullable — leads can be unassigned until triaged.
+  assignedToUserId String?
+
+  // Flexible per-tenant custom fields. UI reads schema from Organization settings.
+  customFields Json? @default("{}")
+
+  // Rich notes/HTML description (sanitized server-side on write).
+  notes String?
+
+  deals        Deal[]
+  tasks        Task[]
+  appointments Appointment[]
+  submissions  FormSubmission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([organizationId, email])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, stage])
+  @@index([organizationId, assignedToUserId])
+  @@index([email])
+}
+
+model Pipeline {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  isDefault      Boolean      @default(false)
+  stages         PipelineStage[]
+  deals          Deal[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+model PipelineStage {
+  id         String   @id @default(cuid())
+  pipelineId String
+  pipeline   Pipeline @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  name       String
+  position   Int
+  color      String   @default("#06b6d4")
+  isWon      Boolean  @default(false)
+  isLost     Boolean  @default(false)
+  deals      Deal[]
+  createdAt  DateTime @default(now())
+
+  @@unique([pipelineId, position])
+  @@index([pipelineId])
+}
+
+model Deal {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  pipelineId     String
+  pipeline       Pipeline      @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  stageId        String
+  stage          PipelineStage @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  contactId      String?
+  contact        Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  title            String
+  valueCents       Int?
+  currency         String      @default("USD")
+  probability      Int         @default(50)
+  expectedCloseAt  DateTime?
+  closedAt         DateTime?
+
+  assignedToUserId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId, pipelineId, stageId])
+  @@index([organizationId, assignedToUserId])
+  @@index([contactId])
+}
+
+model Task {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  description    String?
+  dueAt          DateTime?
+  status         String       @default("TODO")
+  priority       String       @default("NORMAL")
+
+  contactId String?
+  contact   Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  assignedToUserId String?
+  completedAt      DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId, status])
+  @@index([organizationId, dueAt])
+  @@index([assignedToUserId, status])
+  @@index([contactId])
+}
+
+model Form {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slug           String       @unique
+  name           String
+  isPublished    Boolean      @default(false)
+  fields         Json         @default("[]")
+  redirectUrl    String?
+  thankYouText   String?
+
+  submissions FormSubmission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+model FormSubmission {
+  id        String   @id @default(cuid())
+  formId    String
+  form      Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+  contactId String?
+  contact   Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  payload   Json
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([formId, createdAt])
+  @@index([contactId])
+}
+
+model Campaign {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  channel        String       @default("EMAIL")
+  status         String       @default("DRAFT")
+  segment        Json?        @default("{}")
+  content        String?
+  subject        String?
+
+  scheduledAt    DateTime?
+  sentAt         DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([organizationId, status])
+  @@index([organizationId, createdAt])
+}
+
+model Appointment {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contactId      String?
+  contact        Contact?     @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  title            String
+  description      String?
+  startAt          DateTime
+  endAt            DateTime
+  status           String   @default("SCHEDULED")
+  meetingUrl       String?
+  location         String?
+
+  assignedToUserId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId, startAt])
+  @@index([assignedToUserId, startAt])
+  @@index([contactId])
+}
