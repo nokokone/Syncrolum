@@ -17,7 +17,9 @@ export function SignupForm() {
     setError(null);
 
     const form = new FormData(e.currentTarget);
-    const email = String(form.get('email') || '').trim().toLowerCase();
+    const email = String(form.get('email') || '')
+      .trim()
+      .toLowerCase();
     const password = String(form.get('password') || '');
 
     if (password.length < 12) {
@@ -34,6 +36,19 @@ export function SignupForm() {
       });
       if (res.status === 429) {
         setError(tErr('rateLimited'));
+      } else if (res.status === 400) {
+        // Password policy or validation error. Clone response body to get specific code.
+        try {
+          const payload = await res.clone().json();
+          if (payload?.error === 'PASSWORD_BANNED')
+            setError('Ce mot de passe est trop commun. Choisissez-en un autre.');
+          else if (payload?.error === 'PASSWORD_TOO_SHORT') setError(tErr('weakPassword'));
+          else if (payload?.error === 'PASSWORD_PWNED')
+            setError('Ce mot de passe apparaît dans une fuite de données. Choisissez-en un autre.');
+          else setError(tErr('generic'));
+        } catch {
+          setError(tErr('generic'));
+        }
       } else if (!res.ok) {
         setError(tErr('generic'));
       } else {
@@ -61,12 +76,10 @@ export function SignupForm() {
             />
           </svg>
         </div>
-        <h1 className="mt-5 text-xl font-bold text-ink-900">
-          Vérifiez votre boîte mail
-        </h1>
+        <h1 className="mt-5 text-xl font-bold text-ink-900">Vérifiez votre boîte mail</h1>
         <p className="mt-2 text-sm text-ink-600">
-          Un lien d'activation vient d'être envoyé à <strong>{sentTo}</strong>.
-          Cliquez dessus pour activer votre compte Syncrolum et démarrer votre essai gratuit de 14 jours.
+          Un lien d'activation vient d'être envoyé à <strong>{sentTo}</strong>. Cliquez dessus pour
+          activer votre compte Syncrolum et démarrer votre essai gratuit de 14 jours.
         </p>
         <p className="mt-5 text-xs text-ink-500">
           Pas reçu ? Vérifiez vos spams, ou réessayez dans quelques minutes.
@@ -85,15 +98,11 @@ export function SignupForm() {
 
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink-800">
-            {t('email')}
-          </label>
+          <label className="mb-1 block text-sm font-medium text-ink-800">{t('email')}</label>
           <input required name="email" type="email" className="input" autoComplete="email" />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink-800">
-            {t('password')}
-          </label>
+          <label className="mb-1 block text-sm font-medium text-ink-800">{t('password')}</label>
           <input
             required
             name="password"
@@ -107,17 +116,9 @@ export function SignupForm() {
           </p>
         </div>
 
-        {error && (
-          <p className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">
-            {error}
-          </p>
-        )}
+        {error && <p className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="btn btn-primary w-full"
-        >
+        <button type="submit" disabled={loading} className="btn btn-primary w-full">
           {loading ? t('submitting') : t('submit')}
         </button>
       </form>

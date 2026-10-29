@@ -52,6 +52,7 @@
     "autoprefixer": "^10.4.20",
     "eslint-config-next": "^16.2.6",
     "fast-glob": "^3.3.3",
+    "pg": "^8.23.1",
     "postcss": "^8.5.0",
     "prisma": "^5.22.0",
     "tailwindcss": "^4.3.0",

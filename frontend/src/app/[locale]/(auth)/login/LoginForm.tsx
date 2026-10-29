@@ -26,13 +26,17 @@ export function LoginForm() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: String(form.get('email') || '').trim().toLowerCase(),
+          email: String(form.get('email') || '')
+            .trim()
+            .toLowerCase(),
           password: String(form.get('password') || ''),
         }),
       });
 
       if (res.status === 429) setError(tErr('rateLimited'));
-      else if (res.status === 401) setError(tErr('invalidCredentials'));
+      else if (res.status === 400 || res.status === 401) setError(tErr('invalidCredentials'));
+      else if (res.status === 403)
+        setError('Compte non vérifié ou suspendu. Vérifiez votre email ou contactez le support.');
       else if (!res.ok) setError(tErr('generic'));
       else {
         router.push(next);
@@ -52,15 +56,11 @@ export function LoginForm() {
 
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink-800">
-            {t('email')}
-          </label>
+          <label className="mb-1 block text-sm font-medium text-ink-800">{t('email')}</label>
           <input required name="email" type="email" className="input" autoComplete="email" />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink-800">
-            {t('password')}
-          </label>
+          <label className="mb-1 block text-sm font-medium text-ink-800">{t('password')}</label>
           <input
             required
             name="password"
@@ -78,17 +78,9 @@ export function LoginForm() {
           </div>
         </div>
 
-        {error && (
-          <p className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">
-            {error}
-          </p>
-        )}
+        {error && <p className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="btn btn-primary w-full"
-        >
+        <button type="submit" disabled={loading} className="btn btn-primary w-full">
           {loading ? t('submitting') : t('submit')}
         </button>
       </form>
