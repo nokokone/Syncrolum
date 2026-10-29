@@ -117,6 +117,7 @@ model Organization {
   forms        Form[]
   campaigns    Campaign[]
   appointments Appointment[]
+  dashboards   Dashboard[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -562,4 +563,35 @@ model Appointment {
   @@index([organizationId, startAt])
   @@index([assignedToUserId, startAt])
   @@index([contactId])
+}
+
+model Dashboard {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  isDefault      Boolean      @default(false)
+  isPrivate      Boolean      @default(false)
+  ownerUserId    String
+  widgets        DashboardWidget[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model DashboardWidget {
+  id          String    @id @default(cuid())
+  dashboardId String
+  dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+  title       String
+  metric      String
+  chartType   String    @default("NUMBER")
+  position    Int       @default(0)
+  width       Int       @default(1)
+  config      Json?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([dashboardId, position])
 }
