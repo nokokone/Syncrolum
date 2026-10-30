@@ -128,6 +128,10 @@ model Organization {
   snippets     Snippet[]
   socialPosts  SocialPost[]
   snapshots    Snapshot[]
+  countdowns   CountdownTimer[]
+  brandBoard   BrandBoard?
+  affiliates   Affiliate[]
+  affiliateCommissions AffiliateCommission[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -927,4 +931,105 @@ model Snapshot {
   createdAt      DateTime     @default(now())
 
   @@index([organizationId, createdAt])
+}
+
+// =============================================================================
+// CountdownTimer - a named countdown with a target date, referenced from a
+// "countdown" site block. kind=FIXED counts down to targetAt; kind=EVERGREEN
+// starts from the viewer's first visit (behavior stub: MVP treats both as
+// fixed). onExpire controls what the renderer shows past the deadline.
+// =============================================================================
+
+model CountdownTimer {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  kind           String       @default("FIXED") // FIXED | EVERGREEN
+  targetAt       DateTime?
+  evergreenMinutes Int?
+  onExpire       String       @default("HIDE") // HIDE | SHOW_MESSAGE | REDIRECT
+  expireMessage  String?
+  redirectUrl    String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+// =============================================================================
+// BrandBoard - a single reusable brand kit per organization. Powers site
+// theming, email templates, PDF exports. Palette and typography stay simple
+// (MVP). Logos/favicons point to Cloudinary URLs managed via Media.
+// =============================================================================
+
+model BrandBoard {
+  id              String       @id @default(cuid())
+  organizationId  String       @unique
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  // Palette
+  primaryColor    String       @default("#0e7490")
+  secondaryColor  String       @default("#0891b2")
+  accentColor     String       @default("#f59e0b")
+  neutralDark     String       @default("#0f172a")
+  neutralLight    String       @default("#f8fafc")
+  // Typography
+  headingFont     String       @default("Inter")
+  bodyFont        String       @default("Inter")
+  // Assets
+  logoLightUrl    String?
+  logoDarkUrl     String?
+  faviconUrl      String?
+  // Content defaults
+  tagline         String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+// =============================================================================
+// Affiliate - a partner that promotes the org. Each affiliate has a public
+// slug used as `?a=<slug>` on marketing URLs. On a successful order (or
+// when manually credited), an AffiliateCommission row is created tracking
+// the amount owed.
+// =============================================================================
+
+model Affiliate {
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slug            String       @unique
+  name            String
+  email           String
+  payoutEmail     String?
+  commissionRate  Int          @default(20) // percentage 0-100
+  isActive        Boolean      @default(true)
+  totalClicks     Int          @default(0)
+  totalConversions Int         @default(0)
+  totalEarnedCents Int         @default(0)
+  totalPaidCents   Int         @default(0)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  commissions     AffiliateCommission[]
+
+  @@index([organizationId])
+}
+
+model AffiliateCommission {
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  affiliateId     String
+  affiliate       Affiliate    @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  description     String
+  amountCents     Int
+  currency        String       @default("USD")
+  status          String       @default("PENDING") // PENDING | APPROVED | PAID | CANCELLED
+  reference       String?      // free-form external reference (order id, invoice)
+  approvedAt      DateTime?
+  paidAt          DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([organizationId, status])
+  @@index([affiliateId, createdAt])
 }

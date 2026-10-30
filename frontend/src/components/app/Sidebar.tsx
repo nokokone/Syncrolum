@@ -20,6 +20,13 @@ import {
   Link2,
   Scissors,
   Share2,
+  Timer,
+  Handshake,
+  Target as Target2,
+  Palette,
+  Wand2,
+  Phone,
+  Building2,
   Image as ImageIcon,
   CreditCard,
   BarChart3,
@@ -56,6 +63,13 @@ type NavKey =
   | 'triggerLinks'
   | 'snippets'
   | 'socialPlanner'
+  | 'countdowns'
+  | 'affiliates'
+  | 'adManager'
+  | 'brandBoard'
+  | 'aiStudio'
+  | 'phone'
+  | 'agency'
   | 'sites'
   | 'forms'
   | 'memberships'
@@ -91,13 +105,20 @@ const NAV: NavItem[] = [
   { href: '/app/trigger-links', key: 'triggerLinks', icon: Link2, group: 'engage' },
   { href: '/app/snippets', key: 'snippets', icon: Scissors, group: 'engage' },
   { href: '/app/social-planner', key: 'socialPlanner', icon: Share2, group: 'engage' },
+  { href: '/app/countdowns', key: 'countdowns', icon: Timer, group: 'engage' },
+  { href: '/app/affiliates', key: 'affiliates', icon: Handshake, group: 'engage' },
+  { href: '/app/ad-manager', key: 'adManager', icon: Target2, group: 'engage' },
   { href: '/app/reputation', key: 'reputation', icon: Star, group: 'engage' },
   { href: '/app/sites', key: 'sites', icon: Globe2, group: 'build' },
   { href: '/app/forms', key: 'forms', icon: LayoutGrid, group: 'build' },
   { href: '/app/memberships', key: 'memberships', icon: BookOpen, group: 'build' },
   { href: '/app/media', key: 'media', icon: ImageIcon, group: 'build' },
+  { href: '/app/brand-board', key: 'brandBoard', icon: Palette, group: 'build' },
+  { href: '/app/ai-studio', key: 'aiStudio', icon: Wand2, group: 'build' },
+  { href: '/app/phone', key: 'phone', icon: Phone, group: 'build' },
   { href: '/app/reports', key: 'reports', icon: BarChart3, group: 'data' },
   { href: '/app/snapshots', key: 'snapshots', icon: Archive, group: 'data' },
+  { href: '/app/agency', key: 'agency', icon: Building2, group: 'data' },
   { href: '/app/marketplace', key: 'marketplace', icon: Package, group: 'data' },
   { href: '/app/mobile', key: 'mobile', icon: Smartphone, group: 'data' },
   { href: '/app/success', key: 'success', icon: TrendingUp, group: 'data' },
