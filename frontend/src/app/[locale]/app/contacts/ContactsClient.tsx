@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { Modal, ConfirmDelete } from '@/components/ui/Modal';
+import Link from 'next/link';
 import { Users, Plus, Search, Pencil, Trash2 } from 'lucide-react';
 
 type Contact = {
@@ -145,8 +146,13 @@ export function ContactsClient() {
             <tbody className="divide-y divide-ink-100 text-sm">
               {items.map((c) => (
                 <tr key={c.id} className="hover:bg-ink-50/60">
-                  <td className="px-5 py-3 font-medium text-ink-900">
-                    {[c.firstName, c.lastName].filter(Boolean).join(' ') || '—'}
+                  <td className="px-5 py-3 font-medium">
+                    <Link
+                      href={`/app/contacts/${c.id}`}
+                      className="text-ink-900 hover:text-brand-700 hover:underline"
+                    >
+                      {[c.firstName, c.lastName].filter(Boolean).join(' ') || '—'}
+                    </Link>
                   </td>
                   <td className="px-5 py-3 text-ink-700">{c.email ?? '—'}</td>
                   <td className="px-5 py-3 text-ink-700">{c.phone ?? '—'}</td>
