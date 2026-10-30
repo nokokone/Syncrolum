@@ -3,7 +3,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { Modal, ConfirmDelete } from '@/components/ui/Modal';
-import { Megaphone, Plus, Pencil, Trash2, Mail, MessageSquare, Smartphone } from 'lucide-react';
+import {
+  Megaphone,
+  Plus,
+  Pencil,
+  Trash2,
+  Mail,
+  MessageSquare,
+  Smartphone,
+  Send,
+  Loader2,
+} from 'lucide-react';
 
 type Campaign = {
   id: string;
@@ -33,6 +43,42 @@ export function CampaignsClient() {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Campaign | null>(null);
   const [deleting, setDeleting] = useState<Campaign | null>(null);
+  const [sendingId, setSendingId] = useState<string | null>(null);
+  const [confirmSend, setConfirmSend] = useState<Campaign | null>(null);
+  const [toast, setToast] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+
+  function flash(t: typeof toast) {
+    setToast(t);
+    if (t) window.setTimeout(() => setToast(null), 3500);
+  }
+
+  async function sendNow(c: Campaign) {
+    setSendingId(c.id);
+    try {
+      const res = await api<{ recipientCount: number }>(`/api/syncrolum/campaigns/${c.id}/send`, {
+        method: 'POST',
+      });
+      flash({
+        kind: 'success',
+        text: `Campagne envoyée à ${res.recipientCount} destinataire${res.recipientCount > 1 ? 's' : ''}.`,
+      });
+      void load();
+    } catch (err) {
+      let msg = "Impossible d'envoyer la campagne.";
+      if (err instanceof ApiError) {
+        if (err.code === 'NO_RECIPIENTS')
+          msg = 'Aucun contact avec email dans votre CRM pour cette campagne.';
+        else if (err.code === 'MISSING_SUBJECT_OR_CONTENT') msg = 'Objet ou contenu manquant.';
+        else if (err.code === 'ALREADY_SENT') msg = 'Cette campagne a déjà été envoyée.';
+        else if (err.code === 'CHANNEL_NOT_SUPPORTED')
+          msg = 'Seules les campagnes Email sont envoyables pour le moment.';
+      }
+      flash({ kind: 'error', text: msg });
+    } finally {
+      setSendingId(null);
+      setConfirmSend(null);
+    }
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -79,6 +125,17 @@ export function CampaignsClient() {
           Nouvelle campagne
         </button>
       </div>
+
+      {toast && (
+        <div
+          role="status"
+          className={`mt-5 rounded-md px-3 py-2 text-sm ${
+            toast.kind === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
+          }`}
+        >
+          {toast.text}
+        </div>
+      )}
 
       <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
         <strong>Mode brouillon&nbsp;:</strong> l'envoi réel sera activé en même temps que
@@ -133,24 +190,44 @@ export function CampaignsClient() {
                       ` · Programmée le ${new Date(c.scheduledAt).toLocaleString('fr-FR')}`}
                   </p>
                 </div>
-                <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditing(c);
-                      setShowForm(true);
-                    }}
-                    className="rounded p-1.5 text-ink-500 hover:bg-ink-100 hover:text-ink-900"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleting(c)}
-                    className="rounded p-1.5 text-ink-500 hover:bg-danger/10 hover:text-danger"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                <div className="flex items-center gap-1">
+                  {c.channel === 'EMAIL' && c.status !== 'SENT' && c.status !== 'SENDING' && (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmSend(c)}
+                      disabled={sendingId === c.id}
+                      className="inline-flex items-center gap-1 rounded-md bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm hover:bg-brand-700 disabled:opacity-50"
+                      title="Envoyer maintenant"
+                    >
+                      {sendingId === c.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Send className="h-3.5 w-3.5" />
+                      )}
+                      Envoyer
+                    </button>
+                  )}
+                  <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(c);
+                        setShowForm(true);
+                      }}
+                      className="rounded p-1.5 text-ink-500 hover:bg-ink-100 hover:text-ink-900"
+                      aria-label="Éditer"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleting(c)}
+                      className="rounded p-1.5 text-ink-500 hover:bg-danger/10 hover:text-danger"
+                      aria-label="Supprimer"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               </li>
             );
@@ -173,6 +250,39 @@ export function CampaignsClient() {
         onConfirm={handleDelete}
         itemLabel={deleting?.name || 'cette campagne'}
       />
+      <Modal
+        open={!!confirmSend}
+        onClose={() => setConfirmSend(null)}
+        title="Envoyer la campagne ?"
+      >
+        <p className="text-sm text-ink-700">
+          La campagne <strong>{confirmSend?.name}</strong> sera envoyée à{' '}
+          <strong>tous les contacts de votre CRM qui ont une adresse email</strong>. Cette action
+          est irréversible.
+        </p>
+        <div className="mt-5 flex gap-3">
+          <button
+            type="button"
+            onClick={() => setConfirmSend(null)}
+            className="btn btn-secondary flex-1"
+          >
+            Annuler
+          </button>
+          <button
+            type="button"
+            onClick={() => confirmSend && sendNow(confirmSend)}
+            disabled={!!sendingId}
+            className="btn btn-primary flex-1"
+          >
+            {sendingId ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Send className="h-4 w-4" />
+            )}
+            Envoyer
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }
