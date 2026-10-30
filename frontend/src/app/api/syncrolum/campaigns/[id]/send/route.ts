@@ -19,6 +19,7 @@ import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { log } from '@/lib/server/observability/log';
 import { requireUserAndOrg, jsonError } from '../../../_helpers';
+import { sendSmsBatchForOrg } from '@/lib/syncrolum/sms/batch';
 
 const SENDABLE_STATUSES = new Set(['DRAFT', 'SCHEDULED', 'PAUSED']);
 
@@ -46,7 +47,7 @@ export async function POST(
       where: { id, organizationId: auth.organizationId },
     });
     if (!campaign) return jsonError('NOT_FOUND', 404);
-    if (campaign.channel !== 'EMAIL') {
+    if (campaign.channel !== 'EMAIL' && campaign.channel !== 'SMS') {
       return jsonError('CHANNEL_NOT_SUPPORTED', 400);
     }
     if (campaign.status === 'SENT' || campaign.status === 'SENDING') {
@@ -55,11 +56,65 @@ export async function POST(
     if (!SENDABLE_STATUSES.has(campaign.status)) {
       return jsonError('BAD_STATUS', 400);
     }
-    if (!campaign.subject || !campaign.content) {
+    if (!campaign.content) {
+      return jsonError('MISSING_CONTENT', 400);
+    }
+    if (campaign.channel === 'EMAIL' && !campaign.subject) {
       return jsonError('MISSING_SUBJECT_OR_CONTENT', 400);
     }
 
-    // Resolve recipients. MVP: all contacts of this org with an email.
+    // SMS branch: route all recipients through the per-country SMS dispatcher.
+    if (campaign.channel === 'SMS') {
+      const smsRecipients = await prisma.contact.findMany({
+        where: { organizationId: auth.organizationId, phone: { not: null } },
+        select: { id: true, phone: true, firstName: true, lastName: true },
+      });
+      if (smsRecipients.length === 0) return jsonError('NO_RECIPIENTS', 400);
+
+      // Flip to SENDING first so a concurrent POST sees ALREADY_SENT.
+      const sending = await prisma.campaign.update({
+        where: { id },
+        data: { status: 'SENDING' },
+      });
+      if (sending.status !== 'SENDING') {
+        return jsonError('BAD_STATUS', 409);
+      }
+
+      const counters = await sendSmsBatchForOrg({
+        organizationId: auth.organizationId,
+        body: campaign.content,
+        recipients: smsRecipients
+          .filter((r): r is typeof r & { phone: string } => !!r.phone)
+          .map((r) => ({
+            to: r.phone,
+            vars: {
+              first_name: r.firstName ?? '',
+              last_name: r.lastName ?? '',
+              full_name: [r.firstName, r.lastName].filter(Boolean).join(' '),
+            },
+          })),
+      });
+
+      const result = await prisma.campaign.update({
+        where: { id },
+        data: { status: 'SENT', sentAt: new Date() },
+      });
+
+      log.info('campaign sms sent', {
+        campaignId: id,
+        recipients: smsRecipients.length,
+        ...counters,
+      });
+
+      return NextResponse.json({
+        ok: true,
+        campaign: result,
+        recipientCount: smsRecipients.length,
+        counters,
+      });
+    }
+
+    // Email branch (existing behaviour).
     const recipients = await prisma.contact.findMany({
       where: {
         organizationId: auth.organizationId,

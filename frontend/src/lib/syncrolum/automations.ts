@@ -1,6 +1,16 @@
 import 'server-only';
 import { prisma } from '@/lib/server/prisma';
 import { enqueueOutbox } from '@/lib/server/outbox';
+import { sendSmsForOrg } from '@/lib/syncrolum/sms/dispatcher';
+
+/**
+ * Replace {{var}} placeholders in a template with values from `vars`.
+ * Used by SEND_SMS (and SEND_EMAIL in the future) to personalize messages
+ * with contact fields.
+ */
+function interpolate(template: string, vars: Record<string, string | null | undefined>): string {
+  return template.replace(/{{\s*(\w+)\s*}}/g, (_m, key: string) => vars[key] ?? '');
+}
 
 /**
  * Syncrolum automations engine.
@@ -216,6 +226,37 @@ async function executeAction(
       });
       return;
     }
+    case 'SEND_SMS': {
+      // Resolve phone from contact when possible, else from config.to
+      let to = typeof config.to === 'string' ? config.to.trim() : null;
+      let vars: Record<string, string | null> = {};
+      if (context.contactId) {
+        const c = await prisma.contact.findFirst({
+          where: { id: context.contactId, organizationId },
+          select: { phone: true, firstName: true, lastName: true },
+        });
+        if (c) {
+          to = to ?? c.phone ?? null;
+          vars = {
+            first_name: c.firstName ?? '',
+            last_name: c.lastName ?? '',
+            full_name: [c.firstName, c.lastName].filter(Boolean).join(' ') || '',
+            phone: c.phone ?? '',
+          };
+        }
+      }
+      if (!to) throw new Error('SEND_SMS: no recipient phone resolved');
+      const bodyTemplate = typeof config.body === 'string' ? config.body : '';
+      if (!bodyTemplate) throw new Error('SEND_SMS: missing body');
+      const body = interpolate(bodyTemplate, vars);
+      const result = await sendSmsForOrg({ organizationId, to, body });
+      if (!result.ok) {
+        throw new Error(
+          `SEND_SMS failed: ${result.reason}${result.error ? ' ' + result.error : ''}`,
+        );
+      }
+      return;
+    }
     case 'ADD_NOTE': {
       const note = typeof config.note === 'string' ? config.note : null;
       if (!note || !context.contactId) throw new Error('ADD_NOTE requires note + contactId');
@@ -272,7 +313,7 @@ export const AUTOMATION_TRIGGERS: Array<{
 ];
 
 export const AUTOMATION_ACTIONS: Array<{
-  slug: 'SEND_EMAIL' | 'CREATE_TASK' | 'ADD_TAG' | 'SET_CONTACT_STAGE' | 'ADD_NOTE';
+  slug: 'SEND_EMAIL' | 'SEND_SMS' | 'CREATE_TASK' | 'ADD_TAG' | 'SET_CONTACT_STAGE' | 'ADD_NOTE';
   label: string;
   description: string;
   fields: Array<{
@@ -302,6 +343,27 @@ export const AUTOMATION_ACTIONS: Array<{
         type: 'textarea',
         required: true,
         placeholder: '<p>Bonjour, …</p>',
+      },
+    ],
+  },
+  {
+    slug: 'SEND_SMS',
+    label: 'Envoyer un SMS',
+    description:
+      'Envoie un SMS au contact via le routage multi-fournisseurs (fallback automatique).',
+    fields: [
+      {
+        key: 'body',
+        label: 'Message',
+        type: 'textarea',
+        required: true,
+        placeholder: 'Bonjour {{first_name}}, votre RDV est confirmé.',
+      },
+      {
+        key: 'to',
+        label: 'Destinataire (facultatif, écrase le téléphone du contact)',
+        type: 'text',
+        placeholder: '+221771234567',
       },
     ],
   },
