@@ -143,6 +143,9 @@ model Organization {
   affiliateCommissions AffiliateCommission[]
   customDomains CustomDomain[]
   agencySubscription AgencySubscription?
+  smsProviderConfigs SmsProviderConfig[]
+  smsRoutingRules    SmsRoutingRule[]
+  smsMessageLogs     SmsMessageLog[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1108,4 +1111,101 @@ model AgencySubscription {
   cancelledAt        DateTime?
   createdAt          DateTime     @default(now())
   updatedAt          DateTime     @updatedAt
+}
+
+// =============================================================================
+// Multi-provider SMS architecture
+//
+// Tenants choose any number of SMS providers (Twilio, Vonage, MessageBird,
+// Orange SMS, Infobip, …). Each configured provider stores its credentials
+// (encrypted at rest with ENCRYPTION_KEY), a user-chosen label, and a list
+// of ISO-3166 alpha-2 country codes it is allowed to serve. Per-country
+// routing rules then order providers for that country; the dispatcher
+// walks the list and falls back on error until one accepts or every
+// candidate has failed.
+//
+// Adding a new provider = implement the SmsProvider interface in
+// src/lib/sms/providers/<key>.ts and register it. No DB migration needed.
+// =============================================================================
+
+model SmsProviderConfig {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  // Internal provider identifier (twilio | vonage | messagebird | orangesms | infobip | ...).
+  providerKey    String
+  // User-chosen display name (e.g. "Twilio prod SN").
+  name           String
+  // Encrypted JSON of provider-specific credentials. Decrypted at send time.
+  credentialsEnc String
+  // Optional default sender number / sender id. Falls back to provider's
+  // own default when null.
+  fromAddress    String?
+  // ISO-3166 alpha-2 codes this provider is allowed to serve. Empty = all.
+  allowedCountries String[] @default([])
+  // Lower priority = tried first in routing. Secondary tiebreaker after
+  // explicit routing rules.
+  priority       Int          @default(100)
+  isActive       Boolean      @default(true)
+  // Soft health counters so the dispatcher can prefer healthy routes.
+  totalSent      Int          @default(0)
+  totalFailed    Int          @default(0)
+  lastSendAt     DateTime?
+  lastErrorAt    DateTime?
+  lastErrorMessage String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  routingRules   SmsRoutingRuleProvider[]
+  logs           SmsMessageLog[]
+
+  @@index([organizationId, isActive])
+}
+
+model SmsRoutingRule {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  // ISO-3166 alpha-2 country code, or 'DEFAULT' as a catch-all.
+  country        String
+  providers      SmsRoutingRuleProvider[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, country])
+  @@index([organizationId])
+}
+
+model SmsRoutingRuleProvider {
+  id              String       @id @default(cuid())
+  routingRuleId   String
+  routingRule     SmsRoutingRule @relation(fields: [routingRuleId], references: [id], onDelete: Cascade)
+  providerConfigId String
+  providerConfig  SmsProviderConfig @relation(fields: [providerConfigId], references: [id], onDelete: Cascade)
+  // Lower = tried earlier.
+  position        Int          @default(0)
+
+  @@unique([routingRuleId, position])
+  @@index([providerConfigId])
+}
+
+model SmsMessageLog {
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  // Last (= successful or final-failure) provider used.
+  providerConfigId String?
+  providerConfig  SmsProviderConfig? @relation(fields: [providerConfigId], references: [id], onDelete: SetNull)
+  toNumber        String      // E.164 destination
+  fromNumber      String?
+  country         String?
+  body            String
+  status          String      @default("PENDING") // PENDING | SENT | FAILED | NO_ROUTE
+  providerMessageId String?
+  attempts        Int         @default(0)
+  errorMessage    String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, status])
 }
