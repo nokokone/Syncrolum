@@ -13,15 +13,30 @@ export default async function LaunchpadPage({ params }: { params: Promise<{ loca
   const org = await getCurrentOrg(user.id);
   if (!org) redirect(`/${locale}/app/onboarding`);
 
-  const [contactsCount, dealsCount, tasksCount, appointmentsCount, formsCount, campaignsCount] =
-    await Promise.all([
-      prisma.contact.count({ where: { organizationId: org.id } }),
-      prisma.deal.count({ where: { organizationId: org.id } }),
-      prisma.task.count({ where: { organizationId: org.id } }),
-      prisma.appointment.count({ where: { organizationId: org.id } }),
-      prisma.form.count({ where: { organizationId: org.id } }),
-      prisma.campaign.count({ where: { organizationId: org.id } }),
-    ]);
+  // New-feature counts live in a try/catch so a missing migration (e.g.
+  // Testimonial not yet applied on this env) doesn't crash the whole
+  // launchpad — it just reports 0 for that step.
+  const [
+    contactsCount,
+    dealsCount,
+    tasksCount,
+    appointmentsCount,
+    formsCount,
+    campaignsCount,
+    sitesCount,
+    automationsCount,
+    testimonialsCount,
+  ] = await Promise.all([
+    prisma.contact.count({ where: { organizationId: org.id } }),
+    prisma.deal.count({ where: { organizationId: org.id } }),
+    prisma.task.count({ where: { organizationId: org.id } }),
+    prisma.appointment.count({ where: { organizationId: org.id } }),
+    prisma.form.count({ where: { organizationId: org.id } }),
+    prisma.campaign.count({ where: { organizationId: org.id } }),
+    prisma.site.count({ where: { organizationId: org.id } }).catch(() => 0),
+    prisma.automation.count({ where: { organizationId: org.id } }).catch(() => 0),
+    prisma.testimonial.count({ where: { organizationId: org.id } }).catch(() => 0),
+  ]);
 
   const steps = [
     {
@@ -72,6 +87,27 @@ export default async function LaunchpadPage({ params }: { params: Promise<{ loca
       description: 'Email, SMS ou WhatsApp.',
       done: campaignsCount > 0,
       href: '/app/campaigns',
+    },
+    {
+      key: 'site',
+      title: 'Publier votre premier site',
+      description: "Partez d'un modèle (consultant, agence, resto…) et publiez en 2 clics.",
+      done: sitesCount > 0,
+      href: '/app/sites',
+    },
+    {
+      key: 'automation',
+      title: 'Créer une automatisation',
+      description: "Ex. envoyer un email dès qu'un contact est créé.",
+      done: automationsCount > 0,
+      href: '/app/automations',
+    },
+    {
+      key: 'reputation',
+      title: 'Collecter un premier témoignage',
+      description: 'Partagez votre lien public, modérez, affichez-les sur vos sites.',
+      done: testimonialsCount > 0,
+      href: '/app/reputation',
     },
   ];
 

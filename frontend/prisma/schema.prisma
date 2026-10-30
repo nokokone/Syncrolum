@@ -121,6 +121,7 @@ model Organization {
   automations  Automation[]
   sites        Site[]
   testimonials Testimonial[]
+  customFields CustomField[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -718,4 +719,37 @@ model Testimonial {
 
   @@index([organizationId, status])
   @@index([organizationId, createdAt])
+}
+
+// =============================================================================
+// Syncrolum CustomField - organization-scoped custom field definitions for
+// Contacts. Values live on Contact.customFields (Json), keyed by field.slug.
+// This model defines the schema (name, type, options), the Contact row stores
+// the values. Keeping values on Contact rather than a separate value table
+// trades per-field analytics flexibility for simpler reads (no join on the
+// hot path).
+//
+//   type           — 'text' | 'number' | 'date' | 'url' | 'select'
+//   options        — for 'select', an array of strings. Null for other types.
+//   requiredField  — if true, the admin UI should warn on save with missing
+//                    values; the backend does NOT enforce it per contact row
+//                    to avoid cascading backfill pain when a user flips the
+//                    flag on an existing field.
+// =============================================================================
+
+model CustomField {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slug           String
+  label          String
+  type           String       @default("text")
+  options        Json?
+  requiredField  Boolean      @default(false)
+  position       Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, position])
 }
