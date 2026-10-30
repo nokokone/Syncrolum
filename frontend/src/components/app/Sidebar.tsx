@@ -31,51 +31,66 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
+// Nav items are keyed by i18n label slugs (app.nav.*). The label is
+// resolved at render time via useTranslations so the sidebar swaps FR/EN
+// without a page reload.
+type NavKey =
+  | 'launchpad'
+  | 'dashboard'
+  | 'inbox'
+  | 'calendar'
+  | 'contacts'
+  | 'pipeline'
+  | 'tasks'
+  | 'properties'
+  | 'payments'
+  | 'aiAgents'
+  | 'marketing'
+  | 'automations'
+  | 'campaigns'
+  | 'reputation'
+  | 'sites'
+  | 'forms'
+  | 'memberships'
+  | 'media'
+  | 'reports'
+  | 'marketplace'
+  | 'mobile'
+  | 'success'
+  | 'settings';
+
 type NavItem = {
   href: string;
-  label: string;
+  key: NavKey;
   icon: React.ComponentType<{ className?: string }>;
   group: 'main' | 'crm' | 'engage' | 'build' | 'data';
 };
 
 const NAV: NavItem[] = [
-  // Main
-  { href: '/app/launchpad', label: 'Launchpad', icon: Rocket, group: 'main' },
-  { href: '/app/dashboard', label: 'Tableau de bord', icon: LayoutDashboard, group: 'main' },
-  { href: '/app/inbox', label: 'Conversations', icon: Inbox, group: 'main' },
-  { href: '/app/calendar', label: 'Calendrier', icon: CalendarCheck, group: 'main' },
-  // CRM
-  { href: '/app/contacts', label: 'Contacts', icon: Users, group: 'crm' },
-  { href: '/app/pipeline', label: 'Opportunités', icon: LineChart, group: 'crm' },
-  { href: '/app/tasks', label: 'Tâches', icon: CheckSquare, group: 'crm' },
-  { href: '/app/properties', label: 'Propriétés', icon: Home, group: 'crm' },
-  { href: '/app/payments', label: 'Paiements', icon: CreditCard, group: 'crm' },
-  { href: '/app/ai-agents', label: 'Agents IA', icon: Sparkles, group: 'crm' },
-  // Engage (marketing & automation)
-  { href: '/app/marketing', label: 'Marketing', icon: Target, group: 'engage' },
-  { href: '/app/automations', label: 'Automatisations', icon: Zap, group: 'engage' },
-  { href: '/app/campaigns', label: 'Campagnes', icon: Megaphone, group: 'engage' },
-  { href: '/app/reputation', label: 'Réputation', icon: Star, group: 'engage' },
-  // Build
-  { href: '/app/sites', label: 'Sites', icon: Globe2, group: 'build' },
-  { href: '/app/forms', label: 'Formulaires', icon: LayoutGrid, group: 'build' },
-  { href: '/app/memberships', label: 'Memberships', icon: BookOpen, group: 'build' },
-  { href: '/app/media', label: 'Média', icon: ImageIcon, group: 'build' },
-  // Data & extensions
-  { href: '/app/reports', label: 'Rapports', icon: BarChart3, group: 'data' },
-  { href: '/app/marketplace', label: 'App Marketplace', icon: Package, group: 'data' },
-  { href: '/app/mobile', label: 'App mobile', icon: Smartphone, group: 'data' },
-  { href: '/app/success', label: 'Mon succès', icon: TrendingUp, group: 'data' },
-  { href: '/app/settings', label: 'Paramètres', icon: Settings, group: 'data' },
+  { href: '/app/launchpad', key: 'launchpad', icon: Rocket, group: 'main' },
+  { href: '/app/dashboard', key: 'dashboard', icon: LayoutDashboard, group: 'main' },
+  { href: '/app/inbox', key: 'inbox', icon: Inbox, group: 'main' },
+  { href: '/app/calendar', key: 'calendar', icon: CalendarCheck, group: 'main' },
+  { href: '/app/contacts', key: 'contacts', icon: Users, group: 'crm' },
+  { href: '/app/pipeline', key: 'pipeline', icon: LineChart, group: 'crm' },
+  { href: '/app/tasks', key: 'tasks', icon: CheckSquare, group: 'crm' },
+  { href: '/app/properties', key: 'properties', icon: Home, group: 'crm' },
+  { href: '/app/payments', key: 'payments', icon: CreditCard, group: 'crm' },
+  { href: '/app/ai-agents', key: 'aiAgents', icon: Sparkles, group: 'crm' },
+  { href: '/app/marketing', key: 'marketing', icon: Target, group: 'engage' },
+  { href: '/app/automations', key: 'automations', icon: Zap, group: 'engage' },
+  { href: '/app/campaigns', key: 'campaigns', icon: Megaphone, group: 'engage' },
+  { href: '/app/reputation', key: 'reputation', icon: Star, group: 'engage' },
+  { href: '/app/sites', key: 'sites', icon: Globe2, group: 'build' },
+  { href: '/app/forms', key: 'forms', icon: LayoutGrid, group: 'build' },
+  { href: '/app/memberships', key: 'memberships', icon: BookOpen, group: 'build' },
+  { href: '/app/media', key: 'media', icon: ImageIcon, group: 'build' },
+  { href: '/app/reports', key: 'reports', icon: BarChart3, group: 'data' },
+  { href: '/app/marketplace', key: 'marketplace', icon: Package, group: 'data' },
+  { href: '/app/mobile', key: 'mobile', icon: Smartphone, group: 'data' },
+  { href: '/app/success', key: 'success', icon: TrendingUp, group: 'data' },
+  { href: '/app/settings', key: 'settings', icon: Settings, group: 'data' },
 ];
-
-const GROUP_LABEL: Record<NavItem['group'], string> = {
-  main: '',
-  crm: 'CRM',
-  engage: 'Engagement',
-  build: 'Création',
-  data: 'Données',
-};
 
 export function Sidebar() {
   const t = useTranslations('app.nav');
@@ -105,36 +120,39 @@ export function Sidebar() {
       </div>
 
       <nav className="flex-1 overflow-y-auto p-3">
-        {(['main', 'crm', 'engage', 'build', 'data'] as const).map((group) => (
-          <div key={group} className="mb-3">
-            {GROUP_LABEL[group] && (
-              <p className="mb-1 px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-ink-400">
-                {GROUP_LABEL[group]}
-              </p>
-            )}
-            <ul className="space-y-0.5">
-              {(groups[group] || []).map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                        active
-                          ? 'bg-brand-50 text-brand-800'
-                          : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900'
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" />
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+        {(['main', 'crm', 'engage', 'build', 'data'] as const).map((group) => {
+          const groupLabel = group === 'main' ? '' : t(`groups.${group}` as 'groups.crm');
+          return (
+            <div key={group} className="mb-3">
+              {groupLabel && (
+                <p className="mb-1 px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-ink-400">
+                  {groupLabel}
+                </p>
+              )}
+              <ul className="space-y-0.5">
+                {(groups[group] || []).map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                          active
+                            ? 'bg-brand-50 text-brand-800'
+                            : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" />
+                        {t(item.key)}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
       </nav>
 
       <div className="border-t border-ink-200 p-3">

@@ -375,18 +375,37 @@
   },
   "app": {
     "nav": {
+      "launchpad": "Launchpad",
       "dashboard": "Tableau de bord",
       "contacts": "Contacts",
-      "pipeline": "Pipeline",
+      "pipeline": "Opportunités",
       "tasks": "Tâches",
       "calendar": "Calendrier",
       "forms": "Formulaires",
       "campaigns": "Campagnes",
-      "inbox": "Boîte de réception",
+      "inbox": "Conversations",
       "reports": "Rapports",
       "settings": "Paramètres",
       "team": "Équipe",
-      "logout": "Déconnexion"
+      "properties": "Propriétés",
+      "payments": "Paiements",
+      "aiAgents": "Agents IA",
+      "marketing": "Marketing",
+      "automations": "Automatisations",
+      "reputation": "Réputation",
+      "sites": "Sites",
+      "memberships": "Memberships",
+      "media": "Média",
+      "marketplace": "App Marketplace",
+      "mobile": "App mobile",
+      "success": "Mon succès",
+      "logout": "Déconnexion",
+      "groups": {
+        "crm": "CRM",
+        "engage": "Engagement",
+        "build": "Création",
+        "data": "Données"
+      }
     },
     "dashboard": {
       "welcome": "Bienvenue, {name}",
