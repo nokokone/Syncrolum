@@ -107,37 +107,85 @@
       "sales": {
         "title": "Ventes & CRM",
         "items": [
-          { "title": "Base de contacts illimitée", "description": "Importez, enrichissez et segmentez vos contacts. Champs personnalisés." },
-          { "title": "Pipeline Kanban", "description": "Visualisez vos deals. Étapes personnalisables, prévisions de chiffre d'affaires." },
-          { "title": "Tâches & rappels", "description": "Ne manquez plus jamais une relance. Rappels par email et notification." },
-          { "title": "Historique complet", "description": "Chaque interaction, email, appel, note archivé automatiquement." }
+          {
+            "title": "Base de contacts illimitée",
+            "description": "Importez, enrichissez et segmentez vos contacts. Champs personnalisés."
+          },
+          {
+            "title": "Pipeline Kanban",
+            "description": "Visualisez vos deals. Étapes personnalisables, prévisions de chiffre d'affaires."
+          },
+          {
+            "title": "Tâches & rappels",
+            "description": "Ne manquez plus jamais une relance. Rappels par email et notification."
+          },
+          {
+            "title": "Historique complet",
+            "description": "Chaque interaction, email, appel, note archivé automatiquement."
+          }
         ]
       },
       "marketing": {
         "title": "Marketing & Automatisations",
         "items": [
-          { "title": "Campagnes email", "description": "Éditeur drag-and-drop. Modèles prêts à l'emploi. A/B testing." },
-          { "title": "Séquences automatisées", "description": "Déclenchez une suite d'actions selon ce que fait votre contact." },
-          { "title": "SMS & WhatsApp", "description": "Atteignez vos clients sur leurs canaux préférés (coûts variables selon opérateur)." },
-          { "title": "Landing pages", "description": "Créez des pages de conversion sans code. SEO optimisé." }
+          {
+            "title": "Campagnes email",
+            "description": "Éditeur drag-and-drop. Modèles prêts à l'emploi. A/B testing."
+          },
+          {
+            "title": "Séquences automatisées",
+            "description": "Déclenchez une suite d'actions selon ce que fait votre contact."
+          },
+          {
+            "title": "SMS & WhatsApp",
+            "description": "Atteignez vos clients sur leurs canaux préférés (coûts variables selon opérateur)."
+          },
+          {
+            "title": "Landing pages",
+            "description": "Créez des pages de conversion sans code. SEO optimisé."
+          }
         ]
       },
       "ops": {
         "title": "Opérations & Service client",
         "items": [
-          { "title": "Rendez-vous en ligne", "description": "Partagez votre lien de réservation. Synchronisation calendrier." },
-          { "title": "Formulaires intelligents", "description": "Capturez des infos. Chaque soumission crée un contact dans votre CRM." },
-          { "title": "Boîte de réception unifiée", "description": "Répondez à tous vos canaux depuis une seule interface." },
-          { "title": "Paiements en ligne", "description": "Encaissez par carte ou Mobile Money (selon le pays et le prestataire configuré)." }
+          {
+            "title": "Rendez-vous en ligne",
+            "description": "Partagez votre lien de réservation. Synchronisation calendrier."
+          },
+          {
+            "title": "Formulaires intelligents",
+            "description": "Capturez des infos. Chaque soumission crée un contact dans votre CRM."
+          },
+          {
+            "title": "Boîte de réception unifiée",
+            "description": "Répondez à tous vos canaux depuis une seule interface."
+          },
+          {
+            "title": "Paiements en ligne",
+            "description": "Encaissez par carte ou Mobile Money (selon le pays et le prestataire configuré)."
+          }
         ]
       },
       "data": {
         "title": "Données & Équipe",
         "items": [
-          { "title": "Tableaux de bord", "description": "Suivez vos KPI en temps réel. Partagez des rapports personnalisés." },
-          { "title": "Rôles & permissions", "description": "Donnez à chaque collaborateur l'accès dont il a besoin, pas plus." },
-          { "title": "Mode agence", "description": "Gérez plusieurs espaces clients étanches, idéal pour les agences." },
-          { "title": "Export & API", "description": "Vos données vous appartiennent. Export CSV, API REST, webhooks." }
+          {
+            "title": "Tableaux de bord",
+            "description": "Suivez vos KPI en temps réel. Partagez des rapports personnalisés."
+          },
+          {
+            "title": "Rôles & permissions",
+            "description": "Donnez à chaque collaborateur l'accès dont il a besoin, pas plus."
+          },
+          {
+            "title": "Mode agence",
+            "description": "Gérez plusieurs espaces clients étanches, idéal pour les agences."
+          },
+          {
+            "title": "Export & API",
+            "description": "Vos données vous appartiennent. Export CSV, API REST, webhooks."
+          }
         ]
       }
     }
@@ -225,10 +273,22 @@
     "values": {
       "title": "Nos valeurs",
       "items": [
-        { "title": "Clarté", "description": "Interfaces simples, tarifs lisibles, factures compréhensibles." },
-        { "title": "Souveraineté", "description": "Vos données vous appartiennent. Export, API, portabilité à tout moment." },
-        { "title": "Accessibilité", "description": "Un prix de départ accessible, une interface traduite, un support à l'écoute." },
-        { "title": "Fiabilité", "description": "Infrastructure cloud, sauvegardes, monitoring 24/7." }
+        {
+          "title": "Clarté",
+          "description": "Interfaces simples, tarifs lisibles, factures compréhensibles."
+        },
+        {
+          "title": "Souveraineté",
+          "description": "Vos données vous appartiennent. Export, API, portabilité à tout moment."
+        },
+        {
+          "title": "Accessibilité",
+          "description": "Un prix de départ accessible, une interface traduite, un support à l'écoute."
+        },
+        {
+          "title": "Fiabilité",
+          "description": "Infrastructure cloud, sauvegardes, monitoring 24/7."
+        }
       ]
     }
   },
@@ -285,6 +345,25 @@
       "submitting": "Envoi…",
       "sent": "Si cette adresse existe, un email vient d'être envoyé.",
       "backToLogin": "Retour à la connexion"
+    },
+    "verifyEmail": {
+      "title": "Entrez votre code de vérification",
+      "subtitle": "Un code à 8 caractères vient de vous être envoyé par email.",
+      "subtitleWithEmail": "Un code à 8 caractères vient d'être envoyé à <strong>{email}</strong>.",
+      "email": "Adresse email",
+      "code": "Code de vérification",
+      "codeHelp": "8 caractères (lettres majuscules et chiffres).",
+      "submit": "Vérifier mon compte",
+      "submitting": "Vérification…",
+      "didntReceive": "Vous n'avez pas reçu le code ?",
+      "resend": "Renvoyer un nouveau code",
+      "resendSending": "Envoi en cours…",
+      "resendSent": "Nouveau code envoyé. Vérifiez votre boîte.",
+      "resendCooldown": "Attendez {seconds}s avant un nouvel envoi",
+      "backToLogin": "Retour à la connexion",
+      "errorFormat": "Format de code invalide (8 caractères A-Z, 2-9).",
+      "errorInvalid": "Ce code est invalide ou a déjà été utilisé.",
+      "errorExpired": "Ce code a expiré. Renvoyez-en un nouveau."
     },
     "errors": {
       "invalidCredentials": "Email ou mot de passe incorrect.",

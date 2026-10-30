@@ -107,37 +107,85 @@
       "sales": {
         "title": "Sales & CRM",
         "items": [
-          { "title": "Unlimited contact base", "description": "Import, enrich and segment your contacts. Custom fields." },
-          { "title": "Kanban pipeline", "description": "Visualize your deals. Customizable stages, revenue forecasts." },
-          { "title": "Tasks & reminders", "description": "Never miss a follow-up again. Email and notification reminders." },
-          { "title": "Complete history", "description": "Every interaction, email, call, note archived automatically." }
+          {
+            "title": "Unlimited contact base",
+            "description": "Import, enrich and segment your contacts. Custom fields."
+          },
+          {
+            "title": "Kanban pipeline",
+            "description": "Visualize your deals. Customizable stages, revenue forecasts."
+          },
+          {
+            "title": "Tasks & reminders",
+            "description": "Never miss a follow-up again. Email and notification reminders."
+          },
+          {
+            "title": "Complete history",
+            "description": "Every interaction, email, call, note archived automatically."
+          }
         ]
       },
       "marketing": {
         "title": "Marketing & Automations",
         "items": [
-          { "title": "Email campaigns", "description": "Drag-and-drop editor. Ready-made templates. A/B testing." },
-          { "title": "Automated sequences", "description": "Trigger a chain of actions based on contact behavior." },
-          { "title": "SMS & WhatsApp", "description": "Reach customers on their preferred channels (variable costs per carrier)." },
-          { "title": "Landing pages", "description": "Build conversion pages without code. SEO-optimized." }
+          {
+            "title": "Email campaigns",
+            "description": "Drag-and-drop editor. Ready-made templates. A/B testing."
+          },
+          {
+            "title": "Automated sequences",
+            "description": "Trigger a chain of actions based on contact behavior."
+          },
+          {
+            "title": "SMS & WhatsApp",
+            "description": "Reach customers on their preferred channels (variable costs per carrier)."
+          },
+          {
+            "title": "Landing pages",
+            "description": "Build conversion pages without code. SEO-optimized."
+          }
         ]
       },
       "ops": {
         "title": "Operations & Customer service",
         "items": [
-          { "title": "Online appointments", "description": "Share your booking link. Calendar sync." },
-          { "title": "Smart forms", "description": "Capture info. Every submission creates a contact in your CRM." },
-          { "title": "Unified inbox", "description": "Reply to all channels from a single interface." },
-          { "title": "Online payments", "description": "Collect by card or Mobile Money (depending on country and configured provider)." }
+          {
+            "title": "Online appointments",
+            "description": "Share your booking link. Calendar sync."
+          },
+          {
+            "title": "Smart forms",
+            "description": "Capture info. Every submission creates a contact in your CRM."
+          },
+          {
+            "title": "Unified inbox",
+            "description": "Reply to all channels from a single interface."
+          },
+          {
+            "title": "Online payments",
+            "description": "Collect by card or Mobile Money (depending on country and configured provider)."
+          }
         ]
       },
       "data": {
         "title": "Data & Team",
         "items": [
-          { "title": "Dashboards", "description": "Track KPIs in real time. Share custom reports." },
-          { "title": "Roles & permissions", "description": "Give each teammate the access they need, no more." },
-          { "title": "Agency mode", "description": "Manage multiple siloed client workspaces, ideal for agencies." },
-          { "title": "Export & API", "description": "Your data is yours. CSV export, REST API, webhooks." }
+          {
+            "title": "Dashboards",
+            "description": "Track KPIs in real time. Share custom reports."
+          },
+          {
+            "title": "Roles & permissions",
+            "description": "Give each teammate the access they need, no more."
+          },
+          {
+            "title": "Agency mode",
+            "description": "Manage multiple siloed client workspaces, ideal for agencies."
+          },
+          {
+            "title": "Export & API",
+            "description": "Your data is yours. CSV export, REST API, webhooks."
+          }
         ]
       }
     }
@@ -225,9 +273,18 @@
     "values": {
       "title": "Our values",
       "items": [
-        { "title": "Clarity", "description": "Simple interfaces, readable pricing, understandable invoices." },
-        { "title": "Sovereignty", "description": "Your data is yours. Export, API, portability at any time." },
-        { "title": "Accessibility", "description": "An affordable starting price, a translated interface, a responsive support team." },
+        {
+          "title": "Clarity",
+          "description": "Simple interfaces, readable pricing, understandable invoices."
+        },
+        {
+          "title": "Sovereignty",
+          "description": "Your data is yours. Export, API, portability at any time."
+        },
+        {
+          "title": "Accessibility",
+          "description": "An affordable starting price, a translated interface, a responsive support team."
+        },
         { "title": "Reliability", "description": "Cloud infrastructure, backups, 24/7 monitoring." }
       ]
     }
@@ -285,6 +342,25 @@
       "submitting": "Sending…",
       "sent": "If that address exists, an email has just been sent.",
       "backToLogin": "Back to login"
+    },
+    "verifyEmail": {
+      "title": "Enter your verification code",
+      "subtitle": "An 8-character code has just been emailed to you.",
+      "subtitleWithEmail": "An 8-character code has just been emailed to <strong>{email}</strong>.",
+      "email": "Email address",
+      "code": "Verification code",
+      "codeHelp": "8 characters (uppercase letters and digits).",
+      "submit": "Verify my account",
+      "submitting": "Verifying…",
+      "didntReceive": "Didn't get the code?",
+      "resend": "Send me a new code",
+      "resendSending": "Sending…",
+      "resendSent": "New code sent. Check your inbox.",
+      "resendCooldown": "Wait {seconds}s before sending again",
+      "backToLogin": "Back to login",
+      "errorFormat": "Invalid code format (8 characters A-Z, 2-9).",
+      "errorInvalid": "This code is invalid or has already been used.",
+      "errorExpired": "This code has expired. Request a new one."
     },
     "errors": {
       "invalidCredentials": "Invalid email or password.",

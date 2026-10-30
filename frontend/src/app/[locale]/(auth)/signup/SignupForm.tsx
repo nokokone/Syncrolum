@@ -63,6 +63,7 @@ export function SignupForm() {
   }
 
   if (sentTo) {
+    const verifyHref = `/verify-email?email=${encodeURIComponent(sentTo)}`;
     return (
       <div className="card p-7 text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-brand-700">
@@ -78,13 +79,16 @@ export function SignupForm() {
         </div>
         <h1 className="mt-5 text-xl font-bold text-ink-900">Vérifiez votre boîte mail</h1>
         <p className="mt-2 text-sm text-ink-600">
-          Un lien d'activation vient d'être envoyé à <strong>{sentTo}</strong>. Cliquez dessus pour
-          activer votre compte Syncrolum et démarrer votre essai gratuit de 14 jours.
+          Nous venons d'envoyer un <strong>code à 8 caractères</strong> à <strong>{sentTo}</strong>.
+          Entrez-le sur l'écran suivant pour activer votre compte et démarrer votre essai gratuit.
         </p>
+        <Link href={verifyHref} className="btn btn-primary mt-6 w-full">
+          Saisir mon code
+        </Link>
         <p className="mt-5 text-xs text-ink-500">
-          Pas reçu ? Vérifiez vos spams, ou réessayez dans quelques minutes.
+          Pas reçu ? Vérifiez vos spams. Vous pourrez renvoyer un code sur l'écran suivant.
         </p>
-        <Link href="/login" className="btn btn-secondary mt-6 w-full">
+        <Link href="/login" className="mt-4 inline-block text-xs text-ink-500 hover:underline">
           Retour à la connexion
         </Link>
       </div>
