@@ -1,0 +1,352 @@
+import 'server-only';
+import { prisma } from '@/lib/server/prisma';
+import { enqueueOutbox } from '@/lib/server/outbox';
+
+/**
+ * Syncrolum automations engine.
+ *
+ * Call `fireAutomations(organizationId, trigger, context)` from any
+ * mutating route after the DB write. The engine looks up all enabled
+ * Automation rows matching the trigger + organization, evaluates optional
+ * `triggerConfig` matchers, executes the action, and persists an
+ * AutomationRun for the history view.
+ *
+ * Actions are intentionally conservative in this MVP:
+ *   SEND_EMAIL         → enqueues an EmailJob row (bypassing outbox contract)
+ *   CREATE_TASK        → creates a Task row linked to the contact when known
+ *   ADD_TAG            → appends to contact.tags
+ *   SET_CONTACT_STAGE  → updates contact.stage
+ *   ADD_NOTE           → appends to contact.notes (prepended with timestamp)
+ *
+ * All actions are best-effort: a failing action records SKIPPED/FAILED on
+ * AutomationRun but never throws back to the caller.
+ */
+
+export type AutomationTrigger =
+  | 'CONTACT_CREATED'
+  | 'DEAL_WON'
+  | 'DEAL_STAGE_CHANGED'
+  | 'FORM_SUBMITTED'
+  | 'TASK_OVERDUE';
+
+export type AutomationContext = {
+  contactId?: string | undefined;
+  dealId?: string | undefined;
+  taskId?: string | undefined;
+  formId?: string | undefined;
+  submissionId?: string | undefined;
+  stageId?: string | undefined;
+  stageName?: string | undefined;
+};
+
+type ActionConfig = Record<string, unknown>;
+type TriggerConfig = Record<string, unknown>;
+
+/**
+ * Non-blocking: callers do not await this. We swallow all errors so the
+ * primary mutation is not affected by automation side-effects.
+ */
+export function fireAutomations(
+  organizationId: string,
+  trigger: AutomationTrigger,
+  context: AutomationContext,
+): void {
+  // Fire-and-forget. In production we'd push this to the outbox pattern
+  // for durability, but MVP keeps it synchronous for simplicity.
+  void (async () => {
+    try {
+      await runAutomations(organizationId, trigger, context);
+    } catch {
+      /* intentionally silent — logs captured per-rule inside runAutomations */
+    }
+  })();
+}
+
+export async function runAutomations(
+  organizationId: string,
+  trigger: AutomationTrigger,
+  context: AutomationContext,
+): Promise<void> {
+  const rules = await prisma.automation.findMany({
+    where: { organizationId, trigger, enabled: true },
+  });
+
+  for (const rule of rules) {
+    const triggerConfig = (rule.triggerConfig as TriggerConfig | null) ?? {};
+    if (!matchTrigger(trigger, triggerConfig, context)) continue;
+
+    let status: 'SUCCESS' | 'FAILED' | 'SKIPPED' = 'SUCCESS';
+    let errorMessage: string | null = null;
+    try {
+      await executeAction(
+        organizationId,
+        rule.action,
+        (rule.actionConfig as ActionConfig) ?? {},
+        context,
+      );
+    } catch (e) {
+      status = 'FAILED';
+      errorMessage = e instanceof Error ? e.message : 'unknown';
+    }
+
+    await prisma.$transaction([
+      prisma.automationRun.create({
+        data: {
+          automationId: rule.id,
+          status,
+          contextJson: context as unknown as object,
+          errorMessage,
+        },
+      }),
+      prisma.automation.update({
+        where: { id: rule.id },
+        data: {
+          runCount: { increment: 1 },
+          lastRunAt: new Date(),
+        },
+      }),
+    ]);
+  }
+}
+
+/**
+ * Evaluate the optional triggerConfig matcher. Supported matchers:
+ *   DEAL_STAGE_CHANGED → { stageIds: string[] }  — only fire when the new
+ *                        stageId is in this list.
+ *   FORM_SUBMITTED      → { formIds: string[] }  — only fire for these forms.
+ *   others              → no matcher (always fires on trigger).
+ */
+function matchTrigger(
+  trigger: AutomationTrigger,
+  config: TriggerConfig,
+  context: AutomationContext,
+): boolean {
+  if (trigger === 'DEAL_STAGE_CHANGED') {
+    const allowed = (config.stageIds as string[] | undefined) ?? [];
+    if (allowed.length === 0) return true;
+    return !!context.stageId && allowed.includes(context.stageId);
+  }
+  if (trigger === 'FORM_SUBMITTED') {
+    const allowed = (config.formIds as string[] | undefined) ?? [];
+    if (allowed.length === 0) return true;
+    return !!context.formId && allowed.includes(context.formId);
+  }
+  return true;
+}
+
+async function executeAction(
+  organizationId: string,
+  action: string,
+  config: ActionConfig,
+  context: AutomationContext,
+): Promise<void> {
+  switch (action) {
+    case 'SEND_EMAIL': {
+      // Resolve recipient from contact when possible, else from config.to
+      let to = typeof config.to === 'string' ? config.to : null;
+      if (!to && context.contactId) {
+        const c = await prisma.contact.findFirst({
+          where: { id: context.contactId, organizationId },
+          select: { email: true },
+        });
+        to = c?.email ?? null;
+      }
+      if (!to) throw new Error('No recipient email resolved');
+      const subject = (config.subject as string | undefined) ?? 'Notification Syncrolum';
+      const html = (config.html as string | undefined) ?? '<p>Hello.</p>';
+      // Insert into EmailJob directly: the email-queue-drain cron picks it up.
+      await prisma.emailJob.create({
+        data: { to, subject, html, status: 'PENDING' },
+      });
+      // Also push an outbox event so observability captures it.
+      try {
+        await prisma.$transaction(async (tx) => {
+          await enqueueOutbox(tx, {
+            kind: 'email.contact_lead',
+            payload: { to, subject, html },
+          });
+        });
+      } catch {
+        /* non-fatal */
+      }
+      return;
+    }
+    case 'CREATE_TASK': {
+      const title = (config.title as string | undefined) ?? 'Tâche automatique';
+      const dueInHours = Number(config.dueInHours ?? 24);
+      const dueAt = new Date(Date.now() + dueInHours * 60 * 60 * 1000);
+      await prisma.task.create({
+        data: {
+          organizationId,
+          title,
+          dueAt,
+          priority: 'NORMAL',
+          contactId: context.contactId ?? null,
+        },
+      });
+      return;
+    }
+    case 'ADD_TAG': {
+      const tag = typeof config.tag === 'string' ? config.tag : null;
+      if (!tag || !context.contactId) throw new Error('ADD_TAG requires tag + contactId');
+      const contact = await prisma.contact.findFirst({
+        where: { id: context.contactId, organizationId },
+        select: { tags: true },
+      });
+      if (!contact) throw new Error('Contact not found');
+      if (contact.tags.includes(tag)) return;
+      await prisma.contact.update({
+        where: { id: context.contactId },
+        data: { tags: [...contact.tags, tag] },
+      });
+      return;
+    }
+    case 'SET_CONTACT_STAGE': {
+      const stage = typeof config.stage === 'string' ? config.stage : null;
+      if (!stage || !context.contactId)
+        throw new Error('SET_CONTACT_STAGE requires stage + contactId');
+      await prisma.contact.update({
+        where: { id: context.contactId },
+        data: { stage },
+      });
+      return;
+    }
+    case 'ADD_NOTE': {
+      const note = typeof config.note === 'string' ? config.note : null;
+      if (!note || !context.contactId) throw new Error('ADD_NOTE requires note + contactId');
+      const contact = await prisma.contact.findFirst({
+        where: { id: context.contactId, organizationId },
+        select: { notes: true },
+      });
+      const prefix = `[${new Date().toISOString()}] ${note}`;
+      await prisma.contact.update({
+        where: { id: context.contactId },
+        data: { notes: contact?.notes ? `${prefix}\n\n${contact.notes}` : prefix },
+      });
+      return;
+    }
+    default:
+      throw new Error(`Unknown action: ${action}`);
+  }
+}
+
+export const AUTOMATION_TRIGGERS: Array<{
+  slug: AutomationTrigger;
+  label: string;
+  description: string;
+  allowsStageMatcher?: boolean;
+  allowsFormMatcher?: boolean;
+}> = [
+  {
+    slug: 'CONTACT_CREATED',
+    label: 'Nouveau contact créé',
+    description: "Déclenchée dès qu'un contact est ajouté au CRM.",
+  },
+  {
+    slug: 'DEAL_WON',
+    label: 'Opportunité gagnée',
+    description: 'Quand un deal passe dans une étape marquée "Gagné".',
+  },
+  {
+    slug: 'DEAL_STAGE_CHANGED',
+    label: "Changement d'étape (deal)",
+    description: "Quand une opportunité change d'étape dans le pipeline.",
+    allowsStageMatcher: true,
+  },
+  {
+    slug: 'FORM_SUBMITTED',
+    label: 'Formulaire soumis',
+    description: 'Quand un visiteur soumet un formulaire public.',
+    allowsFormMatcher: true,
+  },
+  {
+    slug: 'TASK_OVERDUE',
+    label: 'Tâche en retard',
+    description: "Quand une tâche TODO dépasse sa date d'échéance.",
+  },
+];
+
+export const AUTOMATION_ACTIONS: Array<{
+  slug: 'SEND_EMAIL' | 'CREATE_TASK' | 'ADD_TAG' | 'SET_CONTACT_STAGE' | 'ADD_NOTE';
+  label: string;
+  description: string;
+  fields: Array<{
+    key: string;
+    label: string;
+    type: 'text' | 'textarea' | 'number' | 'select';
+    options?: string[];
+    required?: boolean;
+    placeholder?: string;
+  }>;
+}> = [
+  {
+    slug: 'SEND_EMAIL',
+    label: 'Envoyer un email',
+    description: 'Envoie un email transactionnel (via Resend) au contact concerné.',
+    fields: [
+      {
+        key: 'subject',
+        label: 'Objet',
+        type: 'text',
+        required: true,
+        placeholder: 'Bienvenue dans Syncrolum',
+      },
+      {
+        key: 'html',
+        label: 'Contenu HTML',
+        type: 'textarea',
+        required: true,
+        placeholder: '<p>Bonjour, …</p>',
+      },
+    ],
+  },
+  {
+    slug: 'CREATE_TASK',
+    label: 'Créer une tâche',
+    description: 'Crée une tâche assignée, liée au contact concerné.',
+    fields: [
+      {
+        key: 'title',
+        label: 'Titre de la tâche',
+        type: 'text',
+        required: true,
+        placeholder: 'Appeler le nouveau lead',
+      },
+      { key: 'dueInHours', label: 'Échéance (heures)', type: 'number', placeholder: '24' },
+    ],
+  },
+  {
+    slug: 'ADD_TAG',
+    label: 'Ajouter un tag',
+    description: 'Ajoute un tag au contact (ex. VIP, Lead chaud).',
+    fields: [{ key: 'tag', label: 'Tag', type: 'text', required: true, placeholder: 'VIP' }],
+  },
+  {
+    slug: 'SET_CONTACT_STAGE',
+    label: "Changer l'étape du contact",
+    description: 'Fait passer le contact à une étape CRM précise.',
+    fields: [
+      {
+        key: 'stage',
+        label: 'Nouvelle étape',
+        type: 'select',
+        options: ['LEAD', 'PROSPECT', 'CUSTOMER', 'CHURNED'],
+        required: true,
+      },
+    ],
+  },
+  {
+    slug: 'ADD_NOTE',
+    label: 'Ajouter une note',
+    description: 'Ajoute une note horodatée au contact.',
+    fields: [
+      {
+        key: 'note',
+        label: 'Note',
+        type: 'textarea',
+        required: true,
+        placeholder: 'Lead qualifié automatiquement par la règle…',
+      },
+    ],
+  },
+];

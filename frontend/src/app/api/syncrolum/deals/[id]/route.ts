@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError, pickDefined } from '../../_helpers';
+import { fireAutomations } from '@/lib/syncrolum/automations';
 
 const PatchBody = z.object({
   title: z.string().trim().min(1).max(200).optional(),
@@ -35,16 +36,18 @@ export async function PATCH(
 
     const row = await prisma.deal.findFirst({
       where: { id, organizationId: auth.organizationId },
-      select: { id: true, pipelineId: true },
+      select: { id: true, pipelineId: true, stageId: true, contactId: true },
     });
     if (!row) return jsonError('NOT_FOUND', 404);
 
+    let targetStageIsWon = false;
     if (d.stageId) {
       const stage = await prisma.pipelineStage.findFirst({
         where: { id: d.stageId, pipelineId: row.pipelineId },
         select: { id: true, isWon: true, isLost: true },
       });
       if (!stage) return jsonError('INVALID_STAGE', 400);
+      targetStageIsWon = stage.isWon;
     }
     if (d.contactId) {
       const contact = await prisma.contact.findFirst({
@@ -76,6 +79,24 @@ export async function PATCH(
         stage: { select: { id: true, name: true, color: true } },
       },
     });
+
+    // Fire automations if the stage changed.
+    if (d.stageId && d.stageId !== row.stageId) {
+      fireAutomations(auth.organizationId, 'DEAL_STAGE_CHANGED', {
+        dealId: id,
+        stageId: d.stageId,
+        stageName: updated.stage.name,
+        contactId: row.contactId ?? undefined,
+      });
+      if (targetStageIsWon) {
+        fireAutomations(auth.organizationId, 'DEAL_WON', {
+          dealId: id,
+          stageId: d.stageId,
+          contactId: row.contactId ?? undefined,
+        });
+      }
+    }
+
     return NextResponse.json({ ok: true, deal: updated });
   });
 }

@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../_helpers';
+import { fireAutomations } from '@/lib/syncrolum/automations';
 
 const CreateBody = z.object({
   firstName: z.string().trim().max(120).optional().nullable(),
@@ -83,6 +84,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           assignedToUserId: auth.userId,
         },
       });
+      fireAutomations(auth.organizationId, 'CONTACT_CREATED', { contactId: contact.id });
       return NextResponse.json({ ok: true, contact }, { status: 201 });
     } catch (e: unknown) {
       // Unique index on (organizationId, email) when email is present.
