@@ -27,7 +27,8 @@ export type AutomationTrigger =
   | 'DEAL_WON'
   | 'DEAL_STAGE_CHANGED'
   | 'FORM_SUBMITTED'
-  | 'TASK_OVERDUE';
+  | 'TASK_OVERDUE'
+  | 'APPOINTMENT_BOOKED';
 
 export type AutomationContext = {
   contactId?: string | undefined;
@@ -37,6 +38,7 @@ export type AutomationContext = {
   submissionId?: string | undefined;
   stageId?: string | undefined;
   stageName?: string | undefined;
+  appointmentId?: string | undefined;
 };
 
 type ActionConfig = Record<string, unknown>;
