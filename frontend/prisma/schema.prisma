@@ -119,6 +119,7 @@ model Organization {
   appointments Appointment[]
   dashboards   Dashboard[]
   automations  Automation[]
+  sites        Site[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -636,4 +637,57 @@ model AutomationRun {
   createdAt    DateTime   @default(now())
 
   @@index([automationId, createdAt])
+}
+
+// =============================================================================
+// Syncrolum Sites — public landing pages / mini-sites per organization.
+// Each Site has a globally-unique slug (used in the public URL) and owns
+// many SitePage rows (slugs unique within the site). A SitePage carries an
+// ordered list of content blocks in `blocksJson`:
+//
+//   type Block =
+//     | { kind: 'hero';     title: string; subtitle?: string;
+//                           ctaLabel?: string; ctaHref?: string; imageUrl?: string }
+//     | { kind: 'markdown'; body: string }
+//     | { kind: 'features'; title?: string; items: { title: string; body: string }[] }
+//     | { kind: 'cta';      title: string; subtitle?: string;
+//                           buttonLabel: string; buttonHref: string }
+//     | { kind: 'form';     formId: string; title?: string; subtitle?: string }
+//
+// A page is served publicly at /s/<site.slug>/<page.slug> when both the
+// Site AND the SitePage carry isPublished = true.
+// =============================================================================
+
+model Site {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slug           String       @unique
+  name           String
+  description    String?
+  isPublished    Boolean      @default(false)
+  publishedAt    DateTime?
+  pages          SitePage[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model SitePage {
+  id             String    @id @default(cuid())
+  siteId         String
+  site           Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  slug           String
+  title          String
+  seoTitle       String?
+  seoDescription String?
+  blocksJson     Json      @default("[]")
+  isPublished    Boolean   @default(false)
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([siteId, slug])
+  @@index([siteId])
 }
