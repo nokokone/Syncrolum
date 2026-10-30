@@ -159,6 +159,15 @@ model OrganizationMember {
   userId         String
   user           User         @relation("OrgMembership", fields: [userId], references: [id], onDelete: Cascade)
   role           String       @default("MEMBER") // OWNER | ADMIN | MEMBER
+
+  // Agency mode: for members of a PRIMARY org, this restricts which of its
+  // SUB_ACCOUNT children they can access. Empty list = NO sub-account access
+  // (just the PRIMARY itself). The agency OWNER always keeps full access
+  // regardless of this list, since the ownership check short-circuits.
+  // Not meaningful on SUB_ACCOUNT memberships (the user is either a member
+  // of that sub or they aren't).
+  allowedSubAccountIds String[] @default([])
+
   createdAt      DateTime     @default(now())
 
   @@unique([organizationId, userId])

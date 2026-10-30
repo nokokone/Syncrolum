@@ -258,9 +258,10 @@ export function AgencyClient() {
       <NewSubAccountModal
         open={showNew}
         onClose={() => setShowNew(false)}
-        onDone={() => {
+        snapshots={snapshots}
+        onDone={(msg) => {
           setShowNew(false);
-          flash({ kind: 'success', text: 'Sous-compte créé.' });
+          flash({ kind: 'success', text: msg });
           void load();
         }}
       />
@@ -320,20 +321,24 @@ function MiniStat({ label, value, icon }: { label: string; value: number; icon: 
 function NewSubAccountModal({
   open,
   onClose,
+  snapshots,
   onDone,
 }: {
   open: boolean;
   onClose: () => void;
-  onDone: () => void;
+  snapshots: Snapshot[];
+  onDone: (msg: string) => void;
 }) {
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
+  const [snapshotId, setSnapshotId] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (open) {
       setName('');
       setSlug('');
+      setSnapshotId('');
     }
   }, [open]);
 
@@ -341,25 +346,36 @@ function NewSubAccountModal({
     e.preventDefault();
     setSaving(true);
     try {
-      await api('/api/syncrolum/sub-accounts', {
+      const res = await api<{
+        deployed: boolean;
+        deployWarning: string | null;
+        subAccount: { name: string };
+      }>('/api/syncrolum/sub-accounts', {
         method: 'POST',
         body: {
           name: name.trim(),
           ...(slug.trim() ? { slug: slug.trim() } : {}),
+          ...(snapshotId ? { snapshotId } : {}),
         },
       });
-      onDone();
+      if (res.deployed) {
+        onDone(`${res.subAccount.name} créé et snapshot déployé.`);
+      } else if (res.deployWarning) {
+        onDone(`${res.subAccount.name} créé mais le snapshot n'a pas pu être déployé.`);
+      } else {
+        onDone(`${res.subAccount.name} créé.`);
+      }
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Nouveau sous-compte">
+    <Modal open={open} onClose={onClose} title="Nouveau sous-compte" maxWidth="lg">
       <form onSubmit={submit} className="space-y-4">
         <p className="text-sm text-ink-700">
-          Chaque sous-compte est entièrement isolé. Vous aurez un switch dans la sidebar pour
-          basculer entre vos comptes.
+          Chaque sous-compte est entièrement isolé. Déployez un snapshot pour pré-remplir toute la
+          config en un clic.
         </p>
         <div>
           <label className="mb-1 block text-sm font-medium text-ink-800">Nom du sous-compte</label>
@@ -374,9 +390,7 @@ function NewSubAccountModal({
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink-800">
-            Slug (optionnel, lettres/chiffres/tirets)
-          </label>
+          <label className="mb-1 block text-sm font-medium text-ink-800">Slug (optionnel)</label>
           <input
             type="text"
             className="input"
@@ -386,6 +400,28 @@ function NewSubAccountModal({
             placeholder="dupont-co"
           />
         </div>
+        {snapshots.length > 0 && (
+          <div>
+            <label className="mb-1 block text-sm font-medium text-ink-800">
+              Déployer un snapshot (optionnel)
+            </label>
+            <select
+              className="input"
+              value={snapshotId}
+              onChange={(e) => setSnapshotId(e.target.value)}
+            >
+              <option value="">— Créer vide —</option>
+              {snapshots.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({s.itemCount} éléments)
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-ink-500">
+              Pipelines, forms, sites, automatisations… tout sera recréé dans ce sous-compte.
+            </p>
+          </div>
+        )}
         <div className="flex gap-3">
           <button type="button" onClick={onClose} className="btn btn-secondary flex-1">
             Annuler

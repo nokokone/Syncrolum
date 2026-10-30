@@ -77,9 +77,10 @@ export async function GET(req: NextRequest): Promise<Response> {
       }
     }
 
-    // Sub-accounts whose parent the user controls (agency mode): we also
-    // want to list them in the switcher even though no direct membership
-    // row exists.
+    // Sub-accounts the user can reach through agency mode:
+    //   - All children of a PRIMARY org the user owns (implicit full access).
+    //   - Children explicitly whitelisted via OrganizationMember.allowedSubAccountIds
+    //     for memberships in a PRIMARY org the user is a member of.
     const ownedPrimaryIds = owned.filter((o) => o.kind === 'PRIMARY').map((o) => o.id);
     if (ownedPrimaryIds.length > 0) {
       const children = await prisma.organization.findMany({
@@ -98,6 +99,30 @@ export async function GET(req: NextRequest): Promise<Response> {
       });
       for (const c of children) {
         if (!byId.has(c.id)) byId.set(c.id, { ...c, role: 'OWNER' });
+      }
+    }
+
+    // Collect allowed sub-account ids from memberships in PRIMARY orgs.
+    const primaryMembershipAllowed = memberships
+      .filter((m) => m.organization.kind === 'PRIMARY' && m.organization.ownerId !== userId)
+      .flatMap((m) => m.allowedSubAccountIds);
+    if (primaryMembershipAllowed.length > 0) {
+      const whitelisted = await prisma.organization.findMany({
+        where: {
+          id: { in: primaryMembershipAllowed },
+          kind: 'SUB_ACCOUNT',
+        },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          kind: true,
+          parentOrganizationId: true,
+          plan: true,
+        },
+      });
+      for (const w of whitelisted) {
+        if (!byId.has(w.id)) byId.set(w.id, { ...w, role: 'MEMBER' });
       }
     }
 

@@ -13,6 +13,7 @@ import { verifyCsrf } from '@/lib/server/auth';
 import { requireAuth } from '@/lib/server/middleware';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { log } from '@/lib/server/observability/log';
+import { importSnapshotIntoOrganization, type SnapshotContent } from '@/lib/syncrolum/snapshots';
 
 function slugify(s: string): string {
   return s
@@ -33,6 +34,11 @@ const CreateBody = z.object({
     .max(32)
     .regex(/^[a-z0-9-]+$/)
     .optional(),
+  // Optional snapshot to apply right after creating the sub-account. The
+  // caller must have access to the snapshot (checked below). Deploy failures
+  // DON'T roll back the sub-account itself - it stays usable and the user
+  // can re-deploy from the Agency page.
+  snapshotId: z.string().min(1).max(60).optional(),
 });
 
 // Agency root = the first PRIMARY org the user owns.
@@ -140,6 +146,41 @@ export async function POST(req: NextRequest): Promise<Response> {
       ownerId: userId,
     });
 
-    return NextResponse.json({ ok: true, subAccount: sub }, { status: 201 });
+    // Optional: deploy a snapshot right away. Fail-soft: if the snapshot
+    // doesn't belong to the caller or can't be imported, the sub-account
+    // stays live and we report the issue so the UI can show it.
+    let deployWarning: string | null = null;
+    let deployed = false;
+    if (parsed.data.snapshotId) {
+      const snapshot = await prisma.snapshot.findFirst({
+        where: { id: parsed.data.snapshotId, organizationId: agency.id },
+        select: { contentJson: true },
+      });
+      if (!snapshot) {
+        deployWarning = 'SNAPSHOT_NOT_FOUND';
+      } else {
+        try {
+          await importSnapshotIntoOrganization(
+            sub.id,
+            snapshot.contentJson as unknown as SnapshotContent,
+          );
+          deployed = true;
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : 'unknown';
+          deployWarning = msg.startsWith('UNSUPPORTED_SNAPSHOT_VERSION')
+            ? 'UNSUPPORTED_SNAPSHOT_VERSION'
+            : 'DEPLOY_FAILED';
+          log.warn('sub-account snapshot deploy failed', {
+            subAccountId: sub.id,
+            err: msg,
+          });
+        }
+      }
+    }
+
+    return NextResponse.json(
+      { ok: true, subAccount: sub, deployed, deployWarning },
+      { status: 201 },
+    );
   });
 }

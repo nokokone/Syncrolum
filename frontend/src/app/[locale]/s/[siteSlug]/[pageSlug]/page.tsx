@@ -10,6 +10,8 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/server/prisma';
 import { BlockRenderer } from '@/components/sites/BlockRenderer';
+import { BrandedFooter } from '@/components/sites/BrandedFooter';
+import { loadBrand, brandCssVars } from '@/lib/syncrolum/brand';
 import type { Block } from '@/lib/syncrolum/site-blocks';
 
 type Params = { locale: string; siteSlug: string; pageSlug: string };
@@ -22,7 +24,11 @@ async function loadPage(siteSlug: string, pageSlug: string) {
       isPublished: true,
       site: { slug: siteSlug, isPublished: true },
     },
-    include: { site: { select: { id: true, name: true, slug: true } } },
+    include: {
+      site: {
+        select: { id: true, name: true, slug: true, organizationId: true },
+      },
+    },
   });
   return page;
 }
@@ -31,9 +37,15 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { siteSlug, pageSlug } = await params;
   const page = await loadPage(siteSlug, pageSlug);
   if (!page) return { title: 'Page introuvable' };
+  const brand = await loadBrand(page.site.organizationId);
   const title = page.seoTitle || `${page.title} · ${page.site.name}`;
   const description = page.seoDescription ?? undefined;
-  return { title, ...(description ? { description } : {}) };
+  const icons = brand.faviconUrl ? { icon: brand.faviconUrl } : undefined;
+  return {
+    title,
+    ...(description ? { description } : {}),
+    ...(icons ? { icons } : {}),
+  };
 }
 
 export default async function PublicSitePage({
@@ -45,18 +57,16 @@ export default async function PublicSitePage({
   const page = await loadPage(siteSlug, pageSlug);
   if (!page) notFound();
 
-  // Prisma returns Json as unknown; validate shape conservatively.
+  const brand = await loadBrand(page.site.organizationId);
   const blocks = Array.isArray(page.blocksJson) ? (page.blocksJson as unknown as Block[]) : [];
 
   return (
-    <main className="min-h-screen bg-white">
+    <main
+      className="min-h-screen bg-white"
+      style={{ ...brandCssVars(brand), fontFamily: 'var(--brand-body-font)' }}
+    >
       <BlockRenderer blocks={blocks} siteId={page.site.id} />
-      <footer className="border-t border-ink-200 px-6 py-8 text-center text-xs text-ink-500">
-        Propulsé par{' '}
-        <a href="https://www.syncrolum.com" className="font-medium text-brand-700 hover:underline">
-          Syncrolum
-        </a>
-      </footer>
+      <BrandedFooter brand={brand} />
     </main>
   );
 }

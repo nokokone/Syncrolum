@@ -41,12 +41,15 @@ async function userHasOrgAccess(userId: string, orgId: string): Promise<boolean>
       where: { id: org.parentOrganizationId },
       select: { ownerId: true },
     });
+    // Agency OWNER always has access to every sub-account.
     if (parent?.ownerId === userId) return true;
+    // Non-owner members of the parent get access ONLY to sub-accounts
+    // explicitly granted through allowedSubAccountIds.
     const parentMembership = await prisma.organizationMember.findFirst({
       where: { organizationId: org.parentOrganizationId, userId },
-      select: { id: true },
+      select: { allowedSubAccountIds: true },
     });
-    if (parentMembership) return true;
+    if (parentMembership?.allowedSubAccountIds.includes(orgId)) return true;
   }
   return false;
 }

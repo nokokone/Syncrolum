@@ -14,10 +14,10 @@ export async function GET(req: NextRequest): Promise<Response> {
     const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
-    const [org, members, invitations] = await Promise.all([
+    const [org, members, invitations, subAccounts] = await Promise.all([
       prisma.organization.findUnique({
         where: { id: auth.organizationId },
-        select: { ownerId: true },
+        select: { ownerId: true, kind: true },
       }),
       prisma.organizationMember.findMany({
         where: { organizationId: auth.organizationId },
@@ -25,6 +25,7 @@ export async function GET(req: NextRequest): Promise<Response> {
         select: {
           id: true,
           role: true,
+          allowedSubAccountIds: true,
           createdAt: true,
           user: { select: { id: true, email: true, name: true } },
         },
@@ -40,16 +41,29 @@ export async function GET(req: NextRequest): Promise<Response> {
           createdAt: true,
         },
       }),
+      prisma.organization
+        .findMany({
+          where: {
+            parentOrganizationId: auth.organizationId,
+            kind: 'SUB_ACCOUNT',
+          },
+          orderBy: { name: 'asc' },
+          select: { id: true, name: true },
+        })
+        .catch(() => []),
     ]);
 
     const ownerId = org?.ownerId ?? '';
     return NextResponse.json({
       ownerId,
+      isAgency: org?.kind === 'PRIMARY' && subAccounts.length > 0,
+      subAccounts,
       members: members.map((m) => ({
         id: m.user.id,
         email: m.user.email,
         name: m.user.name,
         role: m.user.id === ownerId ? 'OWNER' : m.role,
+        allowedSubAccountIds: m.allowedSubAccountIds,
         joinedAt: m.createdAt,
       })),
       invitations,
