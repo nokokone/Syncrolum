@@ -17,6 +17,9 @@ import {
   Globe2,
   BookOpen,
   Star,
+  Link2,
+  Scissors,
+  Share2,
   Image as ImageIcon,
   CreditCard,
   BarChart3,
@@ -49,6 +52,9 @@ type NavKey =
   | 'automations'
   | 'campaigns'
   | 'reputation'
+  | 'triggerLinks'
+  | 'snippets'
+  | 'socialPlanner'
   | 'sites'
   | 'forms'
   | 'memberships'
@@ -80,6 +86,9 @@ const NAV: NavItem[] = [
   { href: '/app/marketing', key: 'marketing', icon: Target, group: 'engage' },
   { href: '/app/automations', key: 'automations', icon: Zap, group: 'engage' },
   { href: '/app/campaigns', key: 'campaigns', icon: Megaphone, group: 'engage' },
+  { href: '/app/trigger-links', key: 'triggerLinks', icon: Link2, group: 'engage' },
+  { href: '/app/snippets', key: 'snippets', icon: Scissors, group: 'engage' },
+  { href: '/app/social-planner', key: 'socialPlanner', icon: Share2, group: 'engage' },
   { href: '/app/reputation', key: 'reputation', icon: Star, group: 'engage' },
   { href: '/app/sites', key: 'sites', icon: Globe2, group: 'build' },
   { href: '/app/forms', key: 'forms', icon: LayoutGrid, group: 'build' },

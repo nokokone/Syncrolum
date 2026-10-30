@@ -124,6 +124,9 @@ model Organization {
   customFields CustomField[]
   invitations  OrganizationInvitation[]
   bookingSettings BookingSettings?
+  triggerLinks TriggerLink[]
+  snippets     Snippet[]
+  socialPosts  SocialPost[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -811,4 +814,90 @@ model BookingSettings {
 
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
+}
+
+// =============================================================================
+// TriggerLink - short URL (/l/<slug>) that redirects to a destination,
+// records every click, dedupes by hashed IP for the unique count, and fires
+// LINK_CLICKED automations. When a user shares the link appended with
+// `?c=<contactId>`, the click is attached to that Contact (so email + SMS
+// campaigns can track per-contact engagement).
+// =============================================================================
+
+model TriggerLink {
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slug            String       @unique
+  name            String
+  destinationUrl  String
+  description     String?
+  isActive        Boolean      @default(true)
+  totalClicks     Int          @default(0)
+  uniqueClicks    Int          @default(0)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  clicks          TriggerLinkClick[]
+
+  @@index([organizationId])
+}
+
+model TriggerLinkClick {
+  id            String       @id @default(cuid())
+  triggerLinkId String
+  triggerLink   TriggerLink  @relation(fields: [triggerLinkId], references: [id], onDelete: Cascade)
+  contactId     String?
+  ipHash        String
+  userAgent     String?
+  referer       String?
+  clickedAt     DateTime     @default(now())
+
+  @@index([triggerLinkId, clickedAt])
+  @@index([contactId])
+}
+
+// =============================================================================
+// Snippet - reusable text block referenced from emails, SMS or campaign
+// composers. Shortcode "{{snippet:<slug>}}" (handled by callers) expands to
+// the Snippet.body at send time. Scoped per organization.
+// =============================================================================
+
+model Snippet {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slug           String
+  name           String
+  body           String
+  description    String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+}
+
+// =============================================================================
+// SocialPost - scheduled or draft social media post.
+// MVP: content storage + schedule management, no actual push to FB/IG/etc.
+// A later integration can poll `status: 'SCHEDULED' AND scheduledAt <= now()`
+// and ship via the platform APIs. For now the admin can plan a content
+// calendar and mark posts PUBLISHED manually.
+// =============================================================================
+
+model SocialPost {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  platform       String       // facebook | instagram | twitter | linkedin | tiktok | gmb
+  caption        String
+  mediaUrls      String[]     @default([])
+  linkUrl        String?
+  status         String       @default("DRAFT") // DRAFT | SCHEDULED | PUBLISHED | FAILED
+  scheduledAt    DateTime?
+  publishedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, status, scheduledAt])
 }

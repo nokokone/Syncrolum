@@ -28,7 +28,8 @@ export type AutomationTrigger =
   | 'DEAL_STAGE_CHANGED'
   | 'FORM_SUBMITTED'
   | 'TASK_OVERDUE'
-  | 'APPOINTMENT_BOOKED';
+  | 'APPOINTMENT_BOOKED'
+  | 'LINK_CLICKED';
 
 export type AutomationContext = {
   contactId?: string | undefined;
@@ -39,6 +40,8 @@ export type AutomationContext = {
   stageId?: string | undefined;
   stageName?: string | undefined;
   appointmentId?: string | undefined;
+  triggerLinkId?: string | undefined;
+  triggerLinkSlug?: string | undefined;
 };
 
 type ActionConfig = Record<string, unknown>;
