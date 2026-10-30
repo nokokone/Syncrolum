@@ -122,6 +122,7 @@ model Organization {
   sites        Site[]
   testimonials Testimonial[]
   customFields CustomField[]
+  invitations  OrganizationInvitation[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -752,4 +753,28 @@ model CustomField {
 
   @@unique([organizationId, slug])
   @@index([organizationId, position])
+}
+
+// =============================================================================
+// OrganizationInvitation - pending team invites.
+// Owner invites someone by email -> a row lands here with a unique token +
+// expiration. The invitee opens /{locale}/accept-invite/{token}, which gates
+// on the invitee being logged in with a matching email. On accept, the row
+// is marked acceptedAt and an OrganizationMember is created.
+// =============================================================================
+
+model OrganizationInvitation {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String
+  role           String       @default("MEMBER") // MEMBER | ADMIN
+  token          String       @unique
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  invitedByUserId String
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, acceptedAt])
+  @@index([email])
 }

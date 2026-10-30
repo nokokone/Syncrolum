@@ -14,7 +14,24 @@ export type OutboxEvent =
   | EmailPaymentConfirmationEvent
   | EmailVerificationCodeEvent
   | EmailPasswordResetEvent
-  | EmailContactLeadEvent;
+  | EmailContactLeadEvent
+  | EmailTeamInvitationEvent;
+
+/**
+ * Syncrolum - emitted when an organization owner invites a teammate.
+ * Payload carries everything the template needs so the dispatcher doesn't
+ * re-query the DB (keeps the handler fast + decoupled from Organization).
+ */
+export interface EmailTeamInvitationEvent {
+  kind: 'email.team_invitation';
+  payload: {
+    to: string;
+    organizationName: string;
+    inviterName: string;
+    acceptUrl: string;
+    expiresAt: string;
+  };
+}
 
 /**
  * Syncrolum — emitted by the public /api/contact lead form. Consumed by

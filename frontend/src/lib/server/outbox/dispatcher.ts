@@ -174,6 +174,27 @@ async function dispatchEvent(deps: OutboxDispatcherDeps, event: OutboxEvent): Pr
       await deps.emailQueue.enqueue({ to, subject, html });
       return;
     }
+    case 'email.team_invitation': {
+      // Syncrolum - team invite. We render the HTML inline (no shared template
+      // module needed) to keep the dispatcher self-contained for this one.
+      if (!deps.emailQueue) throw new Error('email queue not configured');
+      const { to, organizationName, inviterName, acceptUrl, expiresAt } = event.payload;
+      const subject = `Rejoignez ${organizationName} sur Syncrolum`;
+      const expires = new Date(expiresAt).toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+      });
+      const html = `<!doctype html><html><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;color:#0f172a;">
+<h1 style="font-size:22px;margin:0 0 16px;">Vous êtes invité(e) à rejoindre <span style="color:#0e7490;">${organizationName}</span></h1>
+<p style="font-size:15px;line-height:1.6;color:#475569;">${inviterName} vous invite à rejoindre son espace Syncrolum. Cliquez ci-dessous pour accepter l'invitation.</p>
+<p style="margin:32px 0;"><a href="${acceptUrl}" style="display:inline-block;background:#0891b2;color:#fff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:600;">Accepter l'invitation</a></p>
+<p style="font-size:13px;color:#64748b;">Cette invitation expire le ${expires}.</p>
+<p style="font-size:12px;color:#94a3b8;margin-top:40px;border-top:1px solid #e2e8f0;padding-top:16px;">Si vous n'attendiez pas cette invitation, vous pouvez ignorer cet email.</p>
+</body></html>`;
+      await deps.emailQueue.enqueue({ to, subject, html });
+      return;
+    }
     default: {
       // Exhaustive check — TS will yell if we add a new variant and forget it.
       const _exhaustive: never = event;

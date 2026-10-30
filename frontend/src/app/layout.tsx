@@ -16,6 +16,16 @@ export const metadata: Metadata = {
     icon: '/favicon.ico',
     apple: '/images/logo-syncrolum.webp',
   },
+  // Next.js serves this from app/manifest.ts (public web app manifest for PWA
+  // install prompts on iOS/Android/Desktop).
+  manifest: '/manifest.webmanifest',
+  // Theme color for the mobile browser chrome and the PWA splash screen.
+  themeColor: '#0e7490',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Syncrolum',
+  },
 };
 
 export default function RootLayout({

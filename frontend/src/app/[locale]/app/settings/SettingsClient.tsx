@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { LocaleSwitcher } from '@/components/ui/LocaleSwitcher';
 import {
@@ -14,6 +14,10 @@ import {
   Globe,
   CreditCard,
   Lock,
+  Users,
+  Plus,
+  Trash2,
+  Mail,
 } from 'lucide-react';
 
 type Props = {
@@ -68,6 +72,7 @@ export function SettingsClient({ user, org }: Props) {
               {[
                 { id: 'profile', label: 'Profil', icon: User },
                 { id: 'organization', label: 'Organisation', icon: Building2 },
+                { id: 'team', label: 'Équipe', icon: Users },
                 { id: 'security', label: 'Sécurité', icon: Lock },
                 { id: 'language', label: 'Langue', icon: Globe },
                 { id: 'billing', label: 'Facturation', icon: CreditCard },
@@ -92,6 +97,7 @@ export function SettingsClient({ user, org }: Props) {
         <div className="space-y-6 lg:col-span-2">
           <ProfileSection initial={user} onDone={flash} />
           <OrganizationSection org={org} onDone={flash} />
+          <TeamSection isOwner={org?.isOwner ?? false} onDone={flash} />
           <SecuritySection onDone={flash} />
 
           <section id="language" className="card p-6">
@@ -281,6 +287,205 @@ function OrganizationSection({ org, onDone }: { org: Props['org']; onDone: (t: T
         </div>
       </form>
     </section>
+  );
+}
+
+type TeamMember = {
+  id: string;
+  email: string;
+  name: string | null;
+  role: 'OWNER' | 'ADMIN' | 'MEMBER';
+  joinedAt: string;
+};
+type TeamInvitation = {
+  id: string;
+  email: string;
+  role: string;
+  expiresAt: string;
+  createdAt: string;
+};
+
+function TeamSection({ isOwner, onDone }: { isOwner: boolean; onDone: (t: Toast) => void }) {
+  const [members, setMembers] = useState<TeamMember[]>([]);
+  const [invitations, setInvitations] = useState<TeamInvitation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [email, setEmail] = useState('');
+  const [inviting, setInviting] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await api<{ members: TeamMember[]; invitations: TeamInvitation[] }>(
+        '/api/syncrolum/team',
+      );
+      setMembers(data.members);
+      setInvitations(data.invitations);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function invite(e: React.FormEvent) {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setInviting(true);
+    try {
+      await api('/api/syncrolum/team/invitations', {
+        method: 'POST',
+        body: { email: email.trim().toLowerCase() },
+      });
+      setEmail('');
+      onDone({ kind: 'success', text: 'Invitation envoyée.' });
+      void load();
+    } catch (err) {
+      let msg = "Impossible d'envoyer l'invitation.";
+      if (err instanceof ApiError) {
+        if (err.code === 'ALREADY_MEMBER') msg = 'Cette personne est déjà dans votre équipe.';
+        else if (err.code === 'ALREADY_INVITED')
+          msg = 'Une invitation est déjà en attente pour cet email.';
+        else if (err.code === 'FORBIDDEN') msg = 'Seul le propriétaire peut inviter.';
+      }
+      onDone({ kind: 'error', text: msg });
+    } finally {
+      setInviting(false);
+    }
+  }
+
+  async function cancel(id: string) {
+    try {
+      await api(`/api/syncrolum/team/invitations/${id}`, { method: 'DELETE' });
+      onDone({ kind: 'success', text: 'Invitation annulée.' });
+      void load();
+    } catch {
+      onDone({ kind: 'error', text: 'Annulation impossible.' });
+    }
+  }
+
+  async function removeMember(userId: string, label: string) {
+    if (!confirm(`Retirer ${label} de l'équipe ?`)) return;
+    try {
+      await api(`/api/syncrolum/team/members/${userId}`, { method: 'DELETE' });
+      onDone({ kind: 'success', text: 'Membre retiré.' });
+      void load();
+    } catch (err) {
+      let msg = 'Retrait impossible.';
+      if (err instanceof ApiError && err.code === 'CANNOT_REMOVE_OWNER')
+        msg = 'Impossible de retirer le propriétaire.';
+      onDone({ kind: 'error', text: msg });
+    }
+  }
+
+  return (
+    <section id="team" className="card p-6">
+      <h2 className="text-lg font-semibold text-ink-900">Équipe</h2>
+      <p className="mt-1 text-sm text-ink-600">
+        Invitez vos coéquipiers par email. Ils reçoivent un lien d'acceptation valable 7 jours.
+      </p>
+
+      {isOwner && (
+        <form onSubmit={invite} className="mt-4 flex gap-2">
+          <input
+            type="email"
+            required
+            className="input flex-1"
+            placeholder="coequipier@entreprise.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <button type="submit" disabled={inviting || !email.trim()} className="btn btn-primary">
+            {inviting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+            Inviter
+          </button>
+        </form>
+      )}
+
+      <div className="mt-5">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+          Membres ({members.length})
+        </p>
+        {loading ? (
+          <div className="mt-3 flex items-center text-sm text-ink-500">
+            <Loader2 className="h-4 w-4 animate-spin" />
+          </div>
+        ) : (
+          <ul className="mt-2 divide-y divide-ink-100 rounded-lg border border-ink-200">
+            {members.map((m) => (
+              <li key={m.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-ink-900">{m.name ?? m.email}</p>
+                  <p className="truncate text-xs text-ink-500">{m.email}</p>
+                </div>
+                <RoleBadge role={m.role} />
+                {isOwner && m.role !== 'OWNER' && (
+                  <button
+                    type="button"
+                    onClick={() => removeMember(m.id, m.name ?? m.email)}
+                    className="rounded-md p-1 text-ink-400 hover:bg-danger/10 hover:text-danger"
+                    aria-label="Retirer"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {invitations.length > 0 && (
+        <div className="mt-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+            Invitations en attente ({invitations.length})
+          </p>
+          <ul className="mt-2 divide-y divide-ink-100 rounded-lg border border-ink-200">
+            {invitations.map((inv) => (
+              <li key={inv.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <Mail className="h-4 w-4 text-ink-400" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm text-ink-800">{inv.email}</p>
+                    <p className="text-xs text-ink-500">
+                      Expire le{' '}
+                      {new Date(inv.expiresAt).toLocaleDateString('fr-FR', {
+                        day: '2-digit',
+                        month: 'short',
+                      })}
+                    </p>
+                  </div>
+                </div>
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => cancel(inv.id)}
+                    className="rounded-md p-1 text-ink-400 hover:bg-ink-100 hover:text-ink-900"
+                    aria-label="Annuler"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function RoleBadge({ role }: { role: TeamMember['role'] }) {
+  const map = {
+    OWNER: 'bg-brand-100 text-brand-800',
+    ADMIN: 'bg-indigo-100 text-indigo-800',
+    MEMBER: 'bg-ink-100 text-ink-700',
+  } as const;
+  const label = { OWNER: 'Propriétaire', ADMIN: 'Admin', MEMBER: 'Membre' } as const;
+  return (
+    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${map[role]}`}>
+      {label[role]}
+    </span>
   );
 }
 
