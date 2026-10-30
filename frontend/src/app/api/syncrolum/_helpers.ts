@@ -1,13 +1,55 @@
 // Shared helpers for the Syncrolum CRM API surface:
-// - requireUserAndOrg(): auth gate + resolves the caller's current Organization
-//   (first owned org by default; multi-org users will later get a picker).
+// - requireUserAndOrg(): auth gate + resolves the caller's current Organization.
+//   Honors the `syncrolum-active-org` cookie when the user has access to
+//   that org (ownership, direct membership, or agency-parent). Falls back to
+//   first-owned, then first-membership.
 // - jsonError: short error builder with stable `error` codes the client switches on.
 // All CRM routes MUST use requireUserAndOrg so no cross-tenant read/write slips.
 import 'server-only';
 import { NextResponse, type NextRequest } from 'next/server';
+import { cookies } from 'next/headers';
 import { prisma } from '@/lib/server/prisma';
 import { requireAuth } from '@/lib/server/middleware';
 import { verifyCsrf } from '@/lib/server/auth';
+
+const COOKIE_PREFIX = process.env.COOKIE_PREFIX || 'syncrolum';
+const ACTIVE_ORG_COOKIE = `${COOKIE_PREFIX}-active-org`;
+
+/**
+ * Returns true when the user has access to the organization identified by
+ * `orgId`, either:
+ *   - they own it (ownerId match)
+ *   - they are a direct member
+ *   - the org is a SUB_ACCOUNT whose parent they own or are a member of
+ *     (agency mode: the agency owner implicitly controls all children).
+ */
+async function userHasOrgAccess(userId: string, orgId: string): Promise<boolean> {
+  const org = await prisma.organization.findUnique({
+    where: { id: orgId },
+    select: { id: true, ownerId: true, parentOrganizationId: true, kind: true },
+  });
+  if (!org) return false;
+  if (org.ownerId === userId) return true;
+  const membership = await prisma.organizationMember.findFirst({
+    where: { organizationId: orgId, userId },
+    select: { id: true },
+  });
+  if (membership) return true;
+  // Agency: if this is a sub-account and the user controls the parent, allow.
+  if (org.kind === 'SUB_ACCOUNT' && org.parentOrganizationId) {
+    const parent = await prisma.organization.findUnique({
+      where: { id: org.parentOrganizationId },
+      select: { ownerId: true },
+    });
+    if (parent?.ownerId === userId) return true;
+    const parentMembership = await prisma.organizationMember.findFirst({
+      where: { organizationId: org.parentOrganizationId, userId },
+      select: { id: true },
+    });
+    if (parentMembership) return true;
+  }
+  return false;
+}
 
 export async function requireUserAndOrg(
   req: NextRequest,
@@ -21,13 +63,22 @@ export async function requireUserAndOrg(
   if (auth instanceof NextResponse) return auth;
   const userId = auth.user.sub;
 
+  // 1. Honor the active-org cookie when the user actually has access.
+  const cookieStore = await cookies();
+  const activeOrgCookie = cookieStore.get(ACTIVE_ORG_COOKIE)?.value;
+  if (activeOrgCookie && (await userHasOrgAccess(userId, activeOrgCookie))) {
+    return { userId, organizationId: activeOrgCookie };
+  }
+
+  // 2. First owned org (PRIMARY preferred — the user's own agency root).
   const owned = await prisma.organization.findFirst({
     where: { ownerId: userId },
-    orderBy: { createdAt: 'asc' },
+    orderBy: [{ kind: 'asc' }, { createdAt: 'asc' }],
     select: { id: true },
   });
   if (owned) return { userId, organizationId: owned.id };
 
+  // 3. First membership.
   const membership = await prisma.organizationMember.findFirst({
     where: { userId },
     orderBy: { createdAt: 'asc' },
@@ -41,6 +92,8 @@ export async function requireUserAndOrg(
   }
   return { userId, organizationId: membership.organizationId };
 }
+
+export { userHasOrgAccess, ACTIVE_ORG_COOKIE };
 
 export function jsonError(code: string, status: number, message?: string): NextResponse {
   return NextResponse.json({ error: code, message: message ?? code }, { status });

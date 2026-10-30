@@ -102,6 +102,15 @@ model Organization {
   owner     User     @relation("OrgOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   members   OrganizationMember[]
 
+  // Agency mode (multi-tenant). kind=PRIMARY = top-level account (standalone
+  // user OR agency root). kind=SUB_ACCOUNT = child of an Agency, holds
+  // isolated client data. parentOrganizationId points to the owning agency
+  // for SUB_ACCOUNT rows; null for PRIMARY.
+  kind                  String   @default("PRIMARY") // PRIMARY | SUB_ACCOUNT
+  parentOrganizationId  String?
+  parentOrganization    Organization?  @relation("AgencySubAccounts", fields: [parentOrganizationId], references: [id], onDelete: Cascade)
+  subAccounts           Organization[] @relation("AgencySubAccounts")
+
   // Syncrolum subscription state. Mirrored from the configured billing
   // provider (Stripe or other) when payments are activated. During the
   // free trial, status = TRIALING and trialEndsAt = createdAt + 14 days.

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { Logo } from '@/components/ui/Logo';
+import { OrgSwitcher } from '@/components/app/OrgSwitcher';
 import {
   LayoutDashboard,
   Rocket,
@@ -146,10 +147,13 @@ export function Sidebar() {
 
   return (
     <aside className="flex h-screen w-60 shrink-0 flex-col border-r border-ink-200 bg-white">
-      <div className="border-b border-ink-200 p-5">
-        <Link href="/app/dashboard" aria-label="Syncrolum dashboard">
+      <div className="border-b border-ink-200 p-4">
+        <Link href="/app/dashboard" aria-label="Syncrolum dashboard" className="block">
           <Logo />
         </Link>
+        <div className="mt-3">
+          <OrgSwitcher />
+        </div>
       </div>
 
       <nav className="flex-1 overflow-y-auto p-3">
