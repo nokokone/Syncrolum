@@ -28,6 +28,7 @@ import {
   Wand2,
   Phone,
   Building2,
+  Globe,
   Image as ImageIcon,
   CreditCard,
   BarChart3,
@@ -71,6 +72,8 @@ type NavKey =
   | 'aiStudio'
   | 'phone'
   | 'agency'
+  | 'domains'
+  | 'agencyBilling'
   | 'sites'
   | 'forms'
   | 'memberships'
@@ -120,6 +123,8 @@ const NAV: NavItem[] = [
   { href: '/app/reports', key: 'reports', icon: BarChart3, group: 'data' },
   { href: '/app/snapshots', key: 'snapshots', icon: Archive, group: 'data' },
   { href: '/app/agency', key: 'agency', icon: Building2, group: 'data' },
+  { href: '/app/domains', key: 'domains', icon: Globe, group: 'data' },
+  { href: '/app/agency-billing', key: 'agencyBilling', icon: CreditCard, group: 'data' },
   { href: '/app/marketplace', key: 'marketplace', icon: Package, group: 'data' },
   { href: '/app/mobile', key: 'mobile', icon: Smartphone, group: 'data' },
   { href: '/app/success', key: 'success', icon: TrendingUp, group: 'data' },

@@ -404,6 +404,8 @@
       "aiStudio": "AI Studio",
       "phone": "Téléphone & SMS",
       "agency": "Mode Agence",
+      "domains": "Domaines",
+      "agencyBilling": "Facturation agence",
       "sites": "Sites",
       "memberships": "Memberships",
       "media": "Média",

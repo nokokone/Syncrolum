@@ -141,6 +141,8 @@ model Organization {
   brandBoard   BrandBoard?
   affiliates   Affiliate[]
   affiliateCommissions AffiliateCommission[]
+  customDomains CustomDomain[]
+  agencySubscription AgencySubscription?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1050,4 +1052,60 @@ model AffiliateCommission {
 
   @@index([organizationId, status])
   @@index([affiliateId, createdAt])
+}
+
+// =============================================================================
+// CustomDomain - a hostname (e.g. app.my-agency.com) that points to the
+// Syncrolum deployment. On a successful DNS verification, the host routing
+// layer treats requests to this hostname as scoped to `organizationId`.
+// Only agency PRIMARY orgs can hold custom domains in this MVP; sub-accounts
+// inherit the agency's domain via subpaths (/clients/<slug>). The actual
+// Vercel attach is manual (requires VERCEL_API_TOKEN) - this schema stores
+// the user's intent + verification state.
+// =============================================================================
+
+model CustomDomain {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  hostname       String       @unique
+  // State: PENDING_DNS | VERIFIED | FAILED
+  status         String       @default("PENDING_DNS")
+  verificationToken String   // DNS TXT value the user must set at _syncrolum.<hostname>
+  verifiedAt     DateTime?
+  lastCheckedAt  DateTime?
+  errorMessage   String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+// =============================================================================
+// AgencySubscription - a Stripe-backed subscription tracking what the
+// agency itself owes Syncrolum (vs. what the agency charges its own
+// clients). One row per agency PRIMARY org. Mirrored from Stripe via
+// webhook; the Syncrolum settings page reads this row to show the
+// current plan, next-renewal date and billed sub-account count.
+//
+// MVP: schema only. The webhook consumer that keeps this in sync lands
+// when STRIPE_SECRET_KEY is set.
+// =============================================================================
+
+model AgencySubscription {
+  id                 String       @id @default(cuid())
+  organizationId     String       @unique
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stripeCustomerId   String?
+  stripeSubscriptionId String?    @unique
+  plan               String       @default("AGENCY_STARTER") // AGENCY_STARTER | AGENCY_GROWTH | AGENCY_UNLIMITED
+  status             String       @default("TRIALING")       // TRIALING | ACTIVE | PAST_DUE | CANCELLED
+  subAccountQuota    Int          @default(5)
+  subAccountUsed     Int          @default(0)
+  renewalAt          DateTime?
+  trialEndsAt        DateTime?
+  cancelledAt        DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
 }
