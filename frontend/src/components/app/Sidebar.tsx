@@ -31,6 +31,7 @@ import {
   Package,
   Smartphone,
   TrendingUp,
+  Archive,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -60,6 +61,7 @@ type NavKey =
   | 'memberships'
   | 'media'
   | 'reports'
+  | 'snapshots'
   | 'marketplace'
   | 'mobile'
   | 'success'
@@ -95,6 +97,7 @@ const NAV: NavItem[] = [
   { href: '/app/memberships', key: 'memberships', icon: BookOpen, group: 'build' },
   { href: '/app/media', key: 'media', icon: ImageIcon, group: 'build' },
   { href: '/app/reports', key: 'reports', icon: BarChart3, group: 'data' },
+  { href: '/app/snapshots', key: 'snapshots', icon: Archive, group: 'data' },
   { href: '/app/marketplace', key: 'marketplace', icon: Package, group: 'data' },
   { href: '/app/mobile', key: 'mobile', icon: Smartphone, group: 'data' },
   { href: '/app/success', key: 'success', icon: TrendingUp, group: 'data' },

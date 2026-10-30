@@ -127,6 +127,7 @@ model Organization {
   triggerLinks TriggerLink[]
   snippets     Snippet[]
   socialPosts  SocialPost[]
+  snapshots    Snapshot[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -900,4 +901,30 @@ model SocialPost {
   updatedAt      DateTime     @updatedAt
 
   @@index([organizationId, status, scheduledAt])
+}
+
+// =============================================================================
+// Snapshot - serialized blueprint of an org's config (pipelines, forms,
+// automations, sites, snippets, trigger links, booking settings, custom
+// fields). Used to export a working setup to JSON and import it into
+// another org (or re-apply it after a rebuild). Snapshots never contain
+// user data (contacts, deals, submissions) - they're templates, not backups.
+//
+// contentJson layout is tagged by a `version` field so we can migrate
+// older snapshots when the shape evolves. The import engine rejects
+// unknown versions explicitly.
+// =============================================================================
+
+model Snapshot {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  sizeBytes      Int          @default(0)
+  itemCount      Int          @default(0)
+  contentJson    Json
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
 }
