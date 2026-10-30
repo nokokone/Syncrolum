@@ -1,0 +1,63 @@
+name: Drain outbox + email queue
+
+# GitHub-side scheduler that pings Syncrolum's drain crons every 5 minutes.
+# Why: Vercel's own cron scheduler proved unreliable on this project —
+# ticks fire only occasionally despite the vercel.json schedule, leaving
+# OutboxEvent rows stuck PENDING and user verification emails undelivered.
+# GitHub Actions runs on independent infrastructure with clear logs.
+#
+# Setup once:
+#   1. GitHub repo -> Settings -> Secrets and variables -> Actions -> New repository secret
+#   2. Name: CRON_SECRET
+#   3. Value: same value as the CRON_SECRET env var in Vercel
+#
+# First run: within 5 minutes of pushing this file to main.
+# Logs: GitHub repo -> Actions tab -> "Drain outbox + email queue" workflow.
+
+on:
+  schedule:
+    # Every 5 minutes. GitHub cron minimum is 5 minutes.
+    - cron: '*/5 * * * *'
+  # Allow manual runs from the Actions UI.
+  workflow_dispatch:
+
+concurrency:
+  group: drain
+  cancel-in-progress: false
+
+jobs:
+  drain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping outbox-drain
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          echo "POST /api/cron/outbox-drain"
+          code=$(curl -sS -X POST \
+            "https://www.syncrolum.com/api/cron/outbox-drain" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -o /tmp/outbox.json \
+            -w "%{http_code}" \
+            --max-time 60)
+          echo "HTTP ${code}"
+          cat /tmp/outbox.json
+          echo ""
+          test "${code}" = "200"
+
+      - name: Ping email-queue-drain
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          echo "POST /api/cron/email-queue-drain"
+          code=$(curl -sS -X POST \
+            "https://www.syncrolum.com/api/cron/email-queue-drain" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -o /tmp/email.json \
+            -w "%{http_code}" \
+            --max-time 60)
+          echo "HTTP ${code}"
+          cat /tmp/email.json
+          echo ""
+          test "${code}" = "200"
