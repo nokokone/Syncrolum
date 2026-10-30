@@ -1,9 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { api, ApiError } from '@/lib/api';
 import { Modal, ConfirmDelete } from '@/components/ui/Modal';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, ExternalLink } from 'lucide-react';
 
 type Stage = {
   id: string;
@@ -146,8 +147,20 @@ export function PipelineClient({ stages }: { stages: Stage[] }) {
                         className="group rounded-lg border border-ink-200 bg-white p-3 shadow-sm transition hover:border-brand-300 hover:shadow"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-sm font-medium text-ink-900">{deal.title}</p>
+                          <Link
+                            href={`/app/pipeline/${deal.id}`}
+                            className="text-sm font-medium text-ink-900 hover:text-brand-700"
+                          >
+                            {deal.title}
+                          </Link>
                           <div className="flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                            <Link
+                              href={`/app/pipeline/${deal.id}`}
+                              className="rounded p-1 text-ink-500 hover:bg-ink-100"
+                              aria-label="Ouvrir la fiche"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </Link>
                             <button
                               type="button"
                               onClick={() => {

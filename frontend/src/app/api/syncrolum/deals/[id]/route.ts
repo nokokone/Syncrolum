@@ -1,3 +1,4 @@
+// GET    /api/syncrolum/deals/[id]  — full detail incl. contact + stage
 // PATCH  /api/syncrolum/deals/[id]  — update (including move stage)
 // DELETE /api/syncrolum/deals/[id]  — delete
 export const runtime = 'nodejs';
@@ -8,6 +9,46 @@ import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError, pickDefined } from '../../_helpers';
 import { fireAutomations } from '@/lib/syncrolum/automations';
+
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+): Promise<Response> {
+  const ctx = makeRequestContext(req.headers);
+  return withRequestContext(ctx, async () => {
+    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    if (auth instanceof NextResponse) return auth;
+    const { id } = await params;
+    const deal = await prisma.deal.findFirst({
+      where: { id, organizationId: auth.organizationId },
+      include: {
+        contact: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            phone: true,
+            company: true,
+          },
+        },
+        stage: { select: { id: true, name: true, color: true, isWon: true, isLost: true } },
+        pipeline: {
+          select: {
+            id: true,
+            name: true,
+            stages: {
+              orderBy: { position: 'asc' },
+              select: { id: true, name: true, color: true, isWon: true, isLost: true },
+            },
+          },
+        },
+      },
+    });
+    if (!deal) return jsonError('NOT_FOUND', 404);
+    return NextResponse.json({ deal });
+  });
+}
 
 const PatchBody = z.object({
   title: z.string().trim().min(1).max(200).optional(),

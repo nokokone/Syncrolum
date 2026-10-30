@@ -4,7 +4,16 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { Modal, ConfirmDelete } from '@/components/ui/Modal';
 import Link from 'next/link';
-import { Users, Plus, Search, Pencil, Trash2 } from 'lucide-react';
+import {
+  Users,
+  Plus,
+  Search,
+  Pencil,
+  Trash2,
+  Download,
+  Upload as UploadIcon,
+  Loader2,
+} from 'lucide-react';
 
 type Contact = {
   id: string;
@@ -32,6 +41,7 @@ export function ContactsClient() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [editing, setEditing] = useState<Contact | null>(null);
   const [deleting, setDeleting] = useState<Contact | null>(null);
 
@@ -76,17 +86,31 @@ export function ContactsClient() {
           <h1 className="text-2xl font-bold text-ink-900">Contacts</h1>
           <p className="mt-1 text-sm text-ink-600">Centralisez tous vos prospects et clients.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setEditing(null);
-            setShowForm(true);
-          }}
-          className="btn btn-primary"
-        >
-          <Plus className="h-4 w-4" />
-          Ajouter un contact
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href="/api/syncrolum/contacts/export"
+            className="btn btn-secondary"
+            title="Télécharger un CSV"
+          >
+            <Download className="h-4 w-4" />
+            Export
+          </a>
+          <button type="button" onClick={() => setShowImport(true)} className="btn btn-secondary">
+            <UploadIcon className="h-4 w-4" />
+            Importer
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setEditing(null);
+              setShowForm(true);
+            }}
+            className="btn btn-primary"
+          >
+            <Plus className="h-4 w-4" />
+            Ajouter un contact
+          </button>
+        </div>
       </div>
 
       <div className="mt-6">
@@ -219,8 +243,254 @@ export function ContactsClient() {
             : ''
         }
       />
+
+      <ImportModal
+        open={showImport}
+        onClose={() => setShowImport(false)}
+        onDone={() => void load()}
+      />
     </div>
   );
+}
+
+// Minimal CSV import dialog. Supports both the Syncrolum export format and
+// a wide variety of column names (Email, email_address, E-mail, …) so a
+// user can paste a Google Contacts / HubSpot export straight in without
+// re-mapping.
+function ImportModal({
+  open,
+  onClose,
+  onDone,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [result, setResult] = useState<{
+    total: number;
+    created: number;
+    updated: number;
+    skipped: number;
+  } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const close = () => {
+    setResult(null);
+    setError(null);
+    onClose();
+  };
+
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploading(true);
+    setError(null);
+    setResult(null);
+    try {
+      const text = await file.text();
+      const rows = parseCsv(text);
+      if (rows.length === 0) {
+        setError('Fichier vide ou invalide.');
+        setUploading(false);
+        return;
+      }
+      const data = await api<{
+        summary: { total: number; created: number; updated: number; skipped: number };
+      }>(`/api/syncrolum/contacts/import`, {
+        method: 'POST',
+        body: { rows },
+      });
+      setResult(data.summary);
+      onDone();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Import impossible.');
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <Modal open={open} onClose={close} title="Importer des contacts (CSV)" maxWidth="lg">
+      {result ? (
+        <div className="space-y-4">
+          <div className="rounded-lg bg-success/10 p-4 text-sm text-success">
+            Import terminé. <strong>{result.created}</strong> créés,{' '}
+            <strong>{result.updated}</strong> mis à jour, <strong>{result.skipped}</strong> ignorés
+            sur <strong>{result.total}</strong> lignes.
+          </div>
+          <button type="button" onClick={close} className="btn btn-primary w-full">
+            Fermer
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <p className="text-sm text-ink-700">
+            Chargez un fichier <code>.csv</code>. La première ligne doit contenir les en-têtes de
+            colonnes. Colonnes reconnues :
+          </p>
+          <ul className="list-disc space-y-0.5 pl-5 text-xs text-ink-600">
+            <li>
+              <code>firstName</code>, <code>lastName</code> (ou <code>name</code>,{' '}
+              <code>fullName</code>)
+            </li>
+            <li>
+              <code>email</code> (ou <code>email_address</code>, <code>e-mail</code>)
+            </li>
+            <li>
+              <code>phone</code>, <code>company</code>, <code>jobTitle</code>, <code>notes</code>
+            </li>
+            <li>
+              <code>stage</code> (LEAD, PROSPECT, CUSTOMER, CHURNED)
+            </li>
+            <li>
+              <code>tags</code> (séparés par <code>;</code>)
+            </li>
+          </ul>
+
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-ink-300 bg-ink-50 p-6 text-sm text-ink-700 hover:border-brand-500 hover:text-brand-700">
+            {uploading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Import en cours…
+              </>
+            ) : (
+              <>
+                <UploadIcon className="h-5 w-5" />
+                Choisir un fichier CSV
+              </>
+            )}
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              onChange={handleFile}
+              disabled={uploading}
+            />
+          </label>
+
+          {error && (
+            <p className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>
+          )}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+// Minimal RFC-4180-ish CSV parser. Supports quoted fields with escaped
+// double-quotes and multiline cells. Does NOT support alternate delimiters
+// (comma only). Maps a wide set of column aliases to our schema.
+function parseCsv(input: string): Array<Record<string, unknown>> {
+  // Strip BOM (U+FEFF) if the file was saved with one.
+  const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
+  // Split into rows while respecting quoted newlines.
+  const rows: string[][] = [];
+  let field = '';
+  let row: string[] = [];
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += c;
+      }
+    } else {
+      if (c === '"') inQuotes = true;
+      else if (c === ',') {
+        row.push(field);
+        field = '';
+      } else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+      } else {
+        field += c;
+      }
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  if (rows.length < 2) return [];
+  const header = rows[0]!.map((h) => h.trim().toLowerCase());
+
+  const findIdx = (names: string[]) => {
+    for (const n of names) {
+      const i = header.indexOf(n.toLowerCase());
+      if (i !== -1) return i;
+    }
+    return -1;
+  };
+  const colFirstName = findIdx(['firstname', 'first_name', 'prénom', 'prenom']);
+  const colLastName = findIdx(['lastname', 'last_name', 'nom']);
+  const colFullName = findIdx(['name', 'fullname', 'full_name', 'nom complet']);
+  const colEmail = findIdx(['email', 'email_address', 'e-mail', 'courriel']);
+  const colPhone = findIdx(['phone', 'telephone', 'téléphone', 'mobile']);
+  const colCompany = findIdx(['company', 'entreprise', 'societe', 'société']);
+  const colJob = findIdx(['jobtitle', 'job_title', 'title', 'fonction', 'poste']);
+  const colStage = findIdx(['stage', 'etape', 'étape']);
+  const colTags = findIdx(['tags', 'étiquettes']);
+  const colSource = findIdx(['source']);
+  const colNotes = findIdx(['notes', 'commentaire', 'remarques']);
+
+  const out: Array<Record<string, unknown>> = [];
+  for (let r = 1; r < rows.length; r++) {
+    const cells = rows[r]!;
+    if (cells.every((c) => c.trim() === '')) continue;
+    const get = (idx: number) => (idx === -1 ? '' : (cells[idx] ?? '').trim());
+
+    let firstName = get(colFirstName);
+    let lastName = get(colLastName);
+    if (!firstName && !lastName && colFullName !== -1) {
+      const parts = get(colFullName).split(/\s+/);
+      firstName = parts[0] ?? '';
+      lastName = parts.slice(1).join(' ');
+    }
+    const stage = get(colStage).toUpperCase();
+    const validStage = ['LEAD', 'PROSPECT', 'CUSTOMER', 'CHURNED'].includes(stage)
+      ? (stage as 'LEAD' | 'PROSPECT' | 'CUSTOMER' | 'CHURNED')
+      : undefined;
+    const tagsStr = get(colTags);
+    const tags = tagsStr
+      ? tagsStr
+          .split(';')
+          .map((t) => t.trim())
+          .filter(Boolean)
+      : undefined;
+
+    const row: Record<string, unknown> = {};
+    if (firstName) row.firstName = firstName;
+    if (lastName) row.lastName = lastName;
+    const email = get(colEmail);
+    if (email) row.email = email;
+    const phone = get(colPhone);
+    if (phone) row.phone = phone;
+    const company = get(colCompany);
+    if (company) row.company = company;
+    const job = get(colJob);
+    if (job) row.jobTitle = job;
+    if (validStage) row.stage = validStage;
+    if (tags && tags.length > 0) row.tags = tags;
+    const source = get(colSource);
+    if (source) row.source = source;
+    const notes = get(colNotes);
+    if (notes) row.notes = notes;
+
+    out.push(row);
+  }
+  return out;
 }
 
 function ContactForm({
