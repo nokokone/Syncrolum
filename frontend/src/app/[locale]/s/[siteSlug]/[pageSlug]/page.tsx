@@ -22,7 +22,7 @@ async function loadPage(siteSlug: string, pageSlug: string) {
       isPublished: true,
       site: { slug: siteSlug, isPublished: true },
     },
-    include: { site: { select: { name: true, slug: true } } },
+    include: { site: { select: { id: true, name: true, slug: true } } },
   });
   return page;
 }
@@ -50,7 +50,7 @@ export default async function PublicSitePage({
 
   return (
     <main className="min-h-screen bg-white">
-      <BlockRenderer blocks={blocks} />
+      <BlockRenderer blocks={blocks} siteId={page.site.id} />
       <footer className="border-t border-ink-200 px-6 py-8 text-center text-xs text-ink-500">
         Propulsé par{' '}
         <a href="https://www.syncrolum.com" className="font-medium text-brand-700 hover:underline">

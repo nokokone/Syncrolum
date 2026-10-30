@@ -5,8 +5,15 @@
 import type { Block } from '@/lib/syncrolum/site-blocks';
 import { SafeMarkdown } from './SafeMarkdown';
 import { SiteFormBlock } from './SiteFormBlock';
+import { TestimonialsBlock } from './TestimonialsBlock';
 
-export function BlockRenderer({ blocks }: { blocks: Block[] }): React.ReactElement {
+export function BlockRenderer({
+  blocks,
+  siteId,
+}: {
+  blocks: Block[];
+  siteId: string;
+}): React.ReactElement {
   return (
     <>
       {blocks.map((block, idx) => {
@@ -117,6 +124,17 @@ export function BlockRenderer({ blocks }: { blocks: Block[] }): React.ReactEleme
                   </div>
                 </div>
               </section>
+            );
+
+          case 'testimonials':
+            return (
+              <TestimonialsBlock
+                key={key}
+                siteId={siteId}
+                {...(block.title !== undefined ? { title: block.title } : {})}
+                {...(block.subtitle !== undefined ? { subtitle: block.subtitle } : {})}
+                {...(block.limit !== undefined ? { limit: block.limit } : {})}
+              />
             );
 
           default: {

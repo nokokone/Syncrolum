@@ -120,6 +120,7 @@ model Organization {
   dashboards   Dashboard[]
   automations  Automation[]
   sites        Site[]
+  testimonials Testimonial[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -690,4 +691,31 @@ model SitePage {
 
   @@unique([siteId, slug])
   @@index([siteId])
+}
+
+// =============================================================================
+// Syncrolum Reputation - first-party testimonial collector.
+// Owners share a public /t/<orgSlug> page where customers submit a review
+// (name, rating 1-5, body, optional role). Submissions land PENDING and
+// require admin approval to be shown publicly. Owners can also add
+// testimonials manually (status defaults to APPROVED when source=owner).
+// A `testimonials` site block auto-pulls APPROVED rows at render time.
+// =============================================================================
+
+model Testimonial {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  authorName     String
+  authorRole     String?
+  rating         Int          @default(5)
+  body           String
+  status         String       @default("PENDING") // PENDING | APPROVED | HIDDEN
+  source         String       @default("public")  // public | owner
+  ipAddress      String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, status])
+  @@index([organizationId, createdAt])
 }

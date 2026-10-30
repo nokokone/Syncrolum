@@ -19,6 +19,7 @@ import {
   Layout,
   MousePointerClick,
   FileText,
+  Star,
 } from 'lucide-react';
 
 type PageDetail = {
@@ -41,6 +42,7 @@ const BLOCK_KINDS: { kind: Block['kind']; label: string; icon: React.ReactNode }
   { kind: 'features', label: 'Grille atouts', icon: <Layout className="h-4 w-4" /> },
   { kind: 'cta', label: "Appel à l'action", icon: <MousePointerClick className="h-4 w-4" /> },
   { kind: 'form', label: 'Formulaire', icon: <FileText className="h-4 w-4" /> },
+  { kind: 'testimonials', label: 'Témoignages', icon: <Star className="h-4 w-4" /> },
 ];
 
 export function PageEditorClient({ siteId, pageId }: { siteId: string; pageId: string }) {
@@ -329,6 +331,7 @@ function BlockEditor({
     features: 'Grille atouts',
     cta: "Appel à l'action",
     form: 'Formulaire',
+    testimonials: 'Témoignages',
   };
 
   return (
@@ -493,6 +496,39 @@ function BlockEditor({
                 onChange={(v) => onChange({ buttonHref: v })}
                 placeholder="https://… ou /app/signup"
               />
+            </div>
+          </>
+        )}
+
+        {block.kind === 'testimonials' && (
+          <>
+            <TextField
+              label="Titre de section (optionnel)"
+              value={block.title ?? ''}
+              onChange={(v) => onChange({ title: v })}
+            />
+            <TextField
+              label="Sous-titre (optionnel)"
+              value={block.subtitle ?? ''}
+              onChange={(v) => onChange({ subtitle: v })}
+            />
+            <div>
+              <label className="mb-1 block text-sm font-medium text-ink-800">
+                Nombre à afficher
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={50}
+                className="input"
+                value={block.limit ?? 6}
+                onChange={(e) =>
+                  onChange({ limit: Math.max(1, Math.min(50, Number(e.target.value) || 6)) })
+                }
+              />
+              <p className="mt-1 text-xs text-ink-500">
+                Les témoignages affichés sont ceux approuvés dans la section Réputation.
+              </p>
             </div>
           </>
         )}

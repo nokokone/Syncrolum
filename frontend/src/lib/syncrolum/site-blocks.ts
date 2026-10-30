@@ -44,7 +44,24 @@ export type FormBlock = {
   subtitle?: string;
 };
 
-export type Block = HeroBlock | MarkdownBlock | FeaturesBlock | CtaBlock | FormBlock;
+// Auto-pulls APPROVED testimonials from the OWNING site's organization at
+// render time (server-side query). Owners don't curate per-page: the
+// moderation happens once in /app/reputation and every block showing this
+// kind on this org's sites stays in sync automatically.
+export type TestimonialsBlock = {
+  kind: 'testimonials';
+  title?: string;
+  subtitle?: string;
+  limit?: number;
+};
+
+export type Block =
+  | HeroBlock
+  | MarkdownBlock
+  | FeaturesBlock
+  | CtaBlock
+  | FormBlock
+  | TestimonialsBlock;
 
 export const BlockSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -85,6 +102,12 @@ export const BlockSchema = z.discriminatedUnion('kind', [
     formId: z.string().min(1).max(30),
     title: z.string().max(200).optional(),
     subtitle: z.string().max(400).optional(),
+  }),
+  z.object({
+    kind: z.literal('testimonials'),
+    title: z.string().max(200).optional(),
+    subtitle: z.string().max(400).optional(),
+    limit: z.number().int().min(1).max(50).optional(),
   }),
 ]);
 
@@ -128,6 +151,13 @@ export function blockTemplate(kind: Block['kind']): Block {
         kind: 'form',
         formId: '',
         title: 'Contactez-nous',
+      };
+    case 'testimonials':
+      return {
+        kind: 'testimonials',
+        title: 'Ils nous font confiance',
+        subtitle: 'Ce que nos clients disent de nous.',
+        limit: 6,
       };
   }
 }
