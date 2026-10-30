@@ -6,8 +6,10 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
+import type { Prisma } from '@prisma/client';
 import { requireUserAndOrg, jsonError } from '../_helpers';
 import { blockTemplate } from '@/lib/syncrolum/site-blocks';
+import { getTemplate } from '@/lib/syncrolum/site-templates';
 
 function slugify(s: string): string {
   return s
@@ -22,6 +24,7 @@ function slugify(s: string): string {
 const CreateBody = z.object({
   name: z.string().trim().min(1).max(120),
   description: z.string().trim().max(400).optional(),
+  templateId: z.string().trim().min(1).max(60).optional(),
 });
 
 export async function GET(req: NextRequest): Promise<Response> {
@@ -61,7 +64,13 @@ export async function POST(req: NextRequest): Promise<Response> {
       slug = `${base}-${i + 2}`;
     }
 
-    // Create site + default home page in one tx.
+    // Resolve the template (if any). Unknown ids silently fall back to the
+    // default single-page bootstrap, so an outdated client doesn't 400.
+    const template = d.templateId ? getTemplate(d.templateId) : null;
+
+    // Create site + its template-defined pages in one tx. First page's slug
+    // is forced to "accueil" so the "View live" link in the admin always
+    // resolves, even when the template labels the home page differently.
     const site = await prisma.$transaction(async (tx) => {
       const s = await tx.site.create({
         data: {
@@ -71,14 +80,23 @@ export async function POST(req: NextRequest): Promise<Response> {
           description: d.description ?? null,
         },
       });
-      await tx.sitePage.create({
-        data: {
-          siteId: s.id,
-          slug: 'accueil',
+      const pages = template?.pages ?? [
+        {
           title: 'Accueil',
-          blocksJson: [blockTemplate('hero'), blockTemplate('features'), blockTemplate('cta')],
+          slug: 'accueil',
+          blocks: [blockTemplate('hero'), blockTemplate('features'), blockTemplate('cta')],
         },
-      });
+      ];
+      for (const [i, p] of pages.entries()) {
+        await tx.sitePage.create({
+          data: {
+            siteId: s.id,
+            slug: i === 0 ? 'accueil' : p.slug,
+            title: p.title,
+            blocksJson: p.blocks as unknown as Prisma.InputJsonValue,
+          },
+        });
+      }
       return s;
     });
 

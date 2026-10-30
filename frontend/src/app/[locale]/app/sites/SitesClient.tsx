@@ -4,7 +4,29 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Modal, ConfirmDelete } from '@/components/ui/Modal';
-import { Globe2, Plus, Trash2, ExternalLink, FileText } from 'lucide-react';
+import {
+  Globe2,
+  Plus,
+  Trash2,
+  ExternalLink,
+  FileText,
+  Briefcase,
+  Store,
+  Utensils,
+  GraduationCap,
+  Palette,
+  Rocket,
+} from 'lucide-react';
+import { SITE_TEMPLATES } from '@/lib/syncrolum/site-templates';
+
+const TEMPLATE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  briefcase: Briefcase,
+  storefront: Store,
+  utensils: Utensils,
+  'graduation-cap': GraduationCap,
+  palette: Palette,
+  rocket: Rocket,
+};
 
 type SiteItem = {
   id: string;
@@ -24,6 +46,7 @@ export function SitesClient() {
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [templateId, setTemplateId] = useState<string>('blank');
   const [deleting, setDeleting] = useState<SiteItem | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,11 +70,16 @@ export function SitesClient() {
     try {
       await api('/api/syncrolum/sites', {
         method: 'POST',
-        body: { name, description: description || undefined },
+        body: {
+          name,
+          ...(description ? { description } : {}),
+          ...(templateId && templateId !== 'blank' ? { templateId } : {}),
+        },
       });
       setShowNew(false);
       setName('');
       setDescription('');
+      setTemplateId('blank');
       void load();
     } catch {
       setError('Impossible de créer le site. Réessayez.');
@@ -168,37 +196,74 @@ export function SitesClient() {
         </div>
       )}
 
-      <Modal open={showNew} onClose={() => setShowNew(false)} title="Nouveau site">
-        <form onSubmit={handleCreate} className="space-y-4">
+      <Modal open={showNew} onClose={() => setShowNew(false)} title="Nouveau site" maxWidth="xl">
+        <form onSubmit={handleCreate} className="space-y-5">
           <div>
-            <label className="mb-1 block text-sm font-medium text-ink-800">Nom du site</label>
-            <input
-              required
-              type="text"
-              className="input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Mon site de capture"
-              maxLength={120}
-            />
+            <p className="mb-2 text-sm font-medium text-ink-800">Partir d'un modèle</p>
+            <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+              {SITE_TEMPLATES.map((t) => {
+                const Icon = TEMPLATE_ICONS[t.icon] ?? Rocket;
+                const selected = templateId === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTemplateId(t.id)}
+                    className={`flex gap-3 rounded-lg border p-3 text-left transition ${
+                      selected
+                        ? 'border-brand-500 bg-brand-50/40 ring-2 ring-brand-500/20'
+                        : 'border-ink-200 bg-white hover:border-ink-300'
+                    }`}
+                  >
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${
+                        selected ? 'bg-brand-500 text-white' : 'bg-ink-100 text-ink-700'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-ink-900">{t.name}</p>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-ink-600">{t.tagline}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-ink-800">
-              Description (optionnel)
-            </label>
-            <textarea
-              className="input"
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Mini-site de prise de rendez-vous."
-              maxLength={400}
-            />
+
+          <div className="grid gap-3 border-t border-ink-200 pt-5 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-ink-800">Nom du site</label>
+              <input
+                required
+                type="text"
+                className="input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Mon site"
+                maxLength={120}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-ink-800">
+                Description (optionnel)
+              </label>
+              <input
+                type="text"
+                className="input"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Mini-site de prise de rendez-vous"
+                maxLength={400}
+              />
+            </div>
           </div>
+
           {error && (
             <p className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>
           )}
-          <div className="flex gap-3 pt-2">
+          <div className="flex gap-3 pt-1">
             <button
               type="button"
               onClick={() => setShowNew(false)}
@@ -207,7 +272,7 @@ export function SitesClient() {
               Annuler
             </button>
             <button type="submit" disabled={creating} className="btn btn-primary flex-1">
-              {creating ? 'Création…' : 'Créer'}
+              {creating ? 'Création…' : 'Créer le site'}
             </button>
           </div>
         </form>
