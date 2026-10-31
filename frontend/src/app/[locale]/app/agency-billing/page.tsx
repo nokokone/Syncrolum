@@ -4,6 +4,7 @@ import { getCurrentUser, getCurrentOrg } from '@/lib/syncrolum/current-user';
 import { prisma } from '@/lib/server/prisma';
 import { SetupPage } from '@/components/app/SetupPage';
 import { CreditCard, CheckCircle2 } from 'lucide-react';
+import { AgencyBillingClient } from './AgencyBillingClient';
 
 export default async function AgencyBillingPage({
   params,
@@ -80,13 +81,29 @@ export default async function AgencyBillingPage({
             )}
           </div>
         </div>
-        <div className="mt-8 rounded-xl border border-ink-200 bg-ink-50/50 p-5 text-sm text-ink-600">
-          <p className="font-semibold text-ink-900">Gérer votre abonnement</p>
-          <p className="mt-1">
-            Utilisez le portail client Stripe pour modifier votre moyen de paiement, changer de plan
-            ou résilier. Un lien sécurisé s'ouvre dans un nouvel onglet.
-          </p>
+        <AgencyBillingClient hasSubscription={true} />
+      </div>
+    );
+  }
+
+  // Stripe configured but no AgencySubscription yet — show the plan picker
+  // so the agency owner can start their first subscription.
+  if (stripeConfigured) {
+    return (
+      <div className="p-8">
+        <div className="flex items-start gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-700 text-white shadow-lg">
+            <CreditCard className="h-7 w-7" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-ink-900">Facturation agence</h1>
+            <p className="mt-1 text-sm text-ink-600">
+              Choisissez votre plan pour commencer. Essai gratuit 14 jours sur le premier
+              abonnement.
+            </p>
+          </div>
         </div>
+        <AgencyBillingClient hasSubscription={false} />
       </div>
     );
   }
