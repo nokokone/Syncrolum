@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Clock,
   XCircle,
+  RefreshCw,
 } from 'lucide-react';
 
 type Domain = {
@@ -44,6 +45,7 @@ export function DomainsClient({ vercelConfigured }: { vercelConfigured: boolean 
   const [deleting, setDeleting] = useState<Domain | null>(null);
   const [toast, setToast] = useState<Toast>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState<string | null>(null);
 
   function flash(t: Toast) {
     setToast(t);
@@ -85,6 +87,29 @@ export function DomainsClient({ vercelConfigured }: { vercelConfigured: boolean 
     }
   }
 
+  async function verifyNow(d: Domain) {
+    setVerifying(d.id);
+    try {
+      const res = await api<{ domain: Domain; result: { verified: boolean; error?: string } }>(
+        `/api/syncrolum/custom-domains/${d.id}/verify`,
+        { method: 'POST' },
+      );
+      if (res.result.verified) {
+        flash({ kind: 'success', text: 'Domaine vérifié ✓' });
+      } else {
+        flash({
+          kind: 'error',
+          text: res.result.error ?? 'DNS pas encore propagé — réessayez dans quelques minutes.',
+        });
+      }
+      void load();
+    } catch {
+      flash({ kind: 'error', text: 'Vérification impossible.' });
+    } finally {
+      setVerifying(null);
+    }
+  }
+
   return (
     <div className="p-8">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ink-200 pb-6">
@@ -113,10 +138,11 @@ export function DomainsClient({ vercelConfigured }: { vercelConfigured: boolean 
 
       {!vercelConfigured && (
         <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          <strong>Activation en attente :</strong> ajoutez la variable <code>VERCEL_API_TOKEN</code>{' '}
-          dans Vercel pour permettre l'attachement automatique des domaines (SSL inclus). Sans cette
-          clé, vous pouvez enregistrer vos hostnames ici mais leur mise en service doit être faite
-          manuellement par un admin.
+          <strong>Mode manuel :</strong> définissez <code>VERCEL_API_TOKEN</code> +{' '}
+          <code>VERCEL_PROJECT_ID</code> (+ <code>VERCEL_TEAM_ID</code> pour un projet d'équipe)
+          pour l'attachement + vérification automatiques (SSL inclus). Sans ces clés, vous pouvez
+          enregistrer vos hostnames mais vous devez attacher les domaines à la main depuis le
+          dashboard Vercel.
         </div>
       )}
 
@@ -168,13 +194,30 @@ export function DomainsClient({ vercelConfigured }: { vercelConfigured: boolean 
                     </p>
                     {d.errorMessage && <p className="mt-1 text-xs text-danger">{d.errorMessage}</p>}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setDeleting(d)}
-                    className="rounded p-1.5 text-ink-400 hover:bg-danger/10 hover:text-danger"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <div className="flex gap-1">
+                    {vercelConfigured && d.status !== 'VERIFIED' && (
+                      <button
+                        type="button"
+                        onClick={() => verifyNow(d)}
+                        disabled={verifying === d.id}
+                        className="rounded p-1.5 text-brand-700 hover:bg-brand-50"
+                        title="Re-vérifier via Vercel"
+                      >
+                        {verifying === d.id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <RefreshCw className="h-4 w-4" />
+                        )}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setDeleting(d)}
+                      className="rounded p-1.5 text-ink-400 hover:bg-danger/10 hover:text-danger"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
 
                 {d.status === 'PENDING_DNS' && (
