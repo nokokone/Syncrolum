@@ -136,6 +136,7 @@ model Organization {
   triggerLinks TriggerLink[]
   snippets     Snippet[]
   socialPosts  SocialPost[]
+  socialConnections SocialConnection[]
   snapshots    Snapshot[]
   countdowns   CountdownTimer[]
   brandBoard   BrandBoard?
@@ -926,17 +927,68 @@ model SocialPost {
   id             String       @id @default(cuid())
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  platform       String       // facebook | instagram | twitter | linkedin | tiktok | gmb
+  platform       String       // facebook | instagram | linkedin
   caption        String
   mediaUrls      String[]     @default([])
   linkUrl        String?
-  status         String       @default("DRAFT") // DRAFT | SCHEDULED | PUBLISHED | FAILED
+  // DRAFT | SCHEDULED | PUBLISHING | PUBLISHED | FAILED
+  status         String       @default("DRAFT")
   scheduledAt    DateTime?
   publishedAt    DateTime?
+  // ID returned by the platform after a successful publish (post id / urn).
+  providerPostId String?
+  // Last error from the publisher, surfaced in the admin UI.
+  errorMessage   String?
+  publishAttempts Int         @default(0)
+  // Which SocialConnection was used (nullable until publish time; set on
+  // every attempt so UI shows the account the post was sent through).
+  connectionId   String?
+  connection     SocialConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
   @@index([organizationId, status, scheduledAt])
+}
+
+// =============================================================================
+// SocialConnection - OAuth link between an organization and a social platform
+// account (a Facebook Page, an Instagram Business account, or a LinkedIn user
+// / organization page). Credentials are stored encrypted at rest with
+// ENCRYPTION_KEY, same as SmsProviderConfig.
+// Adding a new platform = write an adapter in src/lib/syncrolum/social/
+// providers/<key>.ts and register it; no migration required.
+// =============================================================================
+model SocialConnection {
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  // "facebook" | "instagram" | "linkedin"
+  platform        String
+  // Display name shown in the admin UI (e.g. "Ma Page Facebook", "@monbrand").
+  accountName     String
+  // Platform-native account id — Page id, IG Business user id, LinkedIn urn.
+  accountId       String
+  // For FB/IG only: the parent Page id. For IG this is the connected FB Page.
+  pageId          String?
+  // Encrypted JSON blob of tokens: { accessToken, refreshToken?, pageAccessToken? }.
+  tokensEnc       String
+  // When the long-lived token expires (nullable → non-expiring).
+  expiresAt       DateTime?
+  // Granted OAuth scopes, for debugging.
+  scopes          String[]     @default([])
+  isActive        Boolean      @default(true)
+  // Soft counters for the UI.
+  totalPublished  Int          @default(0)
+  totalFailed     Int          @default(0)
+  lastPublishAt   DateTime?
+  lastErrorAt     DateTime?
+  lastErrorMessage String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  posts           SocialPost[]
+
+  @@unique([organizationId, platform, accountId])
+  @@index([organizationId, isActive])
 }
 
 // =============================================================================

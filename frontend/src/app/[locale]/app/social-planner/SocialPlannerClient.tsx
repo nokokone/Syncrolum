@@ -18,6 +18,10 @@ import {
   Linkedin,
   Music2,
   MapPin,
+  Send,
+  Link2,
+  LogIn,
+  Power,
   CalendarCheck,
   FileText,
 } from 'lucide-react';
@@ -133,6 +137,31 @@ export function SocialPlannerClient() {
     }
   }
 
+  async function publishNow(p: Post) {
+    try {
+      const res = await api<{ ok: boolean; providerPostId?: string; error?: string }>(
+        `/api/syncrolum/social-posts/${p.id}/publish`,
+        { method: 'POST' },
+      );
+      if (res.ok) {
+        flash({ kind: 'success', text: `Publié sur ${p.platform} ✓` });
+      } else {
+        flash({ kind: 'error', text: res.error ?? 'Échec de publication.' });
+      }
+      void load();
+    } catch (err) {
+      const code = err instanceof ApiError ? err.code : '';
+      const detail = err instanceof ApiError ? (err as { message?: string }).message : null;
+      flash({
+        kind: 'error',
+        text:
+          code === 'NO_CONNECTION'
+            ? 'Aucun compte connecté pour cette plateforme.'
+            : (detail ?? 'Publication impossible.'),
+      });
+    }
+  }
+
   return (
     <div className="p-8">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ink-200 pb-6">
@@ -144,9 +173,9 @@ export function SocialPlannerClient() {
             <h1 className="text-2xl font-bold text-ink-900">Social Planner</h1>
           </div>
           <p className="mt-2 max-w-2xl text-sm text-ink-600">
-            Planifiez votre calendrier éditorial multi-plateformes. Les posts sont stockés et
-            marqués comme publiés manuellement (MVP). L'envoi direct Facebook/Instagram/LinkedIn
-            viendra en V2.
+            Planifiez votre calendrier éditorial, connectez vos comptes Facebook / Instagram /
+            LinkedIn et publiez en un clic. Les posts planifiés partent automatiquement à l'heure
+            prévue.
           </p>
         </div>
         <button
@@ -177,6 +206,8 @@ export function SocialPlannerClient() {
           {toast.text}
         </div>
       )}
+
+      <ConnectionsPanel flash={flash} />
 
       <div className="mt-6 flex gap-1 border-b border-ink-200">
         {(
@@ -241,14 +272,24 @@ export function SocialPlannerClient() {
                   </div>
                   <div className="flex gap-1">
                     {p.status !== 'PUBLISHED' && (
-                      <button
-                        type="button"
-                        onClick={() => markPublished(p)}
-                        className="rounded p-1.5 text-ink-500 hover:bg-success/10 hover:text-success"
-                        title="Marquer comme publié"
-                      >
-                        <CheckCircle2 className="h-4 w-4" />
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => publishNow(p)}
+                          className="rounded p-1.5 text-brand-700 hover:bg-brand-50"
+                          title="Publier maintenant (via API)"
+                        >
+                          <Send className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => markPublished(p)}
+                          className="rounded p-1.5 text-ink-500 hover:bg-success/10 hover:text-success"
+                          title="Marquer comme publié (sans envoyer)"
+                        >
+                          <CheckCircle2 className="h-4 w-4" />
+                        </button>
+                      </>
                     )}
                     <button
                       type="button"
@@ -492,5 +533,186 @@ function PostForm({
         </div>
       </form>
     </Modal>
+  );
+}
+
+// -------------------- Connections panel --------------------
+type SocialConnection = {
+  id: string;
+  platform: string;
+  accountName: string;
+  accountId: string;
+  isActive: boolean;
+  totalPublished: number;
+  totalFailed: number;
+  lastPublishAt: string | null;
+  lastErrorMessage: string | null;
+  expiresAt: string | null;
+};
+type ProviderCatalogEntry = {
+  key: string;
+  name: string;
+  tagline: string;
+  brandColor: string;
+  envVars: string[];
+  publishHint?: string;
+};
+
+function platformIcon(key: string) {
+  if (key === 'facebook') return <Facebook className="h-4 w-4" />;
+  if (key === 'instagram') return <Instagram className="h-4 w-4" />;
+  if (key === 'linkedin') return <Linkedin className="h-4 w-4" />;
+  return <Link2 className="h-4 w-4" />;
+}
+
+function ConnectionsPanel({ flash }: { flash: (t: Toast) => void }) {
+  const [items, setItems] = useState<SocialConnection[]>([]);
+  const [catalog, setCatalog] = useState<ProviderCatalogEntry[]>([]);
+  const [encryptionConfigured, setEncryptionConfigured] = useState(true);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await api<{
+        items: SocialConnection[];
+        catalog: ProviderCatalogEntry[];
+        encryptionConfigured: boolean;
+      }>('/api/syncrolum/social/connections');
+      setItems(data.items);
+      setCatalog(data.catalog);
+      setEncryptionConfigured(data.encryptionConfigured);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+    // Pick up ?connect=success|error from the OAuth callback redirect.
+    const url = new URL(window.location.href);
+    const connect = url.searchParams.get('connect');
+    if (connect === 'success') {
+      flash({ kind: 'success', text: 'Compte connecté ✓' });
+      url.searchParams.delete('connect');
+      url.searchParams.delete('platform');
+      url.searchParams.delete('count');
+      window.history.replaceState({}, '', url.toString());
+    } else if (connect === 'error') {
+      const reason = url.searchParams.get('reason') ?? 'erreur inconnue';
+      flash({ kind: 'error', text: `Connexion échouée : ${reason}` });
+      url.searchParams.delete('connect');
+      url.searchParams.delete('reason');
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, [load, flash]);
+
+  async function toggleActive(c: SocialConnection) {
+    try {
+      await api(`/api/syncrolum/social/connections/${c.id}`, {
+        method: 'PATCH',
+        body: { isActive: !c.isActive },
+      });
+      void load();
+    } catch {
+      flash({ kind: 'error', text: 'Modification impossible.' });
+    }
+  }
+
+  async function disconnect(c: SocialConnection) {
+    if (!window.confirm(`Déconnecter ${c.accountName} ?`)) return;
+    try {
+      await api(`/api/syncrolum/social/connections/${c.id}`, { method: 'DELETE' });
+      flash({ kind: 'success', text: 'Compte déconnecté.' });
+      void load();
+    } catch {
+      flash({ kind: 'error', text: 'Déconnexion impossible.' });
+    }
+  }
+
+  return (
+    <section className="mt-6 rounded-xl border border-ink-200 bg-white p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-sm font-semibold text-ink-900">Comptes connectés</h2>
+          <p className="text-xs text-ink-500">
+            Branchez vos pages Facebook, comptes Instagram Business ou profil LinkedIn.
+          </p>
+        </div>
+      </div>
+
+      {!encryptionConfigured && (
+        <div className="mb-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          <strong>Chiffrement non configuré :</strong> définissez{' '}
+          <code className="rounded bg-amber-100 px-1">ENCRYPTION_KEY</code> dans vos variables
+          d'environnement avant de connecter un compte.
+        </div>
+      )}
+
+      {loading ? (
+        <div className="flex items-center justify-center py-8 text-ink-500">
+          <Loader2 className="h-5 w-5 animate-spin" />
+        </div>
+      ) : (
+        <>
+          {items.length > 0 && (
+            <ul className="mb-4 space-y-2">
+              {items.map((c) => (
+                <li
+                  key={c.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ink-200 bg-ink-50/40 p-3"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-ink-700">
+                      {platformIcon(c.platform)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-ink-900">{c.accountName}</p>
+                      <p className="text-xs text-ink-500">
+                        {c.platform} · {c.totalPublished} publication
+                        {c.totalPublished > 1 ? 's' : ''}
+                        {c.totalFailed > 0 && ` · ${c.totalFailed} échecs`}
+                        {!c.isActive && ' · désactivé'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => toggleActive(c)}
+                      className="rounded p-1.5 text-ink-500 hover:bg-brand-50 hover:text-brand-700"
+                      title={c.isActive ? 'Désactiver' : 'Activer'}
+                    >
+                      <Power className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => disconnect(c)}
+                      className="rounded p-1.5 text-ink-500 hover:bg-danger/10 hover:text-danger"
+                      title="Déconnecter"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            {catalog.map((p) => (
+              <a
+                key={p.key}
+                href={`/api/syncrolum/social/connect/${p.key}/start`}
+                className="inline-flex items-center gap-2 rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm font-medium text-ink-800 transition hover:border-brand-300 hover:bg-brand-50"
+                style={{ borderLeft: `3px solid ${p.brandColor}` }}
+              >
+                <LogIn className="h-4 w-4" />
+                Connecter {p.name}
+              </a>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
   );
 }
