@@ -3,8 +3,9 @@
 // Pipeline:
 //   1. Load the campaign; refuse unless status is DRAFT or SCHEDULED.
 //   2. Resolve the recipient set:
-//      - MVP target segment: all contacts of the org with a non-null email.
-//      - Future: honor Campaign.segment JSON (tag, stage, custom-field filter).
+//      - Base filter is channel-forced (email non-null for EMAIL, phone
+//        non-null for SMS). On top of that, Campaign.segment JSON is read
+//        via buildSegmentWhere(): tags/stage/hasPhone/hasEmail/createdAfter.
 //   3. Insert one EmailJob row per recipient. The existing email-queue-drain
 //      cron picks these up and ships them via Resend (configured per env).
 //   4. Flip the Campaign to status=SENT and stamp sentAt in the same tx.
@@ -20,6 +21,7 @@ import { makeRequestContext, withRequestContext } from '@/lib/server/observabili
 import { log } from '@/lib/server/observability/log';
 import { requireUserAndOrg, jsonError } from '../../../_helpers';
 import { sendSmsBatchForOrg } from '@/lib/syncrolum/sms/batch';
+import { buildSegmentWhere } from '@/lib/syncrolum/campaigns/segment';
 
 const SENDABLE_STATUSES = new Set(['DRAFT', 'SCHEDULED', 'PAUSED']);
 
@@ -63,10 +65,14 @@ export async function POST(
       return jsonError('MISSING_SUBJECT_OR_CONTENT', 400);
     }
 
+    const segmentWhere = buildSegmentWhere(campaign.segment);
+
     // SMS branch: route all recipients through the per-country SMS dispatcher.
     if (campaign.channel === 'SMS') {
       const smsRecipients = await prisma.contact.findMany({
-        where: { organizationId: auth.organizationId, phone: { not: null } },
+        where: {
+          AND: [{ organizationId: auth.organizationId }, { phone: { not: null } }, segmentWhere],
+        },
         select: { id: true, phone: true, firstName: true, lastName: true },
       });
       if (smsRecipients.length === 0) return jsonError('NO_RECIPIENTS', 400);
@@ -114,11 +120,10 @@ export async function POST(
       });
     }
 
-    // Email branch (existing behaviour).
+    // Email branch — same segmentation path as SMS.
     const recipients = await prisma.contact.findMany({
       where: {
-        organizationId: auth.organizationId,
-        email: { not: null },
+        AND: [{ organizationId: auth.organizationId }, { email: { not: null } }, segmentWhere],
       },
       select: { id: true, email: true },
     });

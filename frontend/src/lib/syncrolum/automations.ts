@@ -58,70 +58,177 @@ type ActionConfig = Record<string, unknown>;
 type TriggerConfig = Record<string, unknown>;
 
 /**
- * Non-blocking: callers do not await this. We swallow all errors so the
- * primary mutation is not affected by automation side-effects.
+ * Durable fire-and-forget:
+ *   1. Find all enabled rules matching the trigger + triggerConfig matcher.
+ *   2. Insert ONE AutomationRun(status=PENDING) per rule, atomically.
+ *      These rows survive a process crash — the drain cron picks them up.
+ *   3. Immediately attempt inline execution (best effort, kept synchronous
+ *      for low-latency UX). If inline fails or the process dies, the cron
+ *      drainer in app/api/cron/automations-drain/route.ts retries with
+ *      exponential backoff up to maxAttempts, then marks DEAD.
+ *
+ * Callers may `void fireAutomations(...)` (fire-and-forget) OR `await` it
+ * if they want to be sure PENDING rows are persisted before responding.
+ * `await`-ing does NOT block on the inline execution — it only blocks on
+ * the durability write.
  */
 export function fireAutomations(
   organizationId: string,
   trigger: AutomationTrigger,
   context: AutomationContext,
-): void {
-  // Fire-and-forget. In production we'd push this to the outbox pattern
-  // for durability, but MVP keeps it synchronous for simplicity.
-  void (async () => {
-    try {
-      await runAutomations(organizationId, trigger, context);
-    } catch {
-      /* intentionally silent — logs captured per-rule inside runAutomations */
-    }
-  })();
+): Promise<void> {
+  return enqueueAndExecute(organizationId, trigger, context);
 }
 
-export async function runAutomations(
+async function enqueueAndExecute(
   organizationId: string,
   trigger: AutomationTrigger,
   context: AutomationContext,
 ): Promise<void> {
-  const rules = await prisma.automation.findMany({
-    where: { organizationId, trigger, enabled: true },
-  });
+  // 1. Find all matching rules and persist PENDING rows (durability).
+  let pendingIds: Array<{
+    id: string;
+    automationId: string;
+    action: string;
+    actionConfig: unknown;
+  }> = [];
+  try {
+    const rules = await prisma.automation.findMany({
+      where: { organizationId, trigger, enabled: true },
+    });
+    const matching = rules.filter((r) => {
+      const tc = (r.triggerConfig as TriggerConfig | null) ?? {};
+      return matchTrigger(trigger, tc, context);
+    });
+    if (matching.length === 0) return;
 
-  for (const rule of rules) {
-    const triggerConfig = (rule.triggerConfig as TriggerConfig | null) ?? {};
-    if (!matchTrigger(trigger, triggerConfig, context)) continue;
+    const created = await prisma.$transaction(
+      matching.map((rule) =>
+        prisma.automationRun.create({
+          data: {
+            automationId: rule.id,
+            status: 'PENDING',
+            contextJson: context as unknown as object,
+          },
+          select: { id: true, automationId: true },
+        }),
+      ),
+    );
+    pendingIds = created.map((row, i) => ({
+      id: row.id,
+      automationId: row.automationId,
+      action: matching[i]!.action,
+      actionConfig: matching[i]!.actionConfig,
+    }));
+  } catch {
+    // DB write failed — nothing is persisted and nothing will retry.
+    // Caller's primary mutation is unaffected.
+    return;
+  }
 
-    let status: 'SUCCESS' | 'FAILED' | 'SKIPPED' = 'SUCCESS';
-    let errorMessage: string | null = null;
-    try {
-      await executeAction(
-        organizationId,
-        rule.action,
-        (rule.actionConfig as ActionConfig) ?? {},
-        context,
-      );
-    } catch (e) {
-      status = 'FAILED';
-      errorMessage = e instanceof Error ? e.message : 'unknown';
+  // 2. Best-effort inline execution — do not await each handler here,
+  //    callers only await the durability step above.
+  void (async () => {
+    for (const row of pendingIds) {
+      await executeAndFinalize(row.id, organizationId, row.action, row.actionConfig, context);
     }
+  })();
+}
 
+/**
+ * Execute a single AutomationRun that is in PENDING or claimed state and
+ * finalize it to SUCCESS / FAILED (with retry via scheduledAt+backoff) /
+ * DEAD. Used by both the inline executor above and the drain cron.
+ */
+export async function executeAndFinalize(
+  runId: string,
+  organizationId: string,
+  action: string,
+  actionConfigRaw: unknown,
+  context: AutomationContext,
+): Promise<'SUCCESS' | 'FAILED' | 'DEAD' | 'SKIPPED'> {
+  // Atomic claim: only one worker (inline or cron) executes a given row.
+  const claimed = await prisma.automationRun.updateMany({
+    where: { id: runId, status: { in: ['PENDING'] } },
+    data: { status: 'PROCESSING', attempts: { increment: 1 } },
+  });
+  if (claimed.count === 0) return 'SKIPPED'; // another worker got it
+
+  const current = await prisma.automationRun.findUnique({ where: { id: runId } });
+  if (!current) return 'SKIPPED';
+
+  try {
+    await executeAction(organizationId, action, (actionConfigRaw as ActionConfig) ?? {}, context);
     await prisma.$transaction([
-      prisma.automationRun.create({
-        data: {
-          automationId: rule.id,
-          status,
-          contextJson: context as unknown as object,
-          errorMessage,
-        },
+      prisma.automationRun.update({
+        where: { id: runId },
+        data: { status: 'SUCCESS', errorMessage: null },
       }),
       prisma.automation.update({
-        where: { id: rule.id },
-        data: {
-          runCount: { increment: 1 },
-          lastRunAt: new Date(),
-        },
+        where: { id: current.automationId },
+        data: { runCount: { increment: 1 }, lastRunAt: new Date() },
       }),
     ]);
+    return 'SUCCESS';
+  } catch (e) {
+    const errorMessage = e instanceof Error ? e.message : 'unknown';
+    if (current.attempts >= current.maxAttempts) {
+      await prisma.automationRun.update({
+        where: { id: runId },
+        data: { status: 'DEAD', errorMessage },
+      });
+      return 'DEAD';
+    }
+    // Reschedule with exponential backoff: 30s, 2m, 10m, 30m, 1h.
+    const BACKOFF_MS = [30_000, 2 * 60_000, 10 * 60_000, 30 * 60_000, 60 * 60_000];
+    const delay = BACKOFF_MS[Math.min(current.attempts - 1, BACKOFF_MS.length - 1)]!;
+    await prisma.automationRun.update({
+      where: { id: runId },
+      data: {
+        status: 'PENDING',
+        errorMessage,
+        scheduledAt: new Date(Date.now() + delay),
+      },
+    });
+    return 'FAILED';
   }
+}
+
+/**
+ * Drain pending AutomationRuns whose scheduledAt has elapsed. Called by
+ * the cron at app/api/cron/automations-drain/route.ts every minute.
+ * Returns per-outcome counters.
+ */
+export async function drainAutomations(batchSize = 25): Promise<{
+  processed: number;
+  succeeded: number;
+  failed: number;
+  dead: number;
+}> {
+  const now = new Date();
+  const candidates = await prisma.automationRun.findMany({
+    where: { status: 'PENDING', scheduledAt: { lte: now } },
+    orderBy: { scheduledAt: 'asc' },
+    take: batchSize,
+    include: { automation: { select: { organizationId: true, action: true, actionConfig: true } } },
+  });
+
+  let succeeded = 0;
+  let failed = 0;
+  let dead = 0;
+  for (const c of candidates) {
+    const outcome = await executeAndFinalize(
+      c.id,
+      c.automation.organizationId,
+      c.automation.action,
+      c.automation.actionConfig,
+      (c.contextJson as unknown as AutomationContext) ?? {},
+    );
+    if (outcome === 'SUCCESS') succeeded++;
+    else if (outcome === 'DEAD') dead++;
+    else if (outcome === 'FAILED') failed++;
+  }
+  return { processed: candidates.length, succeeded, failed, dead };
 }
 
 /**

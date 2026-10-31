@@ -30,6 +30,10 @@ import { createWebhookHandler } from '@/lib/server/webhook/handler';
 import { bictorysWebhookProvider } from '@/lib/server/webhook/bictorys';
 import { enqueueOutbox } from '@/lib/server/outbox';
 import { prisma } from '@/lib/server/prisma';
+import {
+  creditAffiliateOnPaid,
+  cancelAffiliateOnRefund,
+} from '@/lib/syncrolum/affiliates/commissions';
 
 export const POST = createWebhookHandler({
   prisma,
@@ -81,6 +85,16 @@ export const POST = createWebhookHandler({
       });
     }
 
+    // Syncrolum: if the order carries metadata.affiliateSlug, credit the
+    // referring affiliate inside the same Serializable tx so the commission
+    // commits atomically with the PAID status.
+    await creditAffiliateOnPaid(tx, {
+      id: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      metadata: order.metadata,
+    });
+
     return {};
   },
 
@@ -95,9 +109,17 @@ export const POST = createWebhookHandler({
       where: { id: order.id },
       data: { status: 'REFUNDED' },
     });
-    // No outbox emit in v1 — `notification.refund_received` kind is not
-    // declared in outbox/types.ts (RESEARCH §"Pattern 1" + A6). Adding it
-    // would touch the PROTECTED dispatcher; deferred to a follow-up phase.
+    // Syncrolum: a refund cancels any still-pending affiliate commission for
+    // this order (paid-out commissions are kept — manual review case).
+    // Note: notification.refund_received would require touching the PROTECTED
+    // outbox dispatcher switch, so we handle this inline in the same tx
+    // rather than enqueueing a new outbox kind.
+    await cancelAffiliateOnRefund(tx, {
+      id: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      metadata: order.metadata,
+    });
     return {};
   },
 

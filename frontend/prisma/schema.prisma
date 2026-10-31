@@ -666,12 +666,21 @@ model AutomationRun {
   id           String     @id @default(cuid())
   automationId String
   automation   Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
-  status       String     @default("SUCCESS") // SUCCESS | FAILED | SKIPPED
+  // PENDING   → waiting for drain cron to pick it up
+  // PROCESSING → claimed by a drainer, action is executing
+  // SUCCESS / FAILED / SKIPPED → terminal states (historical rows)
+  // DEAD → exceeded maxAttempts
+  status       String     @default("SUCCESS")
   contextJson  Json?      // trigger payload: { contactId?, dealId?, taskId?, formId?, ... }
   errorMessage String?
+  attempts     Int        @default(0)
+  maxAttempts  Int        @default(5)
+  scheduledAt  DateTime   @default(now())
   createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @default(now()) @updatedAt
 
   @@index([automationId, createdAt])
+  @@index([status, scheduledAt])
 }
 
 // =============================================================================
