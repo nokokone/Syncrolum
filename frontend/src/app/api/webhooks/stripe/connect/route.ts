@@ -53,7 +53,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     const connectSecret =
       process.env.STRIPE_CONNECT_WEBHOOK_SECRET || process.env.STRIPE_WEBHOOK_SECRET;
 
-    if (process.env.SMOKE_BYPASS_WEBHOOK_VERIFY !== '1') {
+    const allowBypass =
+      process.env.SMOKE_BYPASS_WEBHOOK_VERIFY === '1' && process.env.NODE_ENV !== 'production';
+
+    if (!allowBypass) {
       if (!connectSecret) {
         log.error('stripe.connect.webhook.secret_missing', {});
         return NextResponse.json({ error: 'STRIPE_WEBHOOK_SECRET_NOT_SET' }, { status: 500 });
@@ -166,4 +169,3 @@ export async function POST(req: NextRequest): Promise<Response> {
     return NextResponse.json({ ok: true });
   });
 }
-

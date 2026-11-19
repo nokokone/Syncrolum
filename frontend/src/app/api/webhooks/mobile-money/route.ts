@@ -39,6 +39,9 @@ function verifyMobileMoneySignature(
   secret: string,
 ): { ok: boolean; reason?: string } {
   if (process.env.SMOKE_BYPASS_WEBHOOK_VERIFY === '1') {
+    if (process.env.NODE_ENV === 'production') {
+      return { ok: false, reason: 'BYPASS_FORBIDDEN_IN_PROD' };
+    }
     return { ok: true };
   }
 
@@ -120,7 +123,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     const verified = verifyMobileMoneySignature(rawBuf, req.headers, secret);
     if (!verified.ok) {
       log.warn('mobile_money.webhook.invalid_signature', { reason: verified.reason });
-      return NextResponse.json({ error: 'INVALID_SIGNATURE', reason: verified.reason }, { status: 401 });
+      return NextResponse.json(
+        { error: 'INVALID_SIGNATURE', reason: verified.reason },
+        { status: 401 },
+      );
     }
 
     // 3. Safe JSON parse
@@ -132,23 +138,18 @@ export async function POST(req: NextRequest): Promise<Response> {
     }
 
     // Extract common fields across Paystack, Bictorys, Wave
-    const dataObj = (payload.data && typeof payload.data === 'object'
-      ? payload.data
-      : payload) as Record<string, unknown>;
+    const dataObj = (
+      payload.data && typeof payload.data === 'object' ? payload.data : payload
+    ) as Record<string, unknown>;
 
     const eventType = String(payload.event || payload.type || payload.status || 'payment.success');
     const externalRef = String(
-      dataObj.reference ||
-      dataObj.charge_id ||
-      dataObj.chargeId ||
-      dataObj.id ||
-      payload.id ||
-      '',
+      dataObj.reference || dataObj.charge_id || dataObj.chargeId || dataObj.id || payload.id || '',
     );
 
-    const metadata = (dataObj.metadata && typeof dataObj.metadata === 'object'
-      ? dataObj.metadata
-      : {}) as Record<string, unknown>;
+    const metadata = (
+      dataObj.metadata && typeof dataObj.metadata === 'object' ? dataObj.metadata : {}
+    ) as Record<string, unknown>;
 
     const orderId = String(metadata.orderId || metadata.order_id || '') || undefined;
     const paymentMethod = String(
@@ -219,4 +220,3 @@ export async function POST(req: NextRequest): Promise<Response> {
     return NextResponse.json({ ok: true });
   });
 }
-
