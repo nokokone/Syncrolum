@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { LocaleSwitcher } from '@/components/ui/LocaleSwitcher';
+import { WalletManagement } from '@/components/billing/WalletManagement';
+import AIAgentSettings from '@/components/ai/AIAgentSettings';
 import {
   CheckCircle2,
   AlertCircle,
@@ -18,6 +20,7 @@ import {
   Plus,
   Trash2,
   Mail,
+  Bot,
 } from 'lucide-react';
 
 type Props = {
@@ -76,6 +79,7 @@ export function SettingsClient({ user, org }: Props) {
                 { id: 'security', label: 'Sécurité', icon: Lock },
                 { id: 'language', label: 'Langue', icon: Globe },
                 { id: 'billing', label: 'Facturation', icon: CreditCard },
+                { id: 'ai-agent', label: 'Agent IA Closer', icon: Bot },
               ].map((s) => {
                 const Icon = s.icon;
                 return (
@@ -110,14 +114,25 @@ export function SettingsClient({ user, org }: Props) {
             </div>
           </section>
 
-          <section id="billing" className="card p-6">
-            <h2 className="text-lg font-semibold text-ink-900">Facturation</h2>
-            <p className="mt-2 text-sm text-ink-600">
-              {org?.billingStatus === 'TRIALING'
-                ? "Vous êtes en période d'essai gratuit (14 jours)."
-                : `Statut actuel : ${org?.billingStatus ?? 'TRIALING'}.`}{' '}
-              La facturation sera gérée par Stripe (bientôt).
-            </p>
+          <section id="billing" className="space-y-6">
+            <div className="card p-6">
+              <h2 className="text-lg font-semibold text-ink-900">Abonnement & Licence</h2>
+              <p className="mt-2 text-sm text-ink-600">
+                Plan actif : <strong className="font-semibold text-ink-900">{org?.plan ?? 'INFINITY'}</strong> (Statut : {org?.billingStatus ?? 'TRIALING'}).
+              </p>
+            </div>
+
+            {org?.id ? (
+              <WalletManagement organizationId={org.id} />
+            ) : (
+              <div className="card p-6 text-sm text-ink-500">
+                Aucune organisation active sélectionnée pour afficher le portefeuille virtuel.
+              </div>
+            )}
+          </section>
+
+          <section id="ai-agent" className="space-y-6">
+            <AIAgentSettings embedded organizationId={org?.id} />
           </section>
         </div>
       </div>

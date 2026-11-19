@@ -6,6 +6,7 @@ import type { Block } from '@/lib/syncrolum/site-blocks';
 import { SafeMarkdown } from './SafeMarkdown';
 import { SiteFormBlock } from './SiteFormBlock';
 import { TestimonialsBlock } from './TestimonialsBlock';
+import { SiteCheckoutBlock } from './SiteCheckoutBlock';
 
 export function BlockRenderer({
   blocks,
@@ -135,6 +136,18 @@ export function BlockRenderer({
                 {...(block.subtitle !== undefined ? { subtitle: block.subtitle } : {})}
                 {...(block.limit !== undefined ? { limit: block.limit } : {})}
               />
+            );
+
+          case 'checkout':
+            return (
+              <section key={key} className="px-6 py-16">
+                <SiteCheckoutBlock
+                  productId={block.productId}
+                  {...(block.title !== undefined ? { title: block.title } : {})}
+                  {...(block.subtitle !== undefined ? { subtitle: block.subtitle } : {})}
+                  {...(block.successRedirectUrl !== undefined ? { successRedirectUrl: block.successRedirectUrl } : {})}
+                />
+              </section>
             );
 
           default: {

@@ -19,6 +19,7 @@ const PatchBody = z.object({
   jobTitle: z.string().trim().max(200).nullable().optional(),
   stage: z.enum(['LEAD', 'PROSPECT', 'CUSTOMER', 'CHURNED']).optional(),
   notes: z.string().max(5000).nullable().optional(),
+  aiPausedAt: z.string().datetime().nullable().optional(),
   // Replaces the full customFields JSON blob. Values are keyed by
   // CustomField.slug. Validation happens UI-side (right types for the right
   // slug); the backend only enforces size cap on individual string values.
@@ -92,8 +93,11 @@ export async function PATCH(
     });
     if (!row) return jsonError('NOT_FOUND', 404);
 
-    const { customFields, ...rest } = parsed.data;
+    const { customFields, aiPausedAt, ...rest } = parsed.data;
     const data: Prisma.ContactUpdateInput = pickDefined(rest);
+    if (aiPausedAt !== undefined) {
+      data.aiPausedAt = aiPausedAt ? new Date(aiPausedAt) : null;
+    }
     if (customFields !== undefined) {
       data.customFields = customFields as Prisma.InputJsonValue;
     }

@@ -368,8 +368,14 @@ export function createBictorysProvider(env: BictorysEnv): BictorysProviderHandle
     name: 'bictorys',
 
     verifySignature(rawBody, headers) {
-      // DEV ONLY escape hatch.
+      // DEV ONLY escape hatch — strictly forbidden in production (P-03 Purge).
       if (process.env.SMOKE_BYPASS_WEBHOOK_VERIFY === '1') {
+        if (process.env.NODE_ENV === 'production') {
+          logger.error(
+            '[bictorys] CRITICAL SECURITY ALERT: SMOKE_BYPASS_WEBHOOK_VERIFY=1 detected in PRODUCTION. Refusing bypass unconditionally.',
+          );
+          return { valid: false, reason: 'BYPASS_PROHIBITED_IN_PRODUCTION' };
+        }
         logger.warn(
           '[bictorys] !! SMOKE_BYPASS_WEBHOOK_VERIFY=1 — webhook signature ACCEPTED unconditionally. NEVER set this in production.',
         );
@@ -385,7 +391,20 @@ export function createBictorysProvider(env: BictorysEnv): BictorysProviderHandle
         return { valid: false, reason: 'x-secret-key mismatch' };
       }
 
-      // Path 2 — HMAC-SHA256 signature with replay window.
+      // Path 2 — direct `x-bictorys-signature` HMAC-SHA256 over rawBody.
+      const bictorysSig = headers['x-bictorys-signature'];
+      if (bictorysSig) {
+        const expected = crypto
+          .createHmac('sha256', env.BICTORYS_WEBHOOK_SECRET)
+          .update(rawBody)
+          .digest('hex');
+        if (timingSafeStringEqual(bictorysSig, expected)) {
+          return { valid: true };
+        }
+        return { valid: false, reason: 'x-bictorys-signature HMAC mismatch' };
+      }
+
+      // Path 3 — HMAC-SHA256 signature with replay window.
       const sig = headers['x-webhook-signature'];
       const ts = headers['x-webhook-timestamp'];
       if (sig && ts) {
@@ -407,6 +426,18 @@ export function createBictorysProvider(env: BictorysEnv): BictorysProviderHandle
           return { valid: true };
         }
         return { valid: false, reason: 'HMAC mismatch' };
+      }
+
+      // Path 4 — direct `x-webhook-signature` without timestamp.
+      if (sig && !ts) {
+        const expected = crypto
+          .createHmac('sha256', env.BICTORYS_WEBHOOK_SECRET)
+          .update(rawBody)
+          .digest('hex');
+        if (timingSafeStringEqual(sig, expected)) {
+          return { valid: true };
+        }
+        return { valid: false, reason: 'x-webhook-signature HMAC mismatch' };
       }
 
       return { valid: false, reason: 'no signature header' };

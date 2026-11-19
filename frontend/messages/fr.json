@@ -420,6 +420,8 @@
         "data": "Données"
       }
     },
+    "search": "Rechercher...",
+    "searchPlaceholder": "Rechercher...",
     "dashboard": {
       "welcome": "Bienvenue, {name}",
       "welcomeSub": "Voici l'activité de votre espace aujourd'hui.",
@@ -443,7 +445,7 @@
       "title": "Contacts",
       "subtitle": "Centralisez tous vos prospects et clients.",
       "add": "Ajouter un contact",
-      "search": "Rechercher…",
+      "search": "Rechercher...",
       "empty": {
         "title": "Aucun contact pour le moment",
         "description": "Importez vos contacts existants ou ajoutez-les un par un.",

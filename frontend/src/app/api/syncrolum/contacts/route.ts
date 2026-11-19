@@ -4,10 +4,12 @@ export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../_helpers';
 import { fireAutomations } from '@/lib/syncrolum/automations';
+import { buildContactWhereClause } from '@/lib/syncrolum/filters/query-builder';
 
 const CreateBody = z.object({
   firstName: z.string().trim().max(120).optional().nullable(),
@@ -29,16 +31,36 @@ export async function GET(req: NextRequest): Promise<Response> {
     const url = new URL(req.url);
     const search = url.searchParams.get('search')?.trim() ?? '';
     const limit = Math.min(Number(url.searchParams.get('limit') ?? 50), 200);
+    const smartListId = url.searchParams.get('smartListId')?.trim() || url.searchParams.get('listId')?.trim() || '';
 
-    const where = {
-      organizationId: auth.organizationId,
+    let baseWhere: Prisma.ContactWhereInput = { organizationId: auth.organizationId };
+    let activeSmartList: { id: string; name: string } | null = null;
+
+    if (smartListId) {
+      const sl = await prisma.smartList.findFirst({
+        where: { id: smartListId, organizationId: auth.organizationId },
+        select: { id: true, name: true, rulesJson: true },
+      });
+      if (sl) {
+        activeSmartList = { id: sl.id, name: sl.name };
+        baseWhere = buildContactWhereClause(sl.rulesJson, auth.organizationId);
+      }
+    }
+
+    const where: Prisma.ContactWhereInput = {
+      ...baseWhere,
       ...(search
         ? {
-            OR: [
-              { firstName: { contains: search, mode: 'insensitive' as const } },
-              { lastName: { contains: search, mode: 'insensitive' as const } },
-              { email: { contains: search, mode: 'insensitive' as const } },
-              { company: { contains: search, mode: 'insensitive' as const } },
+            AND: [
+              ...(baseWhere.AND ? (Array.isArray(baseWhere.AND) ? baseWhere.AND : [baseWhere.AND]) : []),
+              {
+                OR: [
+                  { firstName: { contains: search, mode: 'insensitive' as const } },
+                  { lastName: { contains: search, mode: 'insensitive' as const } },
+                  { email: { contains: search, mode: 'insensitive' as const } },
+                  { company: { contains: search, mode: 'insensitive' as const } },
+                ],
+              },
             ],
           }
         : {}),
@@ -49,7 +71,7 @@ export async function GET(req: NextRequest): Promise<Response> {
       orderBy: { createdAt: 'desc' },
       take: limit,
     });
-    return NextResponse.json({ items, count: items.length });
+    return NextResponse.json({ items, count: items.length, smartList: activeSmartList });
   });
 }
 

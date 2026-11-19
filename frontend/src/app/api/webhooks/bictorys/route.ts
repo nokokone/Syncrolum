@@ -34,19 +34,62 @@ import {
   creditAffiliateOnPaid,
   cancelAffiliateOnRefund,
 } from '@/lib/syncrolum/affiliates/commissions';
+import {
+  processOrderPaymentSuccess,
+  processOrderPaymentFailure,
+} from '@/lib/syncrolum/payments/orders';
 
 export const POST = createWebhookHandler({
   prisma,
   provider: bictorysWebhookProvider,
 
   async onPaid(payload, tx) {
-    const externalRef = String(payload.charge_id ?? payload.chargeId ?? payload.id ?? '');
-    if (!externalRef) return {}; // no id to correlate
+    // 1. Réconciliation Commande / Opérateur (Faille P-01) :
+    // Séparation stricte entre l'ID de livraison opérateur et la référence marchande locale (orderId).
+    const merchantReference = String(
+      payload.reference ??
+      payload.paymentReference ??
+      payload.payment_reference ??
+      payload.orderId ??
+      payload.order_id ??
+      ''
+    ).trim();
 
-    const order = await tx.order.findFirst({
-      where: { providerChargeId: externalRef },
-    });
-    if (!order) return {}; // unknown charge — log + drop (no DB row to update)
+    const providerChargeId = String(
+      payload.charge_id ??
+      payload.chargeId ??
+      payload.id ??
+      ''
+    ).trim();
+
+    // Recherche prioritaire par référence marchande locale injectée à la création
+    let order = merchantReference
+      ? await tx.order.findUnique({
+          where: { id: merchantReference },
+        })
+      : null;
+
+    // Fallback de sécurité sur providerChargeId si référence marchande absente
+    if (!order && providerChargeId) {
+      order = await tx.order.findFirst({
+        where: { providerChargeId },
+      });
+    }
+
+    if (!order) {
+      // Si la référence marchande était fournie mais que l'ordre n'existe pas encore localement
+      // (latence d'insertion), lever une erreur force le PSP à retenter plus tard,
+      // donnant le temps à l'UI / backend de terminer son insertion.
+      if (merchantReference) {
+        throw new Error('Order not found yet for reference: ' + merchantReference);
+      }
+      return {}; // unknown charge sans référence marchande (ex: test fixture)
+    }
+
+    // Idempotence absolue : si la commande est déjà marquée PAID, victoire silencieuse
+    if (order.status === 'PAID') {
+      return { ok: true, alreadyPaid: true } as unknown as {};
+    }
 
     const paymentMethod = payload.payment_method ? String(payload.payment_method) : null;
 
@@ -55,6 +98,7 @@ export const POST = createWebhookHandler({
       data: {
         status: 'PAID',
         paidAt: new Date(),
+        ...(providerChargeId ? { providerChargeId } : {}),
         ...(paymentMethod !== null ? { paymentMethod } : {}),
       },
     });
@@ -95,16 +139,39 @@ export const POST = createWebhookHandler({
       metadata: order.metadata,
     });
 
+    // Syncrolum Sub-Account Sales Engine (Sprint 3):
+    // If order is linked to a tenant organization, reconcile Transaction, Contact & DAG Workflows.
+    if (order.organizationId) {
+      await processOrderPaymentSuccess(tx, {
+        orderId: order.id,
+        gatewayRef: providerChargeId || merchantReference,
+        paymentMethod,
+      });
+    }
+
     return {};
   },
 
   async onRefunded(payload, tx) {
-    const externalRef = String(payload.charge_id ?? payload.chargeId ?? payload.id ?? '');
-    if (!externalRef) return {};
-    const order = await tx.order.findFirst({
-      where: { providerChargeId: externalRef },
-    });
+    const merchantReference = String(
+      payload.reference ??
+      payload.paymentReference ??
+      payload.payment_reference ??
+      payload.orderId ??
+      payload.order_id ??
+      ''
+    ).trim();
+    const providerChargeId = String(payload.charge_id ?? payload.chargeId ?? payload.id ?? '').trim();
+
+    let order = merchantReference
+      ? await tx.order.findUnique({ where: { id: merchantReference } })
+      : null;
+    if (!order && providerChargeId) {
+      order = await tx.order.findFirst({ where: { providerChargeId } });
+    }
     if (!order) return {};
+    if (order.status === 'REFUNDED') return {};
+
     await tx.order.update({
       where: { id: order.id },
       data: { status: 'REFUNDED' },
@@ -124,16 +191,38 @@ export const POST = createWebhookHandler({
   },
 
   async onFailed(payload, tx) {
-    const externalRef = String(payload.charge_id ?? payload.chargeId ?? payload.id ?? '');
-    if (!externalRef) return {};
-    const order = await tx.order.findFirst({
-      where: { providerChargeId: externalRef },
-    });
+    const merchantReference = String(
+      payload.reference ??
+      payload.paymentReference ??
+      payload.payment_reference ??
+      payload.orderId ??
+      payload.order_id ??
+      ''
+    ).trim();
+    const providerChargeId = String(payload.charge_id ?? payload.chargeId ?? payload.id ?? '').trim();
+
+    let order = merchantReference
+      ? await tx.order.findUnique({ where: { id: merchantReference } })
+      : null;
+    if (!order && providerChargeId) {
+      order = await tx.order.findFirst({ where: { providerChargeId } });
+    }
     if (!order) return {};
+    if (order.status === 'FAILED') return {};
+
     await tx.order.update({
       where: { id: order.id },
       data: { status: 'FAILED' },
     });
+
+    if (order.organizationId) {
+      await processOrderPaymentFailure(tx, {
+        orderId: order.id,
+        gatewayRef: providerChargeId || merchantReference,
+        errorMessage: String(payload.error_message ?? payload.message ?? 'Payment failed'),
+      });
+    }
+
     return {};
   },
 });

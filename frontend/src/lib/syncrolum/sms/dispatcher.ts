@@ -4,19 +4,25 @@ import { decryptCredentials } from './crypto';
 import { detectCountry, normalizeE164 } from './country';
 import { requireProvider } from './registry';
 import { SmsProviderError } from './types';
+import {
+  checkAndDebitWallet,
+  creditWallet,
+  calculateServiceCost,
+} from '@/lib/syncrolum/billing/wallet';
 
-type DispatchResult =
+export type DispatchResult =
   | {
       ok: true;
       logId: string;
       providerConfigId: string;
       providerMessageId: string;
       attempts: number;
+      billedCents?: number;
     }
   | {
       ok: false;
       logId: string;
-      reason: 'NO_ROUTE' | 'ALL_FAILED' | 'INVALID_NUMBER';
+      reason: 'NO_ROUTE' | 'ALL_FAILED' | 'INVALID_NUMBER' | 'FUNDS_EXHAUSTED';
       error?: string;
       attempts: number;
     };
@@ -82,6 +88,7 @@ export async function sendSmsForOrg(input: {
   organizationId: string;
   to: string;
   body: string;
+  skipBilling?: boolean;
 }): Promise<DispatchResult> {
   const e164 = normalizeE164(input.to);
   if (!e164) {
@@ -110,7 +117,63 @@ export async function sendSmsForOrg(input: {
     },
   });
 
+  // Facturation prépayée SaaS Mode (Rebilling)
+  const segments = Math.max(1, Math.ceil(input.body.length / 160));
+  const cost = calculateServiceCost('SMS', segments);
+  let debited = false;
+  let debitLedgerId: string | undefined;
+
+  if (!input.skipBilling) {
+    const debitRes = await checkAndDebitWallet({
+      organizationId: input.organizationId,
+      serviceCategory: 'SMS',
+      amountCents: cost.billedCents,
+      description: `SMS vers ${e164} (${segments} segment${segments > 1 ? 's' : ''})`,
+      metadata: {
+        to: e164,
+        segments,
+        providerCostCents: cost.providerCostCents,
+        billedCents: cost.billedCents,
+      },
+    });
+
+    if (!debitRes.success) {
+      await prisma.smsMessageLog.update({
+        where: { id: logRow.id },
+        data: {
+          status: 'FAILED',
+          errorMessage: 'FUNDS_EXHAUSTED: Solde du portefeuille insuffisant.',
+        },
+      });
+      return {
+        ok: false,
+        logId: logRow.id,
+        reason: 'FUNDS_EXHAUSTED',
+        error: 'Solde insuffisant sur le portefeuille virtuel pour envoyer ce SMS.',
+        attempts: 0,
+      };
+    }
+
+    debited = true;
+    debitLedgerId = debitRes.ledgerEntryId;
+  }
+
   if (route.length === 0) {
+    if (debited) {
+      await creditWallet({
+        organizationId: input.organizationId,
+        amountCents: cost.billedCents,
+        description: `Remboursement suite à absence de route SMS (${country ?? 'DEFAULT'})`,
+        serviceCategory: 'SMS',
+        metadata: { originalDebitLedgerId: debitLedgerId, to: e164 },
+      }).catch((err) => {
+        log.error('Échec du remboursement automatique sur NO_ROUTE', {
+          err,
+          organizationId: input.organizationId,
+        });
+      });
+    }
+
     await prisma.smsMessageLog.update({
       where: { id: logRow.id },
       data: { status: 'NO_ROUTE', errorMessage: 'Aucun fournisseur SMS configuré pour ce pays.' },
@@ -161,6 +224,7 @@ export async function sendSmsForOrg(input: {
         providerConfigId: config.id,
         providerMessageId: result.providerMessageId,
         attempts,
+        billedCents: cost.billedCents,
       };
     } catch (err) {
       const msg =
@@ -188,6 +252,22 @@ export async function sendSmsForOrg(input: {
       // might accept what this one rejects (bad sender ID, etc.).
       continue;
     }
+  }
+
+  // Si tous les fournisseurs ont échoué, remboursement immédiat du montant débité
+  if (debited) {
+    await creditWallet({
+      organizationId: input.organizationId,
+      amountCents: cost.billedCents,
+      description: `Remboursement suite à échec de transmission SMS vers ${e164}`,
+      serviceCategory: 'SMS',
+      metadata: { originalDebitLedgerId: debitLedgerId, to: e164 },
+    }).catch((err) => {
+      log.error('Échec du remboursement automatique sur SMS échoué', {
+        err,
+        organizationId: input.organizationId,
+      });
+    });
   }
 
   await prisma.smsMessageLog.update({

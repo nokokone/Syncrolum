@@ -417,6 +417,8 @@
         "data": "Data"
       }
     },
+    "search": "Search...",
+    "searchPlaceholder": "Search...",
     "dashboard": {
       "welcome": "Welcome, {name}",
       "welcomeSub": "Here's your workspace activity today.",
@@ -440,7 +442,7 @@
       "title": "Contacts",
       "subtitle": "Centralize all your leads and customers.",
       "add": "Add a contact",
-      "search": "Search…",
+      "search": "Search...",
       "empty": {
         "title": "No contacts yet",
         "description": "Import your existing contacts or add them one by one.",

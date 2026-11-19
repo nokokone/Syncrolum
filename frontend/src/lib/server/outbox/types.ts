@@ -15,7 +15,25 @@ export type OutboxEvent =
   | EmailVerificationCodeEvent
   | EmailPasswordResetEvent
   | EmailContactLeadEvent
-  | EmailTeamInvitationEvent;
+  | EmailTeamInvitationEvent
+  | KnowledgeIngestionRequestedEvent;
+
+/**
+ * Syncrolum AI - Asynchronous knowledge document ingestion event.
+ * Dispatched by /api/cron/outbox-drain to run chunking and pgvector embeddings.
+ */
+export interface KnowledgeIngestionRequestedEvent {
+  kind: 'KNOWLEDGE_INGESTION_REQUESTED' | 'knowledge.ingestion_requested';
+  payload: {
+    documentId: string;
+    organizationId: string;
+    title: string;
+    rawText: string;
+    sourceType?: string;
+    sourceUrl?: string | null;
+    folderId?: string | null;
+  };
+}
 
 /**
  * Syncrolum - emitted when an organization owner invites a teammate.

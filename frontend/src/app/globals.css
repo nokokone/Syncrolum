@@ -146,6 +146,11 @@ body {
     box-shadow 0.15s;
 }
 
+.input::placeholder {
+  color: var(--color-ink-400);
+  opacity: 1;
+}
+
 .input:focus {
   outline: none;
   border-color: var(--color-brand-500);

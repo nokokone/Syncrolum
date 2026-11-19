@@ -1,6 +1,5 @@
 // POST /api/syncrolum/agency-billing/checkout
-// Create a Stripe Checkout session for the chosen agency plan. Returns the
-// hosted-checkout URL that the client redirects to.
+// Create a Stripe Checkout session or redirect to Billing Portal if already active.
 export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
@@ -11,12 +10,18 @@ import { requireUserAndOrg, jsonError } from '../../_helpers';
 import {
   AGENCY_PLANS,
   createCheckoutSession,
+  createPortalSession,
   stripeConfigured,
 } from '@/lib/syncrolum/billing/stripe-client';
 
-const BodySchema = z.object({
-  plan: z.enum(['AGENCY_STARTER', 'AGENCY_GROWTH', 'AGENCY_UNLIMITED']),
-});
+const BodySchema = z
+  .object({
+    plan: z.enum(['AGENCY_STARTER', 'AGENCY_GROWTH', 'AGENCY_UNLIMITED']).optional(),
+    priceId: z.string().optional(),
+  })
+  .refine((data) => !!data.plan || !!data.priceId, {
+    message: 'Either plan or priceId must be provided',
+  });
 
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
@@ -27,33 +32,58 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     const parsed = BodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return jsonError('VALIDATION_FAILED', 400);
-    const planDef = AGENCY_PLANS.find((p) => p.slug === parsed.data.plan);
-    if (!planDef) return jsonError('UNKNOWN_PLAN', 400);
-    const priceId = process.env[planDef.priceEnvVar];
+
+    let priceId = parsed.data.priceId;
+    if (!priceId && parsed.data.plan) {
+      const planDef = AGENCY_PLANS.find((p) => p.slug === parsed.data.plan);
+      if (!planDef) return jsonError('UNKNOWN_PLAN', 400);
+      priceId = process.env[planDef.priceEnvVar];
+    }
     if (!priceId) return jsonError('PRICE_NOT_CONFIGURED', 503);
 
-    // Preserve the Stripe customer when the agency already has a subscription
-    // (upgrade/downgrade flow). Also pull their email for a smoother Checkout.
-    const sub = await prisma.agencySubscription.findUnique({
+    // 1. Récupération de l'abonnement actuel de l'organisation primaire
+    const agencySub = await prisma.agencySubscription.findUnique({
       where: { organizationId: auth.organizationId },
     });
+
+    const base = process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin;
+    const returnUrl = `${base.replace(/\/+$/, '')}/app/agency-billing`;
+
+    // 2. CORRECTION P-04 : Si abonnement actif existant -> Redirection Portail Client
+    // Empêche la création d'abonnements doublons facturés en parallèle.
+    if (agencySub?.stripeSubscriptionId && agencySub.status === 'ACTIVE' && agencySub.stripeCustomerId) {
+      const portalResult = await createPortalSession({
+        customerId: agencySub.stripeCustomerId,
+        returnUrl,
+      });
+
+      if (!portalResult.ok) {
+        return NextResponse.json({ error: 'STRIPE_ERROR', message: portalResult.error }, { status: 502 });
+      }
+
+      return NextResponse.json({ ok: true, url: portalResult.url });
+    }
+
+    // 3. Sinon (Nouveau client ou abonnement inactif) : Création classique du Checkout
     const user = await prisma.user.findUnique({
       where: { id: auth.userId },
       select: { email: true },
     });
-    const base = process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin;
+
     const result = await createCheckoutSession({
       priceId,
       organizationId: auth.organizationId,
-      customerId: sub?.stripeCustomerId ?? null,
+      customerId: agencySub?.stripeCustomerId ?? null,
       customerEmail: user?.email ?? null,
-      successUrl: `${base.replace(/\/+$/, '')}/app/agency-billing?checkout=success`,
-      cancelUrl: `${base.replace(/\/+$/, '')}/app/agency-billing?checkout=cancel`,
-      trialDays: sub ? 0 : 14, // 14-day trial on first-time signup only
+      successUrl: `${returnUrl}?checkout=success`,
+      cancelUrl: `${returnUrl}?checkout=cancel`,
+      trialDays: agencySub ? 0 : 14, // 14 jours d'essai uniquement lors de la 1ère inscription
     });
+
     if (!result.ok) {
       return NextResponse.json({ error: 'STRIPE_ERROR', message: result.error }, { status: 502 });
     }
+
     return NextResponse.json({ ok: true, url: result.url });
   });
 }

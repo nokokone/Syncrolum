@@ -9,9 +9,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 // JWT secret + entropy guards
 // ───────────────────────────────────────────────────────────────────────
 
-const rawSecret = process.env.JWT_SECRET;
+const rawSecret = process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET;
 if (!rawSecret) {
-  throw new Error('JWT_SECRET is required. Set it in .env');
+  throw new Error('JWT_SECRET or NEXTAUTH_SECRET is required. Set it in .env');
 }
 if (rawSecret.length < 32) {
   throw new Error(
@@ -164,6 +164,36 @@ export async function verifyToken(token: string): Promise<TokenPayload | null> {
     if (tokenType === 'refresh') return null;
     return payload as unknown as TokenPayload;
   } catch {
+    return null;
+  }
+}
+
+/**
+ * Vérifie mathématiquement et cryptographiquement la signature et l'expiration
+ * du JWT de session stocké dans les cookies SSR (Next.js App Router).
+ * Protège formellement contre la falsification de tokens (P0 / T-01).
+ */
+export async function verifySessionSSR(): Promise<TokenPayload | null> {
+  try {
+    const cookieStore = await cookies();
+    const token =
+      cookieStore.get('syncrolum_session')?.value ||
+      cookieStore.get(COOKIE_NAME)?.value ||
+      cookieStore.get('syncrolum-token')?.value ||
+      cookieStore.get('app-token')?.value;
+
+    if (!token) return null;
+
+    const { payload } = await jwtVerify(token, JWT_SECRET_BYTES, {
+      algorithms: ['HS256'],
+    });
+
+    const tokenType = (payload as Record<string, unknown>).type;
+    if (tokenType === 'refresh') return null;
+
+    return payload as unknown as TokenPayload;
+  } catch (error) {
+    console.error('[Auth] Session SSR invalide :', error);
     return null;
   }
 }

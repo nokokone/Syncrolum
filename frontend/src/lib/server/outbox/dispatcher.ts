@@ -195,6 +195,63 @@ async function dispatchEvent(deps: OutboxDispatcherDeps, event: OutboxEvent): Pr
       await deps.emailQueue.enqueue({ to, subject, html });
       return;
     }
+    case 'KNOWLEDGE_INGESTION_REQUESTED':
+    case 'knowledge.ingestion_requested': {
+      const { documentId, organizationId, title, rawText, sourceType, folderId, sourceUrl } = event.payload;
+      try {
+        let textToIngest = rawText;
+        let finalTitle = title;
+
+        // Ingestion multi-sources asynchrone (WEB ou YOUTUBE)
+        if ((!textToIngest || textToIngest.trim().length === 0) && sourceUrl) {
+          const { parseKnowledgeSource } = await import('@/lib/syncrolum/ai/parsers');
+          const parseResult = await parseKnowledgeSource({
+            sourceType: sourceType ?? 'WEB',
+            url: sourceUrl,
+          });
+
+          if (parseResult.needsReview) {
+            await deps.prisma.knowledgeDocument.update({
+              where: { id: documentId },
+              data: {
+                status: 'NEEDS_REVIEW',
+                errorMessage: parseResult.reviewReason ?? null,
+              },
+            });
+            return;
+          }
+
+          textToIngest = parseResult.text;
+          if (parseResult.title && (!finalTitle || finalTitle === sourceUrl)) {
+            finalTitle = parseResult.title;
+          }
+        }
+
+        const { KnowledgeIngestionService } = await import('@/lib/syncrolum/ai/rag-ingestion');
+        await KnowledgeIngestionService.ingestDocument(organizationId, finalTitle, textToIngest, {
+          type: sourceType ?? 'TXT',
+          sourceType: sourceType ?? 'TXT',
+          existingDocumentId: documentId,
+          prismaClient: deps.prisma,
+          ...(folderId ? { folderId } : {}),
+        });
+      } catch (err) {
+        logger.error('outbox: knowledge ingestion failed', {
+          documentId,
+          organizationId,
+          error: err instanceof Error ? err.message : String(err),
+        });
+        await deps.prisma.knowledgeDocument.update({
+          where: { id: documentId },
+          data: {
+            status: 'FAILED',
+            errorMessage: err instanceof Error ? err.message : String(err),
+          },
+        }).catch(() => {});
+        throw err;
+      }
+      return;
+    }
     default: {
       // Exhaustive check — TS will yell if we add a new variant and forget it.
       const _exhaustive: never = event;
