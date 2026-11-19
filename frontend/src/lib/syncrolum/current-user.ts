@@ -1,35 +1,22 @@
 import 'server-only';
-import { cookies } from 'next/headers';
 import { prisma } from '@/lib/server/prisma';
+import { verifySessionSSR } from '@/lib/server/auth';
+import { redirect } from 'next/navigation';
 
 /**
  * Resolve the current authenticated User from the session cookie.
  *
- * Returns null when:
- * - no access cookie is present (middleware normally prevents this reaching here);
- * - the cookie is malformed or the user is suspended;
- * - the DB lookup fails (transient).
- *
- * This is intentionally defensive — any UI relying on it must handle null.
- * Hard access control lives in the API routes (requireAuth, requireOrgRole),
- * NOT in this helper. This exists only for rendering (greeting, avatar).
+ * Utilise `verifySessionSSR` (jose.jwtVerify) pour valider
+ * mathématiquement la signature HMAC et l'expiration du JWT (P0 / T-01).
+ * Tout token falsifié, expiré ou sans signature valide est immédiatement rejeté.
  */
 export async function getCurrentUser() {
   try {
-    const COOKIE_PREFIX = process.env.COOKIE_PREFIX || 'syncrolum';
-    const jar = await cookies();
-    const token = jar.get(`${COOKIE_PREFIX}-token`)?.value;
-    if (!token) return null;
-
-    // Decode the JWT without verifying — the middleware + API routes handle
-    // verification. Here we only want the uid for a lightweight lookup.
-    // jose.jwtDecode would be cleaner, but to avoid an extra import on every
-    // app render we parse the payload directly.
-    const payload = decodeJwtPayload(token);
-    if (!payload?.sub) return null;
+    const session = await verifySessionSSR();
+    if (!session?.sub) return null;
 
     const user = await prisma.user.findFirst({
-      where: { id: payload.sub as string, status: 'ACTIVE' },
+      where: { id: session.sub, status: 'ACTIVE' },
       select: {
         id: true,
         email: true,
@@ -45,19 +32,39 @@ export async function getCurrentUser() {
   }
 }
 
-function decodeJwtPayload(token: string): Record<string, unknown> | null {
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return null;
-    const payload = parts[1];
-    if (!payload) return null;
-    const padded = payload + '='.repeat((4 - (payload.length % 4)) % 4);
-    const b64 = padded.replace(/-/g, '+').replace(/_/g, '/');
-    const json = Buffer.from(b64, 'base64').toString('utf-8');
-    return JSON.parse(json);
-  } catch {
-    return null;
+/**
+ * Version stricte avec redirection automatique : éjecte immédiatement vers /login
+ * si la session est absente, si la signature JWT est falsifiée ou si le compte est inactif/suspendu.
+ * Résout et attache également l'identifiant de l'organisation active (`currentOrganizationId`).
+ */
+export async function getCurrentUserOrRedirect(redirectUrl: string = '/login') {
+  const session = await verifySessionSSR();
+
+  if (!session || !session.sub) {
+    redirect(redirectUrl);
   }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.sub, status: 'ACTIVE' },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      avatarUrl: true,
+      role: true,
+    },
+  });
+
+  if (!user) {
+    redirect(redirectUrl);
+  }
+
+  const org = await getCurrentOrg(user.id);
+
+  return {
+    ...user,
+    currentOrganizationId: org?.id ?? null,
+  };
 }
 
 /**

@@ -14,8 +14,20 @@ const TRIGGERS = [
   'DEAL_STAGE_CHANGED',
   'FORM_SUBMITTED',
   'TASK_OVERDUE',
+  'APPOINTMENT_BOOKED',
+  'LINK_CLICKED',
+  'INBOUND_SMS',
+  'ORDER_COMPLETED',
 ] as const;
-const ACTIONS = ['SEND_EMAIL', 'CREATE_TASK', 'ADD_TAG', 'SET_CONTACT_STAGE', 'ADD_NOTE'] as const;
+const ACTIONS = [
+  'SEND_EMAIL',
+  'SEND_SMS',
+  'CREATE_TASK',
+  'ADD_TAG',
+  'SET_CONTACT_STAGE',
+  'ADD_NOTE',
+  'WORKFLOW_DAG',
+] as const;
 
 const CreateBody = z.object({
   name: z.string().trim().min(1).max(120),

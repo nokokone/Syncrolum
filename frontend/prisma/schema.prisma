@@ -46,7 +46,7 @@ model User {
   // Multi-tenancy is opt-in per project: by default no resource is org-scoped.
   // Apps that need it (marketplace, B2B SaaS, classifieds) wire owner relations
   // on their domain models.
-  ownedOrganizations Organization[]      @relation("OrgOwner")
+  ownedOrganizations Organization[]       @relation("OrgOwner")
   memberships        OrganizationMember[] @relation("OrgMembership")
 
   @@index([email])
@@ -95,58 +95,69 @@ model AdminAction {
 // used as a stable URL segment.
 // ───────────────────────────────────────────────────────────────────────
 model Organization {
-  id        String   @id @default(cuid())
-  slug      String   @unique
-  name      String
-  ownerId   String
-  owner     User     @relation("OrgOwner", fields: [ownerId], references: [id], onDelete: Restrict)
-  members   OrganizationMember[]
+  id      String               @id @default(cuid())
+  slug    String               @unique
+  name    String
+  ownerId String
+  owner   User                 @relation("OrgOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  members OrganizationMember[]
 
   // Agency mode (multi-tenant). kind=PRIMARY = top-level account (standalone
   // user OR agency root). kind=SUB_ACCOUNT = child of an Agency, holds
   // isolated client data. parentOrganizationId points to the owning agency
   // for SUB_ACCOUNT rows; null for PRIMARY.
-  kind                  String   @default("PRIMARY") // PRIMARY | SUB_ACCOUNT
-  parentOrganizationId  String?
-  parentOrganization    Organization?  @relation("AgencySubAccounts", fields: [parentOrganizationId], references: [id], onDelete: Cascade)
-  subAccounts           Organization[] @relation("AgencySubAccounts")
+  kind                 String         @default("PRIMARY") // PRIMARY | SUB_ACCOUNT
+  parentOrganizationId String?
+  parentOrganization   Organization?  @relation("AgencySubAccounts", fields: [parentOrganizationId], references: [id], onDelete: Cascade)
+  subAccounts          Organization[] @relation("AgencySubAccounts")
 
   // Syncrolum subscription state. Mirrored from the configured billing
   // provider (Stripe or other) when payments are activated. During the
   // free trial, status = TRIALING and trialEndsAt = createdAt + 14 days.
-  plan          String   @default("STARTER") // STARTER | GROWTH | AGENCY | ENTERPRISE
-  billingStatus String   @default("TRIALING") // TRIALING | ACTIVE | PAST_DUE | CANCELLED
+  plan          String    @default("STARTER") // STARTER | GROWTH | AGENCY | ENTERPRISE
+  billingStatus String    @default("TRIALING") // TRIALING | ACTIVE | PAST_DUE | CANCELLED
   trialEndsAt   DateTime?
 
   // CRM relations.
-  contacts     Contact[]
-  pipelines    Pipeline[]
-  deals        Deal[]
-  tasks        Task[]
-  forms        Form[]
-  campaigns    Campaign[]
-  appointments Appointment[]
-  dashboards   Dashboard[]
-  automations  Automation[]
-  sites        Site[]
-  testimonials Testimonial[]
-  customFields CustomField[]
-  invitations  OrganizationInvitation[]
-  bookingSettings BookingSettings?
-  triggerLinks TriggerLink[]
-  snippets     Snippet[]
-  socialPosts  SocialPost[]
-  socialConnections SocialConnection[]
-  snapshots    Snapshot[]
-  countdowns   CountdownTimer[]
-  brandBoard   BrandBoard?
-  affiliates   Affiliate[]
+  // Paramètres dynamiques de l'Agent IA
+  ai_settings          Json?          @default("{\"isAiEnabled\": false, \"agentName\": \"Assistant Virtuel\", \"tone\": \"CHALEUREUX\", \"objective\": \"PLAN_48H\", \"customRules\": \"\"}")
+  contacts             Contact[]
+  pipelines            Pipeline[]
+  deals                Deal[]
+  tasks                Task[]
+  forms                Form[]
+  campaigns            Campaign[]
+  appointments         Appointment[]
+  dashboards           Dashboard[]
+  automations          Automation[]
+  sites                Site[]
+  testimonials         Testimonial[]
+  customFields         CustomField[]
+  invitations          OrganizationInvitation[]
+  bookingSettings      BookingSettings?
+  triggerLinks         TriggerLink[]
+  snippets             Snippet[]
+  socialPosts          SocialPost[]
+  socialConnections    SocialConnection[]
+  snapshots            Snapshot[]
+  countdowns           CountdownTimer[]
+  brandBoard           BrandBoard?
+  affiliates           Affiliate[]
   affiliateCommissions AffiliateCommission[]
-  customDomains CustomDomain[]
-  agencySubscription AgencySubscription?
-  smsProviderConfigs SmsProviderConfig[]
-  smsRoutingRules    SmsRoutingRule[]
-  smsMessageLogs     SmsMessageLog[]
+  customDomains        CustomDomain[]
+  agencySubscription   AgencySubscription?
+  smsProviderConfigs   SmsProviderConfig[]
+  smsRoutingRules      SmsRoutingRule[]
+  smsMessageLogs       SmsMessageLog[]
+  emailJobs            EmailJob[]
+  products             Product[]
+  subAccountOrders     Order[]
+  smartLists           SmartList[]
+  wallets              Wallet[]
+  knowledgeDocuments   KnowledgeDocument[]
+  aiAgents             AiAgent[]
+  knowledgeFolders     KnowledgeFolder[]
+  aiUsageLogs          AiUsageLog[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -174,7 +185,7 @@ model OrganizationMember {
   // of that sub or they aren't).
   allowedSubAccountIds String[] @default([])
 
-  createdAt      DateTime     @default(now())
+  createdAt DateTime @default(now())
 
   @@unique([organizationId, userId])
   @@index([userId])
@@ -240,19 +251,22 @@ model FileUpload {
 // Phase 2 — durable email queue rows
 // ───────────────────────────────────────────────────────────────────────
 model EmailJob {
-  id          String    @id @default(cuid())
-  to          String
-  subject     String
-  html        String
-  text        String?
-  status      String    @default("PENDING") // PENDING | SENT | FAILED | DEAD
-  attempts    Int       @default(0)
-  lastError   String?
-  scheduledAt DateTime  @default(now())
-  sentAt      DateTime?
-  createdAt   DateTime  @default(now())
+  id             String        @id @default(cuid())
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  to             String
+  subject        String
+  html           String
+  text           String?
+  status         String        @default("PENDING") // PENDING | SENT | FAILED | DEAD
+  attempts       Int           @default(0)
+  lastError      String?
+  scheduledAt    DateTime      @default(now())
+  sentAt         DateTime?
+  createdAt      DateTime      @default(now())
 
   @@index([status, scheduledAt])
+  @@index([organizationId])
 }
 
 // ───────────────────────────────────────────────────────────────────────
@@ -330,21 +344,21 @@ model WebhookLog {
 // at the call site — the schema is currency-agnostic.
 // ───────────────────────────────────────────────────────────────────────
 model Order {
-  id              String    @id @default(cuid())
-  userId          String? // nullable — guest checkout supported
-  user            User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
-  amount          Int // gross amount, smallest unit
-  currency        String    @default("XOF") // ISO 4217
-  status          String    @default("PENDING") // PENDING | PAID | EXPIRED | FAILED | REFUNDED
-  customerEmail   String?
-  customerPhone   String?
-  customerName    String?
-  metadata        Json? // app-specific fields
+  id            String  @id @default(cuid())
+  userId        String? // nullable — guest checkout supported
+  user          User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  amount        Int // gross amount, smallest unit
+  currency      String  @default("XOF") // ISO 4217
+  status        String  @default("PENDING") // PENDING | PAID | EXPIRED | FAILED | REFUNDED
+  customerEmail String?
+  customerPhone String?
+  customerName  String?
+  metadata      Json? // app-specific fields
 
   // Stripe-grade idempotency. Required header on POST /api/orders; replay
   // with same value returns the original Order row instead of double-charging.
   // Nullable so existing rows pre-migration don't break the @unique constraint.
-  idempotencyKey  String?   @unique
+  idempotencyKey String? @unique
 
   // Provider reference
   provider         String // e.g. "bictorys"
@@ -362,18 +376,67 @@ model Order {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
+  // Sub-account sales engine fields (Syncrolum GHL Funnels & Checkout)
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  contactId      String?
+  contact        Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  productId      String?
+  product        Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  sitePageId     String?
+  sitePage       SitePage?     @relation(fields: [sitePageId], references: [id], onDelete: SetNull)
+  transactions   Transaction[]
+
   @@index([userId, createdAt])
   @@index([status, expiresAt])
   @@index([provider, providerChargeId])
+  @@index([organizationId, status])
+  @@index([contactId])
+  @@index([productId])
+  @@index([sitePageId])
+}
+
+model Product {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  priceCents     Int // Smallest currency unit (cents or XOF integer)
+  currency       String       @default("XOF")
+  isRecurring    Boolean      @default(false)
+  stripePriceId  String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  orders Order[]
+
+  @@index([organizationId])
+}
+
+model Transaction {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  gateway      String // STRIPE | BICTORYS | MANUAL
+  gatewayRef   String   @unique
+  amountCents  Int
+  currency     String
+  status       String   @default("PENDING") // PENDING | SUCCESS | FAILED
+  errorMessage String?
+  createdAt    DateTime @default(now())
+
+  @@index([orderId])
+  @@index([status])
 }
 
 model Withdrawal {
-  id          String   @id @default(cuid())
+  id          String @id @default(cuid())
   userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  user        User   @relation(fields: [userId], references: [id], onDelete: Restrict)
   amount      Int // requested amount, smallest unit
-  currency    String   @default("XOF")
-  status      String   @default("PENDING") // PENDING | PROCESSING | COMPLETED | FAILED | CANCELLED
+  currency    String @default("XOF")
+  status      String @default("PENDING") // PENDING | PROCESSING | COMPLETED | FAILED | CANCELLED
   destination Json // { method: "WAVE" | "ORANGE_MONEY" | ..., phone: "+221...", accountName?: "..." }
 
   // Provider reference
@@ -426,10 +489,14 @@ model Contact {
   // Rich notes/HTML description (sanitized server-side on write).
   notes String?
 
+  // Pause automatique de l'IA (Handover au support humain)
+  aiPausedAt DateTime? @map("ai_paused_at")
+
   deals        Deal[]
   tasks        Task[]
   appointments Appointment[]
   submissions  FormSubmission[]
+  orders       Order[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -441,16 +508,33 @@ model Contact {
   @@index([email])
 }
 
-model Pipeline {
+// ═══════════════════════════════════════════════════════════════════════
+// Smart Lists & Dynamic Segmentation (GoHighLevel-grade Saved Views)
+// Stores rules tree in rulesJson for real-time contact filtering.
+// ═══════════════════════════════════════════════════════════════════════
+model SmartList {
   id             String       @id @default(cuid())
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String // Ex: "Leads Chauds (Derniers 7 jours)"
+  rulesJson      Json // Stockage JSONB de l'arbre conditionnel
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+model Pipeline {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   name           String
-  isDefault      Boolean      @default(false)
+  isDefault      Boolean         @default(false)
   stages         PipelineStage[]
   deals          Deal[]
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   @@index([organizationId])
 }
@@ -482,12 +566,12 @@ model Deal {
   contactId      String?
   contact        Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
 
-  title            String
-  valueCents       Int?
-  currency         String      @default("USD")
-  probability      Int         @default(50)
-  expectedCloseAt  DateTime?
-  closedAt         DateTime?
+  title           String
+  valueCents      Int?
+  currency        String    @default("USD")
+  probability     Int       @default(50)
+  expectedCloseAt DateTime?
+  closedAt        DateTime?
 
   assignedToUserId String?
 
@@ -569,10 +653,10 @@ model Campaign {
   content        String?
   subject        String?
 
-  scheduledAt    DateTime?
-  sentAt         DateTime?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  scheduledAt DateTime?
+  sentAt      DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   @@index([organizationId, status])
   @@index([organizationId, createdAt])
@@ -585,13 +669,13 @@ model Appointment {
   contactId      String?
   contact        Contact?     @relation(fields: [contactId], references: [id], onDelete: SetNull)
 
-  title            String
-  description      String?
-  startAt          DateTime
-  endAt            DateTime
-  status           String   @default("SCHEDULED")
-  meetingUrl       String?
-  location         String?
+  title       String
+  description String?
+  startAt     DateTime
+  endAt       DateTime
+  status      String   @default("SCHEDULED")
+  meetingUrl  String?
+  location    String?
 
   assignedToUserId String?
 
@@ -604,16 +688,16 @@ model Appointment {
 }
 
 model Dashboard {
-  id             String       @id @default(cuid())
+  id             String            @id @default(cuid())
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   name           String
-  isDefault      Boolean      @default(false)
-  isPrivate      Boolean      @default(false)
+  isDefault      Boolean           @default(false)
+  isPrivate      Boolean           @default(false)
   ownerUserId    String
   widgets        DashboardWidget[]
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
 
   @@index([organizationId])
 }
@@ -635,16 +719,16 @@ model DashboardWidget {
 }
 
 model Automation {
-  id             String       @id @default(cuid())
+  id             String          @id @default(cuid())
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   name           String
   // Trigger : CONTACT_CREATED | DEAL_WON | DEAL_STAGE_CHANGED | FORM_SUBMITTED | TASK_OVERDUE
   trigger        String
   // triggerConfig : JSON matcher. Examples:
   //   { stageIds: ["xxx"] } for DEAL_STAGE_CHANGED
   //   { formIds: ["xxx"] } for FORM_SUBMITTED (empty = any)
-  triggerConfig  Json?        @default("{}")
+  triggerConfig  Json?           @default("{}")
   // Action : SEND_EMAIL | CREATE_TASK | ADD_TAG | SET_CONTACT_STAGE | ADD_NOTE
   action         String
   // actionConfig : JSON payload for the action. Examples:
@@ -652,12 +736,12 @@ model Automation {
   //   { title: "...", dueInHours: 24 } for CREATE_TASK
   //   { tag: "VIP" } for ADD_TAG
   //   { stage: "CUSTOMER" } for SET_CONTACT_STAGE
-  actionConfig   Json         @default("{}")
-  enabled        Boolean      @default(true)
-  runCount       Int          @default(0)
+  actionConfig   Json            @default("{}")
+  enabled        Boolean         @default(true)
+  runCount       Int             @default(0)
   lastRunAt      DateTime?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
   runs           AutomationRun[]
 
   @@index([organizationId, trigger, enabled])
@@ -672,16 +756,18 @@ model AutomationRun {
   // SUCCESS / FAILED / SKIPPED → terminal states (historical rows)
   // DEAD → exceeded maxAttempts
   status       String     @default("SUCCESS")
-  contextJson  Json?      // trigger payload: { contactId?, dealId?, taskId?, formId?, ... }
+  contextJson  Json? // trigger payload: { contactId?, dealId?, taskId?, formId?, ... }
   errorMessage String?
   attempts     Int        @default(0)
   maxAttempts  Int        @default(5)
   scheduledAt  DateTime   @default(now())
+  leaseUntil   DateTime?  // Date d'expiration du bail de traitement (anti-zombies Vercel)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @default(now()) @updatedAt
 
   @@index([automationId, createdAt])
   @@index([status, scheduledAt])
+  @@index([status, leaseUntil])
 }
 
 // =============================================================================
@@ -730,6 +816,7 @@ model SitePage {
   blocksJson     Json      @default("[]")
   isPublished    Boolean   @default(false)
   publishedAt    DateTime?
+  orders         Order[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -755,7 +842,7 @@ model Testimonial {
   rating         Int          @default(5)
   body           String
   status         String       @default("PENDING") // PENDING | APPROVED | HIDDEN
-  source         String       @default("public")  // public | owner
+  source         String       @default("public") // public | owner
   ipAddress      String?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
@@ -806,16 +893,16 @@ model CustomField {
 // =============================================================================
 
 model OrganizationInvitation {
-  id             String       @id @default(cuid())
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  email          String
-  role           String       @default("MEMBER") // MEMBER | ADMIN
-  token          String       @unique
-  expiresAt      DateTime
-  acceptedAt     DateTime?
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email           String
+  role            String       @default("MEMBER") // MEMBER | ADMIN
+  token           String       @unique
+  expiresAt       DateTime
+  acceptedAt      DateTime?
   invitedByUserId String
-  createdAt      DateTime     @default(now())
+  createdAt       DateTime     @default(now())
 
   @@index([organizationId, acceptedAt])
   @@index([email])
@@ -831,27 +918,27 @@ model OrganizationInvitation {
 // =============================================================================
 
 model BookingSettings {
-  id              String       @id @default(cuid())
-  organizationId  String       @unique
-  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id             String       @id @default(cuid())
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  enabled         Boolean      @default(true)
+  enabled         Boolean @default(true)
   // Visible on the public booking page.
   pageTitle       String?
   pageDescription String?
 
-  slotMinutes     Int          @default(30)
-  bufferMinutes   Int          @default(0)
+  slotMinutes    Int @default(30)
+  bufferMinutes  Int @default(0)
   // How many days in the future a visitor can book.
-  maxDaysAhead    Int          @default(14)
+  maxDaysAhead   Int @default(14)
   // Minimum notice in hours (block "book right now" spam).
-  minHoursNotice  Int          @default(2)
+  minHoursNotice Int @default(2)
 
-  timezone        String       @default("Africa/Dakar")
-  weekly          Json         @default("{\"monday\":{\"open\":\"09:00\",\"close\":\"17:00\",\"enabled\":true},\"tuesday\":{\"open\":\"09:00\",\"close\":\"17:00\",\"enabled\":true},\"wednesday\":{\"open\":\"09:00\",\"close\":\"17:00\",\"enabled\":true},\"thursday\":{\"open\":\"09:00\",\"close\":\"17:00\",\"enabled\":true},\"friday\":{\"open\":\"09:00\",\"close\":\"17:00\",\"enabled\":true},\"saturday\":{\"open\":\"09:00\",\"close\":\"13:00\",\"enabled\":false},\"sunday\":{\"open\":\"09:00\",\"close\":\"13:00\",\"enabled\":false}}")
+  timezone String @default("Africa/Dakar")
+  weekly   Json   @default("{\"monday\":{\"open\":\"09:00\",\"close\":\"17:00\",\"enabled\":true},\"tuesday\":{\"open\":\"09:00\",\"close\":\"17:00\",\"enabled\":true},\"wednesday\":{\"open\":\"09:00\",\"close\":\"17:00\",\"enabled\":true},\"thursday\":{\"open\":\"09:00\",\"close\":\"17:00\",\"enabled\":true},\"friday\":{\"open\":\"09:00\",\"close\":\"17:00\",\"enabled\":true},\"saturday\":{\"open\":\"09:00\",\"close\":\"13:00\",\"enabled\":false},\"sunday\":{\"open\":\"09:00\",\"close\":\"13:00\",\"enabled\":false}}")
 
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 // =============================================================================
@@ -863,32 +950,32 @@ model BookingSettings {
 // =============================================================================
 
 model TriggerLink {
-  id              String       @id @default(cuid())
-  organizationId  String
-  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  slug            String       @unique
-  name            String
-  destinationUrl  String
-  description     String?
-  isActive        Boolean      @default(true)
-  totalClicks     Int          @default(0)
-  uniqueClicks    Int          @default(0)
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-  clicks          TriggerLinkClick[]
+  id             String             @id @default(cuid())
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slug           String             @unique
+  name           String
+  destinationUrl String
+  description    String?
+  isActive       Boolean            @default(true)
+  totalClicks    Int                @default(0)
+  uniqueClicks   Int                @default(0)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  clicks         TriggerLinkClick[]
 
   @@index([organizationId])
 }
 
 model TriggerLinkClick {
-  id            String       @id @default(cuid())
+  id            String      @id @default(cuid())
   triggerLinkId String
-  triggerLink   TriggerLink  @relation(fields: [triggerLinkId], references: [id], onDelete: Cascade)
+  triggerLink   TriggerLink @relation(fields: [triggerLinkId], references: [id], onDelete: Cascade)
   contactId     String?
   ipHash        String
   userAgent     String?
   referer       String?
-  clickedAt     DateTime     @default(now())
+  clickedAt     DateTime    @default(now())
 
   @@index([triggerLinkId, clickedAt])
   @@index([contactId])
@@ -924,28 +1011,28 @@ model Snippet {
 // =============================================================================
 
 model SocialPost {
-  id             String       @id @default(cuid())
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  platform       String       // facebook | instagram | linkedin
-  caption        String
-  mediaUrls      String[]     @default([])
-  linkUrl        String?
+  id              String            @id @default(cuid())
+  organizationId  String
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  platform        String // facebook | instagram | linkedin
+  caption         String
+  mediaUrls       String[]          @default([])
+  linkUrl         String?
   // DRAFT | SCHEDULED | PUBLISHING | PUBLISHED | FAILED
-  status         String       @default("DRAFT")
-  scheduledAt    DateTime?
-  publishedAt    DateTime?
+  status          String            @default("DRAFT")
+  scheduledAt     DateTime?
+  publishedAt     DateTime?
   // ID returned by the platform after a successful publish (post id / urn).
-  providerPostId String?
+  providerPostId  String?
   // Last error from the publisher, surfaced in the admin UI.
-  errorMessage   String?
-  publishAttempts Int         @default(0)
+  errorMessage    String?
+  publishAttempts Int               @default(0)
   // Which SocialConnection was used (nullable until publish time; set on
   // every attempt so UI shows the account the post was sent through).
-  connectionId   String?
-  connection     SocialConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  connectionId    String?
+  connection      SocialConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
 
   @@index([organizationId, status, scheduledAt])
 }
@@ -959,33 +1046,33 @@ model SocialPost {
 // providers/<key>.ts and register it; no migration required.
 // =============================================================================
 model SocialConnection {
-  id              String       @id @default(cuid())
-  organizationId  String
-  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id               String       @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   // "facebook" | "instagram" | "linkedin"
-  platform        String
+  platform         String
   // Display name shown in the admin UI (e.g. "Ma Page Facebook", "@monbrand").
-  accountName     String
+  accountName      String
   // Platform-native account id — Page id, IG Business user id, LinkedIn urn.
-  accountId       String
+  accountId        String
   // For FB/IG only: the parent Page id. For IG this is the connected FB Page.
-  pageId          String?
+  pageId           String?
   // Encrypted JSON blob of tokens: { accessToken, refreshToken?, pageAccessToken? }.
-  tokensEnc       String
+  tokensEnc        String
   // When the long-lived token expires (nullable → non-expiring).
-  expiresAt       DateTime?
+  expiresAt        DateTime?
   // Granted OAuth scopes, for debugging.
-  scopes          String[]     @default([])
-  isActive        Boolean      @default(true)
+  scopes           String[]     @default([])
+  isActive         Boolean      @default(true)
   // Soft counters for the UI.
-  totalPublished  Int          @default(0)
-  totalFailed     Int          @default(0)
-  lastPublishAt   DateTime?
-  lastErrorAt     DateTime?
+  totalPublished   Int          @default(0)
+  totalFailed      Int          @default(0)
+  lastPublishAt    DateTime?
+  lastErrorAt      DateTime?
   lastErrorMessage String?
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-  posts           SocialPost[]
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  posts            SocialPost[]
 
   @@unique([organizationId, platform, accountId])
   @@index([organizationId, isActive])
@@ -1025,18 +1112,18 @@ model Snapshot {
 // =============================================================================
 
 model CountdownTimer {
-  id             String       @id @default(cuid())
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  name           String
-  kind           String       @default("FIXED") // FIXED | EVERGREEN
-  targetAt       DateTime?
+  id               String       @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name             String
+  kind             String       @default("FIXED") // FIXED | EVERGREEN
+  targetAt         DateTime?
   evergreenMinutes Int?
-  onExpire       String       @default("HIDE") // HIDE | SHOW_MESSAGE | REDIRECT
-  expireMessage  String?
-  redirectUrl    String?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  onExpire         String       @default("HIDE") // HIDE | SHOW_MESSAGE | REDIRECT
+  expireMessage    String?
+  redirectUrl      String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 
   @@index([organizationId])
 }
@@ -1048,26 +1135,26 @@ model CountdownTimer {
 // =============================================================================
 
 model BrandBoard {
-  id              String       @id @default(cuid())
-  organizationId  String       @unique
-  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id             String       @id @default(cuid())
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   // Palette
-  primaryColor    String       @default("#0e7490")
-  secondaryColor  String       @default("#0891b2")
-  accentColor     String       @default("#f59e0b")
-  neutralDark     String       @default("#0f172a")
-  neutralLight    String       @default("#f8fafc")
+  primaryColor   String       @default("#0e7490")
+  secondaryColor String       @default("#0891b2")
+  accentColor    String       @default("#f59e0b")
+  neutralDark    String       @default("#0f172a")
+  neutralLight   String       @default("#f8fafc")
   // Typography
-  headingFont     String       @default("Inter")
-  bodyFont        String       @default("Inter")
+  headingFont    String       @default("Inter")
+  bodyFont       String       @default("Inter")
   // Assets
-  logoLightUrl    String?
-  logoDarkUrl     String?
-  faviconUrl      String?
+  logoLightUrl   String?
+  logoDarkUrl    String?
+  faviconUrl     String?
   // Content defaults
-  tagline         String?
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  tagline        String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 }
 
 // =============================================================================
@@ -1078,41 +1165,41 @@ model BrandBoard {
 // =============================================================================
 
 model Affiliate {
-  id              String       @id @default(cuid())
-  organizationId  String
-  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  slug            String       @unique
-  name            String
-  email           String
-  payoutEmail     String?
-  commissionRate  Int          @default(20) // percentage 0-100
-  isActive        Boolean      @default(true)
-  totalClicks     Int          @default(0)
-  totalConversions Int         @default(0)
-  totalEarnedCents Int         @default(0)
-  totalPaidCents   Int         @default(0)
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-  commissions     AffiliateCommission[]
+  id               String                @id @default(cuid())
+  organizationId   String
+  organization     Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slug             String                @unique
+  name             String
+  email            String
+  payoutEmail      String?
+  commissionRate   Int                   @default(20) // percentage 0-100
+  isActive         Boolean               @default(true)
+  totalClicks      Int                   @default(0)
+  totalConversions Int                   @default(0)
+  totalEarnedCents Int                   @default(0)
+  totalPaidCents   Int                   @default(0)
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  commissions      AffiliateCommission[]
 
   @@index([organizationId])
 }
 
 model AffiliateCommission {
-  id              String       @id @default(cuid())
-  organizationId  String
-  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  affiliateId     String
-  affiliate       Affiliate    @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
-  description     String
-  amountCents     Int
-  currency        String       @default("USD")
-  status          String       @default("PENDING") // PENDING | APPROVED | PAID | CANCELLED
-  reference       String?      // free-form external reference (order id, invoice)
-  approvedAt      DateTime?
-  paidAt          DateTime?
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  affiliateId    String
+  affiliate      Affiliate    @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  description    String
+  amountCents    Int
+  currency       String       @default("USD")
+  status         String       @default("PENDING") // PENDING | APPROVED | PAID | CANCELLED
+  reference      String? // free-form external reference (order id, invoice)
+  approvedAt     DateTime?
+  paidAt         DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
   @@index([organizationId, status])
   @@index([affiliateId, createdAt])
@@ -1129,18 +1216,18 @@ model AffiliateCommission {
 // =============================================================================
 
 model CustomDomain {
-  id             String       @id @default(cuid())
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  hostname       String       @unique
+  id                String       @id @default(cuid())
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  hostname          String       @unique
   // State: PENDING_DNS | VERIFIED | FAILED
-  status         String       @default("PENDING_DNS")
-  verificationToken String   // DNS TXT value the user must set at _syncrolum.<hostname>
-  verifiedAt     DateTime?
-  lastCheckedAt  DateTime?
-  errorMessage   String?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  status            String       @default("PENDING_DNS")
+  verificationToken String // DNS TXT value the user must set at _syncrolum.<hostname>
+  verifiedAt        DateTime?
+  lastCheckedAt     DateTime?
+  errorMessage      String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
 
   @@index([organizationId])
   @@index([status])
@@ -1158,20 +1245,20 @@ model CustomDomain {
 // =============================================================================
 
 model AgencySubscription {
-  id                 String       @id @default(cuid())
-  organizationId     String       @unique
-  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  stripeCustomerId   String?
-  stripeSubscriptionId String?    @unique
-  plan               String       @default("AGENCY_STARTER") // AGENCY_STARTER | AGENCY_GROWTH | AGENCY_UNLIMITED
-  status             String       @default("TRIALING")       // TRIALING | ACTIVE | PAST_DUE | CANCELLED
-  subAccountQuota    Int          @default(5)
-  subAccountUsed     Int          @default(0)
-  renewalAt          DateTime?
-  trialEndsAt        DateTime?
-  cancelledAt        DateTime?
-  createdAt          DateTime     @default(now())
-  updatedAt          DateTime     @updatedAt
+  id                   String       @id @default(cuid())
+  organizationId       String       @unique
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stripeCustomerId     String?
+  stripeSubscriptionId String?      @unique
+  plan                 String       @default("AGENCY_STARTER") // AGENCY_STARTER | AGENCY_GROWTH | AGENCY_UNLIMITED
+  status               String       @default("TRIALING") // TRIALING | ACTIVE | PAST_DUE | CANCELLED
+  subAccountQuota      Int          @default(5)
+  subAccountUsed       Int          @default(0)
+  renewalAt            DateTime?
+  trialEndsAt          DateTime?
+  cancelledAt          DateTime?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
 }
 
 // =============================================================================
@@ -1190,83 +1277,257 @@ model AgencySubscription {
 // =============================================================================
 
 model SmsProviderConfig {
-  id             String       @id @default(cuid())
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id               String                   @id @default(cuid())
+  organizationId   String
+  organization     Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   // Internal provider identifier (twilio | vonage | messagebird | orangesms | infobip | ...).
-  providerKey    String
+  providerKey      String
   // User-chosen display name (e.g. "Twilio prod SN").
-  name           String
+  name             String
   // Encrypted JSON of provider-specific credentials. Decrypted at send time.
-  credentialsEnc String
+  credentialsEnc   String
   // Optional default sender number / sender id. Falls back to provider's
   // own default when null.
-  fromAddress    String?
+  fromAddress      String?
   // ISO-3166 alpha-2 codes this provider is allowed to serve. Empty = all.
-  allowedCountries String[] @default([])
+  allowedCountries String[]                 @default([])
   // Lower priority = tried first in routing. Secondary tiebreaker after
   // explicit routing rules.
-  priority       Int          @default(100)
-  isActive       Boolean      @default(true)
+  priority         Int                      @default(100)
+  isActive         Boolean                  @default(true)
   // Soft health counters so the dispatcher can prefer healthy routes.
-  totalSent      Int          @default(0)
-  totalFailed    Int          @default(0)
-  lastSendAt     DateTime?
-  lastErrorAt    DateTime?
+  totalSent        Int                      @default(0)
+  totalFailed      Int                      @default(0)
+  lastSendAt       DateTime?
+  lastErrorAt      DateTime?
   lastErrorMessage String?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  routingRules   SmsRoutingRuleProvider[]
-  logs           SmsMessageLog[]
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+  routingRules     SmsRoutingRuleProvider[]
+  logs             SmsMessageLog[]
 
   @@index([organizationId, isActive])
 }
 
 model SmsRoutingRule {
-  id             String       @id @default(cuid())
+  id             String                   @id @default(cuid())
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   // ISO-3166 alpha-2 country code, or 'DEFAULT' as a catch-all.
   country        String
   providers      SmsRoutingRuleProvider[]
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
 
   @@unique([organizationId, country])
   @@index([organizationId])
 }
 
 model SmsRoutingRuleProvider {
-  id              String       @id @default(cuid())
-  routingRuleId   String
-  routingRule     SmsRoutingRule @relation(fields: [routingRuleId], references: [id], onDelete: Cascade)
+  id               String            @id @default(cuid())
+  routingRuleId    String
+  routingRule      SmsRoutingRule    @relation(fields: [routingRuleId], references: [id], onDelete: Cascade)
   providerConfigId String
-  providerConfig  SmsProviderConfig @relation(fields: [providerConfigId], references: [id], onDelete: Cascade)
+  providerConfig   SmsProviderConfig @relation(fields: [providerConfigId], references: [id], onDelete: Cascade)
   // Lower = tried earlier.
-  position        Int          @default(0)
+  position         Int               @default(0)
 
   @@unique([routingRuleId, position])
   @@index([providerConfigId])
 }
 
 model SmsMessageLog {
-  id              String       @id @default(cuid())
-  organizationId  String
-  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id                String             @id @default(cuid())
+  organizationId    String
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   // Last (= successful or final-failure) provider used.
-  providerConfigId String?
-  providerConfig  SmsProviderConfig? @relation(fields: [providerConfigId], references: [id], onDelete: SetNull)
-  toNumber        String      // E.164 destination
-  fromNumber      String?
-  country         String?
-  body            String
-  status          String      @default("PENDING") // PENDING | SENT | FAILED | NO_ROUTE
+  providerConfigId  String?
+  providerConfig    SmsProviderConfig? @relation(fields: [providerConfigId], references: [id], onDelete: SetNull)
+  toNumber          String // E.164 destination
+  fromNumber        String?
+  country           String?
+  body              String
+  status            String             @default("PENDING") // PENDING | SENT | FAILED | NO_ROUTE
   providerMessageId String?
-  attempts        Int         @default(0)
-  errorMessage    String?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  attempts          Int                @default(0)
+  errorMessage      String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 
   @@index([organizationId, createdAt])
   @@index([organizationId, status])
 }
+
+// ═══════════════════════════════════════════════════════════════════════
+// Sprint 5 : SaaS Mode & Rebilling (Portefeuille Prépayé & Grand Livre)
+// Facturation à l'usage (SMS, Email, WhatsApp, Jetons IA) avec marge SaaS
+// ═══════════════════════════════════════════════════════════════════════
+
+enum TransactionType {
+  CREDIT
+  DEBIT
+}
+
+enum ServiceType {
+  SMS
+  EMAIL
+  AI_TEXT
+  AI_IMAGE
+  WHATSAPP
+}
+
+model Wallet {
+  id             String        @id @default(uuid())
+  organizationId String
+  currency       String        @default("XOF") // Isolement strict par devise
+  balanceCents   Int           @default(0)     // Protégé par un CHECK SQL (>= 0)
+
+  // Auto-recharge parameters (ex: recharger 10 000 XOF dès que solde < 2 000 XOF)
+  autoRechargeEnabled   Boolean @default(false)
+  thresholdCents        Int     @default(2000)
+  rechargeAmountCents   Int     @default(10000)
+  stripePaymentMethodId String?
+
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  ledgerEntries  LedgerEntry[]
+
+  @@unique([organizationId, currency]) // Un seul wallet par devise par tenant
+  @@index([organizationId])
+}
+
+model LedgerEntry {
+  id              String        @id @default(uuid())
+  walletId        String
+  wallet          Wallet        @relation(fields: [walletId], references: [id], onDelete: Restrict)
+
+  type            String        // CREDIT (recharge), DEBIT (usage), RESERVATION
+  amountCents     Int           // Valeur absolue
+  status          String        @default("COMPLETED") // PENDING (réservé), COMPLETED (réglé), CANCELLED
+  reference       String?       // Ex: order_id, sms_id
+  serviceCategory ServiceType?  // SMS | EMAIL | AI_TEXT | AI_IMAGE | WHATSAPP
+  description     String?       // Ex: "SMS vers +225... (2 segments)"
+  metadata        Json?         // { providerCostCents: 20, markupMultiplier: 3, units: 2, model: "deepseek-chat" }
+
+  createdAt       DateTime      @default(now())
+
+  @@index([walletId, createdAt])
+  @@index([reference])
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Sprint 6 : RAG Métier & Base de Connaissances Vectorielle (pgvector)
+// Ingestion de documents, chunking & recherche par similarité cosinus (768d)
+// ═══════════════════════════════════════════════════════════════════════
+
+model KnowledgeDocument {
+  id              String            @id @default(uuid())
+  organization_id String
+  title           String            // Ex: "Grille_Tarifaire_2026.pdf"
+  type            String            // PDF, TXT, FAQ_MANUELLE (compatibilité v1)
+  sourceType      String            @default("PDF") @map("source_type") // PDF, TXT, FAQ_MANUELLE, WEB, YOUTUBE, CLOUD_DRIVE, API
+  sourceUrl       String?           @map("source_url")
+  status          String            @default("READY") // QUEUED, PROCESSING, READY, NEEDS_REVIEW, FAILED
+  errorMessage    String?           @map("error_message")
+  folderId        String?           @map("folder_id")
+  contentHash     String?           @map("content_hash")
+
+  created_at      DateTime          @default(now())
+  updated_at      DateTime          @updatedAt
+
+  organization    Organization      @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  folder          KnowledgeFolder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  chunks          DocumentChunk[]
+
+  @@index([organization_id])
+  @@index([folderId])
+  @@index([status])
+}
+
+model DocumentChunk {
+  id              String            @id @default(uuid())
+  document_id     String
+  content         String            @db.Text
+
+  // Type natif pgvector (768 dimensions) non encore standardisé par Prisma :
+  embedding       Unsupported("vector(768)")
+  tsv             Unsupported("tsvector")?
+
+  document        KnowledgeDocument @relation(fields: [document_id], references: [id], onDelete: Cascade)
+
+  @@index([document_id])
+}
+
+model KnowledgeFolder {
+  id              String                 @id @default(uuid())
+  organizationId  String                 @map("organization_id")
+  name            String
+  createdAt       DateTime               @default(now()) @map("created_at")
+
+  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  documents       KnowledgeDocument[]
+  agentAccess     AgentKnowledgeAccess[]
+
+  @@index([organizationId])
+}
+
+model AgentKnowledgeAccess {
+  id              String                 @id @default(uuid())
+  agentId         String                 @map("agent_id")
+  folderId        String                 @map("folder_id")
+  createdAt       DateTime               @default(now()) @map("created_at")
+
+  agent           AiAgent                @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  folder          KnowledgeFolder        @relation(fields: [folderId], references: [id], onDelete: Cascade)
+
+  @@unique([agentId, folderId])
+  @@index([agentId])
+  @@index([folderId])
+}
+
+model AiAgent {
+  id              String                 @id @default(uuid())
+  organizationId  String                 @map("organization_id")
+  name            String
+  role            String                 @default("ASSISTANT") // CLOSER, SUPPORT, COMMERCIAL, RECRUITMENT, TRAINING, MARKETING, EXPERT, ASSISTANT
+  modelProvider   String                 @default("openrouter") @map("model_provider") // openrouter, google
+  modelId         String                 @default("deepseek/deepseek-chat") @map("model_id")
+  systemPrompt    String                 @db.Text @map("system_prompt")
+  tone            String                 @default("CHALEUREUX")
+  ragThreshold    Float                  @default(0.35) @map("rag_threshold")
+  allowedTools    String[]               @default([]) @map("allowed_tools")
+  isActive        Boolean                @default(true) @map("is_active")
+
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt @map("updated_at")
+
+  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  folderAccess    AgentKnowledgeAccess[]
+  usageLogs       AiUsageLog[]
+
+  @@index([organizationId])
+  @@index([organizationId, isActive])
+}
+
+model AiUsageLog {
+  id                String               @id @default(uuid())
+  organizationId    String               @map("organization_id")
+  agentId           String?              @map("agent_id")
+  modelId           String               @map("model_id")
+  promptTokens      Int                  @default(0) @map("prompt_tokens")
+  completionTokens  Int                  @default(0) @map("completion_tokens")
+  providerCostCents Int                  @default(0) @map("provider_cost_cents")
+  billedCents       Int                  @default(0) @map("billed_cents")
+  latencyMs         Int                  @default(0) @map("latency_ms")
+  createdAt         DateTime             @default(now()) @map("created_at")
+
+  organization      Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agent             AiAgent?             @relation(fields: [agentId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([agentId])
+}
+
+

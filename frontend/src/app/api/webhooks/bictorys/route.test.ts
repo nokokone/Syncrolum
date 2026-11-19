@@ -4,6 +4,7 @@ import { bictorysFixtureRequest } from '@/test-utils/bictorys-mock';
 const findUnique = vi.fn();
 const create = vi.fn();
 const update = vi.fn();
+const orderFindUnique = vi.fn();
 const orderFindFirst = vi.fn();
 const orderUpdate = vi.fn();
 const outboxCreate = vi.fn();
@@ -11,7 +12,7 @@ const outboxCreate = vi.fn();
 const $transaction = vi.fn(async (fn: (tx: unknown) => Promise<unknown>, _opts?: unknown) =>
   fn({
     webhookLog: { findUnique, create, update },
-    order: { findFirst: orderFindFirst, update: orderUpdate },
+    order: { findUnique: orderFindUnique, findFirst: orderFindFirst, update: orderUpdate },
     outboxEvent: { create: outboxCreate },
   }),
 );
@@ -28,6 +29,7 @@ beforeEach(() => {
   findUnique.mockReset();
   create.mockReset();
   update.mockReset();
+  orderFindUnique.mockReset();
   orderFindFirst.mockReset();
   orderUpdate.mockReset();
   outboxCreate.mockReset();
@@ -109,6 +111,179 @@ describe('POST /api/webhooks/bictorys', () => {
         (k) => k === 'notification.payment_received' || k === 'email.payment_confirmation',
       ),
     ).toBe(true);
+  });
+
+  it('authenticates via direct x-bictorys-signature header and timing-safe comparison', async () => {
+    findUnique.mockResolvedValueOnce(null);
+    orderFindFirst.mockResolvedValueOnce(null);
+    const { POST } = await import('./route');
+    const { NextRequest } = await import('next/server');
+    const crypto = await import('node:crypto');
+
+    const bodyStr = JSON.stringify({
+      id: 'charge_bictorys_direct_1',
+      status: 'succeeded',
+      amount: 5000,
+      currency: 'XOF',
+    });
+    const hmac = crypto.default
+      .createHmac('sha256', 'test-webhook-secret')
+      .update(bodyStr)
+      .digest('hex');
+
+    const req = new NextRequest('http://localhost/api/webhooks/bictorys', {
+      method: 'POST',
+      headers: {
+        'x-bictorys-signature': hmac,
+        'content-type': 'application/json',
+      },
+      body: bodyStr,
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, deduped: false });
+  });
+
+  it('safely catches Prisma P2002 concurrent race condition returning 200 deduped:true', async () => {
+    const { POST } = await import('./route');
+    const { req } = bictorysFixtureRequest({ status: 'succeeded' });
+
+    // Simulate concurrent replay race condition throwing P2002
+    findUnique.mockResolvedValueOnce(null);
+    create.mockRejectedValueOnce({
+      code: 'P2002',
+      message: 'Unique constraint failed on WebhookLog',
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, deduped: true });
+  });
+
+  it('reconciles order via payload.reference (merchant orderId) and updates status to PAID (Faille P-01)', async () => {
+    findUnique.mockResolvedValueOnce(null); // WebhookLog not yet processed
+    orderFindUnique.mockResolvedValueOnce({
+      id: 'ord_local_cuid_123',
+      status: 'PENDING',
+      userId: 'u_buyer_1',
+      customerEmail: 'client@abidjan.ci',
+      amount: 15000,
+      currency: 'XOF',
+      metadata: null,
+      organizationId: null,
+    });
+    orderUpdate.mockResolvedValueOnce({});
+    outboxCreate.mockResolvedValue({ id: 'ob_1' });
+
+    const { POST } = await import('./route');
+    const { NextRequest } = await import('next/server');
+    const crypto = await import('node:crypto');
+
+    const bodyStr = JSON.stringify({
+      id: 'bictorys_txn_777',
+      reference: 'ord_local_cuid_123', // Référence marchande locale
+      status: 'succeeded',
+      payment_method: 'wave_money',
+    });
+    const hmac = crypto.default
+      .createHmac('sha256', 'test-webhook-secret')
+      .update(bodyStr)
+      .digest('hex');
+
+    const req = new NextRequest('http://localhost/api/webhooks/bictorys', {
+      method: 'POST',
+      headers: {
+        'x-bictorys-signature': hmac,
+        'content-type': 'application/json',
+      },
+      body: bodyStr,
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    expect(orderFindUnique).toHaveBeenCalledWith({
+      where: { id: 'ord_local_cuid_123' },
+    });
+    expect(orderUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'ord_local_cuid_123' },
+        data: expect.objectContaining({
+          status: 'PAID',
+          providerChargeId: 'bictorys_txn_777',
+        }),
+      }),
+    );
+  });
+
+  it('throws error and returns 500 if order is not found yet for payload.reference to force PSP retry (P-01)', async () => {
+    findUnique.mockResolvedValueOnce(null);
+    orderFindUnique.mockResolvedValueOnce(null); // Order not yet inserted (latence réseau UI)
+    orderFindFirst.mockResolvedValueOnce(null);
+
+    const { POST } = await import('./route');
+    const { NextRequest } = await import('next/server');
+    const crypto = await import('node:crypto');
+
+    const bodyStr = JSON.stringify({
+      id: 'bictorys_txn_999',
+      reference: 'ord_uncommitted_456',
+      status: 'succeeded',
+    });
+    const hmac = crypto.default
+      .createHmac('sha256', 'test-webhook-secret')
+      .update(bodyStr)
+      .digest('hex');
+
+    const req = new NextRequest('http://localhost/api/webhooks/bictorys', {
+      method: 'POST',
+      headers: {
+        'x-bictorys-signature': hmac,
+        'content-type': 'application/json',
+      },
+      body: bodyStr,
+    });
+
+    const res = await POST(req);
+    // Returns 500 so Bictorys / Wave retries after its backoff window
+    expect(res.status).toBe(500);
+    expect(orderUpdate).not.toHaveBeenCalled();
+  });
+
+  it('safely short-circuits without re-executing side effects if order is already PAID', async () => {
+    findUnique.mockResolvedValueOnce(null);
+    orderFindUnique.mockResolvedValueOnce({
+      id: 'ord_already_paid',
+      status: 'PAID', // Déjà payé !
+    });
+
+    const { POST } = await import('./route');
+    const { NextRequest } = await import('next/server');
+    const crypto = await import('node:crypto');
+
+    const bodyStr = JSON.stringify({
+      id: 'bictorys_txn_888',
+      reference: 'ord_already_paid',
+      status: 'succeeded',
+    });
+    const hmac = crypto.default
+      .createHmac('sha256', 'test-webhook-secret')
+      .update(bodyStr)
+      .digest('hex');
+
+    const req = new NextRequest('http://localhost/api/webhooks/bictorys', {
+      method: 'POST',
+      headers: {
+        'x-bictorys-signature': hmac,
+        'content-type': 'application/json',
+      },
+      body: bodyStr,
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    expect(orderUpdate).not.toHaveBeenCalled();
+    expect(outboxCreate).not.toHaveBeenCalled();
   });
 
   it('exports runtime=nodejs and dynamic=force-dynamic (WH-01)', async () => {

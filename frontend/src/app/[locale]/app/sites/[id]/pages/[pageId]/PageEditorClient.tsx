@@ -20,6 +20,7 @@ import {
   MousePointerClick,
   FileText,
   Star,
+  CreditCard,
 } from 'lucide-react';
 
 type PageDetail = {
@@ -35,6 +36,7 @@ type PageDetail = {
 };
 
 type FormListItem = { id: string; name: string; isPublished: boolean };
+type ProductListItem = { id: string; name: string; priceCents: number; currency: string };
 
 const BLOCK_KINDS: { kind: Block['kind']; label: string; icon: React.ReactNode }[] = [
   { kind: 'hero', label: 'Hero', icon: <ImageIcon className="h-4 w-4" /> },
@@ -43,6 +45,7 @@ const BLOCK_KINDS: { kind: Block['kind']; label: string; icon: React.ReactNode }
   { kind: 'cta', label: "Appel à l'action", icon: <MousePointerClick className="h-4 w-4" /> },
   { kind: 'form', label: 'Formulaire', icon: <FileText className="h-4 w-4" /> },
   { kind: 'testimonials', label: 'Témoignages', icon: <Star className="h-4 w-4" /> },
+  { kind: 'checkout', label: 'Vente & Paiement', icon: <CreditCard className="h-4 w-4" /> },
 ];
 
 export function PageEditorClient({ siteId, pageId }: { siteId: string; pageId: string }) {
@@ -56,13 +59,15 @@ export function PageEditorClient({ siteId, pageId }: { siteId: string; pageId: s
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [forms, setForms] = useState<FormListItem[]>([]);
+  const [products, setProducts] = useState<ProductListItem[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [p, f] = await Promise.all([
+      const [p, f, prod] = await Promise.all([
         api<{ page: PageDetail }>(`/api/syncrolum/sites/${siteId}/pages/${pageId}`),
         api<{ items: FormListItem[] }>(`/api/syncrolum/forms`).catch(() => ({ items: [] })),
+        api<{ items: ProductListItem[] }>(`/api/syncrolum/products`).catch(() => ({ items: [] })),
       ]);
       setPage(p.page);
       setBlocks(Array.isArray(p.page.blocksJson) ? p.page.blocksJson : []);
@@ -71,6 +76,7 @@ export function PageEditorClient({ siteId, pageId }: { siteId: string; pageId: s
       setSeoTitle(p.page.seoTitle ?? '');
       setSeoDescription(p.page.seoDescription ?? '');
       setForms(f.items.filter((x) => x.isPublished));
+      setProducts(prod.items);
     } finally {
       setLoading(false);
     }
@@ -270,6 +276,7 @@ export function PageEditorClient({ siteId, pageId }: { siteId: string; pageId: s
               total={blocks.length}
               block={block}
               forms={forms}
+              products={products}
               onChange={(patch) => updateBlock(idx, patch)}
               onMove={(dir) => moveBlock(idx, dir)}
               onRemove={() => removeBlock(idx)}
@@ -313,6 +320,7 @@ function BlockEditor({
   total,
   block,
   forms,
+  products,
   onChange,
   onMove,
   onRemove,
@@ -321,6 +329,7 @@ function BlockEditor({
   total: number;
   block: Block;
   forms: FormListItem[];
+  products: ProductListItem[];
   onChange: (patch: Partial<Block>) => void;
   onMove: (dir: -1 | 1) => void;
   onRemove: () => void;
@@ -332,6 +341,7 @@ function BlockEditor({
     cta: "Appel à l'action",
     form: 'Formulaire',
     testimonials: 'Témoignages',
+    checkout: 'Vente & Paiement',
   };
 
   return (
@@ -569,6 +579,54 @@ function BlockEditor({
               label="Sous-titre (optionnel)"
               value={block.subtitle ?? ''}
               onChange={(v) => onChange({ subtitle: v })}
+            />
+          </>
+        )}
+
+        {block.kind === 'checkout' && (
+          <>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-ink-800">
+                Produit à encaisser
+              </label>
+              <select
+                className="input"
+                value={block.productId}
+                onChange={(e) => onChange({ productId: e.target.value })}
+              >
+                <option value="">— Choisir un produit —</option>
+                {products.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.priceCents.toLocaleString('fr-FR')} {p.currency})
+                  </option>
+                ))}
+              </select>
+              {products.length === 0 && (
+                <p className="mt-2 text-xs text-ink-500">
+                  Aucun produit créé dans ce sous-compte.{' '}
+                  <Link href="/app/products" className="font-medium text-brand-700 hover:underline">
+                    Créer un produit
+                  </Link>
+                </p>
+              )}
+            </div>
+            <TextField
+              label="Titre du bloc de paiement (optionnel)"
+              value={block.title ?? ''}
+              onChange={(v) => onChange({ title: v })}
+              placeholder="Ex: Obtenez votre accès maintenant"
+            />
+            <TextField
+              label="Sous-titre (optionnel)"
+              value={block.subtitle ?? ''}
+              onChange={(v) => onChange({ subtitle: v })}
+              placeholder="Ex: Paiement 100% sécurisé via Mobile Money ou Carte"
+            />
+            <TextField
+              label="URL de redirection après succès (optionnel)"
+              value={block.successRedirectUrl ?? ''}
+              onChange={(v) => onChange({ successRedirectUrl: v })}
+              placeholder="Ex: /s/mon-site/merci ou https://monsite.com/merci"
             />
           </>
         )}

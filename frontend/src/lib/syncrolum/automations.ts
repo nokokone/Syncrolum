@@ -2,6 +2,7 @@ import 'server-only';
 import { prisma } from '@/lib/server/prisma';
 import { enqueueOutbox } from '@/lib/server/outbox';
 import { sendSmsForOrg } from '@/lib/syncrolum/sms/dispatcher';
+import { executeWorkflowDAG, type WorkflowGraph, type WorkflowExecutionContext } from './workflows';
 
 /**
  * Replace {{var}} placeholders in a template with values from `vars`.
@@ -39,7 +40,9 @@ export type AutomationTrigger =
   | 'FORM_SUBMITTED'
   | 'TASK_OVERDUE'
   | 'APPOINTMENT_BOOKED'
-  | 'LINK_CLICKED';
+  | 'LINK_CLICKED'
+  | 'INBOUND_SMS'
+  | 'ORDER_COMPLETED';
 
 export type AutomationContext = {
   contactId?: string | undefined;
@@ -52,6 +55,10 @@ export type AutomationContext = {
   appointmentId?: string | undefined;
   triggerLinkId?: string | undefined;
   triggerLinkSlug?: string | undefined;
+  orderId?: string | undefined;
+  productId?: string | undefined;
+  amountCents?: number | undefined;
+  currency?: string | undefined;
 };
 
 type ActionConfig = Record<string, unknown>;
@@ -146,23 +153,67 @@ export async function executeAndFinalize(
   action: string,
   actionConfigRaw: unknown,
   context: AutomationContext,
+  expectedStatus?: string,
 ): Promise<'SUCCESS' | 'FAILED' | 'DEAD' | 'SKIPPED'> {
-  // Atomic claim: only one worker (inline or cron) executes a given row.
+  const now = new Date();
+  // Bail de 5 minutes (leaseUntil). Si le worker Serverless Vercel crashe ou timeout à 60s,
+  // le bail expire et le Cron de nettoyage réattribue le job.
+  const newLease = new Date(now.getTime() + 5 * 60 * 1000);
+
+  // Verrouillage Atomique (Compare-and-Swap)
   const claimed = await prisma.automationRun.updateMany({
-    where: { id: runId, status: { in: ['PENDING'] } },
-    data: { status: 'PROCESSING', attempts: { increment: 1 } },
+    where: {
+      id: runId,
+      ...(expectedStatus
+        ? {
+            status: expectedStatus,
+            ...(expectedStatus === 'PROCESSING' ? { leaseUntil: { lte: now } } : {}),
+          }
+        : {
+            OR: [
+              { status: 'PENDING' },
+              { status: 'PROCESSING', leaseUntil: { lte: now } },
+            ],
+          }),
+    },
+    data: {
+      status: 'PROCESSING',
+      leaseUntil: newLease,
+      attempts: { increment: 1 },
+    },
   });
-  if (claimed.count === 0) return 'SKIPPED'; // another worker got it
+  if (claimed.count === 0) return 'SKIPPED'; // un autre worker détient le bail
 
   const current = await prisma.automationRun.findUnique({ where: { id: runId } });
   if (!current) return 'SKIPPED';
 
   try {
+    const configObj = (actionConfigRaw as Record<string, unknown>) ?? {};
+    if (configObj.workflow && typeof configObj.workflow === 'object') {
+      const outcome = await executeWorkflowDAG({
+        runId,
+        automationId: current.automationId,
+        organizationId,
+        graph: configObj.workflow as unknown as WorkflowGraph,
+        context:
+          (current.contextJson as unknown as WorkflowExecutionContext) ??
+          (context as unknown as WorkflowExecutionContext),
+      });
+
+      if (outcome === 'COMPLETED') return 'SUCCESS';
+      if (outcome === 'SUSPENDED') return 'SKIPPED';
+      return 'FAILED';
+    }
+
     await executeAction(organizationId, action, (actionConfigRaw as ActionConfig) ?? {}, context);
     await prisma.$transaction([
       prisma.automationRun.update({
         where: { id: runId },
-        data: { status: 'SUCCESS', errorMessage: null },
+        data: {
+          status: 'SUCCESS',
+          errorMessage: null,
+          leaseUntil: null, // Libération immédiate du jeton de bail
+        },
       }),
       prisma.automation.update({
         where: { id: current.automationId },
@@ -175,7 +226,11 @@ export async function executeAndFinalize(
     if (current.attempts >= current.maxAttempts) {
       await prisma.automationRun.update({
         where: { id: runId },
-        data: { status: 'DEAD', errorMessage },
+        data: {
+          status: 'DEAD',
+          errorMessage,
+          leaseUntil: null, // Libération du bail sur échec définitif
+        },
       });
       return 'DEAD';
     }
@@ -188,6 +243,7 @@ export async function executeAndFinalize(
         status: 'PENDING',
         errorMessage,
         scheduledAt: new Date(Date.now() + delay),
+        leaseUntil: null, // Libération du bail en attente du prochain déclenchement
       },
     });
     return 'FAILED';
@@ -195,19 +251,30 @@ export async function executeAndFinalize(
 }
 
 /**
- * Drain pending AutomationRuns whose scheduledAt has elapsed. Called by
- * the cron at app/api/cron/automations-drain/route.ts every minute.
+ * Drain pending AutomationRuns whose scheduledAt has elapsed, or stuck PROCESSING
+ * runs (whose leaseUntil has expired) that need resurrection (zombie runs recovery).
+ * Called by the cron at app/api/cron/automations-drain/route.ts every minute.
  * Returns per-outcome counters.
  */
-export async function drainAutomations(batchSize = 25): Promise<{
+export async function drainAutomations(batchSize = 50): Promise<{
   processed: number;
   succeeded: number;
   failed: number;
   dead: number;
 }> {
   const now = new Date();
+
+  // 1. REQUÊTE ÉTENDUE : Sélection des PENDING et des Zombies (PROCESSING dont le bail a expiré)
   const candidates = await prisma.automationRun.findMany({
-    where: { status: 'PENDING', scheduledAt: { lte: now } },
+    where: {
+      OR: [
+        // Cas normal : en attente et l'heure est arrivée
+        { status: 'PENDING', scheduledAt: { lte: now } },
+
+        // Cas zombie : en cours de traitement, mais le bail est dépassé
+        { status: 'PROCESSING', leaseUntil: { lte: now } },
+      ],
+    },
     orderBy: { scheduledAt: 'asc' },
     take: batchSize,
     include: { automation: { select: { organizationId: true, action: true, actionConfig: true } } },
@@ -223,6 +290,7 @@ export async function drainAutomations(batchSize = 25): Promise<{
       c.automation.action,
       c.automation.actionConfig,
       (c.contextJson as unknown as AutomationContext) ?? {},
+      c.status,
     );
     if (outcome === 'SUCCESS') succeeded++;
     else if (outcome === 'DEAD') dead++;
@@ -417,10 +485,32 @@ export const AUTOMATION_TRIGGERS: Array<{
     label: 'Tâche en retard',
     description: "Quand une tâche TODO dépasse sa date d'échéance.",
   },
+  {
+    slug: 'APPOINTMENT_BOOKED',
+    label: 'Rendez-vous réservé',
+    description: 'Quand un contact réserve un rendez-vous dans le calendrier.',
+  },
+  {
+    slug: 'INBOUND_SMS',
+    label: 'SMS entrant reçu',
+    description: "Dès réception d'un SMS envoyé par un contact.",
+  },
+  {
+    slug: 'LINK_CLICKED',
+    label: 'Lien traqué cliqué',
+    description: 'Quand un contact clique sur un lien court (Trigger Link).',
+  },
 ];
 
 export const AUTOMATION_ACTIONS: Array<{
-  slug: 'SEND_EMAIL' | 'SEND_SMS' | 'CREATE_TASK' | 'ADD_TAG' | 'SET_CONTACT_STAGE' | 'ADD_NOTE';
+  slug:
+    | 'SEND_EMAIL'
+    | 'SEND_SMS'
+    | 'CREATE_TASK'
+    | 'ADD_TAG'
+    | 'SET_CONTACT_STAGE'
+    | 'ADD_NOTE'
+    | 'WORKFLOW_DAG';
   label: string;
   description: string;
   fields: Array<{
@@ -432,6 +522,21 @@ export const AUTOMATION_ACTIONS: Array<{
     placeholder?: string;
   }>;
 }> = [
+  {
+    slug: 'WORKFLOW_DAG',
+    label: 'Séquence Workflow DAG (GoHighLevel)',
+    description:
+      'Exécute un graphe complet avec délais (Wait), branches (If/Else) et actions multiples.',
+    fields: [
+      {
+        key: 'workflowJson',
+        label: 'Définition du Workflow (JSON DAG)',
+        type: 'textarea',
+        required: true,
+        placeholder: '{"nodes": [...], "edges": [...]}',
+      },
+    ],
+  },
   {
     slug: 'SEND_EMAIL',
     label: 'Envoyer un email',

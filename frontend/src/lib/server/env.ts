@@ -30,7 +30,14 @@ const envSchema = z.object({
     .min(1, 'DATABASE_URL is required')
     .url('DATABASE_URL must be a valid postgres connection string'),
 
-  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+  JWT_SECRET: z
+    .string()
+    .min(32, 'JWT_SECRET must be at least 32 characters')
+    .optional()
+    .transform((val) => val || process.env.NEXTAUTH_SECRET || '')
+    .refine((val) => val.length >= 32, {
+      message: 'JWT_SECRET (or NEXTAUTH_SECRET) must be at least 32 characters',
+    }),
 
   // ── Recommended (warn-only at boot, validated at first use) ───────────
   DIRECT_URL: z.string().url().optional(),
@@ -76,6 +83,14 @@ function loadEnv(): Env {
     // silent fallbacks that mask production bugs.
     throw new Error(`Invalid environment variables:\n${issues}`);
   }
+
+  // P-03 Hardening: SMOKE_BYPASS_WEBHOOK_VERIFY cannot be active in production
+  if (result.data.NODE_ENV === 'production' && process.env.SMOKE_BYPASS_WEBHOOK_VERIFY === '1') {
+    throw new Error(
+      'FATAL DEVSECOPS SECURITY VIOLATION: SMOKE_BYPASS_WEBHOOK_VERIFY cannot be enabled in production. Remove this environment variable from Vercel immediately.',
+    );
+  }
+
   return result.data;
 }
 

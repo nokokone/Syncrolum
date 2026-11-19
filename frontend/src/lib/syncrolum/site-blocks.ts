@@ -55,13 +55,22 @@ export type TestimonialsBlock = {
   limit?: number;
 };
 
+export type CheckoutBlock = {
+  kind: 'checkout';
+  productId: string;
+  title?: string;
+  subtitle?: string;
+  successRedirectUrl?: string;
+};
+
 export type Block =
   | HeroBlock
   | MarkdownBlock
   | FeaturesBlock
   | CtaBlock
   | FormBlock
-  | TestimonialsBlock;
+  | TestimonialsBlock
+  | CheckoutBlock;
 
 export const BlockSchema = z.discriminatedUnion('kind', [
   z.object({
@@ -108,6 +117,13 @@ export const BlockSchema = z.discriminatedUnion('kind', [
     title: z.string().max(200).optional(),
     subtitle: z.string().max(400).optional(),
     limit: z.number().int().min(1).max(50).optional(),
+  }),
+  z.object({
+    kind: z.literal('checkout'),
+    productId: z.string().min(1).max(60),
+    title: z.string().max(200).optional(),
+    subtitle: z.string().max(400).optional(),
+    successRedirectUrl: z.string().max(500).optional(),
   }),
 ]);
 
@@ -158,6 +174,13 @@ export function blockTemplate(kind: Block['kind']): Block {
         title: 'Ils nous font confiance',
         subtitle: 'Ce que nos clients disent de nous.',
         limit: 6,
+      };
+    case 'checkout':
+      return {
+        kind: 'checkout',
+        productId: '',
+        title: 'Commander',
+        subtitle: 'Paiement sécurisé par Carte Bancaire ou Mobile Money.',
       };
   }
 }

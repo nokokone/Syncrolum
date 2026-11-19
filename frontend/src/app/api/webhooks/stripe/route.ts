@@ -25,7 +25,11 @@ import {
   planFromPriceId,
   AGENCY_PLANS,
 } from '@/lib/syncrolum/billing/stripe-client';
-import type { Prisma } from '@prisma/client';
+import {
+  processOrderPaymentSuccess,
+  processOrderPaymentFailure,
+} from '@/lib/syncrolum/payments/orders';
+import { Prisma } from '@prisma/client';
 
 type StripeSubscription = {
   id: string;
@@ -115,10 +119,14 @@ export async function POST(req: NextRequest): Promise<Response> {
     // 1. Read raw body for HMAC integrity. NEVER call req.json() first.
     const rawBuf = Buffer.from(await req.arrayBuffer());
     const sigHeader = req.headers.get('stripe-signature');
+    if (!sigHeader) {
+      log.warn('stripe.webhook.missing_signature');
+      return NextResponse.json({ error: 'Signature manquante' }, { status: 401 });
+    }
     const verified = verifyStripeSignature(rawBuf, sigHeader);
     if (!verified.ok) {
       log.warn('stripe.webhook.verify_failed', { error: verified.error });
-      return NextResponse.json({ error: 'INVALID_SIGNATURE' }, { status: 400 });
+      return NextResponse.json({ error: 'Signature invalide', reason: verified.error }, { status: 401 });
     }
 
     // 2. Parse (safe now that HMAC is verified).
@@ -150,10 +158,51 @@ export async function POST(req: NextRequest): Promise<Response> {
           const obj = event.data?.object;
           switch (event.type) {
             case 'checkout.session.completed': {
-              // Session is complete — Stripe has created a subscription that
-              // the subsequent customer.subscription.created event will carry.
-              // Nothing to do here: wait for the subscription event.
-              log.info('stripe.webhook.checkout_completed', { eventId: event.id });
+              const sessionObj = obj as {
+                id?: string;
+                metadata?: { orderId?: string; organizationId?: string };
+                client_reference_id?: string;
+              };
+              const orderId = sessionObj?.metadata?.orderId || sessionObj?.client_reference_id;
+              if (orderId) {
+                log.info('stripe.webhook.sub_account_order_paid', { orderId, sessionId: sessionObj.id });
+                await processOrderPaymentSuccess(tx, {
+                  orderId,
+                  gatewayRef: sessionObj.id,
+                  paymentMethod: 'CARD',
+                });
+              } else {
+                log.info('stripe.webhook.checkout_completed', { eventId: event.id });
+              }
+              break;
+            }
+            case 'payment_intent.succeeded': {
+              const piObj = obj as {
+                id?: string;
+                metadata?: { orderId?: string };
+              };
+              if (piObj?.metadata?.orderId) {
+                await processOrderPaymentSuccess(tx, {
+                  orderId: piObj.metadata.orderId,
+                  gatewayRef: piObj.id,
+                  paymentMethod: 'CARD',
+                });
+              }
+              break;
+            }
+            case 'payment_intent.payment_failed': {
+              const piObj = obj as {
+                id?: string;
+                metadata?: { orderId?: string };
+                last_payment_error?: { message?: string };
+              };
+              if (piObj?.metadata?.orderId) {
+                await processOrderPaymentFailure(tx, {
+                  orderId: piObj.metadata.orderId,
+                  gatewayRef: piObj.id,
+                  errorMessage: piObj.last_payment_error?.message ?? 'Payment failed',
+                });
+              }
               break;
             }
             case 'customer.subscription.created':
@@ -185,8 +234,11 @@ export async function POST(req: NextRequest): Promise<Response> {
         { isolationLevel: 'Serializable' },
       );
     } catch (err) {
-      // P2002 = duplicate (replay) → acknowledge success.
-      if ((err as { code?: string }).code === 'P2002') {
+      // P-01 / P-02: P2002 = duplicate constraint violation (replay collision) → acknowledge success.
+      if (
+        (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') ||
+        (err as { code?: string })?.code === 'P2002'
+      ) {
         log.info('stripe.webhook.replay', { eventId: event.id, type: event.type });
         return NextResponse.json({ ok: true, replay: true });
       }

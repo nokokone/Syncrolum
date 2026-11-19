@@ -67,7 +67,10 @@ export async function main(_args: string[] = [], deps: SeedDeps = {}): Promise<v
 
 // CLI entrypoint guard — only run when invoked as a script, not when
 // imported by tests.
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (
+  process.argv[1]?.replace(/\\/g, '/').endsWith('scripts/seed-dev.ts') ||
+  import.meta.url === `file://${process.argv[1]}`
+) {
   main()
     .then(() => process.exit(0))
     .catch((err) => {

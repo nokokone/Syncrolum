@@ -25,7 +25,8 @@
 import 'server-only';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import type { PrismaClient, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 import { createLogger } from '../logger';
 
 export type WebhookEventType = 'paid' | 'refunded' | 'failed' | 'other';
@@ -155,6 +156,22 @@ export function createWebhookHandler<TPayload>(
         { isolationLevel: 'Serializable' },
       );
     } catch (err) {
+      // P-01 / P-02: Interception chirurgicale de la violation de contrainte unique Prisma (P2002)
+      // Si Bictorys/Stripe renvoie deux fois le même webhook à la même milliseconde, la contrainte
+      // unique @@unique([externalId, eventType]) déclenche P2002 sur la 2ème requête.
+      // On retourne un statut 200 { ok: true, deduped: true } pour acquitter et stopper les relances.
+      if (
+        (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') ||
+        (err as { code?: string })?.code === 'P2002'
+      ) {
+        logger.info(`[Idempotence] Webhook ${externalId} déjà traité. Rejet silencieux (P2002).`, {
+          provider: opts.provider.name,
+          externalId,
+          eventType,
+        });
+        return NextResponse.json({ ok: true, deduped: true }, { status: 200 });
+      }
+
       logger.error(`[webhook:${opts.provider.name}] transaction failed`, { err: String(err) });
       return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 });
     }

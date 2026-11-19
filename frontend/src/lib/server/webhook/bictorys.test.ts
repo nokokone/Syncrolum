@@ -85,4 +85,21 @@ describe('bictorysWebhookProvider (WH-01)', () => {
     const ids = bictorysWebhookProvider.extractIds(payload as never);
     expect(ids.kind).toBe('paid');
   });
+
+  it('P-03: refuses bypass unconditionally when NODE_ENV is production', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('SMOKE_BYPASS_WEBHOOK_VERIFY', '1');
+    const body = Buffer.from('{"test": true}');
+    const r = bictorysWebhookProvider.verifySignature(body, {});
+    expect(r.valid).toBe(false);
+    expect(r.reason).toBe('BYPASS_PROHIBITED_IN_PRODUCTION');
+  });
+
+  it('P-03: allows bypass only in non-production environments', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.stubEnv('SMOKE_BYPASS_WEBHOOK_VERIFY', '1');
+    const body = Buffer.from('{"test": true}');
+    const r = bictorysWebhookProvider.verifySignature(body, {});
+    expect(r.valid).toBe(true);
+  });
 });

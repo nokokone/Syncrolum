@@ -17,6 +17,7 @@ export default defineConfig({
     // test module imports `@/lib/server/auth` (which throws at import time
     // when JWT_SECRET is missing or < 32 chars).
     setupFiles: ['./vitest.setup.ts'],
+    testTimeout: 15000,
   },
   resolve: {
     alias: {

@@ -7,8 +7,15 @@
 // usable even on the free tier and avoids billing surprises.
 
 import { useMemo, useState } from 'react';
+import AIAgentSettings from '@/components/ai/AIAgentSettings';
+import KnowledgeBase from '@/components/ai/KnowledgeBase';
+import AgentStudio from '@/components/ai/AgentStudio';
+import AgentPlayground from '@/components/ai/AgentPlayground';
 import {
   Sparkles,
+  Bot,
+  BrainCircuit,
+  FlaskConical,
   Copy,
   Check,
   Search,
@@ -170,6 +177,7 @@ const PROMPTS: PromptTemplate[] = [
 ];
 
 export function AIAgentsClient() {
+  const [activeTab, setActiveTab] = useState<'knowledge' | 'studio' | 'playground' | 'library'>('knowledge');
   const [category, setCategory] = useState<PromptCategory | 'all'>('all');
   const [search, setSearch] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -203,7 +211,63 @@ export function AIAgentsClient() {
   ];
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8 space-y-6">
+      {/* Navigation Onglets : 3 Espaces V2 + Bibliothèque de Prompts */}
+      <div className="flex border-b border-gray-200 gap-2 overflow-x-auto">
+        <button
+          type="button"
+          onClick={() => setActiveTab('knowledge')}
+          className={`flex items-center gap-2 px-4 py-3 font-bold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            activeTab === 'knowledge'
+              ? 'border-purple-600 text-purple-600'
+              : 'border-transparent text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          <BrainCircuit size={18} /> 1. Base de Connaissances (RAG Multi-Sources)
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('studio')}
+          className={`flex items-center gap-2 px-4 py-3 font-bold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            activeTab === 'studio'
+              ? 'border-blue-600 text-blue-600'
+              : 'border-transparent text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          <Bot size={18} /> 2. Studio d'Agents IA
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('playground')}
+          className={`flex items-center gap-2 px-4 py-3 font-bold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            activeTab === 'playground'
+              ? 'border-emerald-600 text-emerald-600'
+              : 'border-transparent text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          <FlaskConical size={18} /> 3. Laboratoire &amp; Supervision (Playground)
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('library')}
+          className={`flex items-center gap-2 px-4 py-3 font-bold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            activeTab === 'library'
+              ? 'border-amber-600 text-amber-600'
+              : 'border-transparent text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          <Sparkles size={18} /> 4. Bibliothèque de Prompts ({PROMPTS.length})
+        </button>
+      </div>
+
+      {activeTab === 'knowledge' && <KnowledgeBase embedded />}
+
+      {activeTab === 'studio' && <AgentStudio embedded />}
+
+      {activeTab === 'playground' && <AgentPlayground embedded />}
+
+      {activeTab === 'library' && (
+        <div className="space-y-6">
       <div className="flex items-start gap-4">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-500 to-purple-700 text-white shadow-lg">
           <Sparkles className="h-6 w-6" />
@@ -221,11 +285,11 @@ export function AIAgentsClient() {
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
           <input
-            type="search"
-            className="input pl-9"
-            placeholder="Rechercher un prompt…"
+            type="text"
+            className="w-full rounded-xl border border-ink-200 bg-white py-2 pl-10 pr-4 text-sm text-ink-900 placeholder:text-ink-400 placeholder:opacity-100 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
+            placeholder="Rechercher un prompt..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -322,7 +386,9 @@ export function AIAgentsClient() {
           et affinez par itérations : "fais plus court", "ton plus direct", "ajoute une
           statistique"…
         </p>
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

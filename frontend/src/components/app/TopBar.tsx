@@ -9,11 +9,11 @@ export function TopBar({ userName }: { userName?: string | null }) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-ink-200 bg-white/90 px-6 backdrop-blur">
       <div className="relative flex-1 max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
         <input
-          type="search"
-          placeholder={t('contacts.search')}
-          className="input pl-9"
+          type="text"
+          placeholder={t('searchPlaceholder')}
+          className="w-full rounded-xl border border-ink-200 bg-white py-2 pl-10 pr-4 text-sm text-ink-900 placeholder:text-ink-400 placeholder:opacity-100 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
         />
       </div>
       <div className="flex items-center gap-3">
