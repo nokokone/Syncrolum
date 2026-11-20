@@ -12,6 +12,7 @@ import type {
 } from './types';
 import { getNextNodes, getTriggerNode, validateWorkflowGraph, normalizeWorkflowGraph } from './dag';
 import { evaluateCondition, calculateWaitTarget } from './evaluator';
+import { assertSafePublicUrl } from '@/lib/syncrolum/ai/parsers/web-parser';
 
 export type WorkflowExecutionOutcome = 'COMPLETED' | 'SUSPENDED' | 'FAILED';
 
@@ -335,20 +336,19 @@ async function executeNodeAction(
   const contact =
     (scope.contact as
       | {
-        id: string;
-        email?: string | null;
-        phone?: string | null;
-        tags?: string[];
-        notes?: string | null;
-      }
+          id: string;
+          email?: string | null;
+          phone?: string | null;
+          tags?: string[];
+          notes?: string | null;
+        }
       | undefined) ?? null;
 
   switch (actionType) {
     case 'SEND_SMS': {
       const toPhone = config.to || contact?.phone;
       if (!toPhone) throw new Error('SEND_SMS: No recipient phone number resolved');
-      const rawText =
-        config.smsBody || (config.message as string) || (config.body as string) || '';
+      const rawText = config.smsBody || (config.message as string) || (config.body as string) || '';
       const text = interpolate(rawText, scope);
 
       const res = await sendSmsForOrg({
@@ -397,9 +397,7 @@ async function executeNodeAction(
     case 'ADD_TAG': {
       if (!contact) return;
       const tagsToAdd = (
-        Array.isArray(config.tags)
-          ? config.tags
-          : [config.tag].filter(Boolean)
+        Array.isArray(config.tags) ? config.tags : [config.tag].filter(Boolean)
       ) as string[];
       if (tagsToAdd.length === 0) return;
 
@@ -485,6 +483,7 @@ async function executeNodeAction(
 
     case 'WEBHOOK': {
       if (!config.webhookUrl) throw new Error('WEBHOOK: URL is required');
+      const safeUrl = assertSafePublicUrl(config.webhookUrl);
       const method = config.webhookMethod || 'POST';
       const headers = {
         'Content-Type': 'application/json',
@@ -499,7 +498,7 @@ async function executeNodeAction(
         init.body = JSON.stringify(config.webhookPayload || scope);
       }
 
-      const res = await fetch(config.webhookUrl, init);
+      const res = await fetch(safeUrl.toString(), init);
 
       if (!res.ok) {
         throw new Error(`Webhook returned HTTP ${res.status}`);

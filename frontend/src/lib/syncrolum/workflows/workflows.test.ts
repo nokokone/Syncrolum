@@ -603,7 +603,11 @@ describe('Workflow DAG State Machine Execution (engine.ts)', () => {
         TRIGGER: { stepId: 'TRIGGER', status: 'SUCCESS', executedAt: '2026-11-16T10:00:00Z' },
         node_1_tag: { stepId: 'node_1_tag', status: 'SUCCESS', executedAt: '2026-11-16T10:00:01Z' },
         node_2_sms: { stepId: 'node_2_sms', status: 'SUCCESS', executedAt: '2026-11-16T10:00:02Z' },
-        node_3_wait: { stepId: 'node_3_wait', status: 'WAITING', executedAt: '2026-11-16T10:00:03Z' },
+        node_3_wait: {
+          stepId: 'node_3_wait',
+          status: 'WAITING',
+          executedAt: '2026-11-16T10:00:03Z',
+        },
       },
     };
 
@@ -649,10 +653,39 @@ describe('Workflow DAG State Machine Execution (engine.ts)', () => {
         data: expect.objectContaining({
           to: 'koffi@gmail.com',
           subject: 'Étape suivante validée ! 🔥',
-          html: expect.stringContaining("Bravo Koffi Kouassi, j'ai vu que tu avais configuré ton tunnel"),
+          html: expect.stringContaining(
+            "Bravo Koffi Kouassi, j'ai vu que tu avais configuré ton tunnel",
+          ),
         }),
       }),
     );
     expect(mockSendSmsForOrg).not.toHaveBeenCalled();
+  });
+
+  it('rejects SSRF attempts in WEBHOOK action (e.g. metadata IP or localhost)', async () => {
+    const maliciousGraph: WorkflowGraph = {
+      version: 1,
+      nodes: [
+        { id: 't1', type: 'TRIGGER', triggerType: 'CONTACT_CREATED', name: 'Start' },
+        {
+          id: 'a1',
+          type: 'ACTION',
+          actionType: 'WEBHOOK',
+          actionConfig: { webhookUrl: 'http://169.254.169.254/latest/meta-data/' },
+          name: 'Malicious Webhook',
+        },
+      ],
+      edges: [{ id: 'e1', source: 't1', target: 'a1' }],
+    };
+
+    const outcome = await executeWorkflowDAG({
+      runId: 'run_ssrf_test',
+      automationId: 'auto_ssrf',
+      organizationId: 'org_leader_1',
+      graph: maliciousGraph,
+      context: { contactId: 'contact_1' },
+    });
+
+    expect(outcome).toBe('FAILED');
   });
 });

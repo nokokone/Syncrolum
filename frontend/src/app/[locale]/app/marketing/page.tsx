@@ -13,16 +13,19 @@ export default async function MarketingPage({ params }: { params: Promise<{ loca
   const org = await getCurrentOrg(user.id);
   if (!org) redirect(`/${locale}/app/onboarding`);
 
-  const [campaignCount, formCount, submissionsLast30d] = await Promise.all([
-    prisma.campaign.count({ where: { organizationId: org.id } }),
-    prisma.form.count({ where: { organizationId: org.id } }),
-    prisma.formSubmission.count({
-      where: {
-        form: { organizationId: org.id },
-        createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
-      },
-    }),
-  ]);
+  const [campaignCount, formCount, submissionsLast30d, automationCount, siteCount] =
+    await Promise.all([
+      prisma.campaign.count({ where: { organizationId: org.id } }),
+      prisma.form.count({ where: { organizationId: org.id } }),
+      prisma.formSubmission.count({
+        where: {
+          form: { organizationId: org.id },
+          createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+        },
+      }),
+      prisma.automation.count({ where: { organizationId: org.id } }).catch(() => 0),
+      prisma.site.count({ where: { organizationId: org.id } }).catch(() => 0),
+    ]);
 
   const tiles = [
     {
@@ -46,7 +49,7 @@ export default async function MarketingPage({ params }: { params: Promise<{ loca
       description: 'Déclenchez des séquences selon le comportement.',
       icon: Zap,
       href: '/app/automations',
-      stat: 'Bientôt',
+      stat: `${automationCount} automatisation${automationCount > 1 ? 's' : ''}`,
       gradient: 'from-amber-500 to-orange-600',
     },
     {
@@ -54,7 +57,7 @@ export default async function MarketingPage({ params }: { params: Promise<{ loca
       description: 'Pages de vente, mini-sites, essais.',
       icon: Globe2,
       href: '/app/sites',
-      stat: 'Bientôt',
+      stat: `${siteCount} site${siteCount > 1 ? 's' : ''}`,
       gradient: 'from-indigo-500 to-blue-600',
     },
     {
