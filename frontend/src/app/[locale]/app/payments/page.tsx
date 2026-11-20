@@ -21,13 +21,30 @@ export default async function PaymentsPage({ params }: { params: Promise<{ local
 
   // Cloisonnement strict multi-tenant : inclut les commandes liées à l'organisation
   // ou créées par un des membres de l'organisation.
-  const rawOrders = await prisma.order.findMany({
-    where: {
-      OR: [{ organizationId: org.id }, { userId: { in: memberIds } }],
-    },
-    orderBy: { createdAt: 'desc' },
-    take: 50,
-  });
+  let rawOrders: Array<{
+    id: string;
+    amount: number;
+    currency: string;
+    customerName: string | null;
+    customerEmail: string | null;
+    customerPhone: string | null;
+    paymentMethod: string | null;
+    paymentUrl: string | null;
+    status: string;
+    createdAt: Date;
+  }> = [];
+
+  try {
+    rawOrders = await prisma.order.findMany({
+      where: {
+        OR: [{ organizationId: org.id }, { userId: { in: memberIds } }],
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+  } catch (err) {
+    console.error('[SSR payments] Échec du chargement des commandes en base:', err);
+  }
 
   const serializedOrders: SerializedOrder[] = rawOrders.map((o) => ({
     id: o.id,

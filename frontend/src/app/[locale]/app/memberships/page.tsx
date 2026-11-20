@@ -14,21 +14,41 @@ export default async function MembershipsPage({ params }: { params: Promise<{ lo
   const org = await getCurrentOrg(user.id);
   if (!org) redirect(`/${locale}/app/onboarding`);
 
-  const rawCourses = await prisma.course.findMany({
-    where: { organizationId: org.id },
-    include: {
-      modules: {
-        select: {
-          id: true,
-          _count: { select: { lessons: true } },
+  let rawCourses: Array<{
+    id: string;
+    slug: string;
+    title: string;
+    description: string | null;
+    thumbnailUrl: string | null;
+    accessType: string;
+    priceXof: number;
+    requiredTag: string | null;
+    isPublished: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+    modules: Array<{ id: string; _count: { lessons: number } }>;
+    _count: { enrollments: number };
+  }> = [];
+
+  try {
+    rawCourses = await prisma.course.findMany({
+      where: { organizationId: org.id },
+      include: {
+        modules: {
+          select: {
+            id: true,
+            _count: { select: { lessons: true } },
+          },
+        },
+        _count: {
+          select: { enrollments: true },
         },
       },
-      _count: {
-        select: { enrollments: true },
-      },
-    },
-    orderBy: { createdAt: 'desc' },
-  });
+      orderBy: { createdAt: 'desc' },
+    });
+  } catch (err) {
+    console.error('[SSR memberships] Échec du chargement des formations en base:', err);
+  }
 
   const serializedCourses: CourseListItem[] = rawCourses.map((c) => {
     const totalLessons = c.modules.reduce((acc, m) => acc + m._count.lessons, 0);

@@ -1,6 +1,9 @@
 import { prisma } from '@/lib/server/prisma';
 import { RebillingEngine } from '@/lib/syncrolum/billing/rebilling-engine';
-import { sendOmnichannelMessage, type OmnichannelDispatchResult } from '@/lib/syncrolum/communications/dispatcher';
+import {
+  sendOmnichannelMessage,
+  type OmnichannelDispatchResult,
+} from '@/lib/syncrolum/communications/dispatcher';
 import { log } from '@/lib/server/observability/log';
 
 export interface ProcessInboundResult {
@@ -35,11 +38,16 @@ export class ConversationalAIAgent {
     // Vérification Fast-path Upstash Redis : 50 centimes minimum requis
     const hasFunds = await RebillingEngine.checkFunds(organizationId, 50);
     if (!hasFunds) {
-      console.warn(`[AI Agent] Fonds insuffisants pour l'Org ${organizationId}. Mode manuel forcé.`);
-      log.warn('[AI Agent] Fonds insuffisants pour déclencher le Closer IA. Bascule en mode manuel.', {
-        organizationId,
-        contactId,
-      });
+      console.warn(
+        `[AI Agent] Fonds insuffisants pour l'Org ${organizationId}. Mode manuel forcé.`,
+      );
+      log.warn(
+        '[AI Agent] Fonds insuffisants pour déclencher le Closer IA. Bascule en mode manuel.',
+        {
+          organizationId,
+          contactId,
+        },
+      );
       return { processed: false, reason: 'INSUFFICIENT_FUNDS' }; // L'IA se tait, traitement humain
     }
 
@@ -55,32 +63,76 @@ export class ConversationalAIAgent {
       throw new Error('Contact introuvable');
     }
 
+    // Garde-fou Handover : si un conseiller humain a pris la main, l'IA se tait
+    if (contact.aiPausedAt) {
+      console.warn(
+        `[AI Agent] Contact ${contactId} en pause (Handover humain actif). Mode manuel forcé.`,
+      );
+      log.info('[AI Agent] Contact en pause (Handover humain actif). Mode manuel forcé.', {
+        organizationId,
+        contactId,
+      });
+      return { processed: false, reason: 'HANDOVER_PAUSED' };
+    }
+
+    // Délégation au moteur d'exécution unifié V2 si des agents IA sont configurés pour l'organisation
+    const hasAiAgent = await prisma.aiAgent
+      ?.findFirst({
+        where: { organizationId, isActive: true },
+        select: { id: true },
+      })
+      .catch(() => null);
+
+    if (hasAiAgent) {
+      const { AgentExecutionEngine } = await import('./execution-engine');
+      const v2Result = await AgentExecutionEngine.processMessage(
+        contactId,
+        organizationId,
+        incomingText,
+        {
+          channel,
+        },
+      );
+      return {
+        processed: v2Result.processed,
+        ...(v2Result.reason ? { reason: v2Result.reason } : {}),
+        ...(v2Result.replyText ? { replyText: v2Result.replyText } : {}),
+        ...(typeof v2Result.tokensUsed === 'number' ? { tokensUsed: v2Result.tokensUsed } : {}),
+        ...(v2Result.dispatchResult ? { dispatchResult: v2Result.dispatchResult } : {}),
+        ...(v2Result.error ? { error: v2Result.error } : {}),
+      };
+    }
+
     // Vérification du Kill-Switch personnalisé dans les paramètres IA de l'organisation
     const rawAiSettings =
       (contact.organization?.ai_settings as Record<string, unknown> | null) ??
-      ((contact.organization as unknown as { aiSettings?: unknown })?.aiSettings as Record<string, unknown> | null) ??
+      ((contact.organization as unknown as { aiSettings?: unknown })?.aiSettings as Record<
+        string,
+        unknown
+      > | null) ??
       {};
-    const isAiEnabled = typeof rawAiSettings.isEnabled === 'boolean' ? rawAiSettings.isEnabled : true;
+    const isAiEnabled =
+      typeof rawAiSettings.isEnabled === 'boolean' ? rawAiSettings.isEnabled : true;
     if (!isAiEnabled) {
-      console.warn(`[AI Agent] Agent IA désactivé (Kill-Switch) pour l'Org ${organizationId}. Mode manuel forcé.`);
-      log.info('[AI Agent] Agent IA désactivé par l\'utilisateur. Mode manuel forcé.', {
+      console.warn(
+        `[AI Agent] Agent IA désactivé (Kill-Switch) pour l'Org ${organizationId}. Mode manuel forcé.`,
+      );
+      log.info("[AI Agent] Agent IA désactivé par l'utilisateur. Mode manuel forcé.", {
         organizationId,
         contactId,
       });
       return { processed: false, reason: 'AI_DISABLED_BY_USER' };
     }
 
-    const contactName = [contact.firstName, contact.lastName].filter(Boolean).join(' ') || 'Prospect';
+    const contactName =
+      [contact.firstName, contact.lastName].filter(Boolean).join(' ') || 'Prospect';
 
     // Récupération des 10 derniers messages pour optimiser la fenêtre de contexte et les tokens
     const recentLogs = contact.phone
       ? await prisma.smsMessageLog.findMany({
           where: {
             organizationId,
-            OR: [
-              { toNumber: contact.phone },
-              { fromNumber: contact.phone },
-            ],
+            OR: [{ toNumber: contact.phone }, { fromNumber: contact.phone }],
           },
           orderBy: { createdAt: 'desc' },
           take: 10,
@@ -199,7 +251,7 @@ Règles strictes : ${customRules}`,
       };
     } catch (error) {
       console.error('[AI Agent] Échec de la génération:', error);
-      log.error('[AI Agent] Échec de la génération ou de la facturation de l\'Agent IA', {
+      log.error("[AI Agent] Échec de la génération ou de la facturation de l'Agent IA", {
         error: error instanceof Error ? error.message : String(error),
         organizationId,
         contactId,
