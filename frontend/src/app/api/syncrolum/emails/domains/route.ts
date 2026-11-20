@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const ctxReq = makeRequestContext(req.headers);
   return withRequestContext(ctxReq, async () => {
-    const ctx = await requireUserAndOrg(req);
+    const ctx = await requireUserAndOrg(req, { needCsrf: false });
     if (ctx instanceof NextResponse) return ctx;
 
     const body = await req.json().catch(() => null);
