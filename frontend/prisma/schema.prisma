@@ -172,6 +172,7 @@ model Organization {
   emailLogs              EmailLog[]
   leaderSnapshots        LeaderSnapshot[]
   askAiConversations     AskAiConversation[]
+  askAiPendingActions    AskAiPendingAction[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1987,29 +1988,55 @@ model LeaderSnapshot {
 // ─── ASK AI COPILOTE WORKSPACE ───────────────────────────────────────────────
 
 model AskAiConversation {
-  id             String         @id @default(uuid())
-  organizationId String         @map("organization_id")
-  userId         String         @map("user_id")
-  title          String         @default("Nouvelle discussion")
-  createdAt      DateTime       @default(now()) @map("created_at")
-  updatedAt      DateTime       @updatedAt @map("updated_at")
+  id             String                @id @default(uuid())
+  organizationId String                @map("organization_id")
+  userId         String                @map("user_id")
+  title          String                @default("Nouvelle discussion")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
 
-  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   messages       AskAiMessage[]
+  pendingActions AskAiPendingAction[]
 
   @@index([organizationId, userId])
+  @@index([organizationId, userId, updatedAt])
 }
 
 model AskAiMessage {
-  id             String            @id @default(uuid())
-  conversationId String            @map("conversation_id")
-  role           String            // user, assistant, system
-  content        String            @db.Text
-  actionData     Json?             @map("action_data") // e.g. quick payments, contacts, tasks
-  createdAt      DateTime          @default(now()) @map("created_at")
+  id              String               @id @default(uuid())
+  conversationId  String               @map("conversation_id")
+  role            String               // user, assistant, system
+  content         String               @db.Text
+  actionData      Json?                @map("action_data") // e.g. quick payments, contacts, tasks
+  stepsJson       Json?                @map("steps_json")
+  pendingActionId String?              @map("pending_action_id")
+  createdAt       DateTime             @default(now()) @map("created_at")
 
-  conversation   AskAiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversation    AskAiConversation    @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  pendingAction   AskAiPendingAction?  @relation(fields: [pendingActionId], references: [id], onDelete: SetNull)
 
   @@index([conversationId, createdAt])
+}
+
+model AskAiPendingAction {
+  id             String             @id @default(uuid())
+  organizationId String             @map("organization_id")
+  conversationId String?            @map("conversation_id")
+  userId         String             @map("user_id")
+  toolName       String             @map("tool_name")
+  summary        String             @db.Text
+  argsJson       Json               @map("args_json")
+  status         String             @default("PENDING") // PENDING, APPROVED, REJECTED, EXECUTED, FAILED
+  resultJson     Json?              @map("result_json")
+  executedAt     DateTime?          @map("executed_at")
+  createdAt      DateTime           @default(now()) @map("created_at")
+
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  conversation   AskAiConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  messages       AskAiMessage[]
+
+  @@index([organizationId, status])
+  @@index([conversationId])
 }
 
