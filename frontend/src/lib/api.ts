@@ -9,18 +9,39 @@ const CSRF_STORAGE_KEY = `${COOKIE_PREFIX}-csrf`;
 
 export const BACKEND_URL = API_URL;
 
-function getCsrfToken(): string | null {
+export function getCsrfToken(): string | null {
   if (typeof window === 'undefined') return null;
-  const fromStorage = localStorage.getItem(CSRF_STORAGE_KEY);
-  if (fromStorage) return fromStorage;
+  // 1. Storage check (configured key + standard fallback aliases)
+  const storageKeys = [
+    CSRF_STORAGE_KEY,
+    'syncrolum-csrf',
+    'app-csrf',
+    'csrf_token',
+    'syncrolum_csrf',
+  ];
+  for (const key of storageKeys) {
+    const val = localStorage.getItem(key);
+    if (val) return val;
+  }
+
+  // 2. Cookie check (configured prefix)
   const escaped = CSRF_COOKIE_NAME.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]*)`));
-  return match && match[1] ? decodeURIComponent(match[1]) : null;
+  if (match && match[1]) return decodeURIComponent(match[1]);
+
+  // 3. Fallback cookie check (syncrolum-csrf, app-csrf, csrf_token, syncrolum_csrf)
+  const fallback = document.cookie.match(
+    /(?:^|;\s*)(?:syncrolum-csrf|app-csrf|csrf_token|syncrolum_csrf)=([^;]+)/,
+  );
+  if (fallback && fallback[1]) return decodeURIComponent(fallback[1]);
+
+  return null;
 }
 
 export function storeCsrfToken(token: string): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(CSRF_STORAGE_KEY, token);
+  localStorage.setItem('syncrolum-csrf', token);
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
   document.cookie = `${CSRF_COOKIE_NAME}=${encodeURIComponent(token)}; path=/; max-age=604800; SameSite=Lax${secure}`;
 }

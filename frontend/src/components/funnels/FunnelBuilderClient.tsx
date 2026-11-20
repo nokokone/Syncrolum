@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { api } from '@/lib/api';
 import {
   GitBranch,
   Layers,
@@ -157,8 +158,9 @@ export function FunnelBuilderClient({
   useEffect(() => {
     if (activeTab === 'ANALYTICS') {
       setLoadingAnalytics(true);
-      fetch(`/api/syncrolum/funnels/${funnel.id}/analytics?period=${analyticsPeriod}`)
-        .then((res) => res.json())
+      api<{ ok: boolean; analytics: AnalyticsDto }>(
+        `/api/syncrolum/funnels/${funnel.id}/analytics?period=${analyticsPeriod}`,
+      )
         .then((data) => {
           if (data.ok) setAnalyticsData(data.analytics);
         })
@@ -181,25 +183,21 @@ export function FunnelBuilderClient({
     setSavingStep(true);
 
     try {
-      const res = await fetch(`/api/syncrolum/funnels/${funnel.id}/steps`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: stepName.trim(),
-          slug: stepSlug
-            .trim()
-            .toLowerCase()
-            .replace(/[^a-z0-9-]/g, '-'),
-          type: stepType,
-          orderIndex: funnel.steps.length,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok)
-        throw new Error(
-          data.message || data.error || 'Erreur lors de l&apos;ajout de l&apos;étape',
-        );
+      const data = await api<{ ok: boolean; step: FunnelStepDetailDto }>(
+        `/api/syncrolum/funnels/${funnel.id}/steps`,
+        {
+          method: 'POST',
+          body: {
+            name: stepName.trim(),
+            slug: stepSlug
+              .trim()
+              .toLowerCase()
+              .replace(/[^a-z0-9-]/g, '-'),
+            type: stepType,
+            orderIndex: funnel.steps.length,
+          },
+        },
+      );
 
       setFunnel((prev) => ({
         ...prev,
@@ -219,15 +217,13 @@ export function FunnelBuilderClient({
   // Update Step Routing (nextStepId, altStepId)
   const handleUpdateStepRouting = async (stepId: string, updates: Partial<FunnelStepDetailDto>) => {
     try {
-      const res = await fetch(`/api/syncrolum/funnels/${funnel.id}/steps`, {
+      await api(`/api/syncrolum/funnels/${funnel.id}/steps`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           stepId,
           ...updates,
-        }),
+        },
       });
-      if (!res.ok) throw new Error('Mise à jour impossible');
       setFunnel((prev) => ({
         ...prev,
         steps: prev.steps.map((s) => (s.id === stepId ? { ...s, ...updates } : s)),
@@ -253,10 +249,9 @@ export function FunnelBuilderClient({
     try {
       await Promise.all(
         reordered.map((s) =>
-          fetch(`/api/syncrolum/funnels/${funnel.id}/steps`, {
+          api(`/api/syncrolum/funnels/${funnel.id}/steps`, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ stepId: s.id, orderIndex: s.orderIndex }),
+            body: { stepId: s.id, orderIndex: s.orderIndex },
           }),
         ),
       );
@@ -270,10 +265,9 @@ export function FunnelBuilderClient({
   const handleDeleteStep = async (stepId: string) => {
     if (!confirm('Supprimer cette étape ?')) return;
     try {
-      const res = await fetch(`/api/syncrolum/funnels/${funnel.id}/steps?stepId=${stepId}`, {
+      await api(`/api/syncrolum/funnels/${funnel.id}/steps?stepId=${stepId}`, {
         method: 'DELETE',
       });
-      if (!res.ok) throw new Error('Suppression impossible');
       setFunnel((prev) => ({
         ...prev,
         steps: prev.steps.filter((s) => s.id !== stepId),
@@ -290,27 +284,23 @@ export function FunnelBuilderClient({
     setSavingOffer(true);
 
     try {
-      const res = await fetch(`/api/syncrolum/funnels/${funnel.id}/offers`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          funnelStepId: offerStepId,
-          name: offerName.trim(),
-          headline: offerHeadline || undefined,
-          description: offerDescription || undefined,
-          type: offerType,
-          priceXof: Number(offerPriceXof),
-          compareAtXof: offerCompareAtXof ? Number(offerCompareAtXof) : undefined,
-          courseId: offerCourseId || undefined,
-          applyTag: offerApplyTag || undefined,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok)
-        throw new Error(
-          data.message || data.error || 'Erreur lors de l&apos;ajout de l&apos;offre',
-        );
+      const data = await api<{ ok: boolean; offer: StepOfferDto }>(
+        `/api/syncrolum/funnels/${funnel.id}/offers`,
+        {
+          method: 'POST',
+          body: {
+            funnelStepId: offerStepId,
+            name: offerName.trim(),
+            headline: offerHeadline || undefined,
+            description: offerDescription || undefined,
+            type: offerType,
+            priceXof: Number(offerPriceXof),
+            compareAtXof: offerCompareAtXof ? Number(offerCompareAtXof) : undefined,
+            courseId: offerCourseId || undefined,
+            applyTag: offerApplyTag || undefined,
+          },
+        },
+      );
 
       setFunnel((prev) => ({
         ...prev,
@@ -334,10 +324,9 @@ export function FunnelBuilderClient({
   const handleDeleteOffer = async (offerId: string, stepId: string) => {
     if (!confirm('Supprimer cette offre ?')) return;
     try {
-      const res = await fetch(`/api/syncrolum/funnels/${funnel.id}/offers?offerId=${offerId}`, {
+      await api(`/api/syncrolum/funnels/${funnel.id}/offers?offerId=${offerId}`, {
         method: 'DELETE',
       });
-      if (!res.ok) throw new Error('Suppression impossible');
       setFunnel((prev) => ({
         ...prev,
         steps: prev.steps.map((st) =>
@@ -354,16 +343,13 @@ export function FunnelBuilderClient({
     if (!confirm(`Confirmer la Variante ${winner} comme gagnante définitive de cette étape ?`))
       return;
     try {
-      const res = await fetch(`/api/syncrolum/funnels/${funnel.id}/steps`, {
+      await api(`/api/syncrolum/funnels/${funnel.id}/steps`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           stepId,
           declareWinner: winner,
-        }),
+        },
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Action impossible');
       alert(`Variante ${winner} déclarée gagnante avec succès !`);
       router.refresh();
     } catch (err) {
@@ -378,19 +364,18 @@ export function FunnelBuilderClient({
     setSettingsSavedSuccess(false);
 
     try {
-      const res = await fetch(`/api/syncrolum/funnels/${funnel.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: funnelName.trim(),
-          slug: funnelSlug.trim(),
-          status: funnelStatus,
-          customDomain: customDomain.trim() || null,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || data.error || 'Erreur de sauvegarde');
+      const data = await api<{ ok: boolean; funnel: FunnelDetailDto }>(
+        `/api/syncrolum/funnels/${funnel.id}`,
+        {
+          method: 'PATCH',
+          body: {
+            name: funnelName.trim(),
+            slug: funnelSlug.trim(),
+            status: funnelStatus,
+            customDomain: customDomain.trim() || null,
+          },
+        },
+      );
 
       setFunnel((prev) => ({
         ...prev,

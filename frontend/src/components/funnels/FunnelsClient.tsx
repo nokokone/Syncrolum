@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { api } from '@/lib/api';
 import {
   GitBranch,
   Plus,
@@ -104,16 +105,10 @@ export function FunnelsClient({
               type: blankType,
             };
 
-      const res = await fetch('/api/syncrolum/funnels', {
+      const data = await api<{ ok: boolean; funnel: { id: string } }>('/api/syncrolum/funnels', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: payload,
       });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || data.error || 'Erreur lors de la création du tunnel');
-      }
 
       setIsCreateModalOpen(false);
       router.push(`/app/funnels/${data.funnel.id}`);
@@ -128,10 +123,9 @@ export function FunnelsClient({
     if (!confirm('Êtes-vous sûr de vouloir supprimer définitivement ce tunnel ?')) return;
 
     try {
-      const res = await fetch(`/api/syncrolum/funnels/${id}`, {
+      await api(`/api/syncrolum/funnels/${id}`, {
         method: 'DELETE',
       });
-      if (!res.ok) throw new Error('Suppression impossible');
       setFunnels((prev) => prev.filter((f) => f.id !== id));
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Erreur de suppression');
