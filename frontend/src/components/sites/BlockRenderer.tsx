@@ -1,4 +1,4 @@
-// Server-safe renderer for a SitePage's blocksJson array. Each block is
+// Server-safe renderer for a SitePage's or FunnelStep's blocksJson array. Each block is
 // dispatched by its `kind`. Styling uses Syncrolum's design tokens so the
 // published pages inherit the brand look.
 
@@ -7,6 +7,18 @@ import { SafeMarkdown } from './SafeMarkdown';
 import { SiteFormBlock } from './SiteFormBlock';
 import { TestimonialsBlock } from './TestimonialsBlock';
 import { SiteCheckoutBlock } from './SiteCheckoutBlock';
+import {
+  OptinFormBlock,
+  BookingEmbedBlock,
+  VslVideoBlock,
+  CountdownTimerBlock,
+  SocialProofBlock,
+  FaqAccordionBlock,
+  PricingCardsBlock,
+  CheckoutBumpBlock,
+  UpsellDecisionBlock,
+  DeliveryActionBlock,
+} from '@/components/funnels/blocks';
 
 export function BlockRenderer({
   blocks,
@@ -145,14 +157,171 @@ export function BlockRenderer({
                   productId={block.productId}
                   {...(block.title !== undefined ? { title: block.title } : {})}
                   {...(block.subtitle !== undefined ? { subtitle: block.subtitle } : {})}
-                  {...(block.successRedirectUrl !== undefined ? { successRedirectUrl: block.successRedirectUrl } : {})}
+                  {...(block.successRedirectUrl !== undefined
+                    ? { successRedirectUrl: block.successRedirectUrl }
+                    : {})}
+                />
+              </section>
+            );
+
+          // ─── 10 BLOCS DE CONVERSION TUNNELS (1 Clic) ───────────────────────
+          case 'optin_form':
+          case 'OPTIN_FORM':
+            return (
+              <section key={key} className="px-4 py-8 sm:py-12">
+                <OptinFormBlock
+                  title={block.title}
+                  subtitle={block.subtitle}
+                  fields={block.fields}
+                  submitLabel={block.submitLabel}
+                  applyTag={block.applyTag}
+                  redirectUrl={block.redirectUrl}
+                  funnelId={siteId}
+                />
+              </section>
+            );
+
+          case 'booking_embed':
+          case 'BOOKING_EMBED':
+            return (
+              <section key={key} className="px-4 py-8 sm:py-12">
+                <BookingEmbedBlock
+                  calendarId={block.calendarId}
+                  durationMin={block.durationMin}
+                  confirmStepId={block.confirmStepId}
+                  title={block.title}
+                  subtitle={block.subtitle}
+                  redirectUrl={block.redirectUrl}
+                />
+              </section>
+            );
+
+          case 'vsl_video':
+          case 'VSL_VIDEO':
+            return (
+              <section key={key} className="px-4 py-8 sm:py-12">
+                <VslVideoBlock
+                  title={block.title}
+                  provider={block.provider}
+                  videoUrl={block.videoUrl}
+                  autoplay={block.autoplay}
+                  revealCtaAfterSec={block.revealCtaAfterSec}
+                  ctaLabel={block.ctaLabel}
+                  ctaHref={block.ctaHref}
+                />
+              </section>
+            );
+
+          case 'countdown_timer':
+          case 'COUNTDOWN_TIMER':
+            return (
+              <section key={key} className="px-4 py-6">
+                <CountdownTimerBlock
+                  title={block.title}
+                  mode={block.mode}
+                  endDate={block.endDate}
+                  durationMin={block.durationMin}
+                  onExpireAction={block.onExpireAction}
+                  redirectUrl={block.redirectUrl}
+                />
+              </section>
+            );
+
+          case 'social_proof':
+          case 'SOCIAL_PROOF':
+            return (
+              <section key={key} className="px-4 py-8 sm:py-12 bg-slate-50/70">
+                <SocialProofBlock
+                  title={block.title}
+                  subtitle={block.subtitle}
+                  layout={block.layout}
+                  items={block.items}
+                  showPaymentBadges={block.showPaymentBadges}
+                />
+              </section>
+            );
+
+          case 'faq_accordion':
+          case 'FAQ_ACCORDION':
+            return (
+              <section key={key} className="px-4 py-8 sm:py-12">
+                <FaqAccordionBlock
+                  title={block.title}
+                  subtitle={block.subtitle}
+                  items={block.items}
+                  defaultOpenIndex={block.defaultOpenIndex}
+                />
+              </section>
+            );
+
+          case 'pricing_cards':
+          case 'PRICING_CARDS':
+            return (
+              <section key={key} className="px-4 py-8 sm:py-12">
+                <PricingCardsBlock
+                  title={block.title}
+                  subtitle={block.subtitle}
+                  plans={block.plans}
+                />
+              </section>
+            );
+
+          case 'checkout_bump':
+          case 'CHECKOUT_BUMP':
+            return (
+              <section key={key} className="px-4 py-8 sm:py-12">
+                <CheckoutBumpBlock
+                  title={block.title}
+                  mainOfferId={block.mainOfferId}
+                  bumpOfferId={block.bumpOfferId}
+                  bumpHeadline={block.bumpHeadline}
+                  bumpDescription={block.bumpDescription}
+                  providers={block.providers}
+                  mainOfferPriceXof={block.mainOfferPriceXof}
+                  bumpOfferPriceXof={block.bumpOfferPriceXof}
+                  mainOfferName={block.mainOfferName}
+                  bumpOfferName={block.bumpOfferName}
+                  funnelId={siteId}
+                />
+              </section>
+            );
+
+          case 'upsell_decision':
+          case 'UPSELL_DECISION':
+            return (
+              <section key={key} className="px-4 py-8 sm:py-12">
+                <UpsellDecisionBlock
+                  offerId={block.offerId}
+                  offerName={block.offerName}
+                  priceXof={block.priceXof}
+                  acceptLabel={block.acceptLabel}
+                  declineLabel={block.declineLabel}
+                  showProgressSteps={block.showProgressSteps}
+                  nextStepUrl={block.nextStepUrl}
+                  altStepUrl={block.altStepUrl}
+                  parentOrderId={block.parentOrderId}
+                  funnelId={siteId}
+                />
+              </section>
+            );
+
+          case 'delivery_action':
+          case 'DELIVERY_ACTION':
+            return (
+              <section key={key} className="px-4 py-8 sm:py-12">
+                <DeliveryActionBlock
+                  title={block.title}
+                  subtitle={block.subtitle}
+                  actionType={block.actionType}
+                  targetUrl={block.targetUrl}
+                  whatsappNumber={block.whatsappNumber}
+                  whatsappMessage={block.whatsappMessage}
+                  label={block.label}
                 />
               </section>
             );
 
           default: {
-            // Exhaustiveness: unknown kinds render nothing in production
-            // but surface as empty slot so editors notice.
             const _never: never = block;
             void _never;
             return null;

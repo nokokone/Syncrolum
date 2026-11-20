@@ -38,6 +38,7 @@ import {
   TrendingUp,
   Archive,
   GraduationCap,
+  GitBranch,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -72,6 +73,7 @@ type NavKey =
   | 'domains'
   | 'agencyBilling'
   | 'sites'
+  | 'funnels'
   | 'forms'
   | 'memberships'
   | 'media'
@@ -110,6 +112,7 @@ const NAV: NavItem[] = [
   { href: '/app/affiliates', key: 'affiliates', icon: Handshake, group: 'engage' },
   { href: '/app/reputation', key: 'reputation', icon: Star, group: 'engage' },
   { href: '/app/sites', key: 'sites', icon: Globe2, group: 'build' },
+  { href: '/app/funnels', key: 'funnels', icon: GitBranch, group: 'build' },
   { href: '/app/memberships', key: 'memberships', icon: GraduationCap, group: 'build' },
   { href: '/app/forms', key: 'forms', icon: LayoutGrid, group: 'build' },
   { href: '/app/media', key: 'media', icon: ImageIcon, group: 'build' },

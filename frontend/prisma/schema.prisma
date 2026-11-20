@@ -160,6 +160,7 @@ model Organization {
   aiUsageLogs          AiUsageLog[]
   courses              Course[]
   courseEnrollments    CourseEnrollment[]
+  funnels              Funnel[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -387,6 +388,11 @@ model Order {
   product           Product?           @relation(fields: [productId], references: [id], onDelete: SetNull)
   sitePageId        String?
   sitePage          SitePage?          @relation(fields: [sitePageId], references: [id], onDelete: SetNull)
+  parentOrderId     String?            @map("parent_order_id")
+  parentOrder       Order?             @relation("OrderUpsells", fields: [parentOrderId], references: [id], onDelete: SetNull)
+  childOrders       Order[]            @relation("OrderUpsells")
+  funnelStepId      String?            @map("funnel_step_id")
+  funnelStep        FunnelStep?        @relation(fields: [funnelStepId], references: [id], onDelete: SetNull)
   transactions      Transaction[]
   courseEnrollments CourseEnrollment[]
 
@@ -397,6 +403,8 @@ model Order {
   @@index([contactId])
   @@index([productId])
   @@index([sitePageId])
+  @@index([parentOrderId])
+  @@index([funnelStepId])
 }
 
 model Product {
@@ -502,6 +510,7 @@ model Contact {
   orders            Order[]
   courseEnrollments CourseEnrollment[]
   lessonProgress    LessonProgress[]
+  funnelEvents      FunnelEvent[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1554,6 +1563,7 @@ model Course {
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   modules      CourseModule[]
   enrollments  CourseEnrollment[]
+  funnelOffers FunnelOffer[]
 
   @@unique([organizationId, slug])
   @@index([organizationId, isPublished])
@@ -1624,5 +1634,98 @@ model LessonProgress {
   lesson  Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@unique([contactId, lessonId])
+  @@index([contactId])
+}
+
+// ─── FUNNEL BUILDER ENGINE (P3) ───────────────────────────────────────────
+
+model Funnel {
+  id             String        @id @default(uuid())
+  organizationId String        @map("organization_id")
+  name           String
+  slug           String
+  type           String        @default("SALES") // LEAD_GEN, LEAD_MAGNET, WEBINAR, SALES, UPSELL_DOWNSELL, SUBSCRIPTION, COURSE_LAUNCH, BOOKING, AFFILIATE, RETENTION
+  status         String        @default("DRAFT") // DRAFT, PUBLISHED, ARCHIVED
+  customDomain   String?       @map("custom_domain")
+  settings       Json?         // Pixels Meta/TikTok, SEO, WhatsApp flottant
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  steps          FunnelStep[]
+  events         FunnelEvent[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, status])
+}
+
+model FunnelStep {
+  id             String        @id @default(uuid())
+  funnelId       String        @map("funnel_id")
+  name           String
+  slug           String
+  stepType       String        @map("step_type") // OPTIN, PRESENTATION, SALES, CHECKOUT, UPSELL, DOWNSELL, WEBINAR, BOOKING, THANK_YOU
+  position       Int           @default(0)
+
+  // Contenu de l'éditeur de blocs existant (Variante A par défaut)
+  contentJson    Json          @default("[]") @map("content_json")
+
+  // Test A/B natif
+  abTestEnabled  Boolean       @default(false) @map("ab_test_enabled")
+  variantBJson   Json?         @map("variant_b_json")
+  abSplitPercent Int           @default(50) @map("ab_split_percent") // % trafic vers Variante B
+
+  // Routage conditionnel (ex: Upsell accepté -> nextStepId, refusé -> altStepId [Downsell])
+  nextStepId     String?       @map("next_step_id")
+  altStepId      String?       @map("alt_step_id")
+
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  funnel         Funnel        @relation(fields: [funnelId], references: [id], onDelete: Cascade)
+  offers         FunnelOffer[]
+  events         FunnelEvent[]
+  orders         Order[]
+
+  @@unique([funnelId, slug])
+  @@index([funnelId, position])
+}
+
+model FunnelOffer {
+  id             String      @id @default(uuid())
+  stepId         String      @map("step_id")
+  offerType      String      @map("offer_type") // MAIN, ORDER_BUMP, UPSELL, DOWNSELL, SUBSCRIPTION
+  title          String
+  description    String?     @db.Text
+  priceXof       Int         @map("price_xof")
+  billingCycle   String?     @default("ONE_TIME") @map("billing_cycle") // ONE_TIME, MONTHLY, YEARLY
+  courseId       String?     @map("course_id") // Débloque automatiquement une formation (P2)
+  applyTag       String?     @map("apply_tag") // Pose un tag CRM & déclenche un Workflow DAG
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  step           FunnelStep  @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  course         Course?     @relation(fields: [courseId], references: [id], onDelete: SetNull)
+
+  @@index([stepId, offerType])
+  @@index([courseId])
+}
+
+model FunnelEvent {
+  id             String      @id @default(uuid())
+  funnelId       String      @map("funnel_id")
+  stepId         String      @map("step_id")
+  sessionId      String      @map("session_id") // Cookie visiteur anonyme
+  contactId      String?     @map("contact_id")
+  variant        String      @default("A") // A ou B
+  eventType      String      @map("event_type") // VIEW, OPTIN, CHECKOUT_START, PURCHASE, BUMP_ACCEPT, UPSELL_ACCEPT, UPSELL_DECLINE
+  revenueXof     Int         @default(0) @map("revenue_xof")
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  funnel         Funnel      @relation(fields: [funnelId], references: [id], onDelete: Cascade)
+  step           FunnelStep  @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  contact        Contact?    @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  @@index([funnelId, stepId, eventType])
+  @@index([funnelId, createdAt])
   @@index([contactId])
 }

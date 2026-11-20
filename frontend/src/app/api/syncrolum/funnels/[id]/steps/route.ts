@@ -1,0 +1,248 @@
+export const runtime = 'nodejs';
+
+import { NextResponse, type NextRequest } from 'next/server';
+import { z } from 'zod';
+import { Prisma } from '@prisma/client';
+import { prisma } from '@/lib/server/prisma';
+import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
+import { requireUserAndOrg, jsonError } from '../../../_helpers';
+
+const CreateStepSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  slug: z.string().trim().min(2).max(120),
+  stepType: z.enum([
+    'OPTIN',
+    'PRESENTATION',
+    'SALES',
+    'CHECKOUT',
+    'UPSELL',
+    'DOWNSELL',
+    'WEBINAR',
+    'BOOKING',
+    'THANK_YOU',
+  ]),
+  position: z.number().int().min(0).optional(),
+  contentJson: z.unknown().optional(),
+});
+
+const UpdateStepSchema = z.object({
+  stepId: z.string().uuid(),
+  name: z.string().trim().min(2).max(120).optional(),
+  slug: z.string().trim().min(2).max(120).optional(),
+  stepType: z
+    .enum([
+      'OPTIN',
+      'PRESENTATION',
+      'SALES',
+      'CHECKOUT',
+      'UPSELL',
+      'DOWNSELL',
+      'WEBINAR',
+      'BOOKING',
+      'THANK_YOU',
+    ])
+    .optional(),
+  position: z.number().int().min(0).optional(),
+  contentJson: z.unknown().optional(),
+  abTestEnabled: z.boolean().optional(),
+  variantBJson: z.unknown().optional(),
+  abSplitPercent: z.number().int().min(0).max(100).optional(),
+  nextStepId: z.string().uuid().nullable().optional(),
+  altStepId: z.string().uuid().nullable().optional(),
+  declareWinner: z.enum(['A', 'B']).optional(),
+});
+
+const DeleteStepSchema = z.object({
+  stepId: z.string().uuid(),
+});
+
+export async function POST(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+): Promise<Response> {
+  const ctx = makeRequestContext(req.headers);
+  return withRequestContext(ctx, async () => {
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
+    if (auth instanceof NextResponse) return auth;
+
+    const { id: funnelId } = await params;
+
+    const funnel = await prisma.funnel.findFirst({
+      where: { id: funnelId, organizationId: auth.organizationId },
+      include: { steps: { select: { position: true } } },
+    });
+    if (!funnel) {
+      return jsonError('FUNNEL_NOT_FOUND', 404, 'Tunnel introuvable.');
+    }
+
+    let bodyJson: unknown;
+    try {
+      bodyJson = await req.json();
+    } catch {
+      return jsonError('INVALID_JSON', 400);
+    }
+
+    const parsed = CreateStepSchema.safeParse(bodyJson);
+    if (!parsed.success) {
+      return jsonError('VALIDATION_FAILED', 422, "Données de l'étape invalides.");
+    }
+
+    const { name, slug, stepType, position, contentJson } = parsed.data;
+
+    // Check slug collision within this funnel
+    const collision = await prisma.funnelStep.findFirst({
+      where: { funnelId, slug },
+    });
+    const finalSlug = collision ? `${slug}-${Date.now().toString(36).slice(-4)}` : slug;
+
+    const finalPosition = position ?? funnel.steps.length;
+
+    const step = await prisma.funnelStep.create({
+      data: {
+        funnelId,
+        name,
+        slug: finalSlug,
+        stepType,
+        position: finalPosition,
+        contentJson: (contentJson as Prisma.InputJsonValue) ?? [],
+      },
+    });
+
+    return NextResponse.json({ ok: true, step }, { status: 201 });
+  });
+}
+
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+): Promise<Response> {
+  const ctx = makeRequestContext(req.headers);
+  return withRequestContext(ctx, async () => {
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
+    if (auth instanceof NextResponse) return auth;
+
+    const { id: funnelId } = await params;
+
+    const funnel = await prisma.funnel.findFirst({
+      where: { id: funnelId, organizationId: auth.organizationId },
+      select: { id: true },
+    });
+    if (!funnel) {
+      return jsonError('FUNNEL_NOT_FOUND', 404, 'Tunnel introuvable.');
+    }
+
+    let bodyJson: unknown;
+    try {
+      bodyJson = await req.json();
+    } catch {
+      return jsonError('INVALID_JSON', 400);
+    }
+
+    const parsed = UpdateStepSchema.safeParse(bodyJson);
+    if (!parsed.success) {
+      return jsonError('VALIDATION_FAILED', 422, 'Données de mise à jour invalides.');
+    }
+
+    const {
+      stepId,
+      name,
+      slug,
+      stepType,
+      position,
+      contentJson,
+      abTestEnabled,
+      variantBJson,
+      abSplitPercent,
+      nextStepId,
+      altStepId,
+      declareWinner,
+    } = parsed.data;
+
+    const currentStep = await prisma.funnelStep.findFirst({
+      where: { id: stepId, funnelId },
+    });
+    if (!currentStep) {
+      return jsonError('STEP_NOT_FOUND', 404, 'Étape introuvable dans ce tunnel.');
+    }
+
+    // Action A/B : Déclarer gagnante
+    if (declareWinner) {
+      let finalContent = currentStep.contentJson;
+      if (declareWinner === 'B' && currentStep.variantBJson) {
+        finalContent = currentStep.variantBJson;
+      }
+
+      const updated = await prisma.funnelStep.update({
+        where: { id: stepId },
+        data: {
+          contentJson: finalContent as Prisma.InputJsonValue,
+          variantBJson: Prisma.JsonNull,
+          abTestEnabled: false,
+        },
+      });
+
+      return NextResponse.json({ ok: true, step: updated });
+    }
+
+    // Standard update
+    const updateData: Prisma.FunnelStepUpdateInput = {};
+    if (name) updateData.name = name;
+    if (slug) updateData.slug = slug;
+    if (stepType) updateData.stepType = stepType;
+    if (position !== undefined) updateData.position = position;
+    if (contentJson !== undefined) updateData.contentJson = contentJson as Prisma.InputJsonValue;
+    if (abTestEnabled !== undefined) updateData.abTestEnabled = abTestEnabled;
+    if (variantBJson !== undefined) updateData.variantBJson = variantBJson as Prisma.InputJsonValue;
+    if (abSplitPercent !== undefined) updateData.abSplitPercent = abSplitPercent;
+    if (nextStepId !== undefined) updateData.nextStepId = nextStepId;
+    if (altStepId !== undefined) updateData.altStepId = altStepId;
+
+    const updated = await prisma.funnelStep.update({
+      where: { id: stepId },
+      data: updateData,
+    });
+
+    return NextResponse.json({ ok: true, step: updated });
+  });
+}
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+): Promise<Response> {
+  const ctx = makeRequestContext(req.headers);
+  return withRequestContext(ctx, async () => {
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
+    if (auth instanceof NextResponse) return auth;
+
+    const { id: funnelId } = await params;
+
+    const funnel = await prisma.funnel.findFirst({
+      where: { id: funnelId, organizationId: auth.organizationId },
+      select: { id: true },
+    });
+    if (!funnel) {
+      return jsonError('FUNNEL_NOT_FOUND', 404, 'Tunnel introuvable.');
+    }
+
+    let bodyJson: unknown;
+    try {
+      bodyJson = await req.json();
+    } catch {
+      return jsonError('INVALID_JSON', 400);
+    }
+
+    const parsed = DeleteStepSchema.safeParse(bodyJson);
+    if (!parsed.success) {
+      return jsonError('VALIDATION_FAILED', 422, "Identifiant d'étape manquant.");
+    }
+
+    const { stepId } = parsed.data;
+
+    await prisma.funnelStep.deleteMany({
+      where: { id: stepId, funnelId },
+    });
+
+    return NextResponse.json({ ok: true });
+  });
+}

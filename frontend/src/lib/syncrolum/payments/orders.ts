@@ -56,6 +56,8 @@ export async function processOrderPaymentSuccess(
       productId: true,
       amount: true,
       currency: true,
+      funnelStepId: true,
+      metadata: true,
     },
   });
 
@@ -87,8 +89,7 @@ export async function processOrderPaymentSuccess(
   });
 
   // 3. Gestion Spéciale : Commande de Rechargement de Portefeuille (TOPUP)
-  const isTopupOrder =
-    order.productId === 'TOPUP' || order.id.startsWith('topup_');
+  const isTopupOrder = order.productId === 'TOPUP' || order.id.startsWith('topup_');
 
   if (isTopupOrder && order.organizationId) {
     await creditWallet({
@@ -133,6 +134,110 @@ export async function processOrderPaymentSuccess(
         stage: 'CUSTOMER',
       },
     });
+  }
+
+  // 4b. Réconciliation Funnel Builder (Événement PURCHASE, Inscription Course, Tags CRM)
+  const orderMetadata = (order.metadata as Record<string, unknown>) ?? {};
+  const funnelId = (orderMetadata.funnelId as string | undefined) ?? undefined;
+  const funnelStepId = (order.funnelStepId ?? orderMetadata.stepId) as string | undefined;
+
+  if (funnelId && funnelStepId && 'funnelEvent' in txOrPrisma && txOrPrisma.funnelEvent) {
+    try {
+      await txOrPrisma.funnelEvent.create({
+        data: {
+          funnelId,
+          stepId: funnelStepId,
+          eventType: 'PURCHASE',
+          revenueXof: order.amount,
+          contactId: order.contactId ?? null,
+          sessionId: (orderMetadata.sessionId as string) ?? '',
+          variant: (orderMetadata.variant as string) ?? 'A',
+        },
+      });
+    } catch (err) {
+      log.error('orders.payment_success.funnel_event_failed', {
+        orderId: order.id,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+
+    // Inscription automatique Formation (Offre principale & Order Bump)
+    const coursesToEnroll: string[] = [];
+    if (orderMetadata.courseId && typeof orderMetadata.courseId === 'string') {
+      coursesToEnroll.push(orderMetadata.courseId);
+    }
+    if (orderMetadata.bumpCourseId && typeof orderMetadata.bumpCourseId === 'string') {
+      coursesToEnroll.push(orderMetadata.bumpCourseId);
+    }
+
+    if (
+      order.organizationId &&
+      order.contactId &&
+      coursesToEnroll.length > 0 &&
+      'courseEnrollment' in txOrPrisma &&
+      txOrPrisma.courseEnrollment
+    ) {
+      for (const courseId of coursesToEnroll) {
+        try {
+          await txOrPrisma.courseEnrollment.upsert({
+            where: {
+              courseId_contactId: {
+                courseId,
+                contactId: order.contactId,
+              },
+            },
+            create: {
+              organizationId: order.organizationId,
+              courseId,
+              contactId: order.contactId,
+              orderId: order.id,
+              status: 'ACTIVE',
+            },
+            update: {
+              status: 'ACTIVE',
+              orderId: order.id,
+            },
+          });
+        } catch (err) {
+          log.error('orders.payment_success.course_enrollment_failed', {
+            courseId,
+            orderId: order.id,
+            error: err instanceof Error ? err.message : String(err),
+          });
+        }
+      }
+    }
+
+    // Application des tags CRM
+    const tagsToApply: string[] = [];
+    if (orderMetadata.applyTag && typeof orderMetadata.applyTag === 'string') {
+      tagsToApply.push(orderMetadata.applyTag);
+    }
+    if (orderMetadata.bumpApplyTag && typeof orderMetadata.bumpApplyTag === 'string') {
+      tagsToApply.push(orderMetadata.bumpApplyTag);
+    }
+
+    if (order.contactId && tagsToApply.length > 0) {
+      try {
+        const contact = await txOrPrisma.contact.findUnique({
+          where: { id: order.contactId },
+          select: { tags: true },
+        });
+        if (contact) {
+          const currentTags = Array.isArray(contact.tags) ? contact.tags : [];
+          const newTags = Array.from(new Set([...currentTags, ...tagsToApply]));
+          await txOrPrisma.contact.update({
+            where: { id: order.contactId },
+            data: { tags: newTags },
+          });
+        }
+      } catch (err) {
+        log.error('orders.payment_success.tag_application_failed', {
+          orderId: order.id,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
   }
 
   // 5. Déclenchement des Workflows DAG (ORDER_COMPLETED)
