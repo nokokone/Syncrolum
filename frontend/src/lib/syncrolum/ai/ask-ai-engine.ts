@@ -1,10 +1,9 @@
-import { prisma } from '@/lib/server/prisma';
 import { GoogleGenAI } from '@google/genai';
 import { log } from '@/lib/server/observability/log';
-import { getProvider, breaker } from '@/lib/server/payments/provider-singleton';
+import { ASK_AI_TOOL_DECLARATIONS, executeAskAiTool, type AskAiToolResult } from './ask-ai-tools';
 
 export interface AskAiActionData {
-  type: 'PAYMENT_LINK' | 'COLD_LEADS' | 'CONTACT_FOUND' | 'TASK_CREATED' | 'INFO';
+  type: string;
   paymentLink?: {
     orderId: string;
     paymentUrl: string;
@@ -22,23 +21,24 @@ export interface AskAiActionData {
     daysInactive: number;
   }>;
   suggestedFollowUpText?: string;
-  contact?: {
-    id: string;
-    name: string;
-    phone?: string | null;
-    email?: string | null;
-    status: string;
-    tags: string[];
-  };
+  contact?: Record<string, unknown>;
+  contacts?: Array<Record<string, unknown>>;
+  deals?: Array<Record<string, unknown>>;
+  funnel?: Record<string, unknown>;
+  post?: Record<string, unknown>;
+  snapshot?: Record<string, unknown>;
+  metrics?: Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 export interface AskAiProcessResult {
   replyText: string;
   actionData?: AskAiActionData;
+  toolExecuted?: string;
 }
 
 /**
- * Extrait les intentions et paramètres à partir du prompt utilisateur
+ * Extrait les intentions et paramètres à partir du prompt utilisateur (fallback déterministe)
  */
 export function extractPaymentIntent(prompt: string): {
   isPayment: boolean;
@@ -63,7 +63,7 @@ export function extractPaymentIntent(prompt: string): {
 
   if (!hasPaymentKeyword) return { isPayment: false };
 
-  // Extraction du montant (ex: 25 000, 25000, 10000, 50k)
+  // Extraction du montant (ex: 25 000, 25000, 10000, 35000)
   const amountMatch = prompt.match(/(\d+[\s\d]*)\s*(?:xof|fcfa|f|frs)?/i);
   let amountXof: number | undefined;
 
@@ -87,7 +87,223 @@ export function extractPaymentIntent(prompt: string): {
 }
 
 /**
- * Moteur Copilote Ask AI
+ * Routeur Déterministe d'Intentions (Zero-Latency Fallback couvrant les 10 outils)
+ */
+async function routeDeterministicIntent(
+  prompt: string,
+  organizationId: string,
+  userId: string,
+): Promise<AskAiToolResult | null> {
+  const lower = prompt.toLowerCase();
+
+  // 1. PAIEMENTS XOF
+  const payment = extractPaymentIntent(prompt);
+  if (payment.isPayment && payment.amountXof) {
+    return executeAskAiTool(
+      'create_bictorys_payment_link',
+      {
+        amountXof: payment.amountXof,
+        recipientName: payment.recipientName || 'Client',
+      },
+      { organizationId, userId },
+    );
+  }
+
+  // 2. RÉSUMÉ DE CONTACT (Fiche 360°)
+  if (
+    lower.includes('résume') ||
+    lower.includes('resume') ||
+    lower.includes('fiche de') ||
+    lower.includes('historique de')
+  ) {
+    const match = prompt.match(/(?:de|d')\s+([A-Za-zÀ-ÿ-]+)/i);
+    const targetName = match?.[1] || '';
+    if (targetName) {
+      return executeAskAiTool(
+        'summarize_contact',
+        { contactNameOrId: targetName },
+        { organizationId, userId },
+      );
+    }
+  }
+
+  // 3. CHANGEMENT STATUT / PARRAIN (UPSERT)
+  if (
+    lower.includes('passe ') ||
+    lower.includes('statut') ||
+    lower.includes('parrain') ||
+    lower.includes('filleul')
+  ) {
+    const nameMatch = prompt.match(/passe\s+([A-Za-zÀ-ÿ-]+)/i);
+    const sponsorMatch =
+      prompt.match(/parrain\s+([A-Za-zÀ-ÿ-]+)/i) || prompt.match(/sous\s+([A-Za-zÀ-ÿ-]+)/i);
+    let targetStatus: string | undefined;
+    if (lower.includes('filleul')) targetStatus = 'FILLEUL';
+    else if (lower.includes('actif')) targetStatus = 'ACTIF';
+    else if (lower.includes('leader')) targetStatus = 'LEADER';
+    else if (lower.includes('prospect')) targetStatus = 'PROSPECT';
+
+    if (nameMatch?.[1] || sponsorMatch?.[1]) {
+      return executeAskAiTool(
+        'upsert_contact',
+        {
+          firstName: nameMatch?.[1],
+          distributorStatus: targetStatus,
+          sponsorName: sponsorMatch?.[1],
+        },
+        { organizationId, userId },
+      );
+    }
+  }
+
+  // 4. PIPELINE : DEALS BLOQUÉS & DÉPLACEMENT
+  if (lower.includes('bloqué') || lower.includes('bloque') || lower.includes('14 jours')) {
+    const daysMatch = prompt.match(/(\d+)\s*jours?/i);
+    const days = daysMatch?.[1] ? parseInt(daysMatch[1], 10) : 14;
+    return executeAskAiTool(
+      'list_opportunities',
+      { inactiveDays: days },
+      { organizationId, userId },
+    );
+  }
+
+  if (lower.includes('déplace') || (lower.includes('passe') && lower.includes('relance'))) {
+    const stageMatch = prompt.match(/en\s+(relance|gagné|perdu|qualifié)/i);
+    if (stageMatch?.[1]) {
+      return executeAskAiTool(
+        'move_opportunity_stage',
+        {
+          dealIdOrTitle: 'deal',
+          targetStageName: stageMatch[1],
+        },
+        { organizationId, userId },
+      );
+    }
+  }
+
+  // 5. FUNNELS : TUNNEL DE VENTE LEAD MAGNET
+  if (lower.includes('tunnel') || lower.includes('funnel')) {
+    const topicMatch = prompt.match(/sur\s+(.+)$/i);
+    const topic = topicMatch?.[1]?.trim() || 'Perte de poids & Bien-être';
+    return executeAskAiTool(
+      'generate_funnel_draft',
+      {
+        name: `Tunnel Lead Magnet ${topic.slice(0, 30)}`,
+        topic,
+        type: 'LEAD_MAGNET',
+      },
+      { organizationId, userId },
+    );
+  }
+
+  // 6. SOCIAL : POST FACEBOOK / LINKEDIN
+  if (
+    lower.includes('post') ||
+    lower.includes('publie') ||
+    lower.includes('programme') ||
+    lower.includes('facebook') ||
+    lower.includes('linkedin')
+  ) {
+    let platform = 'facebook';
+    if (lower.includes('linkedin')) platform = 'linkedin';
+    if (lower.includes('instagram')) platform = 'instagram';
+
+    return executeAskAiTool(
+      'draft_or_schedule_social_post',
+      {
+        caption: `🚀 Découvrez comment transformer vos défis en opportunités avec notre approche innovante ! Cliquez pour en savoir plus. #MLMAfrique #Opportunité #Leadership`,
+        platforms: [platform],
+        scheduledDateText: lower.includes('demain') ? 'demain à 18h' : undefined,
+      },
+      { organizationId, userId },
+    );
+  }
+
+  // 7. EMAILS & WHATSAPP : MESSAGE DE GROUPE PAR TAG
+  if (lower.includes('tagué') || lower.includes('tag') || lower.includes('suivi')) {
+    const tagMatch = prompt.match(/tagués?\s+([A-Za-z0-9_-]+)/i);
+    const tag = tagMatch?.[1] || 'Webinaire-Nov';
+    return executeAskAiTool(
+      'send_bulk_tag_or_message',
+      {
+        targetTag: tag,
+        channel: 'WHATSAPP',
+        messageText:
+          'Bonjour ! Merci pour votre participation à notre session. Voici les ressources exclusives promises pour passer à l action dès aujourd hui.',
+      },
+      { organizationId, userId },
+    );
+  }
+
+  // 8. CLOSER IA & RAG
+  if (
+    lower.includes('closer') ||
+    lower.includes('bienvenue') ||
+    lower.includes('posologie') ||
+    lower.includes('documents')
+  ) {
+    if (lower.includes('documents') || lower.includes('posologie') || lower.includes('cherche')) {
+      return executeAskAiTool(
+        'configure_ai_agent_or_rag',
+        {
+          action: 'SEARCH_RAG',
+          searchQuery: prompt,
+        },
+        { organizationId, userId },
+      );
+    } else {
+      return executeAskAiTool(
+        'configure_ai_agent_or_rag',
+        {
+          action: 'UPDATE_AGENT',
+          welcomeMessageOrPrompt: prompt,
+        },
+        { organizationId, userId },
+      );
+    }
+  }
+
+  // 9. DUPLICATION MLM : SNAPSHOT LEADER
+  if (
+    lower.includes('snapshot') ||
+    lower.includes('duplication') ||
+    lower.includes('cloné') ||
+    lower.includes('clone')
+  ) {
+    return executeAskAiTool(
+      'create_or_list_snapshots',
+      { action: 'LIST' },
+      { organizationId, userId },
+    );
+  }
+
+  // 10. KPIS & WALLET
+  if (
+    lower.includes('chiffre d') ||
+    lower.includes('ca ') ||
+    lower.includes('revenu') ||
+    lower.includes('wallet') ||
+    lower.includes('solde')
+  ) {
+    return executeAskAiTool(
+      'get_dashboard_metrics_and_wallet',
+      { period: 'WEEK' },
+      { organizationId, userId },
+    );
+  }
+
+  // 11. RECHERCHE SIMPLE CONTACTS
+  if (lower.includes('trouve') || lower.includes('qui sont') || lower.includes('cherche')) {
+    const match = prompt.match(/(?:cherche|trouve|sont)\s+([A-Za-zÀ-ÿ-]+)/i);
+    const query = match?.[1] || '';
+    return executeAskAiTool('search_contacts', { query }, { organizationId, userId });
+  }
+
+  return null;
+}
+
+/**
+ * Moteur Copilote Ask AI avec 10 Outils Function Calling
  */
 export async function processAskAiPrompt(params: {
   prompt: string;
@@ -95,223 +311,105 @@ export async function processAskAiPrompt(params: {
   userId: string;
   conversationId?: string;
 }): Promise<AskAiProcessResult> {
-  const { prompt, organizationId } = params;
-  const lower = prompt.toLowerCase();
+  const { prompt, organizationId, userId } = params;
 
-  // 1. DÉTECTION INTENTION : LIEN DE PAIEMENT MOBILE MONEY
-  const paymentIntent = extractPaymentIntent(prompt);
-  let generatedPayment: AskAiActionData['paymentLink'] | undefined;
-
-  if (paymentIntent.isPayment && paymentIntent.amountXof) {
-    try {
-      const amount = paymentIntent.amountXof;
-      const recipientName = paymentIntent.recipientName || 'Client';
-
-      // Recherche optionnelle du contact par prénom / nom
-      let contactPhone = '';
-      if (paymentIntent.recipientName) {
-        const contact = await prisma.contact.findFirst({
-          where: {
-            organizationId,
-            OR: [
-              { firstName: { contains: paymentIntent.recipientName, mode: 'insensitive' } },
-              { lastName: { contains: paymentIntent.recipientName, mode: 'insensitive' } },
-            ],
-          },
-        });
-        if (contact?.phone) {
-          contactPhone = contact.phone;
-        }
-      }
-
-      // Création de l'Order
-      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-      const order = await prisma.order.create({
-        data: {
-          organizationId,
-          amount,
-          currency: 'XOF',
-          status: 'PENDING',
-          provider: 'bictorys',
-          customerName: recipientName,
-          customerPhone: contactPhone || null,
-          expiresAt,
-          metadata: {
-            title: `Lien de paiement pour ${recipientName}`,
-            source: 'ASK_AI_COPILOT',
-          },
-        },
-      });
-
-      // Bictorys Provider
-      const provider = getProvider();
-      const publicUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://app.syncrolum.com';
-
-      const chargeResult = await breaker.execute(() =>
-        provider.charge({
-          amount,
-          currency: 'XOF',
-          customer: {
-            name: recipientName,
-            ...(contactPhone ? { phone: contactPhone } : {}),
-          },
-          successUrl: `${publicUrl}/app/payments?status=success&orderId=${order.id}`,
-          failureUrl: `${publicUrl}/app/payments?status=failed&orderId=${order.id}`,
-          externalRef: order.id,
-          metadata: {
-            orderId: order.id,
-            source: 'ASK_AI_COPILOT',
-          },
-        }),
-      );
-
-      await prisma.order.update({
-        where: { id: order.id },
-        data: {
-          providerChargeId: chargeResult.providerChargeId,
-          paymentUrl: chargeResult.paymentUrl,
-        },
-      });
-
-      const formattedAmount = `${new Intl.NumberFormat('fr-FR').format(amount)} XOF`;
-      const greeting = `Bonjour ${recipientName}, `;
-      const whatsappText = `${greeting}voici votre lien sécurisé Mobile Money (Wave, Orange Money, MTN MoMo) de ${formattedAmount} : ${chargeResult.paymentUrl}`;
-      const cleanPhone = contactPhone.replace(/[^0-9]/g, '');
-      const whatsappShareUrl = cleanPhone
-        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(whatsappText)}`
-        : `https://wa.me/?text=${encodeURIComponent(whatsappText)}`;
-
-      generatedPayment = {
-        orderId: order.id,
-        paymentUrl: chargeResult.paymentUrl,
-        amountXof: amount,
-        formattedAmount,
-        recipientName,
-        ...(contactPhone ? { recipientPhone: contactPhone } : {}),
-        whatsappShareUrl,
-        whatsappText,
-      };
-    } catch (err) {
-      log.warn('[AskAiEngine] Failed to generate payment link', {
-        error: err instanceof Error ? err.message : String(err),
-      });
-    }
-  }
-
-  // 2. DÉTECTION INTENTION : RELANCE PROSPECTS FROIDS
-  const hasColdLeadsIntent =
-    lower.includes('prospect') &&
-    (lower.includes('froid') || lower.includes('relance') || lower.includes('inactif'));
-
-  let coldLeadsFound: AskAiActionData['coldLeads'] | undefined;
-  let suggestedFollowUp: string | undefined;
-
-  if (hasColdLeadsIntent) {
-    try {
-      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-      const contacts = await prisma.contact.findMany({
-        where: {
-          organizationId,
-          OR: [
-            { stage: 'PROSPECT' },
-            { tags: { hasSome: ['PROSPECT', 'FROID', 'INACTIF'] } },
-            { updatedAt: { lt: sevenDaysAgo } },
-          ],
-        },
-        take: 5,
-        orderBy: { updatedAt: 'asc' },
-      });
-
-      coldLeadsFound = contacts.map((c) => {
-        const diffMs = Date.now() - c.updatedAt.getTime();
-        const days = Math.max(1, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-        const fullName = [c.firstName, c.lastName].filter(Boolean).join(' ') || 'Prospect';
-        return {
-          id: c.id,
-          name: fullName,
-          phone: c.phone || '',
-          daysInactive: days,
-        };
-      });
-
-      suggestedFollowUp = `Bonjour [Prénom], j'espère que tu vas bien ! Je voulais prendre de tes nouvelles concernant notre dernière discussion sur l'opportunité. As-tu pu jeter un œil à la présentation ? Je reste disponible si tu as la moindre question !`;
-    } catch (err) {
-      log.warn('[AskAiEngine] Failed to query cold leads', {
-        error: err instanceof Error ? err.message : String(err),
-      });
-    }
-  }
-
-  // 3. SYNTHÈSE DE LA RÉPONSE AVEC GEMINI FLASH OU TEMPLATE CONVERSATIONNEL
+  // 1. TENTATIVE AVEC GEMINI FUNCTION CALLING (Si clé disponible)
   const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY;
 
-  if (generatedPayment || coldLeadsFound) {
-    let text = '';
-    if (generatedPayment) {
-      text += `✅ **Lien de paiement Mobile Money généré !**\n\n`;
-      text += `J'ai créé un lien de **${generatedPayment.formattedAmount}** pour **${generatedPayment.recipientName}**. Le lien prend en charge Wave, Orange Money et MTN MoMo.\n`;
-      text += `Vous pouvez le copier ou l'envoyer en 1 clic sur WhatsApp.\n\n`;
-    }
-
-    if (coldLeadsFound && coldLeadsFound.length > 0) {
-      text += `❄️ **${coldLeadsFound.length} prospects inactifs identifiés pour relance :**\n`;
-      for (const lead of coldLeadsFound) {
-        text += `• **${lead.name}** (inactif depuis ${lead.daysInactive} jours)\n`;
-      }
-      text += `\nUn script de relance prêt à copier a été préparé pour vous.`;
-    } else if (hasColdLeadsIntent) {
-      text += `❄️ Aucun prospect froid de plus de 7 jours trouvé. Votre pipe est parfaitement à jour !`;
-    }
-
-    return {
-      replyText: text.trim(),
-      actionData: {
-        type: generatedPayment ? 'PAYMENT_LINK' : 'COLD_LEADS',
-        ...(generatedPayment ? { paymentLink: generatedPayment } : {}),
-        ...(coldLeadsFound ? { coldLeads: coldLeadsFound } : {}),
-        ...(suggestedFollowUp ? { suggestedFollowUpText: suggestedFollowUp } : {}),
-      },
-    };
-  }
-
-  // 4. RÉPONSE GÉNÉRALE / COACHING MLM VIA GEMINI FLASH
-  if (apiKey && apiKey !== 'mock_gemini_key') {
+  if (apiKey && apiKey !== 'mock_key' && !apiKey.startsWith('mock_')) {
     try {
       const ai = new GoogleGenAI({ apiKey });
-      const promptText = `
-Tu es "Ask AI", le copilote d'exploitation intelligent de la plateforme Syncrolum pour les leaders et distributeurs MLM en Afrique francophone.
-Tu es concis, chaleureux, orienté action et business. Tu réponds directement en français.
-
-Question de l'utilisateur :
-"${prompt}"
-
-Consignes :
-1. Donne une réponse claire, motivante et immédiatement actionnable.
-2. Si la question concerne une action dans l'application (lien de paiement, prospect, campagne, tunnel), explique comment faire ou propose les étapes claires.
-3. Utilise un formatage Markdown élégant avec des puces et du gras.
-`;
+      const geminiTools = [
+        {
+          functionDeclarations: ASK_AI_TOOL_DECLARATIONS as unknown as Array<{
+            name: string;
+            description: string;
+            parameters?: Record<string, unknown>;
+          }>,
+        },
+      ];
 
       const response = await ai.models.generateContent({
         model: 'gemini-2.0-flash-001',
-        contents: promptText,
+        contents: prompt,
+        config: {
+          systemInstruction:
+            'Tu es Syncrolum Ask AI, le copilote intelligent tout-en-un pour les leaders MLM africains (Côte d Ivoire, Sénégal, Cameroun). ' +
+            'Tu as accès à 10 outils pour piloter le CRM, générer des liens Mobile Money Bictorys (Wave, OM, MoMo), gérer les pipelines de vente, ' +
+            'créer des tunnels Lead Magnet, planifier des posts sur les réseaux sociaux, gérer la duplication MLM (Snapshots Leader) et surveiller les KPIs financiers en XOF. ' +
+            'Appelle l outil approprié dès que l intention correspond à l une de ces fonctions.',
+          tools: geminiTools as unknown as Array<{
+            functionDeclarations?: Array<{
+              name: string;
+              description: string;
+              parameters?: Record<string, unknown>;
+            }>;
+          }>,
+        },
       });
 
-      return {
-        replyText:
-          response.text ||
-          "J'ai bien reçu votre demande. Que souhaitez-vous que nous fassions ensuite ?",
-        actionData: { type: 'INFO' },
+      // Vérifier si Gemini a appelé un outil (Function Calling)
+      const resWithCalls = response as unknown as {
+        functionCalls?: Array<{ name: string; args?: Record<string, unknown> }>;
       };
+      const functionCalls = resWithCalls.functionCalls;
+      const call = functionCalls?.[0];
+      if (call) {
+        const toolResult = await executeAskAiTool(call.name, call.args || {}, {
+          organizationId,
+          userId,
+        });
+
+        return {
+          replyText: toolResult.message,
+          actionData: (toolResult.actionData as AskAiActionData) || undefined,
+          toolExecuted: toolResult.toolName,
+        };
+      }
+
+      // Si Gemini a directement répondu avec du texte sans outil
+      const rawText = (response as { text?: unknown }).text;
+      const responseText =
+        typeof rawText === 'function' ? rawText() : (rawText as string | undefined);
+      if (responseText && responseText.trim()) {
+        return {
+          replyText: responseText.trim(),
+        };
+      }
     } catch (err) {
-      log.warn('[AskAiEngine] Gemini general answer failed', {
-        error: err instanceof Error ? err.message : String(err),
-      });
+      log.warn(
+        '[AskAiEngine] Gemini function calling failed, falling back to deterministic router',
+        {
+          error: err instanceof Error ? err.message : String(err),
+        },
+      );
     }
   }
 
-  // Fallback élégant si pas d'API externe
+  // 2. ROUTEUR DÉTERMINISTE (Fallback immédiat et robuste)
+  const deterministicResult = await routeDeterministicIntent(prompt, organizationId, userId);
+  if (deterministicResult) {
+    return {
+      replyText: deterministicResult.message,
+      actionData: (deterministicResult.actionData as AskAiActionData) || undefined,
+      toolExecuted: deterministicResult.toolName,
+    };
+  }
+
+  // 3. RÉPONSE CONVERSATIONNELLE GÉNÉRALE (Assistance MLM & Coaching)
+  const defaultReply =
+    `Je suis **Syncrolum Ask AI**, votre copilote opérationnel MLM.\n\n` +
+    `Je peux exécuter directement vos actions par la voix ou le texte :\n` +
+    `• **Paiements :** « Génère un lien Wave/OM de 35 000 XOF pour le Pack Leader »\n` +
+    `• **CRM & Équipe :** « Résume l'historique de Koffi avant mon appel » ou « Passe Awa en statut Filleul »\n` +
+    `• **Pipelines :** « Montre-moi les deals bloqués depuis 14 jours et passe-les en Relance »\n` +
+    `• **Tunnels :** « Crée un tunnel Lead Magnet sur la perte de poids avec WhatsApp »\n` +
+    `• **Réseaux Sociaux :** « Écris un post Facebook sur cette tendance et programme-le demain à 18h »\n` +
+    `• **Duplication :** « Donne-moi mon code Snapshot Leader et combien de filleuls l'ont cloné »\n` +
+    `• **Finances :** « Quel est mon chiffre d'affaires XOF cette semaine et mon solde IA ? »\n\n` +
+    `Que souhaitez-vous lancer dès maintenant ?`;
+
   return {
-    replyText: `Je suis votre copilote Syncrolum. Vous pouvez me demander par la voix ou par écrit :\n\n• « *Crée un lien Mobile Money de 25 000 XOF pour Kouassi* »\n• « *Relance mes prospects froids de plus de 7 jours* »\n• « *Trouve les coordonnées de mon prospect* »\n• « *Donne-moi un script de closing WhatsApp* »`,
-    actionData: { type: 'INFO' },
+    replyText: defaultReply,
   };
 }
