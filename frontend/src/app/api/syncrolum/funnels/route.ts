@@ -12,23 +12,11 @@ import {
 } from '@/lib/syncrolum/funnels/funnel-templates';
 
 const CreateFunnelSchema = z.object({
-  name: z.string().trim().min(2).max(120),
-  slug: z.string().trim().min(2).max(120).optional(),
-  type: z
-    .enum([
-      'LEAD_GEN',
-      'LEAD_MAGNET',
-      'WEBINAR',
-      'SALES',
-      'UPSELL_DOWNSELL',
-      'SUBSCRIPTION',
-      'COURSE_LAUNCH',
-      'BOOKING',
-      'AFFILIATE',
-      'RETENTION',
-    ])
-    .default('SALES'),
-  useTemplate: z.boolean().default(true),
+  name: z.string().trim().min(1).max(120).optional(),
+  templateKey: z.string().optional(),
+  slug: z.string().trim().min(1).max(120).optional(),
+  type: z.string().optional(),
+  useTemplate: z.boolean().optional(),
 });
 
 export async function GET(req: NextRequest): Promise<Response> {
@@ -139,10 +127,19 @@ export async function POST(req: NextRequest): Promise<Response> {
       return jsonError('VALIDATION_FAILED', 422, 'Données de tunnel invalides.');
     }
 
-    const { name, slug: rawSlug, type, useTemplate } = parsed.data;
+    const rawType = parsed.data.templateKey || parsed.data.type || 'SALES';
+    const effectiveType = (rawType in FUNNEL_TEMPLATES ? rawType : 'SALES') as FunnelType;
+    const templateDef = FUNNEL_TEMPLATES[effectiveType];
+
+    const name = parsed.data.name?.trim() || templateDef?.name || 'Nouveau Tunnel de Vente';
+
+    const useTemplate =
+      parsed.data.useTemplate !== undefined
+        ? parsed.data.useTemplate
+        : Boolean(parsed.data.templateKey || !parsed.data.slug);
 
     const baseSlug =
-      rawSlug?.trim() ||
+      parsed.data.slug?.trim() ||
       name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
@@ -154,11 +151,11 @@ export async function POST(req: NextRequest): Promise<Response> {
     });
     const finalSlug = existing ? `${baseSlug}-${Date.now().toString(36).slice(-4)}` : baseSlug;
 
-    if (useTemplate) {
+    if (useTemplate && templateDef) {
       const funnel = await instantiateFunnelFromTemplate({
         prisma,
         organizationId: auth.organizationId,
-        templateKey: type as FunnelType,
+        templateKey: effectiveType,
         name,
         customSlug: finalSlug,
       });
@@ -166,14 +163,26 @@ export async function POST(req: NextRequest): Promise<Response> {
       return NextResponse.json({ ok: true, funnel }, { status: 201 });
     }
 
-    // Manual blank funnel creation
+    // Manual blank funnel creation with a clean default first step
     const funnel = await prisma.funnel.create({
       data: {
         organizationId: auth.organizationId,
         name,
         slug: finalSlug,
-        type,
+        type: effectiveType,
         status: 'DRAFT',
+        steps: {
+          create: {
+            name: 'Page Principale',
+            slug: 'accueil',
+            stepType: effectiveType === 'LEAD_GEN' ? 'OPTIN' : 'SALES',
+            position: 0,
+            contentJson: [],
+          },
+        },
+      },
+      include: {
+        steps: true,
       },
     });
 

@@ -7,42 +7,36 @@ import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../../_helpers';
 
+const STEP_TYPES = [
+  'OPTIN',
+  'PRESENTATION',
+  'SALES',
+  'CHECKOUT',
+  'UPSELL',
+  'DOWNSELL',
+  'WEBINAR',
+  'BOOKING',
+  'THANK_YOU',
+] as const;
+
 const CreateStepSchema = z.object({
-  name: z.string().trim().min(2).max(120),
-  slug: z.string().trim().min(2).max(120),
-  stepType: z.enum([
-    'OPTIN',
-    'PRESENTATION',
-    'SALES',
-    'CHECKOUT',
-    'UPSELL',
-    'DOWNSELL',
-    'WEBINAR',
-    'BOOKING',
-    'THANK_YOU',
-  ]),
+  name: z.string().trim().min(1).max(120),
+  slug: z.string().trim().min(1).max(120),
+  stepType: z.enum(STEP_TYPES).optional(),
+  type: z.enum(STEP_TYPES).optional(),
   position: z.number().int().min(0).optional(),
+  orderIndex: z.number().int().min(0).optional(),
   contentJson: z.unknown().optional(),
 });
 
 const UpdateStepSchema = z.object({
   stepId: z.string().uuid(),
-  name: z.string().trim().min(2).max(120).optional(),
-  slug: z.string().trim().min(2).max(120).optional(),
-  stepType: z
-    .enum([
-      'OPTIN',
-      'PRESENTATION',
-      'SALES',
-      'CHECKOUT',
-      'UPSELL',
-      'DOWNSELL',
-      'WEBINAR',
-      'BOOKING',
-      'THANK_YOU',
-    ])
-    .optional(),
+  name: z.string().trim().min(1).max(120).optional(),
+  slug: z.string().trim().min(1).max(120).optional(),
+  stepType: z.enum(STEP_TYPES).optional(),
+  type: z.enum(STEP_TYPES).optional(),
   position: z.number().int().min(0).optional(),
+  orderIndex: z.number().int().min(0).optional(),
   contentJson: z.unknown().optional(),
   abTestEnabled: z.boolean().optional(),
   variantBJson: z.unknown().optional(),
@@ -87,15 +81,24 @@ export async function POST(
       return jsonError('VALIDATION_FAILED', 422, "Données de l'étape invalides.");
     }
 
-    const { name, slug, stepType, position, contentJson } = parsed.data;
+    const {
+      name,
+      slug,
+      stepType: rawStepType,
+      type: rawType,
+      position: rawPosition,
+      orderIndex: rawOrderIndex,
+      contentJson,
+    } = parsed.data;
+
+    const stepType = rawStepType || rawType || 'OPTIN';
+    const finalPosition = rawPosition ?? rawOrderIndex ?? funnel.steps.length;
 
     // Check slug collision within this funnel
     const collision = await prisma.funnelStep.findFirst({
       where: { funnelId, slug },
     });
     const finalSlug = collision ? `${slug}-${Date.now().toString(36).slice(-4)}` : slug;
-
-    const finalPosition = position ?? funnel.steps.length;
 
     const step = await prisma.funnelStep.create({
       data: {
@@ -147,8 +150,10 @@ export async function PATCH(
       stepId,
       name,
       slug,
-      stepType,
-      position,
+      stepType: rawStepType,
+      type: rawType,
+      position: rawPosition,
+      orderIndex: rawOrderIndex,
       contentJson,
       abTestEnabled,
       variantBJson,
@@ -157,6 +162,9 @@ export async function PATCH(
       altStepId,
       declareWinner,
     } = parsed.data;
+
+    const stepType = rawStepType || rawType;
+    const position = rawPosition ?? rawOrderIndex;
 
     const currentStep = await prisma.funnelStep.findFirst({
       where: { id: stepId, funnelId },

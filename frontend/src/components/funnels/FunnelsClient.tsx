@@ -95,6 +95,9 @@ export function FunnelsClient({
         createMode === 'TEMPLATE'
           ? {
               templateKey: selectedTemplateKey,
+              name: templates[selectedTemplateKey]?.name || 'Nouveau Tunnel de Vente',
+              type: selectedTemplateKey,
+              useTemplate: true,
             }
           : {
               name: blankName.trim(),
@@ -103,6 +106,7 @@ export function FunnelsClient({
                 .toLowerCase()
                 .replace(/[^a-z0-9-]/g, '-'),
               type: blankType,
+              useTemplate: false,
             };
 
       const data = await api<{ ok: boolean; funnel: { id: string } }>('/api/syncrolum/funnels', {

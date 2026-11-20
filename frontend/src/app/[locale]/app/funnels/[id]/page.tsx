@@ -62,6 +62,13 @@ export default async function FunnelBuilderPage({
           type: st.stepType,
           orderIndex: st.position,
           abTrafficSplit: st.abSplitPercent,
+          abTestEnabled: st.abTestEnabled,
+          contentJson: Array.isArray(st.contentJson)
+            ? (st.contentJson as unknown as Record<string, unknown>[])
+            : [],
+          variantBJson: Array.isArray(st.variantBJson)
+            ? (st.variantBJson as unknown as Record<string, unknown>[])
+            : null,
           nextStepId: st.nextStepId,
           altStepId: st.altStepId,
           offers: st.offers.map((o) => ({

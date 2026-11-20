@@ -227,6 +227,24 @@ describe('Funnel Admin APIs Multi-Tenant Scoping', () => {
       { sessionId: 'sess_2', eventType: 'PURCHASE', revenueXof: 30000 },
     ]);
 
+    mockFunnelEventFindMany.mockResolvedValueOnce([
+      {
+        id: 'ev_1',
+        eventType: 'PURCHASE',
+        variant: 'A',
+        revenueXof: 50000,
+        createdAt: new Date('2026-11-20T00:00:00Z'),
+        step: { id: validStepId, name: 'Bon de Commande', stepType: 'CHECKOUT' },
+        contact: {
+          id: 'cnt_1',
+          firstName: 'Mamadou',
+          lastName: 'Yeo',
+          email: 'yeo@test.ci',
+          phone: '+22501020304',
+        },
+      },
+    ]);
+
     const { GET } = await import('./[id]/analytics/route');
     const req = new NextRequest(
       `http://localhost/api/syncrolum/funnels/${validFunnelId}/analytics?period=30d`,

@@ -186,6 +186,18 @@ export async function GET(
       };
     });
 
+    const recentEvents = await prisma.funnelEvent.findMany({
+      where: eventsWhere,
+      orderBy: { createdAt: 'desc' },
+      take: 25,
+      include: {
+        contact: {
+          select: { id: true, firstName: true, lastName: true, email: true, phone: true },
+        },
+        step: { select: { id: true, name: true, stepType: true } },
+      },
+    });
+
     return NextResponse.json({
       period,
       summary: {
@@ -198,6 +210,23 @@ export async function GET(
         overallConversionRate,
       },
       steps: stepsAnalytics,
+      recentEvents: (recentEvents || []).map((ev) => {
+        const contactName =
+          [ev.contact?.firstName, ev.contact?.lastName].filter(Boolean).join(' ') ||
+          'Visiteur Anonyme';
+        return {
+          id: ev.id,
+          eventType: ev.eventType,
+          variant: ev.variant,
+          revenueXof: ev.revenueXof,
+          createdAt: ev.createdAt.toISOString(),
+          stepName: ev.step.name,
+          stepType: ev.step.stepType,
+          contactName,
+          contactEmail: ev.contact?.email || null,
+          contactPhone: ev.contact?.phone || null,
+        };
+      }),
     });
   });
 }
