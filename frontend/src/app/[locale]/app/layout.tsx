@@ -2,6 +2,8 @@ import { setRequestLocale } from 'next-intl/server';
 import { Sidebar } from '@/components/app/Sidebar';
 import { TopBar } from '@/components/app/TopBar';
 import { getCurrentUser } from '@/lib/syncrolum/current-user';
+import { AskAiProvider } from '@/contexts/AskAiContext';
+import { AskAiDrawer } from '@/components/ai/AskAiDrawer';
 
 export default async function AppLayout({
   children,
@@ -21,12 +23,15 @@ export default async function AppLayout({
   const user = await getCurrentUser().catch(() => null);
 
   return (
-    <div className="flex h-screen bg-ink-50">
-      <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar userName={user?.name ?? user?.email ?? null} />
-        <main className="flex-1 overflow-y-auto">{children}</main>
+    <AskAiProvider>
+      <div className="flex h-screen bg-ink-50">
+        <Sidebar />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar userName={user?.name ?? user?.email ?? null} />
+          <main className="flex-1 overflow-y-auto">{children}</main>
+        </div>
+        <AskAiDrawer />
       </div>
-    </div>
+    </AskAiProvider>
   );
 }

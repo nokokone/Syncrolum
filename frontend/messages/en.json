@@ -373,6 +373,7 @@
   "app": {
     "nav": {
       "launchpad": "Launchpad",
+      "askAi": "Ask AI",
       "dashboard": "Dashboard",
       "contacts": "Contacts",
       "pipeline": "Deals",

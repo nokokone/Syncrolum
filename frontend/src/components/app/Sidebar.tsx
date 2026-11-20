@@ -83,6 +83,7 @@ type NavKey =
   | 'marketplace'
   | 'mobile'
   | 'duplication'
+  | 'askAi'
   | 'success'
   | 'settings';
 
@@ -95,6 +96,7 @@ type NavItem = {
 
 const NAV: NavItem[] = [
   { href: '/app/launchpad', key: 'launchpad', icon: Rocket, group: 'main' },
+  { href: '/app/ask-ai', key: 'askAi', icon: Sparkles, group: 'main' },
   { href: '/app/dashboard', key: 'dashboard', icon: LayoutDashboard, group: 'main' },
   { href: '/app/inbox', key: 'inbox', icon: Inbox, group: 'main' },
   { href: '/app/calendar', key: 'calendar', icon: CalendarCheck, group: 'main' },

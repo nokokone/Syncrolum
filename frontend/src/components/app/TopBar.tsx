@@ -4,17 +4,30 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter, Link } from '@/i18n/navigation';
 import { LocaleSwitcher } from '@/components/ui/LocaleSwitcher';
-import { Bell, Search, CheckCircle2, MessageSquare } from 'lucide-react';
+import { Bell, Search, CheckCircle2, MessageSquare, Sparkles } from 'lucide-react';
+import { useAskAi } from '@/contexts/AskAiContext';
 
 export function TopBar({ userName }: { userName?: string | null }) {
   const t = useTranslations('app');
   const router = useRouter();
+  const { openDrawer } = useAskAi();
   const [searchQuery, setSearchQuery] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   function handleSearch(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'Enter' && searchQuery.trim()) {
+      setIsSearchFocused(false);
       router.push(`/app/contacts?search=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  }
+
+  function handleAskAiSearch() {
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim();
+      setSearchQuery('');
+      setIsSearchFocused(false);
+      openDrawer(q);
     }
   }
 
@@ -26,12 +39,45 @@ export function TopBar({ userName }: { userName?: string | null }) {
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
+          onFocus={() => setIsSearchFocused(true)}
+          onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
           onKeyDown={handleSearch}
           placeholder={t('searchPlaceholder')}
           className="w-full rounded-xl border border-ink-200 bg-white py-2 pl-10 pr-4 text-sm text-ink-900 placeholder:text-ink-400 placeholder:opacity-100 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
         />
+
+        {/* Global Search Popover with Ask AI Fallback */}
+        {isSearchFocused && searchQuery.trim().length > 1 && (
+          <div className="absolute left-0 right-0 top-full mt-1 bg-white rounded-xl border border-ink-200 shadow-lg p-2 z-50">
+            <button
+              type="button"
+              onMouseDown={handleAskAiSearch}
+              className="w-full p-2.5 rounded-lg bg-blue-50/70 hover:bg-blue-100 text-left flex items-center justify-between text-xs text-blue-900 font-semibold transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-2 truncate">
+                <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
+                <span className="truncate">Demander à Ask AI : « {searchQuery.trim()} »</span>
+              </div>
+              <span className="px-1.5 py-0.5 rounded text-[10px] bg-blue-600 text-white font-bold shrink-0">
+                Action IA
+              </span>
+            </button>
+          </div>
+        )}
       </div>
+
       <div className="flex items-center gap-3">
+        {/* Ask AI Copilot Button (Point d'Entrée 1) */}
+        <button
+          type="button"
+          onClick={() => openDrawer()}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+          title="Ouvrir Ask AI Copilote"
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Ask AI</span>
+        </button>
+
         <LocaleSwitcher compact />
 
         {/* Notifications Popover */}

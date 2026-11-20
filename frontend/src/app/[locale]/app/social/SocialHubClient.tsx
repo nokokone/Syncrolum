@@ -1175,16 +1175,44 @@ export function SocialHubClient({
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                       <h3 className="text-sm font-black text-slate-900">Your topics</h3>
-                      <span className="text-[11px] text-slate-400">Auto-refreshed daily</span>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs text-slate-500 font-semibold">
+                      <p className="text-[11px] text-slate-400">Auto-refreshed daily</p>
+                      <p className="text-xs text-slate-500 font-semibold mt-1">
                         Saved topics:{' '}
                         <span className="font-bold text-slate-800 font-mono">
                           {topics.length}/25
                         </span>
-                      </span>
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {topics.length > 0 && (
+                        <>
+                          <button
+                            type="button"
+                            className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors"
+                            title="Grid view"
+                          >
+                            <LayoutGrid className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-400 transition-colors"
+                            title="List view"
+                          >
+                            <List className="w-3.5 h-3.5" />
+                          </button>
+                          <div className="relative w-48">
+                            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                            <input
+                              type="text"
+                              placeholder="Filter topics..."
+                              value={topicFilter}
+                              onChange={(e) => setTopicFilter(e.target.value)}
+                              className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 text-slate-900"
+                            />
+                          </div>
+                        </>
+                      )}
 
                       <button
                         onClick={() => setIsCreateTopicOpen(true)}
@@ -1195,31 +1223,6 @@ export function SocialHubClient({
                       </button>
                     </div>
                   </div>
-
-                  {/* Topics Filter & Tools Bar */}
-                  {topics.length > 0 && (
-                    <div className="flex items-center justify-between gap-3 pt-2">
-                      <div className="relative w-64">
-                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="text"
-                          placeholder="Filter topics..."
-                          value={topicFilter}
-                          onChange={(e) => setTopicFilter(e.target.value)}
-                          className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        />
-                      </div>
-
-                      <div className="flex items-center gap-1 text-slate-400">
-                        <button className="p-1.5 rounded hover:bg-slate-100 text-slate-700">
-                          <LayoutGrid className="w-4 h-4" />
-                        </button>
-                        <button className="p-1.5 rounded hover:bg-slate-100">
-                          <List className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  )}
 
                   {/* Topics Table or Empty State */}
                   {topics.length === 0 ? (

@@ -376,6 +376,7 @@
   "app": {
     "nav": {
       "launchpad": "Launchpad",
+      "askAi": "Ask AI",
       "dashboard": "Tableau de bord",
       "contacts": "Contacts",
       "pipeline": "Opportunités",
