@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { api } from '@/lib/api';
+import { MarketingNav } from '@/components/app/MarketingNav';
 import {
   Share2,
   Plus,
@@ -23,10 +24,29 @@ import {
   Check,
   LayoutGrid,
   List,
-  Bell,
   ArrowUpRight,
   Youtube,
+  Radio,
+  Sliders,
+  MessageSquare,
+  MoreVertical,
 } from 'lucide-react';
+
+function RedditIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.56 1.25 1.25a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.703zM9.25 12C8.56 12 8 12.56 8 13.25c0 .688.56 1.25 1.25 1.25.688 0 1.25-.562 1.25-1.25 0-.69-.562-1.25-1.25-1.25zm5.5 0c-.688 0-1.25.56-1.25 1.25 0 .688.562 1.25 1.25 1.25.69 0 1.25-.562 1.25-1.25 0-.69-.56-1.25-1.25-1.25zm-5.465 4.02a.49.49 0 0 0-.08.685c.66.86 1.69 1.3 2.795 1.3 1.104 0 2.134-.44 2.794-1.3a.488.488 0 0 0-.08-.685.49.49 0 0 0-.685.08c-.468.61-1.23.925-2.03.925-.8 0-1.56-.315-2.03-.925a.49.49 0 0 0-.684-.08z" />
+    </svg>
+  );
+}
+
+function GoogleIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" />
+    </svg>
+  );
+}
 
 export type Platform = 'facebook' | 'instagram' | 'twitter' | 'linkedin' | 'tiktok' | 'gmb';
 export type PostStatus = 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'FAILED';
@@ -56,18 +76,35 @@ export interface SocialConnectionItem {
   createdAt: string;
 }
 
+export interface SocialListeningAlertItem {
+  id: string;
+  name: string;
+  watchedMetrics: string[];
+  sensitivity: 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL';
+  frequency: 'DAILY' | 'WEEKLY';
+  recipientEmails: string[];
+  isActive: boolean;
+  lastTriggeredAt: string | null;
+  createdAt: string;
+}
+
 export interface SocialTopicItem {
   id: string;
   title: string;
   networks: string[];
-  createdByName: string;
+  createdById?: string;
+  createdByName?: string;
+  lastMentions?: number;
+  sentimentScore?: number;
+  lastSyncedAt?: string | null;
+  alerts?: SocialListeningAlertItem[];
   alertConfig?:
     | {
         name?: string;
-        whatToWatch?: string;
-        sensitivity?: 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_EVERYTHING';
+        watchedMetrics?: string[];
+        sensitivity?: 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL';
         frequency?: 'DAILY' | 'WEEKLY';
-        sendTo?: string;
+        recipientEmails?: string[];
       }
     | undefined;
   createdAt: string;
@@ -180,7 +217,7 @@ export function SocialHubClient({
   // Alert Config State (for split modal)
   const [alertName, setAlertName] = useState('New alert');
   const [alertSensitivity, setAlertSensitivity] = useState<
-    'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_EVERYTHING'
+    'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL'
   >('BALANCED');
   const [alertFrequency, setAlertFrequency] = useState<'DAILY' | 'WEEKLY'>('DAILY');
   const [alertSendTo, setAlertSendTo] = useState(userEmail);
@@ -244,10 +281,17 @@ export function SocialHubClient({
   // Helper: Open Edit Alert Modal
   const openEditAlert = (topic: SocialTopicItem) => {
     setEditingAlertTopic(topic);
-    setAlertName(topic.alertConfig?.name || `Alerte ${topic.title}`);
-    setAlertSensitivity(topic.alertConfig?.sensitivity || 'BALANCED');
-    setAlertFrequency(topic.alertConfig?.frequency || 'DAILY');
-    setAlertSendTo(topic.alertConfig?.sendTo || userEmail);
+    const existingAlert = topic.alerts?.[0];
+    setAlertName(existingAlert?.name || topic.alertConfig?.name || `Alerte ${topic.title}`);
+    setAlertSensitivity(
+      (existingAlert?.sensitivity as 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL') ||
+        (topic.alertConfig?.sensitivity as 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL') ||
+        'BALANCED',
+    );
+    setAlertFrequency(existingAlert?.frequency || topic.alertConfig?.frequency || 'DAILY');
+    const existingEmail =
+      existingAlert?.recipientEmails?.[0] || topic.alertConfig?.recipientEmails?.[0] || userEmail;
+    setAlertSendTo(existingEmail);
   };
 
   // Helper: Save Alert Config
@@ -256,10 +300,10 @@ export function SocialHubClient({
     try {
       const updatedConfig = {
         name: alertName,
-        whatToWatch: '2 metrics selected',
+        watchedMetrics: ['MENTIONS', 'NEGATIVE_SENTIMENT'],
         sensitivity: alertSensitivity,
         frequency: alertFrequency,
-        sendTo: alertSendTo,
+        recipientEmails: [alertSendTo],
       };
 
       await api(`/api/syncrolum/social/topics/${editingAlertTopic.id}`, {
@@ -268,7 +312,27 @@ export function SocialHubClient({
       });
 
       setTopics((prev) =>
-        prev.map((t) => (t.id === editingAlertTopic.id ? { ...t, alertConfig: updatedConfig } : t)),
+        prev.map((t) =>
+          t.id === editingAlertTopic.id
+            ? {
+                ...t,
+                alertConfig: updatedConfig,
+                alerts: [
+                  {
+                    id: t.alerts?.[0]?.id || `alert-${Date.now()}`,
+                    name: updatedConfig.name,
+                    watchedMetrics: updatedConfig.watchedMetrics,
+                    sensitivity: updatedConfig.sensitivity,
+                    frequency: updatedConfig.frequency,
+                    recipientEmails: updatedConfig.recipientEmails,
+                    isActive: true,
+                    lastTriggeredAt: null,
+                    createdAt: new Date().toISOString(),
+                  },
+                ],
+              }
+            : t,
+        ),
       );
       setEditingAlertTopic(null);
       alert('Alerte mise à jour avec succès.');
@@ -292,8 +356,33 @@ export function SocialHubClient({
       setTopics((prev) => [res.topic, ...prev]);
       setNewTopicTitle('');
       setIsCreateTopicOpen(false);
+      openEditAlert(res.topic);
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Erreur lors de la création du sujet');
+    }
+  };
+
+  // Helper: Explore Search / Create (Screenshot 5)
+  const handleExploreSearch = async () => {
+    if (!searchQuery.trim()) return;
+    const existing = topics.find((t) => t.title.toLowerCase() === searchQuery.trim().toLowerCase());
+    if (existing) {
+      setTopicFilter(existing.title);
+      openEditAlert(existing);
+      return;
+    }
+    try {
+      const res = await api<{ ok: boolean; topic: SocialTopicItem }>(
+        '/api/syncrolum/social/topics',
+        {
+          method: 'POST',
+          body: { title: searchQuery.trim() },
+        },
+      );
+      setTopics((prev) => [res.topic, ...prev]);
+      openEditAlert(res.topic);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Erreur lors de la recherche du sujet');
     }
   };
 
@@ -442,9 +531,14 @@ export function SocialHubClient({
   return (
     <div className="space-y-6 pb-12">
       {/* ───────────────────────────────────────────────────────────────── */}
+      {/* NOUVEAU TIER 1 : MARKETING TOP NAVIGATION (FAÇON GOHIGHLEVEL)      */}
+      {/* ───────────────────────────────────────────────────────────────── */}
+      <MarketingNav active="social" />
+
+      {/* ───────────────────────────────────────────────────────────────── */}
       {/* HEADER FIXE AVEC 6 ONGLETS ET BOUTONS RAPIDES                     */}
       {/* ───────────────────────────────────────────────────────────────── */}
-      <div className="bg-white border-b border-slate-200/90 -mt-6 -mx-6 px-6 pt-5 sticky top-0 z-30 shadow-xs">
+      <div className="bg-white border-b border-slate-200/90 -mt-6 -mx-6 px-6 pt-5 sticky top-12 z-30 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4">
           <div className="flex items-center gap-3">
             <span className="p-2 rounded-xl bg-blue-600 text-white font-black text-sm">
@@ -458,6 +552,21 @@ export function SocialHubClient({
           </div>
 
           <div className="flex items-center gap-2.5">
+            <button
+              onClick={() => alert("Centre d'assistance et feedbacks")}
+              className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 cursor-pointer transition-colors"
+              title="Centre d'assistance"
+            >
+              <MessageSquare className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setActiveTab('SETTINGS')}
+              className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 cursor-pointer transition-colors"
+              title="Paramètres"
+            >
+              <Sliders className="w-4 h-4" />
+            </button>
+
             <button
               onClick={() => setIsSocialsModalOpen(true)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-bold text-xs shadow-xs transition-all cursor-pointer"
@@ -951,23 +1060,23 @@ export function SocialHubClient({
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-6">
             {/* Sub-Tabs & Quota Counter */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-1">
+              <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/60">
                 <button
                   onClick={() => setIntelligenceSubTab('EXPLORE')}
-                  className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     intelligenceSubTab === 'EXPLORE'
-                      ? 'bg-slate-100 text-slate-900 shadow-xs'
-                      : 'text-slate-500 hover:bg-slate-50'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
                   Explore
                 </button>
                 <button
                   onClick={() => setIntelligenceSubTab('TRENDS')}
-                  className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     intelligenceSubTab === 'TRENDS'
-                      ? 'bg-slate-100 text-slate-900 shadow-xs'
-                      : 'text-slate-500 hover:bg-slate-50'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
                   Social trends
@@ -980,267 +1089,416 @@ export function SocialHubClient({
               </div>
             </div>
 
-            {/* Explore Search Bar */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-700 block">Explore</label>
-              <div className="flex items-center gap-3">
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    placeholder="Search any keywords, brand or hashtags"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    maxLength={100}
-                    className="w-full pl-10 pr-16 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-mono">
-                    {searchQuery.length}/100
-                  </span>
-                </div>
-
-                <button
-                  onClick={() => {
-                    if (!searchQuery.trim()) return;
-                    handleTransformTrendToPost(searchQuery.trim());
-                  }}
-                  className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer shrink-0"
-                >
-                  Search
-                </button>
-              </div>
-            </div>
-
-            {/* Your Topics Section */}
-            <div className="pt-4 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <h3 className="text-sm font-black text-slate-900">Your topics</h3>
-                  <span className="text-[11px] text-slate-400">Auto-refreshed daily</span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <span className="text-xs text-slate-500 font-semibold">
-                    Saved topics:{' '}
-                    <span className="font-bold text-slate-800 font-mono">{topics.length}/25</span>
-                  </span>
-
-                  <button
-                    onClick={() => setIsCreateTopicOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-800 font-bold text-xs shadow-xs transition-all cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Create topic</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Topics Filter & Tools Bar */}
-              {topics.length > 0 && (
-                <div className="flex items-center justify-between gap-3 pt-2">
-                  <div className="relative w-64">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      placeholder="Filter topics..."
-                      value={topicFilter}
-                      onChange={(e) => setTopicFilter(e.target.value)}
-                      className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-                    />
-                  </div>
-
-                  <div className="flex items-center gap-1 text-slate-400">
-                    <button className="p-1.5 rounded hover:bg-slate-100 text-slate-700">
-                      <LayoutGrid className="w-4 h-4" />
-                    </button>
-                    <button className="p-1.5 rounded hover:bg-slate-100">
-                      <List className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Topics Table or Empty State */}
-              {topics.length === 0 ? (
-                /* Empty state as in Screenshot 4 */
-                <div className="py-12 px-6 rounded-2xl border border-dashed border-slate-200 text-center max-w-lg mx-auto space-y-4">
-                  {/* Concentric Social Icons Circle */}
-                  <div className="relative w-28 h-28 mx-auto flex items-center justify-center">
-                    <div className="absolute inset-0 rounded-full border border-dashed border-blue-200 animate-pulse" />
-                    <div className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 shadow-inner">
-                      <Bell className="w-7 h-7" />
-                    </div>
-                    {/* Orbit icons */}
-                    <span className="absolute top-0 left-2 p-1.5 rounded-full bg-pink-100 text-pink-600 shadow-xs">
-                      <Instagram className="w-3.5 h-3.5" />
-                    </span>
-                    <span className="absolute top-1 right-2 p-1.5 rounded-full bg-slate-900 text-white shadow-xs">
-                      <Twitter className="w-3.5 h-3.5" />
-                    </span>
-                    <span className="absolute bottom-1 left-2 p-1.5 rounded-full bg-red-100 text-red-600 shadow-xs">
-                      <Youtube className="w-3.5 h-3.5" />
-                    </span>
-                    <span className="absolute bottom-0 right-2 p-1.5 rounded-full bg-indigo-100 text-indigo-600 shadow-xs">
-                      <Linkedin className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-
-                  <div>
-                    <h4 className="text-base font-black text-slate-900">
-                      Set up your first listening topic
-                    </h4>
-                    <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
-                      Add a topic to track keywords, brands, or trends and start gathering insights
-                      instantly.
-                    </p>
-                  </div>
-
-                  <button
-                    onClick={() => setIsCreateTopicOpen(true)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Create topic</span>
-                  </button>
-                </div>
-              ) : (
-                /* Topics Table as in Screenshot 2 */
-                <div className="border border-slate-200/80 rounded-xl overflow-hidden">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-500 font-bold uppercase text-[10px]">
-                      <tr>
-                        <th className="py-2.5 px-4">Topic title</th>
-                        <th className="py-2.5 px-4">Network</th>
-                        <th className="py-2.5 px-4">Created by</th>
-                        <th className="py-2.5 px-4">Created date</th>
-                        <th className="py-2.5 px-4 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {filteredTopics.map((topic) => (
-                        <tr
-                          key={topic.id}
-                          className="hover:bg-slate-50/70 transition-colors cursor-pointer"
-                        >
-                          <td
-                            onClick={() => openEditAlert(topic)}
-                            className="py-3 px-4 font-bold text-slate-900 hover:text-blue-600"
-                          >
-                            {topic.title}
-                          </td>
-
-                          <td className="py-3 px-4">
-                            <div className="flex items-center -space-x-1.5">
-                              <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center ring-2 ring-white">
-                                <Facebook className="w-3 h-3" />
-                              </span>
-                              <span className="w-5 h-5 rounded-full bg-pink-600 text-white flex items-center justify-center ring-2 ring-white">
-                                <Instagram className="w-3 h-3" />
-                              </span>
-                              <span className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center ring-2 ring-white">
-                                <Linkedin className="w-3 h-3" />
-                              </span>
-                              <span className="w-5 h-5 rounded-full bg-slate-900 text-white flex items-center justify-center ring-2 ring-white">
-                                <Twitter className="w-3 h-3" />
-                              </span>
-                              <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-[9px] font-bold text-slate-600 ring-2 ring-white">
-                                +11
-                              </span>
-                            </div>
-                          </td>
-
-                          <td className="py-3 px-4 text-slate-600 flex items-center gap-2">
-                            <span className="w-5 h-5 rounded-full bg-purple-100 text-purple-700 font-bold text-[9px] flex items-center justify-center">
-                              {topic.createdByName.slice(0, 2).toUpperCase()}
-                            </span>
-                            <span>{topic.createdByName}</span>
-                          </td>
-
-                          <td className="py-3 px-4 text-slate-500">
-                            {new Date(topic.createdAt).toLocaleDateString('en-US', {
-                              month: 'short',
-                              day: 'numeric',
-                            })}
-                          </td>
-
-                          <td className="py-3 px-4 text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              <button
-                                onClick={() => openEditAlert(topic)}
-                                className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold text-[11px] transition-colors"
-                              >
-                                Edit alert
-                              </button>
-                              <button
-                                onClick={() => handleDeleteTopic(topic.id)}
-                                className="p-1 rounded text-slate-400 hover:text-rose-600 transition-colors"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-
-            {/* Trending Now Carousel at the Bottom */}
-            <div className="pt-6 border-t border-slate-100 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-black text-slate-900">Trending now</h3>
-                <span className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer flex items-center gap-1">
-                  <span>See all trends</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </span>
-              </div>
-
-              {/* Cards Grid */}
-              <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-                {trendingNow.map((trend, i) => (
-                  <div
-                    key={i}
-                    className="p-3.5 rounded-xl border border-slate-200/80 bg-white hover:border-blue-400 transition-all flex flex-col justify-between space-y-3 group"
-                  >
-                    <div>
-                      <h4
-                        className="font-bold text-xs text-slate-900 truncate"
-                        title={trend.keyword}
-                      >
-                        {trend.keyword}
-                      </h4>
-                      <span className="text-[10px] text-slate-400 mt-0.5 block truncate">
-                        {trend.category}
+            {intelligenceSubTab === 'EXPLORE' ? (
+              <>
+                {/* Explore Search Bar (Screenshot 5) */}
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-700 block">Explore</label>
+                  <div className="flex items-center gap-3">
+                    <div className="relative flex-1">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        placeholder="Search any keywords, brand or hashtags"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleExploreSearch();
+                        }}
+                        maxLength={100}
+                        className="w-full pl-10 pr-16 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900"
+                      />
+                      <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-mono">
+                        {searchQuery.length}/100
                       </span>
                     </div>
 
-                    <div>
-                      <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-2">
-                        <span className="flex items-center gap-1">
-                          <span className="font-bold text-slate-700 text-[10px]">
-                            {trend.source}
-                          </span>
-                        </span>
-                        <span className="font-bold text-slate-800 text-[10px]">{trend.metric}</span>
-                      </div>
+                    <button
+                      onClick={handleExploreSearch}
+                      className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer shrink-0"
+                    >
+                      Search
+                    </button>
+                  </div>
+                </div>
 
-                      {/* Syncrolum Bonus Action: Transform to Post */}
+                {/* Your Topics Section */}
+                <div className="pt-4 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-black text-slate-900">Your topics</h3>
+                      <span className="text-[11px] text-slate-400">Auto-refreshed daily</span>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-slate-500 font-semibold">
+                        Saved topics:{' '}
+                        <span className="font-bold text-slate-800 font-mono">
+                          {topics.length}/25
+                        </span>
+                      </span>
+
                       <button
-                        onClick={() => handleTransformTrendToPost(trend.keyword)}
-                        disabled={isGeneratingAiPost}
-                        className="w-full py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white font-bold text-[10px] transition-all flex items-center justify-center gap-1 cursor-pointer"
-                        title="Rédiger automatiquement un post sur ce sujet"
+                        onClick={() => setIsCreateTopicOpen(true)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-800 font-bold text-xs shadow-xs transition-all cursor-pointer"
                       >
-                        <Sparkles className="w-3 h-3" />
-                        <span>Poster avec l’IA</span>
+                        <Plus className="w-3.5 h-3.5 text-blue-600" />
+                        <span>Create topic</span>
                       </button>
                     </div>
                   </div>
-                ))}
+
+                  {/* Topics Filter & Tools Bar */}
+                  {topics.length > 0 && (
+                    <div className="flex items-center justify-between gap-3 pt-2">
+                      <div className="relative w-64">
+                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          placeholder="Filter topics..."
+                          value={topicFilter}
+                          onChange={(e) => setTopicFilter(e.target.value)}
+                          className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        />
+                      </div>
+
+                      <div className="flex items-center gap-1 text-slate-400">
+                        <button className="p-1.5 rounded hover:bg-slate-100 text-slate-700">
+                          <LayoutGrid className="w-4 h-4" />
+                        </button>
+                        <button className="p-1.5 rounded hover:bg-slate-100">
+                          <List className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Topics Table or Empty State */}
+                  {topics.length === 0 ? (
+                    /* Empty state strictly matching Screenshot 4 */
+                    <div className="py-14 px-6 rounded-2xl border border-dashed border-slate-200 text-center max-w-lg mx-auto space-y-5">
+                      {/* Concentric Social Icons Circle */}
+                      <div className="relative w-32 h-32 mx-auto flex items-center justify-center">
+                        <div className="absolute inset-0 rounded-full border border-dashed border-slate-300" />
+                        <div className="absolute inset-3 rounded-full border border-blue-200/70 animate-ping opacity-40" />
+
+                        {/* Center radar/listening badge */}
+                        <div className="w-14 h-14 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shadow-inner z-10">
+                          <Radio className="w-6 h-6 animate-pulse" />
+                        </div>
+
+                        {/* Orbit icons strictly as Screenshot 4 */}
+                        {/* Top: Instagram */}
+                        <span className="absolute -top-1 left-1/2 -translate-x-1/2 p-2 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white shadow-md">
+                          <Instagram className="w-4 h-4" />
+                        </span>
+
+                        {/* Right: X / Twitter */}
+                        <span className="absolute top-1/2 -right-1 -translate-y-1/2 p-2 rounded-full bg-slate-950 text-white shadow-md">
+                          <Twitter className="w-4 h-4" />
+                        </span>
+
+                        {/* Bottom: YouTube */}
+                        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 p-2 rounded-full bg-[#FF0000] text-white shadow-md">
+                          <Youtube className="w-4 h-4" />
+                        </span>
+
+                        {/* Left: Reddit */}
+                        <span className="absolute top-1/2 -left-1 -translate-y-1/2 p-2 rounded-full bg-[#FF4500] text-white shadow-md">
+                          <RedditIcon className="w-4 h-4 text-white" />
+                        </span>
+                      </div>
+
+                      <div>
+                        <h4 className="text-base font-black text-slate-900">
+                          Set up your first listening topic
+                        </h4>
+                        <p className="text-xs text-slate-500 mt-1.5 max-w-sm mx-auto leading-relaxed">
+                          Add a topic to track keywords, brands, or trends and start gathering
+                          insights instantly.
+                        </p>
+                      </div>
+
+                      <button
+                        onClick={() => setIsCreateTopicOpen(true)}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-blue-600 hover:bg-blue-50 text-blue-600 font-bold text-xs shadow-xs transition-all cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" />
+                        <span>Create topic</span>
+                      </button>
+                    </div>
+                  ) : (
+                    /* Topics Table strictly matching Screenshot 3 & 5 */
+                    <div className="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] border-b border-slate-200/80">
+                          <tr>
+                            <th className="py-3 px-4">Topic title ▽</th>
+                            <th className="py-3 px-4">Network ▽</th>
+                            <th className="py-3 px-4">Created by ▽</th>
+                            <th className="py-3 px-4">Created date ▽</th>
+                            <th className="py-3 px-4 text-right"></th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {filteredTopics.map((topic) => (
+                            <tr
+                              key={topic.id}
+                              onClick={() => openEditAlert(topic)}
+                              className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
+                            >
+                              <td className="py-3.5 px-4 font-bold text-slate-900 group-hover:text-blue-600">
+                                {topic.title}
+                              </td>
+
+                              <td className="py-3.5 px-4">
+                                <div className="flex items-center -space-x-1.5">
+                                  <span
+                                    className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center ring-2 ring-white shadow-xs"
+                                    title="Facebook"
+                                  >
+                                    <Facebook className="w-3 h-3" />
+                                  </span>
+                                  <span
+                                    className="w-5 h-5 rounded-full bg-slate-950 text-white flex items-center justify-center ring-2 ring-white shadow-xs"
+                                    title="X"
+                                  >
+                                    <Twitter className="w-3 h-3" />
+                                  </span>
+                                  <span
+                                    className="w-5 h-5 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white flex items-center justify-center ring-2 ring-white shadow-xs"
+                                    title="Instagram"
+                                  >
+                                    <Instagram className="w-3 h-3" />
+                                  </span>
+                                  <span
+                                    className="w-5 h-5 rounded-full bg-[#FF0000] text-white flex items-center justify-center ring-2 ring-white shadow-xs"
+                                    title="YouTube"
+                                  >
+                                    <Youtube className="w-3 h-3" />
+                                  </span>
+                                  <span
+                                    className="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center ring-2 ring-white shadow-xs font-bold text-[9px]"
+                                    title="Google"
+                                  >
+                                    <GoogleIcon className="w-3 h-3 text-blue-500" />
+                                  </span>
+                                  <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-[9px] font-bold text-slate-600 ring-2 ring-white">
+                                    +11
+                                  </span>
+                                </div>
+                              </td>
+
+                              <td className="py-3.5 px-4 text-slate-700">
+                                <div className="flex items-center gap-2">
+                                  <span className="w-6 h-6 rounded-full bg-purple-100 text-purple-700 font-bold text-[10px] flex items-center justify-center">
+                                    {(topic.createdByName || 'SN').slice(0, 2).toUpperCase()}
+                                  </span>
+                                  <span className="font-medium text-slate-800">
+                                    {topic.createdByName || 'soumyadeep neogi'}
+                                  </span>
+                                </div>
+                              </td>
+
+                              <td className="py-3.5 px-4 text-slate-500 font-medium">
+                                {new Date(topic.createdAt).toLocaleDateString('en-US', {
+                                  month: 'short',
+                                  day: 'numeric',
+                                })}
+                              </td>
+
+                              <td className="py-3.5 px-4 text-right">
+                                <div
+                                  className="flex items-center justify-end gap-2"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <button
+                                    onClick={() => openEditAlert(topic)}
+                                    className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                                    title="Modifier l'alerte"
+                                  >
+                                    <MoreVertical className="w-4 h-4" />
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeleteTopic(topic.id)}
+                                    className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                                    title="Supprimer le sujet"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+
+                      {/* Pagination as in Screenshot 3 & 5 */}
+                      <div className="flex items-center justify-end gap-6 p-3 bg-white border-t border-slate-100 text-xs text-slate-500">
+                        <div className="flex items-center gap-2">
+                          <span>Rows per page</span>
+                          <select className="border border-slate-200 rounded px-1.5 py-0.5 text-xs bg-white text-slate-700">
+                            <option>15</option>
+                            <option>25</option>
+                            <option>50</option>
+                          </select>
+                        </div>
+                        <span>
+                          1 - {filteredTopics.length} of {filteredTopics.length}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            className="p-1 rounded hover:bg-slate-100 text-slate-400"
+                            disabled
+                          >
+                            <ChevronLeft className="w-4 h-4" />
+                          </button>
+                          <button className="px-2 py-0.5 rounded bg-blue-50 text-blue-600 font-bold text-xs">
+                            1
+                          </button>
+                          <button
+                            className="p-1 rounded hover:bg-slate-100 text-slate-400"
+                            disabled
+                          >
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Trending Now Carousel at the Bottom (Screenshot 3 & 5) */}
+                <div className="pt-6 border-t border-slate-100 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-black text-slate-900">Trending now</h3>
+                    <span
+                      onClick={() => setIntelligenceSubTab('TRENDS')}
+                      className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer flex items-center gap-1"
+                    >
+                      <span>See all trends</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+
+                  {/* Cards Grid */}
+                  <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+                    {trendingNow.map((trend, i) => (
+                      <div
+                        key={i}
+                        className="p-3.5 rounded-xl border border-slate-200/80 bg-white hover:border-blue-400 transition-all flex flex-col justify-between space-y-3 group"
+                      >
+                        <div>
+                          <h4
+                            className="font-bold text-xs text-slate-900 truncate"
+                            title={trend.keyword}
+                          >
+                            {trend.keyword}
+                          </h4>
+                          <span className="text-[10px] text-slate-400 mt-0.5 block truncate">
+                            {trend.category}
+                          </span>
+                        </div>
+
+                        <div>
+                          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-2">
+                            <span className="flex items-center gap-1">
+                              {trend.source === 'Google' && (
+                                <GoogleIcon className="w-3.5 h-3.5 text-blue-500 inline" />
+                              )}
+                              {trend.source === 'Pinterest' && (
+                                <span className="w-3.5 h-3.5 rounded-full bg-red-600 text-white flex items-center justify-center font-bold text-[8px]">
+                                  P
+                                </span>
+                              )}
+                              {trend.source === 'Wikipedia' && (
+                                <span className="w-3.5 h-3.5 rounded bg-slate-800 text-white flex items-center justify-center font-bold text-[8px]">
+                                  W
+                                </span>
+                              )}
+                              <span className="font-bold text-slate-700 text-[10px]">
+                                {trend.source}
+                              </span>
+                            </span>
+                            <span className="font-bold text-slate-800 text-[10px]">
+                              {trend.metric}
+                            </span>
+                          </div>
+
+                          {/* Syncrolum Bonus Action: Transform to Post */}
+                          <button
+                            onClick={() => handleTransformTrendToPost(trend.keyword)}
+                            disabled={isGeneratingAiPost}
+                            className="w-full py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white font-bold text-[10px] transition-all flex items-center justify-center gap-1 cursor-pointer"
+                            title="Rédiger automatiquement un post sur ce sujet"
+                          >
+                            <Sparkles className="w-3 h-3" />
+                            <span>Poster avec l’IA</span>
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            ) : (
+              /* Sub-Tab 2 : Social Trends View (Screenshot 6) */
+              <div className="space-y-6">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div>
+                    <h3 className="text-sm font-black text-slate-900">
+                      Tendances Réseaux Sociaux en Direct
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Détectez les opportunités virales sur Google, YouTube, X, Reddit et Pinterest
+                      pour votre audience MLM.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {trendingNow.map((trend, i) => (
+                    <div
+                      key={i}
+                      className="p-4 rounded-2xl border border-slate-200/90 bg-white hover:border-blue-400 hover:shadow-md transition-all space-y-3"
+                    >
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600">
+                            {trend.category}
+                          </span>
+                          <h4 className="text-sm font-bold text-slate-900 mt-0.5">
+                            {trend.keyword}
+                          </h4>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-100 text-slate-700">
+                          {trend.metric}
+                        </span>
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600 space-y-1">
+                        <div className="flex items-center justify-between font-semibold text-[11px]">
+                          <span>Sentiment estimé :</span>
+                          <span className="text-emerald-600 font-bold">+78% Positif</span>
+                        </div>
+                        <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                          <div className="w-4/5 h-full bg-emerald-500 rounded-full" />
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => handleTransformTrendToPost(trend.keyword)}
+                        disabled={isGeneratingAiPost}
+                        className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm shadow-blue-600/20"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>🪄 Générer un Post Viral avec l&apos;IA</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       )}
@@ -1306,23 +1564,23 @@ export function SocialHubClient({
       )}
 
       {/* ───────────────────────────────────────────────────────────────── */}
-      {/* MODALE : EDIT ALERT EN ÉCRAN PARTAGÉ (CONFORME AU SCREENSHOT 1)    */}
+      {/* MODALE : EDIT ALERT EN ÉCRAN PARTAGÉ (CONFORME AU SCREENSHOT 2)    */}
       {/* ───────────────────────────────────────────────────────────────── */}
       {editingAlertTopic && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {/* Header */}
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-              <div className="flex items-center gap-2">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div className="flex items-center gap-3">
                 <button
                   onClick={() => setEditingAlertTopic(null)}
-                  className="p-1 rounded-lg hover:bg-slate-100 text-slate-500"
+                  className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer"
                 >
-                  <ChevronLeft className="w-5 h-5" />
+                  <ChevronLeft className="w-4 h-4" />
                 </button>
                 <div>
                   <h3 className="text-base font-black text-slate-900">Edit alert</h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Notify me when &quot;{editingAlertTopic.title}&quot; moves
                   </p>
                 </div>
@@ -1330,7 +1588,7 @@ export function SocialHubClient({
 
               <button
                 onClick={() => setEditingAlertTopic(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1338,27 +1596,46 @@ export function SocialHubClient({
 
             {/* Split Screen Body */}
             <div className="grid md:grid-cols-2 flex-1 overflow-y-auto divide-y md:divide-y-0 md:divide-x divide-slate-100">
-              {/* Left Column : Configuration */}
+              {/* Left Column : Configuration Form (Highlighted in Red in Screenshot 2) */}
               <div className="p-6 space-y-5">
                 <div>
-                  <label className="block text-xs font-bold text-slate-800 mb-1">Alert name</label>
+                  <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                    Alert name
+                  </label>
                   <input
                     type="text"
                     value={alertName}
                     onChange={(e) => setAlertName(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900 font-medium"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-800 mb-1">
+                  <label className="block text-xs font-bold text-slate-800 mb-1.5">
                     What to watch
                   </label>
-                  <select className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option>2 metrics selected</option>
-                    <option>Mentions & Sentiment</option>
-                    <option>Spikes only</option>
-                  </select>
+                  <div className="relative">
+                    <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer appearance-none">
+                      <option>2 metrics selected</option>
+                      <option>Negative sentiment & Mentions spike</option>
+                      <option>All volume shifts</option>
+                    </select>
+                    <div className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M19 9l-7 7-7-7"
+                        />
+                      </svg>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Sensitivity Slider */}
@@ -1380,9 +1657,9 @@ export function SocialHubClient({
                       const v = Number(e.target.value);
                       if (v === 0) setAlertSensitivity('MAJOR_SPIKES');
                       else if (v === 1) setAlertSensitivity('BALANCED');
-                      else setAlertSensitivity('CATCH_EVERYTHING');
+                      else setAlertSensitivity('CATCH_ALL');
                     }}
-                    className="w-full accent-blue-600 cursor-pointer"
+                    className="w-full accent-blue-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg appearance-none"
                   />
 
                   <div className="flex justify-between text-[11px] font-semibold text-slate-500">
@@ -1399,16 +1676,20 @@ export function SocialHubClient({
                       Balanced
                     </span>
                     <span
-                      className={
-                        alertSensitivity === 'CATCH_EVERYTHING' ? 'text-blue-600 font-bold' : ''
-                      }
+                      className={alertSensitivity === 'CATCH_ALL' ? 'text-blue-600 font-bold' : ''}
                     >
                       Catch everything
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 mt-2">
-                    <span className="text-xs font-bold text-slate-800">Triggers at ±25% moves</span>
+                    <span className="text-xs font-bold text-slate-800">
+                      {alertSensitivity === 'MAJOR_SPIKES'
+                        ? 'Triggers at ±50% moves'
+                        : alertSensitivity === 'BALANCED'
+                          ? 'Triggers at ±25% moves'
+                          : 'Triggers at any shift'}
+                    </span>
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700">
                       Recommended
                     </span>
@@ -1426,8 +1707,8 @@ export function SocialHubClient({
                       onClick={() => setAlertFrequency('DAILY')}
                       className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         alertFrequency === 'DAILY'
-                          ? 'border-2 border-blue-600 text-blue-600 bg-blue-50/50'
-                          : 'border border-slate-200 text-slate-600'
+                          ? 'border-2 border-blue-600 text-blue-600 bg-blue-50/40 shadow-xs'
+                          : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
                       }`}
                     >
                       Daily
@@ -1437,33 +1718,49 @@ export function SocialHubClient({
                       onClick={() => setAlertFrequency('WEEKLY')}
                       className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         alertFrequency === 'WEEKLY'
-                          ? 'border-2 border-blue-600 text-blue-600 bg-blue-50/50'
-                          : 'border border-slate-200 text-slate-600'
+                          ? 'border-2 border-blue-600 text-blue-600 bg-blue-50/40 shadow-xs'
+                          : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
                       }`}
                     >
                       Weekly
                     </button>
                   </div>
-                  <span className="text-[11px] text-slate-400 mt-1.5 block flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    <span>Sends every morning at 9:00 AM</span>
+                  <span className="text-[11px] text-slate-500 mt-1.5 flex items-center gap-1.5">
+                    <Clock className="w-3 h-3 text-slate-400" />
+                    <span>
+                      {alertFrequency === 'DAILY'
+                        ? 'Sends every morning at 9:00 AM'
+                        : 'Sends every Monday morning at 9:00 AM'}
+                    </span>
                   </span>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-800 mb-1">Send to</label>
-                  <input
-                    type="email"
-                    value={alertSendTo}
-                    onChange={(e) => setAlertSendTo(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-700"
-                  />
+                  <label className="block text-xs font-bold text-slate-800 mb-1.5">Send to</label>
+                  <div className="flex items-center justify-between px-3.5 py-2 rounded-xl border border-slate-200 bg-white">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-xs font-medium text-slate-700">
+                      {alertSendTo}
+                    </span>
+                    <svg
+                      className="w-4 h-4 text-slate-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  </div>
                 </div>
               </div>
 
               {/* Right Column : EMAIL PREVIEW */}
               <div className="p-6 bg-slate-50/60 space-y-4">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 uppercase tracking-wider">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 uppercase tracking-wider">
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   <span>EMAIL PREVIEW</span>
                 </div>
@@ -1474,72 +1771,92 @@ export function SocialHubClient({
                   </h4>
 
                   <div className="flex items-center justify-between text-xs text-slate-500 border-b border-slate-100 pb-3">
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-[10px]">
-                        SI
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                        <Radio className="w-4 h-4" />
                       </div>
                       <div>
-                        <div className="font-bold text-slate-800">
-                          Social intelligence{' '}
+                        <div className="font-bold text-slate-900 flex items-center gap-1">
+                          <span>Social intelligence</span>
                           <span className="font-normal text-slate-400">
                             &lt;alerts@yourbrand.com&gt;
                           </span>
                         </div>
-                        <div className="text-[10px] text-slate-400">to me v</div>
+                        <div className="text-[10px] text-slate-400 flex items-center gap-0.5">
+                          <span>to me</span>
+                          <svg
+                            className="w-3 h-3 inline"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M19 9l-7 7-7-7"
+                            />
+                          </svg>
+                        </div>
                       </div>
                     </div>
                     <span className="text-[11px] text-slate-400 font-mono">9:41 AM</span>
                   </div>
 
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    1 of 2 watched metrics are moving on &quot;{editingAlertTopic.title}&quot;.
+                    1 of 2 watched metrics are moving on &quot;{editingAlertTopic.title}&quot; ·
                     balanced sensitivity (±25%).
                   </p>
 
-                  {/* BIGGEST MOVER BOX (Light red/rose) */}
-                  <div className="p-4 rounded-xl bg-rose-50/80 border border-rose-100 space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700">
+                  {/* BIGGEST MOVER BOX (Screenshot 2) */}
+                  <div className="p-4 rounded-2xl bg-[#FFF5F5] border border-rose-200/70 space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 block">
                       BIGGEST MOVER
                     </span>
-                    <div className="text-xs font-semibold text-slate-700">Negative sentiment</div>
-                    <div className="flex items-baseline justify-between">
-                      <div className="text-xl font-black text-slate-900">
-                        269{' '}
+                    <div className="text-xs font-semibold text-slate-800">Negative sentiment</div>
+                    <div className="flex items-baseline justify-between pt-1">
+                      <div className="text-2xl font-black text-slate-900 flex items-baseline gap-1.5">
+                        <span>269</span>
                         <span className="text-xs font-normal text-slate-500">
                           negative mentions
                         </span>
                       </div>
-                      {/* SVG Sparkline */}
-                      <svg className="w-16 h-6 text-rose-500 stroke-current" fill="none">
+                      {/* Ascending Smooth Sparkline */}
+                      <svg
+                        className="w-20 h-8 text-rose-500 stroke-current"
+                        fill="none"
+                        viewBox="0 0 100 40"
+                      >
                         <path
-                          d="M2 18 L6 16 L12 19 L18 10 L24 12 L30 6 L36 8 L42 2"
-                          strokeWidth="2"
+                          d="M 5 35 Q 25 32, 40 28 T 70 18 T 95 6"
+                          strokeWidth="2.5"
                           strokeLinecap="round"
+                          strokeLinejoin="round"
                         />
                       </svg>
                     </div>
-                    <span className="text-[10px] text-rose-600 font-semibold block">
+                    <span className="text-[11px] text-rose-600 font-semibold block pt-0.5">
                       ↑ 28% from 210 the previous 7 days
                     </span>
                   </div>
 
                   {/* WHAT'S DRIVING IT BOX */}
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <div className="p-4 rounded-2xl bg-white border border-slate-200/90 space-y-2.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                       WHAT&apos;S DRIVING IT
                     </span>
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-700">
-                      <Linkedin className="w-3.5 h-3.5" />
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                      <Linkedin className="w-4 h-4 text-blue-600 fill-blue-600" />
                       <span>LinkedIn drove +62% of the lift</span>
                     </div>
 
-                    <div className="p-3 rounded-lg bg-white border border-slate-200/80 text-[11px] text-slate-700 space-y-1 leading-relaxed">
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-700 space-y-1.5 leading-relaxed">
                       <p>
                         &quot;Your Brand just shipped the feature we have all been waiting for. This
                         changes how we run client reporting. 🚀&quot;
                       </p>
-                      <div className="text-[10px] text-slate-400 font-semibold pt-1">
-                        @growthmarketer • 4.2K reactions • 312 reposts
+                      <div className="text-[10px] text-slate-400 font-medium">
+                        @growthmarketer · 4.2K reactions · 312 reposts
                       </div>
                     </div>
                   </div>
@@ -1547,12 +1864,12 @@ export function SocialHubClient({
               </div>
             </div>
 
-            {/* Modal Footer */}
-            <div className="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
-              <span className="text-xs text-slate-500 font-semibold">2 metrics</span>
+            {/* Modal Footer (Highlighted in Red in Screenshot 2) */}
+            <div className="px-6 py-4 border-t border-slate-100 bg-white flex items-center justify-between">
+              <span className="text-xs text-slate-500 font-medium">2 metrics</span>
               <button
                 onClick={handleSaveAlert}
-                className="px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md cursor-pointer transition-all"
+                className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-600/20 cursor-pointer transition-all"
               >
                 Save changes
               </button>

@@ -139,7 +139,7 @@ model Organization {
   snippets             Snippet[]
   socialPosts          SocialPost[]
   socialConnections    SocialConnection[]
-  socialTopics         SocialTopic[]
+  socialListeningTopics SocialListeningTopic[]
   socialComments       SocialComment[]
   snapshots            Snapshot[]
   countdowns           CountdownTimer[]
@@ -1112,18 +1112,53 @@ model SocialConnection {
   @@index([organizationId, isActive])
 }
 
-model SocialTopic {
-  id             String       @id @default(cuid())
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  title          String
-  networks       String[]     @default(["facebook", "instagram", "linkedin", "twitter", "tiktok", "youtube"])
-  createdByName  String       @default("Utilisateur")
-  alertConfig    Json?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+// ─── SOCIAL INTELLIGENCE & ALERTES ───────────────────────────────────────
 
+model SocialListeningTopic {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  createdById    String       @map("created_by_id")
+  title          String       // Mot-clé, marque ou hashtag (ex: "Dynace", "#MLMAfrique")
+  networks       Json         @default("[\"GOOGLE\", \"YOUTUBE\", \"FACEBOOK\", \"INSTAGRAM\"]")
+  lastMentions   Int          @default(0) @map("last_mentions")
+  sentimentScore Int          @default(0) @map("sentiment_score") // -100 à +100
+  lastSyncedAt   DateTime?    @map("last_synced_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  alerts         SocialListeningAlert[]
+
+  @@unique([organizationId, title])
   @@index([organizationId])
+}
+
+model SocialListeningAlert {
+  id              String               @id @default(uuid())
+  topicId         String               @map("topic_id")
+  name            String
+  watchedMetrics  Json                 @default("[\"MENTIONS\", \"NEGATIVE_SENTIMENT\"]") @map("watched_metrics")
+  sensitivity     String               @default("BALANCED") // MAJOR_SPIKES (50%) | BALANCED (25%) | CATCH_ALL (10%)
+  frequency       String               @default("DAILY")    // DAILY | WEEKLY
+  recipientEmails Json                 @default("[]") @map("recipient_emails")
+  isActive        Boolean              @default(true) @map("is_active")
+  lastTriggeredAt DateTime?            @map("last_triggered_at")
+  createdAt       DateTime             @default(now()) @map("created_at")
+
+  topic           SocialListeningTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([frequency, isActive])
+}
+
+model SocialTrendCache {
+  id          String   @id @default(uuid())
+  source      String   // GOOGLE | YOUTUBE | WIKIPEDIA | PINTEREST
+  region      String   @default("CI") // CI, FR, SN, GLOBAL
+  title       String
+  metricLabel String   @map("metric_label") // Ex: "25.8K Search" ou "321.9K Views"
+  url         String?
+  fetchedAt   DateTime @default(now()) @map("fetched_at")
+
+  @@index([region, fetchedAt])
 }
 
 model SocialComment {

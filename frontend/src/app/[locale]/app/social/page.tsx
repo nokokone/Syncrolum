@@ -38,8 +38,9 @@ export default async function SocialPage({ params }: { params: Promise<{ locale:
         where: { organizationId: org.id },
         orderBy: { createdAt: 'desc' },
       }),
-      prisma.socialTopic.findMany({
+      prisma.socialListeningTopic.findMany({
         where: { organizationId: org.id },
+        include: { alerts: true },
         orderBy: { createdAt: 'desc' },
       }),
       prisma.socialComment.findMany({
@@ -77,10 +78,24 @@ export default async function SocialPage({ params }: { params: Promise<{ locale:
     initialTopics = rawTopics.map((t) => ({
       id: t.id,
       title: t.title,
-      networks: t.networks,
-      createdByName: t.createdByName,
-      alertConfig: (t.alertConfig as SocialTopicItem['alertConfig']) ?? undefined,
+      networks: (t.networks as string[]) ?? ['GOOGLE', 'YOUTUBE', 'FACEBOOK', 'INSTAGRAM'],
+      createdById: t.createdById,
+      createdByName: user.name || user.email?.split('@')[0] || 'Leader',
+      lastMentions: t.lastMentions,
+      sentimentScore: t.sentimentScore,
+      lastSyncedAt: t.lastSyncedAt ? t.lastSyncedAt.toISOString() : null,
       createdAt: t.createdAt.toISOString(),
+      alerts: t.alerts.map((a) => ({
+        id: a.id,
+        name: a.name,
+        watchedMetrics: (a.watchedMetrics as string[]) ?? ['MENTIONS', 'NEGATIVE_SENTIMENT'],
+        sensitivity: a.sensitivity as 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL',
+        frequency: a.frequency as 'DAILY' | 'WEEKLY',
+        recipientEmails: (a.recipientEmails as string[]) ?? [],
+        isActive: a.isActive,
+        lastTriggeredAt: a.lastTriggeredAt ? a.lastTriggeredAt.toISOString() : null,
+        createdAt: a.createdAt.toISOString(),
+      })),
     }));
 
     initialComments = rawComments.map((c) => ({

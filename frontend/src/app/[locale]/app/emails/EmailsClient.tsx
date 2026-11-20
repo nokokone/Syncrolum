@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { api } from '@/lib/api';
+import { MarketingNav } from '@/components/app/MarketingNav';
 import {
   Mail,
   Send,
@@ -458,6 +459,8 @@ export function EmailsClient({
 
   return (
     <div className="space-y-8 pb-12">
+      <MarketingNav active="emails" />
+
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

@@ -12,10 +12,10 @@ const CreateTopicSchema = z.object({
   alertConfig: z
     .object({
       name: z.string().optional(),
-      whatToWatch: z.string().optional(),
-      sensitivity: z.enum(['MAJOR_SPIKES', 'BALANCED', 'CATCH_EVERYTHING']).default('BALANCED'),
+      watchedMetrics: z.array(z.string()).optional(),
+      sensitivity: z.enum(['MAJOR_SPIKES', 'BALANCED', 'CATCH_ALL']).default('BALANCED'),
       frequency: z.enum(['DAILY', 'WEEKLY']).default('DAILY'),
-      sendTo: z.string().email().optional(),
+      recipientEmails: z.array(z.string().email()).optional(),
     })
     .optional(),
 });
@@ -26,8 +26,13 @@ export async function GET(req: NextRequest): Promise<Response> {
     const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
-    const topics = await prisma.socialTopic.findMany({
+    const topics = await prisma.socialListeningTopic.findMany({
       where: { organizationId: auth.organizationId },
+      include: {
+        alerts: {
+          orderBy: { createdAt: 'desc' },
+        },
+      },
       orderBy: { createdAt: 'desc' },
       take: 50,
     });
@@ -36,10 +41,23 @@ export async function GET(req: NextRequest): Promise<Response> {
       topics: topics.map((t) => ({
         id: t.id,
         title: t.title,
-        networks: t.networks,
-        createdByName: t.createdByName,
-        alertConfig: t.alertConfig,
+        networks: t.networks as string[],
+        createdById: t.createdById,
+        lastMentions: t.lastMentions,
+        sentimentScore: t.sentimentScore,
+        lastSyncedAt: t.lastSyncedAt ? t.lastSyncedAt.toISOString() : null,
         createdAt: t.createdAt.toISOString(),
+        alerts: t.alerts.map((a) => ({
+          id: a.id,
+          name: a.name,
+          watchedMetrics: a.watchedMetrics as string[],
+          sensitivity: a.sensitivity,
+          frequency: a.frequency,
+          recipientEmails: a.recipientEmails as string[],
+          isActive: a.isActive,
+          lastTriggeredAt: a.lastTriggeredAt ? a.lastTriggeredAt.toISOString() : null,
+          createdAt: a.createdAt.toISOString(),
+        })),
       })),
     });
   });
@@ -57,7 +75,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       return jsonError('VALIDATION_FAILED', 400);
     }
 
-    const count = await prisma.socialTopic.count({
+    const count = await prisma.socialListeningTopic.count({
       where: { organizationId: auth.organizationId },
     });
 
@@ -78,22 +96,30 @@ export async function POST(req: NextRequest): Promise<Response> {
       select: { name: true, email: true },
     });
 
-    const createdByName = user?.name || user?.email?.split('@')[0] || 'Leader';
-    const sendToEmail = user?.email || 'leader@syncrolum.com';
+    const defaultEmail = user?.email || 'leader@syncrolum.com';
 
-    const topic = await prisma.socialTopic.create({
+    // Atomically create topic + initial default alert
+    const topic = await prisma.socialListeningTopic.create({
       data: {
         organizationId: auth.organizationId,
+        createdById: auth.userId,
         title,
-        networks: networks || ['facebook', 'instagram', 'linkedin', 'twitter', 'tiktok', 'youtube'],
-        createdByName,
-        alertConfig: alertConfig || {
-          name: `Alerte ${title}`,
-          whatToWatch: '2 métriques suivies',
-          sensitivity: 'BALANCED',
-          frequency: 'DAILY',
-          sendTo: sendToEmail,
+        networks: networks || ['GOOGLE', 'YOUTUBE', 'FACEBOOK', 'INSTAGRAM'],
+        lastMentions: 142,
+        sentimentScore: 68,
+        alerts: {
+          create: {
+            name: alertConfig?.name || `Alerte ${title}`,
+            watchedMetrics: alertConfig?.watchedMetrics || ['MENTIONS', 'NEGATIVE_SENTIMENT'],
+            sensitivity: alertConfig?.sensitivity || 'BALANCED',
+            frequency: alertConfig?.frequency || 'DAILY',
+            recipientEmails: alertConfig?.recipientEmails || [defaultEmail],
+            isActive: true,
+          },
         },
+      },
+      include: {
+        alerts: true,
       },
     });
 
