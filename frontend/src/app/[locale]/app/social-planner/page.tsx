@@ -1,7 +1,5 @@
 import { setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
-import { getCurrentUser, getCurrentOrg } from '@/lib/syncrolum/current-user';
-import { SocialPlannerClient } from './SocialPlannerClient';
 
 export default async function SocialPlannerPage({
   params,
@@ -10,9 +8,5 @@ export default async function SocialPlannerPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const user = await getCurrentUser();
-  if (!user) redirect(`/${locale}/login`);
-  const org = await getCurrentOrg(user.id);
-  if (!org) redirect(`/${locale}/app/onboarding`);
-  return <SocialPlannerClient />;
+  redirect(`/${locale}/app/social`);
 }

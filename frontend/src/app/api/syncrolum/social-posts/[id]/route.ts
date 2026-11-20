@@ -28,7 +28,7 @@ export async function PATCH(
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req);
+    const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
     const { id } = await params;
     const json = await req.json().catch(() => null);
@@ -64,7 +64,7 @@ export async function DELETE(
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req);
+    const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
     const { id } = await params;
     const row = await prisma.socialPost.findFirst({

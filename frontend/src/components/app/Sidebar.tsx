@@ -111,7 +111,7 @@ const NAV: NavItem[] = [
   { href: '/app/emails', key: 'emails', icon: Mail, group: 'engage' },
   { href: '/app/trigger-links', key: 'triggerLinks', icon: Link2, group: 'engage' },
   { href: '/app/snippets', key: 'snippets', icon: Scissors, group: 'engage' },
-  { href: '/app/social-planner', key: 'socialPlanner', icon: Share2, group: 'engage' },
+  { href: '/app/social', key: 'socialPlanner', icon: Share2, group: 'engage' },
   { href: '/app/countdowns', key: 'countdowns', icon: Timer, group: 'engage' },
   { href: '/app/affiliates', key: 'affiliates', icon: Handshake, group: 'engage' },
   { href: '/app/reputation', key: 'reputation', icon: Star, group: 'engage' },

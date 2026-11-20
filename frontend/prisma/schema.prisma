@@ -139,6 +139,8 @@ model Organization {
   snippets             Snippet[]
   socialPosts          SocialPost[]
   socialConnections    SocialConnection[]
+  socialTopics         SocialTopic[]
+  socialComments       SocialComment[]
   snapshots            Snapshot[]
   countdowns           CountdownTimer[]
   brandBoard           BrandBoard?
@@ -1063,6 +1065,7 @@ model SocialPost {
   connection      SocialConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
+  comments        SocialComment[]
 
   @@index([organizationId, status, scheduledAt])
 }
@@ -1103,9 +1106,44 @@ model SocialConnection {
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
   posts            SocialPost[]
+  comments         SocialComment[]
 
   @@unique([organizationId, platform, accountId])
   @@index([organizationId, isActive])
+}
+
+model SocialTopic {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  networks       String[]     @default(["facebook", "instagram", "linkedin", "twitter", "tiktok", "youtube"])
+  createdByName  String       @default("Utilisateur")
+  alertConfig    Json?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model SocialComment {
+  id             String            @id @default(cuid())
+  organizationId String
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  postId         String?
+  post           SocialPost?       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  connectionId   String?
+  connection     SocialConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
+  platform       String
+  authorName     String
+  authorAvatar   String?
+  content        String
+  sentiment      String            @default("NEUTRAL") // POSITIVE | NEUTRAL | NEGATIVE
+  replyText      String?
+  repliedAt      DateTime?
+  createdAt      DateTime          @default(now())
+
+  @@index([organizationId, platform, createdAt])
 }
 
 // =============================================================================

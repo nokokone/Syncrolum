@@ -20,7 +20,7 @@ function buildRedirectUri(platform: string, req: NextRequest): string {
 
 function toUi(req: NextRequest, qs: string): NextResponse {
   const base = process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin;
-  return NextResponse.redirect(`${base.replace(/\/+$/, '')}/app/social-planner${qs}`);
+  return NextResponse.redirect(`${base.replace(/\/+$/, '')}/app/social${qs}`);
 }
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ platform: string }> }) {
