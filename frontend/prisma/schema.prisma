@@ -161,6 +161,11 @@ model Organization {
   courses              Course[]
   courseEnrollments    CourseEnrollment[]
   funnels              Funnel[]
+  messagingRoutingPolicy MessagingRoutingPolicy?
+  messageDispatchLogs    MessageDispatchLog[]
+  emailSmtpConfig        EmailSmtpConfig?
+  emailDomains           EmailDomain[]
+  emailLogs              EmailLog[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1728,4 +1733,111 @@ model FunnelEvent {
   @@index([funnelId, stepId, eventType])
   @@index([funnelId, createdAt])
   @@index([contactId])
+}
+
+// ─── SMART MESSAGING ROUTER (FAÇON SENT.DM) ──────────────────────────────
+
+model MessagingRoutingPolicy {
+  id             String       @id @default(uuid())
+  organizationId String       @unique @map("organization_id")
+  channelOrder   Json         @default("[\"WHATSAPP\", \"SMS\", \"EMAIL\"]") @map("channel_order")
+  fallbackDelayS Int          @default(30) @map("fallback_delay_s") // Délai avant bascule si non livré
+  optimizeFor    String       @default("COST") @map("optimize_for") // COST | DELIVERABILITY
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model MessagingRate {
+  id             String   @id @default(uuid())
+  countryCode    String   @map("country_code") // Ex: "CI", "SN", "CM", "FR"
+  dialPrefix     String   @map("dial_prefix")  // Ex: "+225", "+221", "+237", "+33"
+  channel        String   // WHATSAPP | SMS | RCS
+  provider       String   // WASENDER | META | ORANGE | TERMII | INFOBIP
+  costXof        Int      @map("cost_xof")     // Coût fournisseur en XOF (entier)
+  sellPriceXof   Int      @map("sell_price_xof") // Prix facturé au Wallet XOF
+  isActive       Boolean  @default(true) @map("is_active")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([countryCode, channel, provider])
+  @@index([dialPrefix, channel, isActive])
+}
+
+model MessageDispatchLog {
+  id               String       @id @default(uuid())
+  organizationId   String       @map("organization_id")
+  contactId        String?      @map("contact_id")
+  recipientPhone   String       @map("recipient_phone")
+  requestedChannel String       @default("AUTO") @map("requested_channel")
+  resolvedChannel  String       @map("resolved_channel") // Canal qui a finalement livré
+  providerUsed     String       @map("provider_used")
+  fallbackCount    Int          @default(0) @map("fallback_count")
+  attemptsJson     Json         @map("attempts_json") // Trace : [{ channel, provider, status, error }]
+  status           String       // QUEUED | SENT | DELIVERED | FAILED
+  billedXof        Int          @default(0) @map("billed_xof")
+  createdAt        DateTime     @default(now()) @map("created_at")
+
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([status, createdAt])
+}
+
+// ─── MOTEUR EMAIL FAÇON RESEND (BYO SMTP / SES / QUEENSMTP) ──────────────
+
+model EmailSmtpConfig {
+  id               String       @id @default(uuid())
+  organizationId   String       @unique @map("organization_id")
+  providerLabel    String       @default("CUSTOM_SMTP") @map("provider_label") // SES | QUEENSMTP | CUSTOM_SMTP
+  host             String
+  port             Int          @default(587)
+  secure           Boolean      @default(false)
+  username         String
+  encryptedPass    String       @map("encrypted_pass") // Chiffré AES-256-GCM
+  fromName         String       @map("from_name")
+  fromEmail        String       @map("from_email")
+  isVerified       Boolean      @default(false) @map("is_verified")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model EmailDomain {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  domain         String
+  status         String       @default("PENDING") // PENDING | VERIFIED | FAILED
+  dkimSelector   String       @default("syncrolum") @map("dkim_selector")
+  spfVerified    Boolean      @default(false) @map("spf_verified")
+  dkimVerified   Boolean      @default(false) @map("dkim_verified")
+  dmarcVerified  Boolean      @default(false) @map("dmarc_verified")
+  verifiedAt     DateTime?    @map("verified_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, domain])
+}
+
+model EmailLog {
+  id                String       @id @default(uuid())
+  organizationId    String       @map("organization_id")
+  contactId         String?      @map("contact_id")
+  fromEmail         String       @map("from_email")
+  toEmail           String       @map("to_email")
+  subject           String
+  htmlSnapshot      String?      @db.Text @map("html_snapshot")
+  status            String       @default("QUEUED") // QUEUED | SENT | DELIVERED | BOUNCED | FAILED
+  providerUsed      String       @map("provider_used") // BYO_SMTP | SES | RESEND
+  providerMessageId String?      @map("provider_message_id")
+  openCount         Int          @default(0) @map("open_count")
+  clickCount        Int          @default(0) @map("click_count")
+  errorMessage      String?      @map("error_message")
+  createdAt         DateTime     @default(now()) @map("created_at")
+
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, status])
 }

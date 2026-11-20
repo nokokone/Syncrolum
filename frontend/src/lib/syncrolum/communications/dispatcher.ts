@@ -1,12 +1,13 @@
 import { prisma } from '@/lib/server/prisma';
 import { sendSmsForOrg, type DispatchResult } from '@/lib/syncrolum/sms/dispatcher';
+import { dispatchSmartMessage } from '@/lib/syncrolum/messaging/smart-router';
 import { log } from '@/lib/server/observability/log';
 
 export interface SendOmnichannelMessageInput {
   organizationId: string;
   contactId?: string;
   to?: string;
-  channel: 'SMS' | 'WHATSAPP' | 'EMAIL';
+  channel: 'SMS' | 'WHATSAPP' | 'EMAIL' | 'AUTO';
   body: string;
   isAiGenerated?: boolean;
 }
@@ -14,12 +15,12 @@ export interface SendOmnichannelMessageInput {
 export type OmnichannelDispatchResult =
   | {
       ok: true;
-      channel: 'SMS' | 'WHATSAPP' | 'EMAIL';
+      channel: 'SMS' | 'WHATSAPP' | 'EMAIL' | 'AUTO';
       dispatchResult: DispatchResult | { logId: string };
     }
   | {
       ok: false;
-      channel: 'SMS' | 'WHATSAPP' | 'EMAIL';
+      channel: 'SMS' | 'WHATSAPP' | 'EMAIL' | 'AUTO';
       reason: string;
       error?: string | undefined;
     };
@@ -43,7 +44,12 @@ export async function sendOmnichannelMessage(
     });
     if (!contact) {
       log.warn('sendOmnichannelMessage: Contact introuvable', { contactId, organizationId });
-      return { ok: false, channel, reason: 'CONTACT_NOT_FOUND', error: `Contact ${contactId} introuvable.` };
+      return {
+        ok: false,
+        channel,
+        reason: 'CONTACT_NOT_FOUND',
+        error: `Contact ${contactId} introuvable.`,
+      };
     }
     destination = channel === 'EMAIL' ? (contact.email ?? undefined) : (contact.phone ?? undefined);
   }
@@ -54,6 +60,34 @@ export async function sendOmnichannelMessage(
       channel,
       reason: 'MISSING_DESTINATION',
       error: `Aucune destination (${channel === 'EMAIL' ? 'email' : 'téléphone'}) trouvée pour le contact.`,
+    };
+  }
+
+  if (channel === 'AUTO') {
+    const smartResult = await dispatchSmartMessage({
+      organizationId,
+      contactId,
+      recipientPhone: destination,
+      requestedChannel: 'AUTO',
+      body,
+    });
+
+    if (smartResult.ok) {
+      log.info('sendOmnichannelMessage: Message Smart Router délivré', {
+        organizationId,
+        contactId,
+        resolvedChannel: smartResult.resolvedChannel,
+        providerUsed: smartResult.providerUsed,
+        logId: smartResult.logId,
+      });
+      return { ok: true, channel: 'AUTO', dispatchResult: { logId: smartResult.logId } };
+    }
+
+    return {
+      ok: false,
+      channel: 'AUTO',
+      reason: smartResult.reason,
+      error: smartResult.error,
     };
   }
 

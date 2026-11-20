@@ -1,0 +1,149 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { z } from 'zod';
+import nodemailer from 'nodemailer';
+import { prisma } from '@/lib/server/prisma';
+import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
+import { requireUserAndOrg, jsonError } from '../../_helpers';
+import { encryptSmtpPassword, decryptSmtpPassword } from '@/lib/syncrolum/emails/crypto';
+
+export const runtime = 'nodejs';
+
+const SmtpConfigSchema = z.object({
+  providerLabel: z.enum(['SES', 'QUEENSMTP', 'CUSTOM_SMTP']).default('CUSTOM_SMTP'),
+  host: z.string().min(1),
+  port: z.number().int().min(1).max(65535).default(587),
+  secure: z.boolean().default(false),
+  username: z.string().min(1),
+  password: z.string().min(1).optional(), // Si non fourni, conserve l'existant
+  fromName: z.string().min(1),
+  fromEmail: z.string().email(),
+});
+
+export async function GET(req: NextRequest) {
+  const ctxReq = makeRequestContext(req.headers);
+  return withRequestContext(ctxReq, async () => {
+    const ctx = await requireUserAndOrg(req, { needCsrf: false });
+    if (ctx instanceof NextResponse) return ctx;
+
+    const config = await prisma.emailSmtpConfig.findUnique({
+      where: { organizationId: ctx.organizationId },
+    });
+
+    if (!config) {
+      return NextResponse.json({ config: null });
+    }
+
+    return NextResponse.json({
+      config: {
+        id: config.id,
+        providerLabel: config.providerLabel,
+        host: config.host,
+        port: config.port,
+        secure: config.secure,
+        username: config.username,
+        fromName: config.fromName,
+        fromEmail: config.fromEmail,
+        isVerified: config.isVerified,
+        updatedAt: config.updatedAt.toISOString(),
+      },
+    });
+  });
+}
+
+export async function PUT(req: NextRequest) {
+  const ctxReq = makeRequestContext(req.headers);
+  return withRequestContext(ctxReq, async () => {
+    const ctx = await requireUserAndOrg(req);
+    if (ctx instanceof NextResponse) return ctx;
+
+    const body = await req.json().catch(() => null);
+    const parsed = SmtpConfigSchema.safeParse(body);
+    if (!parsed.success) {
+      return jsonError('VALIDATION_FAILED', 400);
+    }
+
+    const { providerLabel, host, port, secure, username, password, fromName, fromEmail } =
+      parsed.data;
+
+    const existing = await prisma.emailSmtpConfig.findUnique({
+      where: { organizationId: ctx.organizationId },
+    });
+
+    let effectiveEncryptedPass = existing?.encryptedPass || '';
+
+    // Si un nouveau mot de passe est saisi, on le chiffre
+    if (password) {
+      effectiveEncryptedPass = encryptSmtpPassword(password);
+    } else if (!effectiveEncryptedPass) {
+      return NextResponse.json(
+        {
+          error: 'PASSWORD_REQUIRED',
+          message: 'Le mot de passe SMTP est obligatoire pour la première configuration.',
+        },
+        { status: 400 },
+      );
+    }
+
+    // Test de connexion SMTP en direct
+    let isVerified = false;
+    try {
+      const plaintextPass = password || decryptSmtpPassword(effectiveEncryptedPass);
+      const testTransporter = nodemailer.createTransport({
+        host,
+        port,
+        secure,
+        auth: { user: username, pass: plaintextPass },
+        connectionTimeout: 5000,
+      });
+      await testTransporter.verify();
+      isVerified = true;
+    } catch {
+      // On sauvegarde quand même mais non vérifié
+      isVerified = false;
+    }
+
+    const saved = await prisma.emailSmtpConfig.upsert({
+      where: { organizationId: ctx.organizationId },
+      create: {
+        organizationId: ctx.organizationId,
+        providerLabel,
+        host,
+        port,
+        secure,
+        username,
+        encryptedPass: effectiveEncryptedPass,
+        fromName,
+        fromEmail,
+        isVerified,
+      },
+      update: {
+        providerLabel,
+        host,
+        port,
+        secure,
+        username,
+        encryptedPass: effectiveEncryptedPass,
+        fromName,
+        fromEmail,
+        isVerified,
+      },
+    });
+
+    return NextResponse.json({
+      ok: true,
+      isVerified,
+      config: {
+        id: saved.id,
+        providerLabel: saved.providerLabel,
+        host: saved.host,
+        port: saved.port,
+        secure: saved.secure,
+        username: saved.username,
+        fromName: saved.fromName,
+        fromEmail: saved.fromEmail,
+        isVerified: saved.isVerified,
+        updatedAt: saved.updatedAt.toISOString(),
+      },
+    });
+  });
+}
