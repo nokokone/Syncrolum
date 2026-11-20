@@ -11,6 +11,7 @@ export interface AskAiToolResult {
   toolName: string;
   success: boolean;
   message: string;
+  requiresConfirmation?: boolean;
   data?: Record<string, unknown>;
   actionData?: Record<string, unknown>;
 }
@@ -456,6 +457,33 @@ export async function executeAskAiTool(
         if (existing) targetContactId = existing.id;
       }
 
+      // Garde-Fou P0 : Confirmation humaine obligatoire avant écriture
+      if (args.confirmed !== true) {
+        const contactName =
+          [firstName, lastName].filter(Boolean).join(' ') || phone || email || 'ce contact';
+        const roleDesc = distributorStatus ? ` (Statut : ${distributorStatus})` : '';
+        const sponsorDesc = resolvedSponsorName ? ` sous le parrain ${resolvedSponsorName}` : '';
+        const isUpdate = Boolean(targetContactId);
+        const actionVerb = isUpdate ? 'la mise à jour' : "l'enregistrement";
+        const summary = `Confirmer ${actionVerb} de **${contactName}**${roleDesc}${sponsorDesc} dans le CRM ?`;
+
+        return {
+          toolName,
+          success: true,
+          requiresConfirmation: true,
+          message: `⚠️ **Confirmation requise :**\n\n${summary}\n\nApprouvez-vous cette modification dans le CRM ?`,
+          data: { firstName, lastName, phone, email, distributorStatus, sponsorName },
+          actionData: {
+            type: 'CONFIRMATION_REQUIRED',
+            toolName,
+            summary,
+            pendingArgs: { ...args, contactId: targetContactId },
+            confirmLabel: 'Approuver',
+            cancelLabel: 'Annuler',
+          },
+        };
+      }
+
       if (targetContactId) {
         // Mise à jour
         const updated = await prisma.contact.update({
@@ -724,6 +752,31 @@ export async function executeAskAiTool(
         };
       }
 
+      // Garde-Fou P0 : Confirmation humaine obligatoire avant déplacement de deal
+      if (args.confirmed !== true) {
+        const summary = `Confirmer le déplacement de l'opportunité **"${deal.title}"** vers l'étape **"${stage.name}"** ?`;
+        return {
+          toolName,
+          success: true,
+          requiresConfirmation: true,
+          message: `⚠️ **Confirmation requise :**\n\n${summary}\n\nApprouvez-vous ce changement d'étape dans le pipeline ?`,
+          data: {
+            dealId: deal.id,
+            dealTitle: deal.title,
+            stageId: stage.id,
+            stageName: stage.name,
+          },
+          actionData: {
+            type: 'CONFIRMATION_REQUIRED',
+            toolName,
+            summary,
+            pendingArgs: { ...args, dealIdOrTitle: deal.id, targetStageName: stage.name },
+            confirmLabel: 'Approuver',
+            cancelLabel: 'Annuler',
+          },
+        };
+      }
+
       const updated = await prisma.deal.update({
         where: { id: deal.id },
         data: {
@@ -759,6 +812,32 @@ export async function executeAskAiTool(
 
       if (amount < 100) {
         return { toolName, success: false, message: 'Le montant minimum est de 100 XOF.' };
+      }
+
+      // Garde-Fou P0 : Confirmation humaine obligatoire avant création de commande & lien de paiement
+      if (args.confirmed !== true) {
+        const formattedAmount = `${new Intl.NumberFormat('fr-FR').format(amount)} XOF`;
+        const summary = `Confirmer la génération du lien Mobile Money Bictorys (Wave, Orange Money, MTN MoMo) de **${formattedAmount}** pour **${recipientName}** (${title}) ?`;
+        return {
+          toolName,
+          success: true,
+          requiresConfirmation: true,
+          message: `⚠️ **Confirmation requise :**\n\n${summary}\n\nApprouvez-vous la création de ce lien de paiement ?`,
+          data: {
+            amountXof: amount,
+            recipientName,
+            recipientPhone,
+            title,
+          },
+          actionData: {
+            type: 'CONFIRMATION_REQUIRED',
+            toolName,
+            summary,
+            pendingArgs: { ...args, amountXof: amount, recipientName, recipientPhone, title },
+            confirmLabel: 'Approuver',
+            cancelLabel: 'Annuler',
+          },
+        };
       }
 
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
@@ -856,6 +935,26 @@ export async function executeAskAiTool(
         .replace(/(^-|-$)/g, '');
       const uniqueSlug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
 
+      // Garde-Fou P0 : Confirmation humaine obligatoire avant création du tunnel
+      if (args.confirmed !== true) {
+        const summary = `Confirmer la création du tunnel Lead Magnet **"${name}"** (Thème : ${topic}) avec formulaire WhatsApp et page de remerciement ?`;
+        return {
+          toolName,
+          success: true,
+          requiresConfirmation: true,
+          message: `⚠️ **Confirmation requise :**\n\n${summary}\n\nApprouvez-vous la génération de ce tunnel de vente ?`,
+          data: { name, topic, type },
+          actionData: {
+            type: 'CONFIRMATION_REQUIRED',
+            toolName,
+            summary,
+            pendingArgs: { ...args, name, topic, type },
+            confirmLabel: 'Approuver',
+            cancelLabel: 'Annuler',
+          },
+        };
+      }
+
       const funnel = await prisma.funnel.create({
         data: {
           organizationId,
@@ -942,6 +1041,34 @@ export async function executeAskAiTool(
 
       const primaryPlatform = platforms[0] || 'linkedin';
 
+      // Garde-Fou P0 : Confirmation humaine obligatoire si programmation planifiée
+      if (status === 'SCHEDULED' && args.confirmed !== true) {
+        const scheduleDesc = scheduledAt
+          ? scheduledAt.toLocaleString('fr-FR', {
+              day: 'numeric',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+          : 'demain';
+        const summary = `Confirmer la programmation du post sur **${primaryPlatform.toUpperCase()}** pour **${scheduleDesc}** ?`;
+        return {
+          toolName,
+          success: true,
+          requiresConfirmation: true,
+          message: `⚠️ **Confirmation requise :**\n\n${summary}\n\n*Aperçu du post :*\n« ${caption.slice(0, 100)}${caption.length > 100 ? '...' : ''} »\n\nApprouvez-vous la programmation de cette publication ?`,
+          data: { platform: primaryPlatform, caption, scheduledAt },
+          actionData: {
+            type: 'CONFIRMATION_REQUIRED',
+            toolName,
+            summary,
+            pendingArgs: { ...args, platform: primaryPlatform, caption, scheduledDateText, status },
+            confirmLabel: 'Approuver',
+            cancelLabel: 'Annuler',
+          },
+        };
+      }
+
       const post = await prisma.socialPost.create({
         data: {
           organizationId,
@@ -997,6 +1124,26 @@ export async function executeAskAiTool(
         },
       });
 
+      // Garde-Fou P0 : Confirmation humaine obligatoire avant diffusion en masse
+      if (args.confirmed !== true) {
+        const summary = `Confirmer l'envoi de la relance ${channel} à **${contactsCount} contact(s)** tagués **"${tag}"** ?`;
+        return {
+          toolName,
+          success: true,
+          requiresConfirmation: true,
+          message: `⚠️ **Confirmation requise :**\n\n${summary}\n\n*Aperçu du message :*\n« ${messageText.slice(0, 100)}${messageText.length > 100 ? '...' : ''} »\n\nApprouvez-vous le déclenchement de cet envoi ?`,
+          data: { tag, contactsCount, channel, messageText },
+          actionData: {
+            type: 'CONFIRMATION_REQUIRED',
+            toolName,
+            summary,
+            pendingArgs: { ...args, targetTag: tag, channel, messageText },
+            confirmLabel: 'Approuver',
+            cancelLabel: 'Annuler',
+          },
+        };
+      }
+
       return {
         toolName,
         success: true,
@@ -1050,6 +1197,30 @@ export async function executeAskAiTool(
             ? args.welcomeMessageOrPrompt.trim()
             : 'Bonjour ! Comment puis-je vous aider dans votre développement MLM ?';
 
+        // Garde-Fou P0 : Confirmation humaine obligatoire avant mise à jour de l'agent IA
+        if (args.confirmed !== true) {
+          const summary = `Confirmer la mise à jour des consignes et du message de bienvenue de votre Closer IA ?`;
+          return {
+            toolName,
+            success: true,
+            requiresConfirmation: true,
+            message: `⚠️ **Confirmation requise :**\n\n${summary}\n\n*Nouveau paramètre :*\n« ${promptOrWelcome} »\n\nApprouvez-vous l'application de ces modifications ?`,
+            data: { promptOrWelcome },
+            actionData: {
+              type: 'CONFIRMATION_REQUIRED',
+              toolName,
+              summary,
+              pendingArgs: {
+                ...args,
+                action: 'UPDATE_AGENT',
+                welcomeMessageOrPrompt: promptOrWelcome,
+              },
+              confirmLabel: 'Approuver',
+              cancelLabel: 'Annuler',
+            },
+          };
+        }
+
         const agent = await prisma.aiAgent.findFirst({
           where: { organizationId },
         });
@@ -1097,6 +1268,26 @@ export async function executeAskAiTool(
       const name = typeof args.name === 'string' ? args.name.trim() : 'Snapshot Leader Pack Pro';
 
       if (action === 'CREATE') {
+        // Garde-Fou P0 : Confirmation humaine obligatoire avant création d'un Snapshot Leader
+        if (args.confirmed !== true) {
+          const summary = `Confirmer la création d'un nouveau Snapshot Leader ("${name}") pour dupliquer vos tunnels et agents vers vos filleuls ?`;
+          return {
+            toolName,
+            success: true,
+            requiresConfirmation: true,
+            message: `⚠️ **Confirmation requise :**\n\n${summary}\n\nApprouvez-vous la génération de ce lien de duplication ?`,
+            data: { name },
+            actionData: {
+              type: 'CONFIRMATION_REQUIRED',
+              toolName,
+              summary,
+              pendingArgs: { ...args, action: 'CREATE', name },
+              confirmLabel: 'Approuver',
+              cancelLabel: 'Annuler',
+            },
+          };
+        }
+
         const randomCode = `SYNC-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
         const snapshot = await prisma.leaderSnapshot.create({
           data: {

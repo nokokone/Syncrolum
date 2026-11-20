@@ -21,6 +21,7 @@ import {
   Loader2,
   Clock,
   ArrowRight,
+  AlertCircle,
 } from 'lucide-react';
 
 interface PaymentActionData {
@@ -42,17 +43,22 @@ interface ColdLeadsActionData {
 }
 
 interface ActionData {
-  type: 'PAYMENT_LINK' | 'COLD_LEADS' | 'GENERAL_ASSISTANCE';
+  type: 'PAYMENT_LINK' | 'COLD_LEADS' | 'GENERAL_ASSISTANCE' | 'CONFIRMATION_REQUIRED';
   paymentLink?: PaymentActionData;
   coldLeads?: ColdLeadsActionData[];
   suggestedFollowUp?: string;
+  toolName?: string;
+  summary?: string;
+  pendingArgs?: Record<string, unknown>;
+  confirmLabel?: string;
+  cancelLabel?: string;
 }
 
 interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
-  actionData?: ActionData | null;
+  actionData?: ActionData | null | undefined;
   createdAt: string;
 }
 
@@ -216,6 +222,71 @@ export function AskAiDrawer() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleConfirmAction = async (toolName: string, pendingArgs: Record<string, unknown>) => {
+    setIsLoading(true);
+    try {
+      const res = await api<{
+        ok: boolean;
+        conversationId: string;
+        replyText: string;
+        actionData?: ActionData;
+        assistantMessage?: Message;
+      }>('/api/syncrolum/ask-ai/chat', {
+        method: 'POST',
+        body: {
+          conversationId: conversationId || undefined,
+          confirmAction: {
+            toolName,
+            args: pendingArgs,
+          },
+        },
+      });
+
+      if (res.conversationId && !conversationId) {
+        setConversationId(res.conversationId);
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `confirm-user-${Date.now()}`,
+          role: 'user',
+          content: 'Approuver l’action',
+          createdAt: new Date().toISOString(),
+        },
+        res.assistantMessage || {
+          id: `confirm-asst-${Date.now()}`,
+          role: 'assistant',
+          content: res.replyText,
+          actionData: res.actionData || null,
+          createdAt: new Date().toISOString(),
+        },
+      ]);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Erreur lors de la confirmation');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleCancelAction = () => {
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `cancel-user-${Date.now()}`,
+        role: 'user',
+        content: 'Annuler',
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: `cancel-asst-${Date.now()}`,
+        role: 'assistant',
+        content: '❌ Action annulée par l’utilisateur. Aucune modification n’a été effectuée.',
+        createdAt: new Date().toISOString(),
+      },
+    ]);
   };
 
   if (!isDrawerOpen) return null;
@@ -465,6 +536,48 @@ export function AskAiDrawer() {
                           </p>
                         </div>
                       )}
+                    </div>
+                  )}
+
+                  {/* Garde-Fou P0 : Carte Interactive de Confirmation Humaine */}
+                  {m.actionData?.type === 'CONFIRMATION_REQUIRED' && (
+                    <div className="mt-3.5 p-4 rounded-2xl bg-amber-50/90 border border-amber-300 shadow-xs space-y-3 text-slate-900 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-900 bg-amber-200/70 px-2.5 py-0.5 rounded-full">
+                          <AlertCircle className="w-3.5 h-3.5 text-amber-700" />
+                          <span>Confirmation Humaine Requise</span>
+                        </span>
+                        <span className="text-[10px] font-mono text-amber-800/80 font-bold">
+                          Garde-Fou P0
+                        </span>
+                      </div>
+
+                      <p className="text-xs font-semibold text-slate-800 leading-relaxed">
+                        {m.actionData.summary || 'Veuillez confirmer cette opération.'}
+                      </p>
+
+                      <div className="flex items-center gap-2 pt-1">
+                        <button
+                          onClick={() =>
+                            handleConfirmAction(
+                              m.actionData!.toolName!,
+                              m.actionData!.pendingArgs || {},
+                            )
+                          }
+                          disabled={isLoading}
+                          className="flex-1 py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm shadow-amber-600/20 transition-all cursor-pointer disabled:opacity-50"
+                        >
+                          <Check className="w-4 h-4" />
+                          <span>{m.actionData.confirmLabel || 'Approuver'}</span>
+                        </button>
+                        <button
+                          onClick={handleCancelAction}
+                          disabled={isLoading}
+                          className="py-2 px-3 rounded-xl border border-slate-300 hover:bg-white text-slate-600 font-bold text-xs transition-all cursor-pointer"
+                        >
+                          <span>{m.actionData.cancelLabel || 'Annuler'}</span>
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>

@@ -6,20 +6,29 @@ import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../_helpers';
 import { processAskAiPrompt } from '@/lib/syncrolum/ai/ask-ai-engine';
+import { executeAskAiTool } from '@/lib/syncrolum/ai/ask-ai-tools';
+import { recordAiUsageAndDebitWallet } from '@/lib/syncrolum/ai/ai-billing';
 
 const ChatSchema = z
   .object({
     message: z.string().trim().min(1).max(2000).optional(),
     prompt: z.string().trim().min(1).max(2000).optional(),
     conversationId: z.string().optional(),
+    confirmAction: z
+      .object({
+        toolName: z.string(),
+        args: z.record(z.string(), z.unknown()),
+      })
+      .optional(),
   })
-  .refine((data) => Boolean(data.message || data.prompt), {
-    message: 'Message ou prompt requis',
+  .refine((data) => Boolean(data.message || data.prompt || data.confirmAction), {
+    message: 'Message, prompt ou confirmAction requis',
   });
 
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
+    // Garde-Fou 2 : Sécurité Multi-Tenant Stricte (auth.organizationId et auth.userId serveur)
     const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
@@ -35,13 +44,19 @@ export async function POST(req: NextRequest): Promise<Response> {
       return jsonError('VALIDATION_ERROR', 400, 'Message invalide');
     }
 
-    const message = (parsed.data.message || parsed.data.prompt)!.trim();
-    const { conversationId } = parsed.data;
+    const { confirmAction, conversationId } = parsed.data;
+    const rawMessage = (parsed.data.message || parsed.data.prompt)?.trim() || '';
+    const userMessageContent = confirmAction
+      ? `Action approuvée : ${confirmAction.toolName}`
+      : rawMessage;
 
-    // 1. Résolution ou création de la conversation
+    // 1. Résolution ou création de la conversation (isolée par organizationId)
     let convId = conversationId;
     if (!convId) {
-      const titleSnippet = message.length > 40 ? `${message.slice(0, 37)}...` : message;
+      const titleSnippet =
+        userMessageContent.length > 40
+          ? `${userMessageContent.slice(0, 37)}...`
+          : userMessageContent;
       const newConv = await prisma.askAiConversation.create({
         data: {
           organizationId: auth.organizationId,
@@ -51,7 +66,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       });
       convId = newConv.id;
     } else {
-      // Vérification que la conversation appartient à l'organisation
+      // Vérification d'isolation multi-tenant stricte
       const existing = await prisma.askAiConversation.findUnique({
         where: { id: convId },
       });
@@ -65,40 +80,86 @@ export async function POST(req: NextRequest): Promise<Response> {
       data: {
         conversationId: convId,
         role: 'user',
-        content: message,
+        content: userMessageContent,
       },
     });
 
-    // 3. Exécution par le moteur Ask AI
-    const result = await processAskAiPrompt({
-      prompt: message,
-      organizationId: auth.organizationId,
-      userId: auth.userId,
-      conversationId: convId,
-    });
+    const startTime = Date.now();
+    let replyText = '';
+    let actionData: unknown = undefined;
+    let toolExecuted: string | undefined = undefined;
+
+    // 3. Garde-Fou 1 : Exécution ou Confirmation
+    if (confirmAction) {
+      // Exécution de l'action confirmée avec confirmed: true
+      const toolResult = await executeAskAiTool(
+        confirmAction.toolName,
+        { ...confirmAction.args, confirmed: true },
+        { organizationId: auth.organizationId, userId: auth.userId },
+      );
+      replyText = toolResult.message;
+      actionData = toolResult.actionData;
+      toolExecuted = toolResult.toolName;
+    } else {
+      // Inférence et dispatch standard (avec retour de carte de confirmation si outil d'écriture)
+      const result = await processAskAiPrompt({
+        prompt: rawMessage,
+        organizationId: auth.organizationId,
+        userId: auth.userId,
+        conversationId: convId,
+      });
+      replyText = result.replyText;
+      actionData = result.actionData;
+      toolExecuted = result.toolExecuted;
+    }
+    const latencyMs = Date.now() - startTime;
 
     // 4. Enregistrement de la réponse assistant
     const assistantMessage = await prisma.askAiMessage.create({
       data: {
         conversationId: convId,
         role: 'assistant',
-        content: result.replyText,
-        actionData: result.actionData ? JSON.parse(JSON.stringify(result.actionData)) : undefined,
+        content: replyText,
+        actionData: actionData ? JSON.parse(JSON.stringify(actionData)) : undefined,
       },
     });
 
-    // 5. Mise à jour de la date de la conversation
+    // 5. Mise à jour de l'horodatage de la conversation
     await prisma.askAiConversation.update({
       where: { id: convId },
       data: { updatedAt: new Date() },
     });
 
+    // 6. Garde-Fou 3 : Persistance & Facturation XOF transparente sur le Wallet (AiUsageLog)
+    const promptTokens = Math.max(1, Math.ceil(userMessageContent.length / 4));
+    const completionTokens = Math.max(1, Math.ceil(replyText.length / 4));
+    const billing = await recordAiUsageAndDebitWallet({
+      organizationId: auth.organizationId,
+      promptTokens,
+      completionTokens,
+      latencyMs,
+      description: toolExecuted
+        ? `Exécution outil Copilote : ${toolExecuted}`
+        : 'Inférence Syncrolum Ask AI Copilote',
+    });
+
     return NextResponse.json({
       ok: true,
       conversationId: convId,
-      replyText: result.replyText,
-      actionData: result.actionData,
+      replyText,
+      actionData,
       messageId: assistantMessage.id,
+      assistantMessage: {
+        id: assistantMessage.id,
+        role: 'assistant',
+        content: replyText,
+        actionData,
+        createdAt: assistantMessage.createdAt.toISOString(),
+      },
+      billing: {
+        billedXof: billing.billedXof,
+        totalTokens: billing.totalTokens,
+      },
     });
   });
 }
