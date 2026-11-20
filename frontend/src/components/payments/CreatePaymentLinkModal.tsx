@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Modal } from '@/components/ui/Modal';
 import { api, ApiError } from '@/lib/api';
@@ -12,6 +12,9 @@ import {
   Loader2,
   AlertCircle,
   ExternalLink,
+  CreditCard,
+  Smartphone,
+  User,
 } from 'lucide-react';
 
 interface CreatePaymentLinkModalProps {
@@ -23,8 +26,15 @@ interface PaymentLinkResult {
   orderId: string;
   paymentUrl: string;
   amountXof: number;
-  currency: string;
-  status: string;
+  whatsappShareUrl: string;
+}
+
+interface ContactOption {
+  id: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  phone?: string | null;
+  email?: string | null;
 }
 
 export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModalProps) {
@@ -32,23 +42,56 @@ export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModal
 
   const [title, setTitle] = useState('');
   const [amountXof, setAmountXof] = useState<number | ''>('');
+  const [provider, setProvider] = useState<'BICTORYS' | 'STRIPE'>('BICTORYS');
+
+  // Contact CRM
+  const [contacts, setContacts] = useState<ContactOption[]>([]);
+  const [selectedContactId, setSelectedContactId] = useState<string>('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
-  const [description, setDescription] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PaymentLinkResult | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // Charger les contacts CRM à l'ouverture
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    api<{ contacts: ContactOption[] }>('/api/syncrolum/contacts?limit=50')
+      .then((data) => {
+        if (!cancelled && Array.isArray(data?.contacts)) {
+          setContacts(data.contacts);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  function handleSelectContact(contactId: string) {
+    setSelectedContactId(contactId);
+    if (!contactId) return;
+    const c = contacts.find((item) => item.id === contactId);
+    if (c) {
+      const name = [c.firstName, c.lastName].filter(Boolean).join(' ');
+      if (name) setCustomerName(name);
+      if (c.phone) setCustomerPhone(c.phone);
+      if (c.email) setCustomerEmail(c.email);
+    }
+  }
+
   function resetForm() {
     setTitle('');
     setAmountXof('');
+    setProvider('BICTORYS');
+    setSelectedContactId('');
     setCustomerName('');
     setCustomerPhone('');
     setCustomerEmail('');
-    setDescription('');
     setLoading(false);
     setError(null);
     setResult(null);
@@ -69,8 +112,8 @@ export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModal
     setError(null);
 
     const numAmount = Number(amountXof);
-    if (!title.trim() || title.trim().length < 3) {
-      setError("Le titre doit comporter au moins 3 caractères (ex. 'Pack Démarrage').");
+    if (!title.trim() || title.trim().length < 2) {
+      setError("Le titre doit comporter au moins 2 caractères (ex. 'Pack Démarrage Leader').");
       return;
     }
     if (!numAmount || numAmount < 100 || !Number.isInteger(numAmount)) {
@@ -80,16 +123,17 @@ export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModal
 
     setLoading(true);
     try {
-      const data = await api<PaymentLinkResult>('/api/syncrolum/payments/links', {
+      const data = await api<PaymentLinkResult>('/api/syncrolum/payments/quick-link', {
         method: 'POST',
-        body: JSON.stringify({
+        body: {
           title: title.trim(),
           amountXof: numAmount,
+          provider,
+          contactId: selectedContactId || undefined,
           customerName: customerName.trim() || undefined,
           customerPhone: customerPhone.trim() || undefined,
           customerEmail: customerEmail.trim() || undefined,
-          description: description.trim() || undefined,
-        }),
+        },
       });
 
       setResult(data);
@@ -113,7 +157,6 @@ export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModal
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback si l'API Clipboard est bloquée
       const textarea = document.createElement('textarea');
       textarea.value = text;
       document.body.appendChild(textarea);
@@ -125,28 +168,15 @@ export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModal
     }
   }
 
-  function getWhatsAppUrl(): string {
-    if (!result) return '';
-    const cleanPhone = customerPhone.replace(/[^0-9]/g, '');
-    const greeting = customerName.trim() ? `Bonjour ${customerName.trim()}, ` : 'Bonjour, ';
-    const formattedAmount = result.amountXof.toLocaleString('fr-FR');
-    const msg = `${greeting}voici votre lien de paiement Mobile Money sécurisé pour « ${title.trim()} » d'un montant de ${formattedAmount} XOF :\n\n${result.paymentUrl}\n\n(Paiement direct Wave, Orange Money ou MTN MoMo)`;
-
-    if (cleanPhone) {
-      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
-    }
-    return `https://wa.me/?text=${encodeURIComponent(msg)}`;
-  }
-
   return (
     <Modal
       open={open}
       onClose={handleClose}
-      title={result ? 'Lien de paiement généré !' : 'Nouveau lien de paiement'}
+      title={result ? 'Lien de paiement prêt !' : 'Nouveau lien de paiement'}
       description={
         result
-          ? 'Partagez ce lien avec votre prospect ou client pour encaisser en Mobile Money.'
-          : 'Générez un lien d’encaissement direct Wave, Orange Money et MTN MoMo via Bictorys.'
+          ? 'Partagez ce lien avec votre prospect ou client pour encaisser en 1 clic.'
+          : 'Générez un lien d’encaissement direct Mobile Money (Wave, Orange, MTN) ou Carte bancaire.'
       }
       maxWidth="lg"
     >
@@ -161,9 +191,9 @@ export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModal
         <div className="space-y-5">
           <div className="rounded-lg border border-success/30 bg-success/5 p-4">
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-success">
-              <span>Prêt pour encaissement Mobile Money</span>
+              <span>Prêt pour encaissement immédiat</span>
               <span className="rounded bg-success/20 px-2 py-0.5 font-bold">
-                {result.amountXof.toLocaleString('fr-FR')} {result.currency}
+                {result.amountXof.toLocaleString('fr-FR')} XOF
               </span>
             </div>
             <h3 className="mt-2 text-base font-semibold text-ink-900">{title}</h3>
@@ -172,7 +202,7 @@ export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModal
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-ink-500">
-              Lien de paiement sécurisé (Bictorys)
+              Lien de paiement sécurisé
             </label>
             <div className="mt-1 flex items-center gap-2">
               <input
@@ -195,7 +225,7 @@ export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModal
                 ) : (
                   <>
                     <Copy className="h-4 w-4" />
-                    <span>Copier</span>
+                    <span>Copier le lien</span>
                   </>
                 )}
               </button>
@@ -204,7 +234,7 @@ export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModal
 
           <div className="flex flex-wrap items-center gap-2 pt-2">
             <a
-              href={getWhatsAppUrl()}
+              href={result.whatsappShareUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-primary flex-1 justify-center gap-2 bg-[#25D366] text-white hover:bg-[#1EBE5D] border-transparent"
@@ -231,6 +261,46 @@ export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModal
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Choix Passerelle */}
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-ink-500 mb-1.5">
+              Passerelle de paiement
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setProvider('BICTORYS')}
+                className={`flex items-center gap-2.5 p-3 rounded-lg border text-left text-sm transition-all ${
+                  provider === 'BICTORYS'
+                    ? 'border-brand-600 bg-brand-50/50 text-brand-900 font-medium ring-1 ring-brand-600'
+                    : 'border-ink-200 hover:border-ink-300 text-ink-700'
+                }`}
+              >
+                <Smartphone className="h-5 w-5 text-brand-600 shrink-0" />
+                <div>
+                  <div className="font-semibold text-xs text-ink-900">Bictorys Mobile Money</div>
+                  <div className="text-[11px] text-ink-500">Wave, Orange Money, MTN</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setProvider('STRIPE')}
+                className={`flex items-center gap-2.5 p-3 rounded-lg border text-left text-sm transition-all ${
+                  provider === 'STRIPE'
+                    ? 'border-brand-600 bg-brand-50/50 text-brand-900 font-medium ring-1 ring-brand-600'
+                    : 'border-ink-200 hover:border-ink-300 text-ink-700'
+                }`}
+              >
+                <CreditCard className="h-5 w-5 text-indigo-600 shrink-0" />
+                <div>
+                  <div className="font-semibold text-xs text-ink-900">Stripe</div>
+                  <div className="text-[11px] text-ink-500">Cartes Visa & Mastercard</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-ink-800">
               Titre du lien d'encaissement <span className="text-danger">*</span>
@@ -271,9 +341,37 @@ export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModal
               </span>
             </div>
             <p className="mt-1 text-xs text-ink-500">
-              Paiement direct Wave, Orange Money et MoMo (minimum 100 XOF).
+              Minimum 100 XOF. Montant débité directement en FCFA.
             </p>
           </div>
+
+          {/* Contact CRM Optionnel */}
+          {contacts.length > 0 && (
+            <div>
+              <label className="block text-sm font-medium text-ink-800 flex items-center gap-1.5">
+                <User className="h-3.5 w-3.5 text-ink-500" />
+                <span>Sélectionner un Contact CRM (optionnel)</span>
+              </label>
+              <select
+                value={selectedContactId}
+                onChange={(e) => handleSelectContact(e.target.value)}
+                className="input mt-1 w-full"
+                disabled={loading}
+              >
+                <option value="">-- Aucun contact lié (saisie manuelle) --</option>
+                {contacts.map((c) => {
+                  const fullName =
+                    [c.firstName, c.lastName].filter(Boolean).join(' ') || 'Sans nom';
+                  const extra = [c.phone, c.email].filter(Boolean).join(' • ');
+                  return (
+                    <option key={c.id} value={c.id}>
+                      {fullName} {extra ? `(${extra})` : ''}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          )}
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
@@ -316,21 +414,6 @@ export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModal
               value={customerEmail}
               onChange={(e) => setCustomerEmail(e.target.value)}
               className="input mt-1 w-full"
-              disabled={loading}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-ink-800">
-              Description / Notes internes <span className="text-xs text-ink-400">(optionnel)</span>
-            </label>
-            <textarea
-              rows={2}
-              placeholder="Notes sur la commande, références produit ou conditions de livraison..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="input mt-1 w-full resize-none"
-              maxLength={500}
               disabled={loading}
             />
           </div>

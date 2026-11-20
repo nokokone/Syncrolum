@@ -165,6 +165,8 @@ model Organization {
   messageDispatchLogs    MessageDispatchLog[]
   emailSmtpConfig        EmailSmtpConfig?
   emailDomains           EmailDomain[]
+  emailApiKeys           EmailApiKey[]
+  emailSuppressions      EmailSuppression[]
   emailLogs              EmailLog[]
 
   createdAt DateTime @default(now())
@@ -1798,6 +1800,7 @@ model EmailSmtpConfig {
   fromName         String       @map("from_name")
   fromEmail        String       @map("from_email")
   isVerified       Boolean      @default(false) @map("is_verified")
+  lastTestedAt     DateTime?    @map("last_tested_at")
   updatedAt        DateTime     @updatedAt @map("updated_at")
 
   organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -1820,6 +1823,34 @@ model EmailDomain {
   @@unique([organizationId, domain])
 }
 
+model EmailApiKey {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  name           String
+  keyPrefix      String       @map("key_prefix") // ex. sk_sync_live_ab12
+  keyHash        String       @unique @map("key_hash")
+  lastUsedAt     DateTime?    @map("last_used_at")
+  revokedAt      DateTime?    @map("revoked_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model EmailSuppression {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  email          String
+  reason         String       @default("UNSUBSCRIBED") // UNSUBSCRIBED | HARD_BOUNCE | COMPLAINT
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, email])
+  @@index([organizationId])
+}
+
 model EmailLog {
   id                String       @id @default(uuid())
   organizationId    String       @map("organization_id")
@@ -1828,9 +1859,10 @@ model EmailLog {
   toEmail           String       @map("to_email")
   subject           String
   htmlSnapshot      String?      @db.Text @map("html_snapshot")
-  status            String       @default("QUEUED") // QUEUED | SENT | DELIVERED | BOUNCED | FAILED
-  providerUsed      String       @map("provider_used") // BYO_SMTP | SES | RESEND
+  status            String       @default("QUEUED") // QUEUED | SENT | DELIVERED | BOUNCED | FAILED | SUPPRESSED
+  providerUsed      String       @map("provider_used") // BYO_SMTP | PLATFORM_SMTP | RESEND
   providerMessageId String?      @map("provider_message_id")
+  latencyMs         Int          @default(0) @map("latency_ms")
   openCount         Int          @default(0) @map("open_count")
   clickCount        Int          @default(0) @map("click_count")
   errorMessage      String?      @map("error_message")

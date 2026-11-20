@@ -37,8 +37,8 @@ import {
   Smartphone,
   TrendingUp,
   Archive,
-  GraduationCap,
   GitBranch,
+  Mail,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -59,6 +59,7 @@ type NavKey =
   | 'marketing'
   | 'automations'
   | 'campaigns'
+  | 'emails'
   | 'reputation'
   | 'triggerLinks'
   | 'snippets'
@@ -105,6 +106,7 @@ const NAV: NavItem[] = [
   { href: '/app/marketing', key: 'marketing', icon: Target, group: 'engage' },
   { href: '/app/automations', key: 'automations', icon: Zap, group: 'engage' },
   { href: '/app/campaigns', key: 'campaigns', icon: Megaphone, group: 'engage' },
+  { href: '/app/emails', key: 'emails', icon: Mail, group: 'engage' },
   { href: '/app/trigger-links', key: 'triggerLinks', icon: Link2, group: 'engage' },
   { href: '/app/snippets', key: 'snippets', icon: Scissors, group: 'engage' },
   { href: '/app/social-planner', key: 'socialPlanner', icon: Share2, group: 'engage' },
@@ -113,7 +115,6 @@ const NAV: NavItem[] = [
   { href: '/app/reputation', key: 'reputation', icon: Star, group: 'engage' },
   { href: '/app/sites', key: 'sites', icon: Globe2, group: 'build' },
   { href: '/app/funnels', key: 'funnels', icon: GitBranch, group: 'build' },
-  { href: '/app/memberships', key: 'memberships', icon: GraduationCap, group: 'build' },
   { href: '/app/forms', key: 'forms', icon: LayoutGrid, group: 'build' },
   { href: '/app/media', key: 'media', icon: ImageIcon, group: 'build' },
   { href: '/app/brand-board', key: 'brandBoard', icon: Palette, group: 'build' },

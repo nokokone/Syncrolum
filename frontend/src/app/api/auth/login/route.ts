@@ -172,10 +172,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     });
     const refreshToken = await createRefreshToken(user.id, user.tokenVersion);
     await setAuthCookies(accessToken, refreshToken);
-    await setCsrfCookie();
+    const csrfToken = await setCsrfCookie();
 
     return NextResponse.json(
-      { ok: true, user: { sub: user.id, email: user.email } },
+      { ok: true, user: { sub: user.id, email: user.email }, csrfToken },
       { status: 200, headers: { 'x-request-id': ctx.requestId } },
     );
   });

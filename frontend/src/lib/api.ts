@@ -11,7 +11,41 @@ export const BACKEND_URL = API_URL;
 
 export function getCsrfToken(): string | null {
   if (typeof window === 'undefined') return null;
-  // 1. Storage check (configured key + standard fallback aliases)
+
+  // 1. Live cookie check first (the exact cookie sent by the browser in headers)
+  const escaped = CSRF_COOKIE_NAME.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]*)`));
+  if (match && match[1]) {
+    const val = decodeURIComponent(match[1]);
+    if (val) {
+      try {
+        localStorage.setItem(CSRF_STORAGE_KEY, val);
+        localStorage.setItem('syncrolum-csrf', val);
+      } catch {
+        /* ignore */
+      }
+      return val;
+    }
+  }
+
+  // Fallback cookie check (syncrolum-csrf, app-csrf, csrf_token, syncrolum_csrf)
+  const fallback = document.cookie.match(
+    /(?:^|;\s*)(?:syncrolum-csrf|app-csrf|csrf_token|syncrolum_csrf)=([^;]+)/,
+  );
+  if (fallback && fallback[1]) {
+    const val = decodeURIComponent(fallback[1]);
+    if (val) {
+      try {
+        localStorage.setItem(CSRF_STORAGE_KEY, val);
+        localStorage.setItem('syncrolum-csrf', val);
+      } catch {
+        /* ignore */
+      }
+      return val;
+    }
+  }
+
+  // 2. Storage check if cookie is not directly readable
   const storageKeys = [
     CSRF_STORAGE_KEY,
     'syncrolum-csrf',
@@ -20,37 +54,61 @@ export function getCsrfToken(): string | null {
     'syncrolum_csrf',
   ];
   for (const key of storageKeys) {
-    const val = localStorage.getItem(key);
-    if (val) return val;
+    try {
+      const val = localStorage.getItem(key);
+      if (val) return val;
+    } catch {
+      /* ignore */
+    }
   }
-
-  // 2. Cookie check (configured prefix)
-  const escaped = CSRF_COOKIE_NAME.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]*)`));
-  if (match && match[1]) return decodeURIComponent(match[1]);
-
-  // 3. Fallback cookie check (syncrolum-csrf, app-csrf, csrf_token, syncrolum_csrf)
-  const fallback = document.cookie.match(
-    /(?:^|;\s*)(?:syncrolum-csrf|app-csrf|csrf_token|syncrolum_csrf)=([^;]+)/,
-  );
-  if (fallback && fallback[1]) return decodeURIComponent(fallback[1]);
 
   return null;
 }
 
 export function storeCsrfToken(token: string): void {
   if (typeof window === 'undefined') return;
-  localStorage.setItem(CSRF_STORAGE_KEY, token);
-  localStorage.setItem('syncrolum-csrf', token);
+  try {
+    localStorage.setItem(CSRF_STORAGE_KEY, token);
+    localStorage.setItem('syncrolum-csrf', token);
+  } catch {
+    /* ignore */
+  }
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
   document.cookie = `${CSRF_COOKIE_NAME}=${encodeURIComponent(token)}; path=/; max-age=604800; SameSite=Lax${secure}`;
+  document.cookie = `syncrolum-csrf=${encodeURIComponent(token)}; path=/; max-age=604800; SameSite=Lax${secure}`;
 }
 
 export function clearCsrfToken(): void {
   if (typeof window === 'undefined') return;
-  localStorage.removeItem(CSRF_STORAGE_KEY);
+  try {
+    localStorage.removeItem(CSRF_STORAGE_KEY);
+    localStorage.removeItem('syncrolum-csrf');
+  } catch {
+    /* ignore */
+  }
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
   document.cookie = `${CSRF_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax${secure}`;
+  document.cookie = `syncrolum-csrf=; path=/; max-age=0; SameSite=Lax${secure}`;
+}
+
+export async function fetchCsrfToken(): Promise<string | null> {
+  if (typeof window === 'undefined') return null;
+  try {
+    const res = await fetch(`${API_URL}/api/auth/csrf`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { csrfToken?: string };
+      if (data?.csrfToken) {
+        storeCsrfToken(data.csrfToken);
+        return data.csrfToken;
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+  return null;
 }
 
 // Refresh token lock — prevent multiple simultaneous refresh calls.
@@ -92,6 +150,7 @@ interface ApiOptions {
   headers?: Record<string, string>;
   baseUrl?: string;
   _isRetryAfterRefresh?: boolean;
+  _isRetryAfterCsrf?: boolean;
 }
 
 /**
@@ -145,7 +204,14 @@ export class ApiError extends Error {
 }
 
 export async function api<T = unknown>(path: string, options: ApiOptions = {}): Promise<T> {
-  const { method = 'GET', body, headers = {}, baseUrl, _isRetryAfterRefresh = false } = options;
+  const {
+    method = 'GET',
+    body,
+    headers = {},
+    baseUrl,
+    _isRetryAfterRefresh = false,
+    _isRetryAfterCsrf = false,
+  } = options;
   const effectiveBaseUrl = baseUrl ?? API_URL;
 
   const fetchHeaders: Record<string, string> = {
@@ -155,7 +221,10 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
 
   const mutationMethods = ['POST', 'PUT', 'PATCH', 'DELETE'];
   if (mutationMethods.includes(method.toUpperCase())) {
-    const csrfToken = getCsrfToken();
+    let csrfToken = getCsrfToken();
+    if (!csrfToken && typeof window !== 'undefined' && path !== '/api/auth/csrf') {
+      csrfToken = await fetchCsrfToken();
+    }
     if (csrfToken) {
       fetchHeaders['x-csrf-token'] = csrfToken;
     }
@@ -190,6 +259,27 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
           const refreshed = await refreshAccessToken();
           if (refreshed) {
             return api<T>(path, { ...options, _isRetryAfterRefresh: true });
+          }
+        }
+
+        if (
+          response.status === 403 &&
+          !_isRetryAfterCsrf &&
+          typeof window !== 'undefined' &&
+          path !== '/api/auth/csrf'
+        ) {
+          try {
+            const clone = response.clone();
+            const errJson = (await clone.json()) as { error?: string };
+            if (errJson?.error === 'Invalid CSRF token') {
+              clearCsrfToken();
+              const freshToken = await fetchCsrfToken();
+              if (freshToken) {
+                return api<T>(path, { ...options, _isRetryAfterCsrf: true });
+              }
+            }
+          } catch {
+            // ignore clone/parse errors
           }
         }
 

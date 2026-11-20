@@ -228,7 +228,12 @@ export function verifyCsrf(req: NextRequest): NextResponse | null {
     return NextResponse.json({ error: 'Invalid CSRF token' }, { status: 403 });
   }
 
-  const cookieToken = req.cookies.get(CSRF_COOKIE_NAME)?.value;
+  const cookieToken =
+    req.cookies.get(CSRF_COOKIE_NAME)?.value ||
+    req.cookies.get('syncrolum-csrf')?.value ||
+    req.cookies.get('app-csrf')?.value ||
+    req.cookies.get('csrf_token')?.value;
+
   if (cookieToken) {
     const cookieBuf = Buffer.from(cookieToken);
     const headerBuf = Buffer.from(headerToken);

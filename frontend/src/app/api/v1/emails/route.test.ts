@@ -2,8 +2,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
 const mockOrgFindFirst = vi.fn();
+const mockEmailApiKeyFindFirst = vi.fn();
+const mockEmailApiKeyUpdate = vi.fn();
+
 vi.mock('@/lib/server/prisma', () => ({
   prisma: {
+    emailApiKey: {
+      findFirst: (...args: unknown[]) => mockEmailApiKeyFindFirst(...args),
+      update: (...args: unknown[]) => mockEmailApiKeyUpdate(...args),
+    },
     organization: {
       findFirst: (...args: unknown[]) => mockOrgFindFirst(...args),
     },
@@ -11,8 +18,8 @@ vi.mock('@/lib/server/prisma', () => ({
 }));
 
 const mockSendEmail = vi.fn();
-vi.mock('@/lib/syncrolum/emails/email-engine', () => ({
-  sendEmail: (...args: unknown[]) => mockSendEmail(...args),
+vi.mock('@/lib/syncrolum/email/email-engine', () => ({
+  sendTransactionalEmail: (...args: unknown[]) => mockSendEmail(...args),
 }));
 
 describe('Resend-Compatible REST API (POST /api/v1/emails)', () => {
@@ -21,7 +28,10 @@ describe('Resend-Compatible REST API (POST /api/v1/emails)', () => {
   });
 
   it('authenticates with Bearer sk_sync_... and dispatches email returning Resend-format JSON', async () => {
-    mockOrgFindFirst.mockResolvedValueOnce({ id: 'org_abidjan_mlm' });
+    mockEmailApiKeyFindFirst.mockResolvedValueOnce({
+      id: 'key_1',
+      organizationId: 'org_abidjan_mlm',
+    });
     mockSendEmail.mockResolvedValueOnce({
       id: 'em_resend_123',
       from: 'Acme <onboarding@resend.dev>',
@@ -63,7 +73,10 @@ describe('Resend-Compatible REST API (POST /api/v1/emails)', () => {
   });
 
   it('returns 422 validation_error if required fields are missing', async () => {
-    mockOrgFindFirst.mockResolvedValueOnce({ id: 'org_abidjan_mlm' });
+    mockEmailApiKeyFindFirst.mockResolvedValueOnce({
+      id: 'key_1',
+      organizationId: 'org_abidjan_mlm',
+    });
 
     const { POST } = await import('./route');
     const req = new NextRequest('http://localhost/api/v1/emails', {
