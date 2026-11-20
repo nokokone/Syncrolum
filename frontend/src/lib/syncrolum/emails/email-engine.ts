@@ -133,9 +133,9 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
           pass: decryptedPassword,
         },
       });
-    } else {
-      // Fallback environnement (ex. variables globales SMTP / Resend)
-      const host = process.env.SMTP_HOST || 'localhost';
+    } else if (process.env.SMTP_HOST) {
+      // Fallback variables d'environnement SMTP
+      const host = process.env.SMTP_HOST;
       const port = parseInt(process.env.SMTP_PORT || '587', 10);
       const user = process.env.SMTP_USER || '';
       const pass = process.env.SMTP_PASS || '';
@@ -145,6 +145,12 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
         port,
         secure: port === 465,
         auth: user ? { user, pass } : undefined,
+      });
+    } else {
+      // En environnement de test/développement sans SMTP externe configuré :
+      // Utilisation du transport JSON natif Nodemailer (simulation d'envoi immédiate)
+      transporter = nodemailer.createTransport({
+        jsonTransport: true,
       });
     }
 

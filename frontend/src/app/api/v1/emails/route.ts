@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
       const token = authHeader.replace('Bearer ', '').trim();
       // Recherche de l'organisation associée à la clé API ou par slug/id
       if (token.startsWith('sk_sync_')) {
-        const orgIdCandidate = token.replace('sk_sync_', '');
+        const orgIdCandidate = token.replace(/^sk_sync_(live_|test_)?/, '');
         const org = await prisma.organization.findFirst({
           where: {
             OR: [{ id: orgIdCandidate }, { slug: orgIdCandidate }],
