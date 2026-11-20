@@ -4,57 +4,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg } from '../../_helpers';
-
-const DEFAULT_TRENDS = [
-  {
-    source: 'GOOGLE',
-    region: 'CI',
-    title: 'spurs vs coventry',
-    metricLabel: '25.8K Search',
-  },
-  {
-    source: 'GOOGLE',
-    region: 'CI',
-    title: 'posiciones de unión...',
-    metricLabel: '20K Search',
-  },
-  {
-    source: 'WIKIPEDIA',
-    region: 'CI',
-    title: 'Jailer 2',
-    metricLabel: '321.9K Views',
-  },
-  {
-    source: 'WIKIPEDIA',
-    region: 'CI',
-    title: 'Elizabeth Holmes',
-    metricLabel: '301.3K Views',
-  },
-  {
-    source: 'PINTEREST',
-    region: 'CI',
-    title: 'spring nails',
-    metricLabel: '1015 Pins',
-  },
-  {
-    source: 'PINTEREST',
-    region: 'CI',
-    title: 'spring outfits',
-    metricLabel: '946 Pins',
-  },
-  {
-    source: 'GOOGLE',
-    region: 'CI',
-    title: 'IA générative & Automatisation',
-    metricLabel: '68.4K Search',
-  },
-  {
-    source: 'YOUTUBE',
-    region: 'CI',
-    title: 'Tunnel de Vente Mobile Money',
-    metricLabel: '94.2K Views',
-  },
-];
+import { getSocialSearchQuota } from '@/lib/syncrolum/social/quota';
+import { collectSocialTrends } from '@/lib/syncrolum/social/trends-collector';
 
 export async function GET(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
@@ -62,18 +13,22 @@ export async function GET(req: NextRequest): Promise<Response> {
     const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
+    const quota = await getSocialSearchQuota(auth.organizationId);
+
     let trends = await prisma.socialTrendCache.findMany({
       orderBy: { fetchedAt: 'desc' },
-      take: 8,
+      take: 12,
     });
 
-    if (trends.length === 0) {
-      await prisma.socialTrendCache.createMany({
-        data: DEFAULT_TRENDS,
-      });
+    // Si les tendances sont vides ou plus vieilles que 6h, réactualisation automatique
+    const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000);
+    const isStale = trends.length === 0 || (trends[0] && trends[0].fetchedAt < sixHoursAgo);
+
+    if (isStale) {
+      await collectSocialTrends().catch(() => null);
       trends = await prisma.socialTrendCache.findMany({
         orderBy: { fetchedAt: 'desc' },
-        take: 8,
+        take: 12,
       });
     }
 
@@ -87,8 +42,9 @@ export async function GET(req: NextRequest): Promise<Response> {
         metricLabel: t.metricLabel,
         region: t.region,
       })),
-      searchesUsedToday: 4,
-      totalSearchesLimit: 100,
+      quota,
+      searchesUsedToday: quota.usedToday,
+      totalSearchesLimit: quota.limit,
     });
   });
 }

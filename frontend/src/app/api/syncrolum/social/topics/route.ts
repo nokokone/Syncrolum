@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../_helpers';
+import { getSocialSearchQuota, incrementSocialSearchQuota } from '@/lib/syncrolum/social/quota';
+import { syncSocialListeningTopic } from '@/lib/syncrolum/social/sentiment-analyzer';
 
 const CreateTopicSchema = z.object({
   title: z.string().trim().min(1).max(100),
@@ -26,16 +28,19 @@ export async function GET(req: NextRequest): Promise<Response> {
     const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
-    const topics = await prisma.socialListeningTopic.findMany({
-      where: { organizationId: auth.organizationId },
-      include: {
-        alerts: {
-          orderBy: { createdAt: 'desc' },
+    const [topics, quota] = await Promise.all([
+      prisma.socialListeningTopic.findMany({
+        where: { organizationId: auth.organizationId },
+        include: {
+          alerts: {
+            orderBy: { createdAt: 'desc' },
+          },
         },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-    });
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+      }),
+      getSocialSearchQuota(auth.organizationId),
+    ]);
 
     return NextResponse.json({
       topics: topics.map((t) => ({
@@ -59,6 +64,9 @@ export async function GET(req: NextRequest): Promise<Response> {
           createdAt: a.createdAt.toISOString(),
         })),
       })),
+      quota,
+      searchesUsedToday: quota.usedToday,
+      totalSearchesLimit: quota.limit,
     });
   });
 }
@@ -73,6 +81,19 @@ export async function POST(req: NextRequest): Promise<Response> {
     const parsed = CreateTopicSchema.safeParse(body);
     if (!parsed.success) {
       return jsonError('VALIDATION_FAILED', 400);
+    }
+
+    // Quota check
+    const quota = await incrementSocialSearchQuota(auth.organizationId);
+    if (!quota.allowed) {
+      return NextResponse.json(
+        {
+          error: 'QUOTA_EXCEEDED',
+          message: 'Quota journalier de 100 recherches/sujets atteint pour aujourd’hui.',
+          quota,
+        },
+        { status: 429 },
+      );
     }
 
     const count = await prisma.socialListeningTopic.count({
@@ -123,6 +144,9 @@ export async function POST(req: NextRequest): Promise<Response> {
       },
     });
 
-    return NextResponse.json({ ok: true, topic });
+    // Déclenche en arrière-plan la première synchronisation gratuite pour ce sujet
+    syncSocialListeningTopic(topic.id, auth.organizationId).catch(() => null);
+
+    return NextResponse.json({ ok: true, topic, quota });
   });
 }

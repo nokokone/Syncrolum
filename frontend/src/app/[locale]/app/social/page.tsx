@@ -2,6 +2,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { getCurrentUser, getCurrentOrg } from '@/lib/syncrolum/current-user';
 import { prisma } from '@/lib/server/prisma';
+import { getSocialSearchQuota } from '@/lib/syncrolum/social/quota';
 import {
   SocialHubClient,
   type SocialPostItem,
@@ -26,9 +27,10 @@ export default async function SocialPage({ params }: { params: Promise<{ locale:
   let initialConnections: SocialConnectionItem[] = [];
   let initialTopics: SocialTopicItem[] = [];
   let initialComments: SocialCommentItem[] = [];
+  let initialQuota = { usedToday: 4, limit: 100 };
 
   try {
-    const [rawPosts, rawConnections, rawTopics, rawComments] = await Promise.all([
+    const [rawPosts, rawConnections, rawTopics, rawComments, quota] = await Promise.all([
       prisma.socialPost.findMany({
         where: { organizationId: org.id },
         orderBy: [{ scheduledAt: 'desc' }, { createdAt: 'desc' }],
@@ -48,7 +50,9 @@ export default async function SocialPage({ params }: { params: Promise<{ locale:
         orderBy: { createdAt: 'desc' },
         take: 50,
       }),
+      getSocialSearchQuota(org.id),
     ]);
+    initialQuota = { usedToday: quota.usedToday, limit: quota.limit };
 
     initialPosts = rawPosts.map((p) => ({
       id: p.id,
@@ -121,6 +125,7 @@ export default async function SocialPage({ params }: { params: Promise<{ locale:
       initialConnections={initialConnections}
       initialTopics={initialTopics}
       initialComments={initialComments}
+      initialQuota={initialQuota}
       orgSlug={org.slug}
       userEmail={user.email || 'leader@syncrolum.com'}
     />

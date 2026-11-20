@@ -30,6 +30,7 @@ import {
   Sliders,
   MessageSquare,
   MoreVertical,
+  RefreshCw,
 } from 'lucide-react';
 
 function RedditIcon({ className }: { className?: string }) {
@@ -127,6 +128,7 @@ interface SocialHubClientProps {
   initialConnections: SocialConnectionItem[];
   initialTopics: SocialTopicItem[];
   initialComments: SocialCommentItem[];
+  initialQuota?: { usedToday: number; limit: number } | undefined;
   orgSlug: string;
   userEmail: string;
 }
@@ -180,6 +182,7 @@ export function SocialHubClient({
   initialConnections,
   initialTopics,
   initialComments,
+  initialQuota,
   orgSlug: _orgSlug,
   userEmail,
 }: SocialHubClientProps) {
@@ -187,6 +190,10 @@ export function SocialHubClient({
   const [activeTab, setActiveTab] = useState<
     'PLANNER' | 'CONTENT' | 'COMMENTS' | 'STATISTICS' | 'INTELLIGENCE' | 'SETTINGS'
   >('INTELLIGENCE');
+
+  // Quota & Ingestion State (Upstash Redis)
+  const [quota, setQuota] = useState(initialQuota ?? { usedToday: 4, limit: 100 });
+  const [isSyncingTopicId, setIsSyncingTopicId] = useState<string | null>(null);
 
   // Posts State
   const [posts, setPosts] = useState<SocialPostItem[]>(initialPosts);
@@ -346,14 +353,16 @@ export function SocialHubClient({
     e.preventDefault();
     if (!newTopicTitle.trim()) return;
     try {
-      const res = await api<{ ok: boolean; topic: SocialTopicItem }>(
-        '/api/syncrolum/social/topics',
-        {
-          method: 'POST',
-          body: { title: newTopicTitle.trim() },
-        },
-      );
+      const res = await api<{
+        ok: boolean;
+        topic: SocialTopicItem;
+        quota?: { usedToday: number; limit: number };
+      }>('/api/syncrolum/social/topics', {
+        method: 'POST',
+        body: { title: newTopicTitle.trim() },
+      });
       setTopics((prev) => [res.topic, ...prev]);
+      if (res.quota) setQuota(res.quota);
       setNewTopicTitle('');
       setIsCreateTopicOpen(false);
       openEditAlert(res.topic);
@@ -372,17 +381,54 @@ export function SocialHubClient({
       return;
     }
     try {
-      const res = await api<{ ok: boolean; topic: SocialTopicItem }>(
-        '/api/syncrolum/social/topics',
-        {
-          method: 'POST',
-          body: { title: searchQuery.trim() },
-        },
-      );
+      const res = await api<{
+        ok: boolean;
+        topic: SocialTopicItem;
+        quota?: { usedToday: number; limit: number };
+      }>('/api/syncrolum/social/topics', {
+        method: 'POST',
+        body: { title: searchQuery.trim() },
+      });
       setTopics((prev) => [res.topic, ...prev]);
+      if (res.quota) setQuota(res.quota);
       openEditAlert(res.topic);
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Erreur lors de la recherche du sujet');
+    }
+  };
+
+  // Helper: Synchronize Topic Mentions & Sentiment (Free feeds + Gemini Flash)
+  const handleSyncTopic = async (topicId: string) => {
+    setIsSyncingTopicId(topicId);
+    try {
+      const res = await api<{
+        ok: boolean;
+        result: { mentions: number; sentimentScore: number; alertsTriggered: number };
+        quota?: { usedToday: number; limit: number };
+      }>(`/api/syncrolum/social/topics/${topicId}/sync`, { method: 'POST' });
+
+      setTopics((prev) =>
+        prev.map((t) =>
+          t.id === topicId
+            ? {
+                ...t,
+                lastMentions: res.result.mentions,
+                sentimentScore: res.result.sentimentScore,
+                lastSyncedAt: new Date().toISOString(),
+              }
+            : t,
+        ),
+      );
+      if (res.quota) setQuota(res.quota);
+      alert(
+        res.result.alertsTriggered > 0
+          ? `Synchronisation terminée ! ${res.result.alertsTriggered} alerte(s) email envoyée(s) (seuil franchi).`
+          : 'Synchronisation terminée ! Métriques et sentiment mis à jour via les flux gratuits.',
+      );
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Échec de la synchronisation');
+    } finally {
+      setIsSyncingTopicId(null);
     }
   };
 
@@ -1085,7 +1131,9 @@ export function SocialHubClient({
 
               <div className="text-xs text-slate-500 font-semibold">
                 Total searches/day:{' '}
-                <span className="font-bold text-slate-800 font-mono">4/100</span>
+                <span className="font-bold text-slate-800 font-mono">
+                  {quota.usedToday}/{quota.limit}
+                </span>
               </div>
             </div>
 
@@ -1312,6 +1360,16 @@ export function SocialHubClient({
                                   className="flex items-center justify-end gap-2"
                                   onClick={(e) => e.stopPropagation()}
                                 >
+                                  <button
+                                    onClick={() => handleSyncTopic(topic.id)}
+                                    disabled={isSyncingTopicId === topic.id}
+                                    className="p-1 rounded text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
+                                    title="Actualiser les mentions et analyser le sentiment (Flux gratuits + Gemini)"
+                                  >
+                                    <RefreshCw
+                                      className={`w-4 h-4 ${isSyncingTopicId === topic.id ? 'animate-spin text-blue-600' : ''}`}
+                                    />
+                                  </button>
                                   <button
                                     onClick={() => openEditAlert(topic)}
                                     className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
