@@ -2,6 +2,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { getCurrentUser, getCurrentOrg } from '@/lib/syncrolum/current-user';
 import { prisma } from '@/lib/server/prisma';
+import { Link } from '@/i18n/navigation';
 import { Plus, Receipt } from 'lucide-react';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -45,10 +46,10 @@ export default async function PaymentsPage({ params }: { params: Promise<{ local
           <h1 className="text-2xl font-bold text-ink-900">Paiements</h1>
           <p className="mt-1 text-sm text-ink-600">Suivez vos encaissements et factures.</p>
         </div>
-        <button type="button" className="btn btn-primary">
+        <Link href="/app/sites" className="btn btn-primary">
           <Plus className="h-4 w-4" />
-          Nouveau lien de paiement
-        </button>
+          Créer un tunnel de vente
+        </Link>
       </div>
 
       <div className="mt-7 grid gap-4 sm:grid-cols-3">
