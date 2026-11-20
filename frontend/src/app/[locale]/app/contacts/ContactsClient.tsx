@@ -17,9 +17,11 @@ import {
   Filter,
   Settings,
   Star,
+  GitBranch,
 } from 'lucide-react';
 import SmartListEditor from './SmartListEditor';
 import ContactProfile360 from './ContactProfile360';
+import { MlmNetworkView } from './MlmNetworkView';
 import type { SmartListItem } from './SmartListTabBar';
 import type { SmartListRules } from '@/lib/syncrolum/filters/query-builder';
 
@@ -32,6 +34,8 @@ type Contact = {
   company: string | null;
   jobTitle: string | null;
   stage: string;
+  mlmRole?: string | null;
+  sponsorId?: string | null;
   tags?: string[] | null;
   notes: string | null;
   createdAt: string;
@@ -70,7 +74,8 @@ function getInitials(c: Contact): string {
 function getStageBadgeClass(stage: string): string {
   const s = stage.toUpperCase();
   if (s === 'LEAD_CHAUD' || s === 'LEAD') return 'bg-orange-50 text-orange-700 border-orange-200';
-  if (s === 'CLIENT' || s === 'CUSTOMER') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+  if (s === 'CLIENT' || s === 'CUSTOMER')
+    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
   if (s === 'PROSPECT') return 'bg-blue-50 text-blue-700 border-blue-200';
   if (s === 'CHURNED') return 'bg-red-50 text-red-700 border-red-200';
   return 'bg-gray-100 text-gray-700 border-gray-200';
@@ -86,6 +91,7 @@ export function ContactsClient() {
   const [search, setSearch] = useState('');
   const [smartLists, setSmartLists] = useState<SmartListItem[]>([]);
   const [activeListId, setActiveListId] = useState<string | null>(initialListId);
+  const [viewMode, setViewMode] = useState<'CONTACTS' | 'NETWORK'>('CONTACTS');
   const [showForm, setShowForm] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [editing, setEditing] = useState<Contact | null>(null);
@@ -104,7 +110,9 @@ export function ContactsClient() {
   const [showBulkStageModal, setShowBulkStageModal] = useState(false);
   const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
   const [bulkTagValue, setBulkTagValue] = useState('');
-  const [bulkStageValue, setBulkStageValue] = useState<'LEAD' | 'PROSPECT' | 'CUSTOMER' | 'CHURNED'>('PROSPECT');
+  const [bulkStageValue, setBulkStageValue] = useState<
+    'LEAD' | 'PROSPECT' | 'CUSTOMER' | 'CHURNED'
+  >('PROSPECT');
   const [bulkProcessing, setBulkProcessing] = useState(false);
 
   const activeSmartList = smartLists.find((l) => l.id === activeListId) || null;
@@ -200,27 +208,30 @@ export function ContactsClient() {
     }
   }, []);
 
-  const load = useCallback(async (q = '', listId: string | null = activeListId) => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (q) params.set('search', q);
-      if (listId) params.set('smartListId', listId);
+  const load = useCallback(
+    async (q = '', listId: string | null = activeListId) => {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams();
+        if (q) params.set('search', q);
+        if (listId) params.set('smartListId', listId);
 
-      const qs = params.toString();
-      const data = await api<{ items: Contact[]; count: number }>(
-        '/api/syncrolum/contacts' + (qs ? `?${qs}` : ''),
-      );
-      setItems(data.items);
-      if (!listId && !q) {
-        setTotalCount(data.count);
+        const qs = params.toString();
+        const data = await api<{ items: Contact[]; count: number }>(
+          '/api/syncrolum/contacts' + (qs ? `?${qs}` : ''),
+        );
+        setItems(data.items);
+        if (!listId && !q) {
+          setTotalCount(data.count);
+        }
+      } catch {
+        /* silent — empty state will show */
+      } finally {
+        setLoading(false);
       }
-    } catch {
-      /* silent — empty state will show */
-    } finally {
-      setLoading(false);
-    }
-  }, [activeListId]);
+    },
+    [activeListId],
+  );
 
   useEffect(() => {
     void loadSmartLists();
@@ -233,6 +244,7 @@ export function ContactsClient() {
   }, [search, activeListId, load]);
 
   function handleSelectList(id: string | null) {
+    setViewMode('CONTACTS');
     setActiveListId(id);
     const url = new URL(window.location.href);
     if (id) {
@@ -344,9 +356,12 @@ export function ContactsClient() {
         {/* Onglet "Tous les contacts" natif et immuable */}
         <button
           type="button"
-          onClick={() => handleSelectList(null)}
+          onClick={() => {
+            setViewMode('CONTACTS');
+            handleSelectList(null);
+          }}
           className={`flex items-center gap-2 px-5 py-4 text-sm font-bold border-b-2 transition-colors whitespace-nowrap ${
-            activeListId === null
+            viewMode === 'CONTACTS' && activeListId === null
               ? 'border-blue-600 text-blue-700'
               : 'border-transparent text-gray-500 hover:text-gray-800 hover:bg-gray-50/50'
           }`}
@@ -356,6 +371,22 @@ export function ContactsClient() {
           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 ml-1">
             {totalCount || items.length}
           </span>
+        </button>
+
+        {/* Onglet "Mon Réseau MLM (Parrainage)" */}
+        <button
+          type="button"
+          onClick={() => {
+            setViewMode('NETWORK');
+          }}
+          className={`flex items-center gap-2 px-5 py-4 text-sm font-bold border-b-2 transition-colors whitespace-nowrap ${
+            viewMode === 'NETWORK'
+              ? 'border-indigo-600 text-indigo-700'
+              : 'border-transparent text-gray-500 hover:text-gray-800 hover:bg-gray-50/50'
+          }`}
+        >
+          <GitBranch size={16} />
+          <span>Mon Réseau MLM (Parrainage)</span>
         </button>
 
         {/* Smart Lists personnalisées de l'utilisateur */}
@@ -374,7 +405,11 @@ export function ContactsClient() {
               >
                 <Star
                   size={16}
-                  className={isActive ? 'text-orange-500 fill-orange-500' : 'text-gray-400 group-hover:text-orange-400'}
+                  className={
+                    isActive
+                      ? 'text-orange-500 fill-orange-500'
+                      : 'text-gray-400 group-hover:text-orange-400'
+                  }
                 />
                 <span>{list.name}</span>
               </button>
@@ -393,239 +428,250 @@ export function ContactsClient() {
         })}
       </div>
 
-      {/* Contenu principal : Toolbar, Bulk Actions & Table */}
-      <div className="flex-1 p-8 flex flex-col gap-6">
-        {/* Toolbar de recherche contextuelle & Édition des filtres */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="relative w-full max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-            <input
-              type="text"
-              placeholder={`Rechercher dans "${activeSmartList ? activeSmartList.name : 'Tous les contacts'}"...`}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-50 transition-all shadow-xs"
-            />
+      {viewMode === 'NETWORK' ? (
+        <div className="flex-1 p-8">
+          <MlmNetworkView />
+        </div>
+      ) : (
+        /* Contenu principal : Toolbar, Bulk Actions & Table */
+        <div className="flex-1 p-8 flex flex-col gap-6">
+          {/* Toolbar de recherche contextuelle & Édition des filtres */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="relative w-full max-w-md">
+              <Search
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                size={18}
+              />
+              <input
+                type="text"
+                placeholder={`Rechercher dans "${activeSmartList ? activeSmartList.name : 'Tous les contacts'}"...`}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-50 transition-all shadow-xs"
+              />
+            </div>
+
+            {/* Outil conditionnel : "Éditer les filtres" (actif uniquement si une Smart List est sélectionnée) */}
+            {activeListId !== null && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBuilderMode('edit');
+                    setShowBuilderModal(true);
+                  }}
+                  className="flex items-center gap-2 px-3.5 py-2 bg-white border border-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-50 text-xs shadow-xs transition"
+                >
+                  <Settings size={14} /> Éditer les filtres
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* Outil conditionnel : "Éditer les filtres" (actif uniquement si une Smart List est sélectionnée) */}
-          {activeListId !== null && (
-            <div className="flex items-center gap-2">
+          {/* Barre flottante d'actions de masse (Bulk Actions Toolbar) */}
+          {selectedIds.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-3 text-sm shadow-xs animate-in fade-in">
+              <div className="flex items-center gap-2 font-medium text-blue-900">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+                  {selectedIds.length}
+                </span>
+                <span>
+                  {selectedIds.length} contact{selectedIds.length > 1 ? 's' : ''} sélectionné
+                  {selectedIds.length > 1 ? 's' : ''}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowBulkTagModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-800 shadow-xs hover:bg-gray-50 transition"
+                >
+                  <Tag size={14} className="text-gray-500" />
+                  Ajouter un tag
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowBulkStageModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-800 shadow-xs hover:bg-gray-50 transition"
+                >
+                  Changer d'étape
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowBulkDeleteModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 px-3 py-1.5 text-xs font-bold hover:bg-red-100 transition"
+                >
+                  <Trash2 size={14} />
+                  Supprimer ({selectedIds.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds([])}
+                  className="ml-2 text-xs text-gray-500 underline hover:text-gray-800"
+                >
+                  Désélectionner
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Tableau des contacts GoHighLevel-grade */}
+          {loading ? (
+            <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center text-gray-500 shadow-xs">
+              Chargement des contacts en cours…
+            </div>
+          ) : items.length === 0 ? (
+            <div className="bg-white border border-gray-200 rounded-2xl flex flex-col items-center justify-center p-12 text-center shadow-xs">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 border border-blue-100">
+                <Users size={24} />
+              </div>
+              <h2 className="mt-5 text-lg font-black text-gray-900 tracking-tight">
+                {search ? 'Aucun résultat' : 'Aucun contact dans cette vue'}
+              </h2>
+              <p className="mt-2 max-w-sm text-sm text-gray-500">
+                {search
+                  ? 'Essayez une autre recherche ou réinitialisez les filtres.'
+                  : 'Ajoutez votre premier prospect ou importez une liste CSV.'}
+              </p>
               <button
                 type="button"
                 onClick={() => {
-                  setBuilderMode('edit');
-                  setShowBuilderModal(true);
+                  setEditing(null);
+                  setShowForm(true);
                 }}
-                className="flex items-center gap-2 px-3.5 py-2 bg-white border border-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-50 text-xs shadow-xs transition"
+                className="mt-6 flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white font-bold rounded-xl shadow-md hover:bg-blue-700 text-sm transition"
               >
-                <Settings size={14} /> Éditer les filtres
+                <Plus size={16} />
+                Nouveau Contact
               </button>
             </div>
-          )}
-        </div>
-
-        {/* Barre flottante d'actions de masse (Bulk Actions Toolbar) */}
-        {selectedIds.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-3 text-sm shadow-xs animate-in fade-in">
-            <div className="flex items-center gap-2 font-medium text-blue-900">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
-                {selectedIds.length}
-              </span>
-              <span>
-                {selectedIds.length} contact{selectedIds.length > 1 ? 's' : ''} sélectionné{selectedIds.length > 1 ? 's' : ''}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowBulkTagModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-800 shadow-xs hover:bg-gray-50 transition"
-              >
-                <Tag size={14} className="text-gray-500" />
-                Ajouter un tag
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowBulkStageModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-800 shadow-xs hover:bg-gray-50 transition"
-              >
-                Changer d'étape
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowBulkDeleteModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 px-3 py-1.5 text-xs font-bold hover:bg-red-100 transition"
-              >
-                <Trash2 size={14} />
-                Supprimer ({selectedIds.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedIds([])}
-                className="ml-2 text-xs text-gray-500 underline hover:text-gray-800"
-              >
-                Désélectionner
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Tableau des contacts GoHighLevel-grade */}
-        {loading ? (
-          <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center text-gray-500 shadow-xs">
-            Chargement des contacts en cours…
-          </div>
-        ) : items.length === 0 ? (
-          <div className="bg-white border border-gray-200 rounded-2xl flex flex-col items-center justify-center p-12 text-center shadow-xs">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 border border-blue-100">
-              <Users size={24} />
-            </div>
-            <h2 className="mt-5 text-lg font-black text-gray-900 tracking-tight">
-              {search ? 'Aucun résultat' : 'Aucun contact dans cette vue'}
-            </h2>
-            <p className="mt-2 max-w-sm text-sm text-gray-500">
-              {search
-                ? 'Essayez une autre recherche ou réinitialisez les filtres.'
-                : 'Ajoutez votre premier prospect ou importez une liste CSV.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setEditing(null);
-                setShowForm(true);
-              }}
-              className="mt-6 flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white font-bold rounded-xl shadow-md hover:bg-blue-700 text-sm transition"
-            >
-              <Plus size={16} />
-              Nouveau Contact
-            </button>
-          </div>
-        ) : (
-          <div className="bg-white border border-gray-200 rounded-2xl shadow-xs overflow-hidden flex-1">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-gray-50/80 text-xs uppercase tracking-wider text-gray-500 border-b border-gray-200">
-                    <th className="w-10 px-6 py-4 text-center">
-                      <input
-                        type="checkbox"
-                        checked={items.length > 0 && selectedIds.length === items.length}
-                        onChange={toggleSelectAll}
-                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                        aria-label="Tout sélectionner"
-                      />
-                    </th>
-                    <th className="px-6 py-4 font-bold">Contact</th>
-                    <th className="px-6 py-4 font-bold">Statut</th>
-                    <th className="px-6 py-4 font-bold">Tags</th>
-                    <th className="px-6 py-4 font-bold">Ajouté le</th>
-                    <th className="px-6 py-4 font-bold text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {items.map((contact) => (
-                    <tr
-                      key={contact.id}
-                      className={`hover:bg-blue-50/30 transition-colors group ${
-                        selectedIds.includes(contact.id) ? 'bg-blue-50/40' : ''
-                      }`}
-                    >
-                      <td className="w-10 px-6 py-4 text-center">
+          ) : (
+            <div className="bg-white border border-gray-200 rounded-2xl shadow-xs overflow-hidden flex-1">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-gray-50/80 text-xs uppercase tracking-wider text-gray-500 border-b border-gray-200">
+                      <th className="w-10 px-6 py-4 text-center">
                         <input
                           type="checkbox"
-                          checked={selectedIds.includes(contact.id)}
-                          onChange={() => toggleSelect(contact.id)}
+                          checked={items.length > 0 && selectedIds.length === items.length}
+                          onChange={toggleSelectAll}
                           className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                          aria-label={`Sélectionner ${contact.firstName || 'contact'}`}
+                          aria-label="Tout sélectionner"
                         />
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => setProfileContactId(contact.id)}
-                            className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-black flex items-center justify-center text-sm border border-blue-200 shrink-0 cursor-pointer hover:ring-2 hover:ring-blue-400 transition-all text-left"
-                            title="Ouvrir la Fiche Contact 360°"
-                          >
-                            {getInitials(contact)}
-                          </button>
-                          <div>
+                      </th>
+                      <th className="px-6 py-4 font-bold">Contact</th>
+                      <th className="px-6 py-4 font-bold">Statut</th>
+                      <th className="px-6 py-4 font-bold">Tags</th>
+                      <th className="px-6 py-4 font-bold">Ajouté le</th>
+                      <th className="px-6 py-4 font-bold text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {items.map((contact) => (
+                      <tr
+                        key={contact.id}
+                        className={`hover:bg-blue-50/30 transition-colors group ${
+                          selectedIds.includes(contact.id) ? 'bg-blue-50/40' : ''
+                        }`}
+                      >
+                        <td className="w-10 px-6 py-4 text-center">
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.includes(contact.id)}
+                            onChange={() => toggleSelect(contact.id)}
+                            className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                            aria-label={`Sélectionner ${contact.firstName || 'contact'}`}
+                          />
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
                             <button
                               type="button"
                               onClick={() => setProfileContactId(contact.id)}
-                              className="font-bold text-gray-900 hover:text-blue-600 hover:underline block text-left"
+                              className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-black flex items-center justify-center text-sm border border-blue-200 shrink-0 cursor-pointer hover:ring-2 hover:ring-blue-400 transition-all text-left"
                               title="Ouvrir la Fiche Contact 360°"
                             >
-                              {[contact.firstName, contact.lastName].filter(Boolean).join(' ') ||
-                                contact.email ||
-                                'Sans nom'}
+                              {getInitials(contact)}
                             </button>
-                            <p className="text-xs font-medium text-gray-500 mt-0.5">
-                              {contact.phone || 'Pas de numéro'} • {contact.email || 'Pas d\'email'}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span
-                          className={`px-2.5 py-1 text-xs font-bold rounded-md border ${getStageBadgeClass(
-                            contact.stage,
-                          )}`}
-                        >
-                          {contact.stage}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex flex-wrap gap-1.5">
-                          {contact.tags && contact.tags.length > 0 ? (
-                            contact.tags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="px-2 py-0.5 bg-gray-100 text-gray-600 text-[10px] font-bold uppercase rounded border border-gray-200"
+                            <div>
+                              <button
+                                type="button"
+                                onClick={() => setProfileContactId(contact.id)}
+                                className="font-bold text-gray-900 hover:text-blue-600 hover:underline block text-left"
+                                title="Ouvrir la Fiche Contact 360°"
                               >
-                                {tag}
-                              </span>
-                            ))
-                          ) : (
-                            <span className="text-xs text-gray-400">—</span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-sm font-medium text-gray-500">
-                        {formatAddedDate(contact.createdAt)}
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex justify-end gap-1">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditing(contact);
-                              setShowForm(true);
-                            }}
-                            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition"
-                            aria-label="Éditer"
+                                {[contact.firstName, contact.lastName].filter(Boolean).join(' ') ||
+                                  contact.email ||
+                                  'Sans nom'}
+                              </button>
+                              <p className="text-xs font-medium text-gray-500 mt-0.5">
+                                {contact.phone || 'Pas de numéro'} •{' '}
+                                {contact.email || "Pas d'email"}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span
+                            className={`px-2.5 py-1 text-xs font-bold rounded-md border ${getStageBadgeClass(
+                              contact.stage,
+                            )}`}
                           >
-                            <Pencil size={16} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeleting(contact)}
-                            className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 transition"
-                            aria-label="Supprimer"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                            {contact.stage}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="flex flex-wrap gap-1.5">
+                            {contact.tags && contact.tags.length > 0 ? (
+                              contact.tags.map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="px-2 py-0.5 bg-gray-100 text-gray-600 text-[10px] font-bold uppercase rounded border border-gray-200"
+                                >
+                                  {tag}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-xs text-gray-400">—</span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-gray-500">
+                          {formatAddedDate(contact.createdAt)}
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <div className="flex justify-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditing(contact);
+                                setShowForm(true);
+                              }}
+                              className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition"
+                              aria-label="Éditer"
+                            >
+                              <Pencil size={16} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleting(contact)}
+                              className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 transition"
+                              aria-label="Supprimer"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {/* Tiroir Latéral (Slide-over / Drawer) Récursif */}
       <SmartListEditor
@@ -725,9 +771,7 @@ export function ContactsClient() {
       >
         <form onSubmit={handleBulkSetStage} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-ink-800">
-              Nouvelle étape
-            </label>
+            <label className="mb-1 block text-sm font-medium text-ink-800">Nouvelle étape</label>
             <select
               value={bulkStageValue}
               onChange={(e) => setBulkStageValue(e.target.value as typeof bulkStageValue)}
@@ -748,11 +792,7 @@ export function ContactsClient() {
             >
               Annuler
             </button>
-            <button
-              type="submit"
-              disabled={bulkProcessing}
-              className="btn btn-primary flex-1"
-            >
+            <button type="submit" disabled={bulkProcessing} className="btn btn-primary flex-1">
               {bulkProcessing ? 'Mise à jour…' : "Mettre à jour l'étape"}
             </button>
           </div>
@@ -1037,6 +1077,7 @@ function ContactForm({
       company: String(f.get('company') || '').trim() || null,
       jobTitle: String(f.get('jobTitle') || '').trim() || null,
       stage: String(f.get('stage') || 'LEAD') as Contact['stage'],
+      mlmRole: String(f.get('mlmRole') || 'PROSPECT'),
       notes: String(f.get('notes') || '').trim() || null,
     };
     try {
@@ -1115,6 +1156,15 @@ function ContactForm({
                 {s}
               </option>
             ))}
+          </select>
+        </div>
+        <div>
+          <label className="mb-1 block text-sm font-medium text-ink-800">Statut Réseau MLM</label>
+          <select name="mlmRole" defaultValue={contact?.mlmRole ?? 'PROSPECT'} className="input">
+            <option value="PROSPECT">Prospect (Non inscrit dans le réseau)</option>
+            <option value="FILLEUL">Filleul (Nouveau distributeur)</option>
+            <option value="ACTIF">Actif (A activé son pack ou validé son Plan 48h)</option>
+            <option value="LEADER">Leader (Gère une équipe et duplique)</option>
           </select>
         </div>
         <div>

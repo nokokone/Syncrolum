@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import {
   GitBranch,
@@ -31,6 +31,8 @@ import {
   X,
   ChevronDown,
   ChevronUp,
+  Zap,
+  ArrowRight,
 } from 'lucide-react';
 import type { FunnelStepType, FunnelOfferType } from '@/lib/syncrolum/funnels/funnel-templates';
 
@@ -149,6 +151,9 @@ export function FunnelBuilderClient({
 
   // Selected step state for Systeme.io master-detail view
   const [selectedStepId, setSelectedStepId] = useState<string>(funnel.steps[0]?.id || '');
+  const [stepWorkbenchTab, setStepWorkbenchTab] = useState<
+    'BLOCKS' | 'AUTOMATION' | 'AB_TEST' | 'OFFERS' | 'ROUTING'
+  >('BLOCKS');
 
   // Block Editor State (In-builder visual block editor)
   const [isEditingBlocks, setIsEditingBlocks] = useState(false);
@@ -455,15 +460,19 @@ export function FunnelBuilderClient({
               .toLowerCase()
               .replace(/[^a-z0-9-]/g, '-'),
             type: stepType,
+            stepType,
             orderIndex: funnel.steps.length,
+            position: funnel.steps.length,
           },
         },
       );
 
+      const newStep = { ...data.step, offers: [] };
       setFunnel((prev) => ({
         ...prev,
-        steps: [...prev.steps, { ...data.step, offers: [] }],
+        steps: [...prev.steps, newStep],
       }));
+      setSelectedStepId(data.step.id);
 
       setIsAddStepOpen(false);
       setStepName('');
@@ -528,11 +537,18 @@ export function FunnelBuilderClient({
     try {
       await api(`/api/syncrolum/funnels/${funnel.id}/steps?stepId=${stepId}`, {
         method: 'DELETE',
+        body: { stepId },
       });
-      setFunnel((prev) => ({
-        ...prev,
-        steps: prev.steps.filter((s) => s.id !== stepId),
-      }));
+      setFunnel((prev) => {
+        const nextSteps = prev.steps.filter((s) => s.id !== stepId);
+        if (selectedStepId === stepId) {
+          setSelectedStepId(nextSteps[0]?.id || '');
+        }
+        return {
+          ...prev,
+          steps: nextSteps,
+        };
+      });
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Erreur');
     }
@@ -550,11 +566,14 @@ export function FunnelBuilderClient({
         {
           method: 'POST',
           body: {
+            stepId: offerStepId,
             funnelStepId: offerStepId,
             name: offerName.trim(),
+            title: offerName.trim(),
             headline: offerHeadline || undefined,
             description: offerDescription || undefined,
             type: offerType,
+            offerType,
             priceXof: Number(offerPriceXof),
             compareAtXof: offerCompareAtXof ? Number(offerCompareAtXof) : undefined,
             courseId: offerCourseId || undefined,
@@ -587,6 +606,7 @@ export function FunnelBuilderClient({
     try {
       await api(`/api/syncrolum/funnels/${funnel.id}/offers?offerId=${offerId}`, {
         method: 'DELETE',
+        body: { offerId },
       });
       setFunnel((prev) => ({
         ...prev,
@@ -654,6 +674,8 @@ export function FunnelBuilderClient({
       setSavingSettings(false);
     }
   };
+
+  const selectedStep = funnel.steps.find((s) => s.id === selectedStepId) || funnel.steps[0];
 
   return (
     <div className="space-y-6">
@@ -773,15 +795,17 @@ export function FunnelBuilderClient({
         </button>
       </div>
 
-      {/* TAB 1: STEPS & FLOW (Système.io style) */}
+      {/* TAB 1: STEPS & FLOW (Système.io Master-Detail Workbench) */}
       {activeTab === 'STEPS' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Séquençage des Étapes</h2>
+              <h2 className="text-lg font-bold text-slate-900">
+                Éditeur de Tunnel & Étapes (Façon Système.io)
+              </h2>
               <p className="text-xs text-slate-500">
-                Gérez vos pages de capture, de vente, d&apos;upsell et de remerciement. Cliquez sur
-                « Modifier la page » pour personnaliser les blocs visuels.
+                Sélectionnez une étape dans la colonne de gauche pour configurer ses blocs de
+                conversion, règles d&apos;automatisation, tests A/B et offres.
               </p>
             </div>
 
@@ -794,175 +818,663 @@ export function FunnelBuilderClient({
             </button>
           </div>
 
-          <div className="space-y-3">
-            {funnel.steps.map((st, index) => {
-              const otherSteps = funnel.steps.filter((s) => s.id !== st.id);
-              const blockCount = Array.isArray(st.contentJson) ? st.contentJson.length : 0;
-              return (
-                <div
-                  key={st.id}
-                  className={`bg-white rounded-2xl border p-5 shadow-sm hover:shadow transition-all space-y-4 ${
-                    selectedStepId === st.id
-                      ? 'border-indigo-400 ring-2 ring-indigo-500/10'
-                      : 'border-slate-200/90'
-                  }`}
-                  onClick={() => setSelectedStepId(st.id)}
-                >
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    {/* Step Left: Position, Name, Type */}
-                    <div className="flex items-center gap-4">
-                      <div className="flex flex-col gap-1">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleMoveStep(index, 'UP');
-                          }}
-                          disabled={index === 0}
-                          className="p-1 rounded text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
-                        >
-                          <ArrowUp className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleMoveStep(index, 'DOWN');
-                          }}
-                          disabled={index === funnel.steps.length - 1}
-                          className="p-1 rounded text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
-                        >
-                          <ArrowDown className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Colonne Gauche : Liste verticale des Étapes (Système.io style) */}
+            <div className="lg:col-span-4 space-y-3">
+              <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden divide-y divide-slate-100">
+                <div className="p-3 bg-slate-50/80 flex items-center justify-between text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  <span>Étapes ({funnel.steps.length})</span>
+                  <span className="text-[10px] font-normal lowercase text-slate-400">
+                    cliquez pour éditer
+                  </span>
+                </div>
 
-                      <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 font-extrabold flex items-center justify-center text-xs shrink-0">
-                        {index + 1}
-                      </div>
+                <div className="divide-y divide-slate-100">
+                  {funnel.steps.map((st, index) => {
+                    const isSelected = selectedStep?.id === st.id;
+                    const blockCount = Array.isArray(st.contentJson) ? st.contentJson.length : 0;
+                    return (
+                      <div
+                        key={st.id}
+                        onClick={() => setSelectedStepId(st.id)}
+                        className={`p-3.5 flex items-center justify-between gap-3 cursor-pointer transition-all ${
+                          isSelected
+                            ? 'bg-indigo-50/70 border-l-4 border-l-indigo-600 text-indigo-950 font-bold shadow-xs'
+                            : 'hover:bg-slate-50/80 text-slate-700'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {/* Reorder Up/Down */}
+                          <div
+                            className="flex flex-col gap-0.5 shrink-0"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <button
+                              onClick={() => handleMoveStep(index, 'UP')}
+                              disabled={index === 0}
+                              className="p-0.5 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                              title="Monter"
+                            >
+                              <ArrowUp className="w-3 h-3" />
+                            </button>
+                            <button
+                              onClick={() => handleMoveStep(index, 'DOWN')}
+                              disabled={index === funnel.steps.length - 1}
+                              className="p-0.5 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                              title="Descendre"
+                            >
+                              <ArrowDown className="w-3 h-3" />
+                            </button>
+                          </div>
 
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="font-bold text-slate-900 text-sm">{st.name}</h4>
-                          <span className="text-[10px] font-bold uppercase bg-slate-100 text-slate-700 px-2 py-0.5 rounded">
-                            {st.type}
-                          </span>
-                          <span className="text-[10px] font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full flex items-center gap-1">
-                            <Layers className="w-2.5 h-2.5" />
-                            {blockCount} bloc{blockCount > 1 ? 's' : ''}
-                          </span>
-                          {st.offers && st.offers.length > 0 && (
-                            <span className="text-[10px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full flex items-center gap-1">
-                              <Tag className="w-2.5 h-2.5" />
-                              {st.offers.length} offre{st.offers.length > 1 ? 's' : ''}
-                            </span>
-                          )}
+                          <div
+                            className={`w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center shrink-0 ${
+                              isSelected
+                                ? 'bg-indigo-600 text-white'
+                                : 'bg-slate-100 text-slate-700'
+                            }`}
+                          >
+                            {index + 1}
+                          </div>
+
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 truncate">
+                              <span className="text-xs font-bold truncate">{st.name}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 mt-0.5">
+                              <span className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">
+                                {st.type}
+                              </span>
+                              <span className="text-[10px] text-slate-400 font-mono truncate">
+                                /{st.slug}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                        <p className="text-xs text-slate-500 font-mono mt-0.5">/{st.slug}</p>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <span
+                            className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600"
+                            title={`${blockCount} blocs configurés`}
+                          >
+                            {blockCount}b
+                          </span>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteStep(st.id);
+                            }}
+                            className="p-1 text-slate-300 hover:text-rose-600 rounded transition-colors"
+                            title="Supprimer cette étape"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
+                    );
+                  })}
+                </div>
+
+                <div className="p-3 bg-slate-50/50">
+                  <button
+                    onClick={() => setIsAddStepOpen(true)}
+                    className="w-full py-2 px-3 border border-dashed border-slate-300 hover:border-indigo-400 hover:bg-white rounded-xl text-xs font-bold text-slate-600 hover:text-indigo-600 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Nouvelle étape</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Colonne Droite : Workbench de l'Étape Sélectionnée */}
+            <div className="lg:col-span-8">
+              {selectedStep ? (
+                <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                  {/* Header de l'étape sélectionnée */}
+                  <div className="p-5 border-b border-slate-100 bg-gradient-to-r from-slate-50/90 to-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-100 text-indigo-800 border border-indigo-200">
+                          {selectedStep.type}
+                        </span>
+                        <h3 className="text-base font-black text-slate-900 tracking-tight">
+                          {selectedStep.name}
+                        </h3>
+                      </div>
+                      <p className="text-xs text-slate-500 font-mono mt-1 flex items-center gap-2">
+                        <span>
+                          /f/{orgSlug}/{funnel.slug}/{selectedStep.slug}
+                        </span>
+                      </p>
                     </div>
 
-                    {/* Step Actions: Modifier la page & Voir en direct */}
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openBlockEditor(st);
-                        }}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+                        onClick={() => openBlockEditor(selectedStep)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
                       >
-                        <Palette className="w-3.5 h-3.5" />
-                        <span>Modifier la page ({blockCount})</span>
+                        <Palette className="w-4 h-4" />
+                        <span>
+                          Modifier la page (
+                          {Array.isArray(selectedStep.contentJson)
+                            ? selectedStep.contentJson.length
+                            : 0}{' '}
+                          blocs)
+                        </span>
                       </button>
 
                       <a
-                        href={`/f/${orgSlug}/${funnel.slug}/${st.slug}`}
+                        href={`/f/${orgSlug}/${funnel.slug}/${selectedStep.slug}`}
                         target="_blank"
                         rel="noreferrer"
-                        onClick={(e) => e.stopPropagation()}
                         className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-all"
-                        title="Prévisualiser l'étape"
+                        title="Prévisualiser l'étape en direct"
                       >
                         <Eye className="w-3.5 h-3.5" />
-                        <span>Voir</span>
+                        <span>Aperçu</span>
                       </a>
-
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteStep(st.id);
-                        }}
-                        className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                        title="Supprimer l'étape"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
                     </div>
                   </div>
 
-                  {/* Step Bottom Bar: Routing Logic & Fast Offer Add */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-slate-600">Suivant (Oui) :</span>
-                        <select
-                          value={st.nextStepId || ''}
-                          onChange={(e) =>
-                            handleUpdateStepRouting(st.id, {
-                              nextStepId: e.target.value || null,
-                            })
-                          }
-                          className="px-2 py-1 rounded-lg border border-slate-200 bg-white font-medium text-slate-800"
-                        >
-                          <option value="">Par défaut (étape suivante)</option>
-                          {otherSteps.map((other) => (
-                            <option key={other.id} value={other.id}>
-                              {other.name} ({other.slug})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                  {/* Sous-Onglets de l'Étape Sélectionnée (façon Système.io) */}
+                  <div className="flex border-b border-slate-200 px-5 gap-6 text-xs font-bold bg-slate-50/30 overflow-x-auto">
+                    <button
+                      onClick={() => setStepWorkbenchTab('BLOCKS')}
+                      className={`py-3 flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                        stepWorkbenchTab === 'BLOCKS'
+                          ? 'border-indigo-600 text-indigo-600'
+                          : 'border-transparent text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      <Layers className="w-3.5 h-3.5" />
+                      <span>Page & Blocs</span>
+                    </button>
 
-                      {(st.type === 'UPSELL' || st.type === 'DOWNSELL') && (
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-rose-600">Refus (Non) :</span>
-                          <select
-                            value={st.altStepId || ''}
-                            onChange={(e) =>
-                              handleUpdateStepRouting(st.id, {
-                                altStepId: e.target.value || null,
-                              })
-                            }
-                            className="px-2 py-1 rounded-lg border border-slate-200 bg-white font-medium text-slate-800"
-                          >
-                            <option value="">Aucun (vers Merci)</option>
-                            {otherSteps.map((other) => (
-                              <option key={other.id} value={other.id}>
-                                {other.name} ({other.slug})
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
-                    </div>
+                    <button
+                      onClick={() => setStepWorkbenchTab('AUTOMATION')}
+                      className={`py-3 flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                        stepWorkbenchTab === 'AUTOMATION'
+                          ? 'border-indigo-600 text-indigo-600'
+                          : 'border-transparent text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      <Zap className="w-3.5 h-3.5 text-amber-500" />
+                      <span>Règles d&apos;Automatisation</span>
+                    </button>
 
-                    {(st.type === 'SALES' ||
-                      st.type === 'CHECKOUT' ||
-                      st.type === 'UPSELL' ||
-                      st.type === 'DOWNSELL') && (
+                    <button
+                      onClick={() => setStepWorkbenchTab('AB_TEST')}
+                      className={`py-3 flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                        stepWorkbenchTab === 'AB_TEST'
+                          ? 'border-indigo-600 text-indigo-600'
+                          : 'border-transparent text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      <Sliders className="w-3.5 h-3.5 text-purple-500" />
+                      <span>Test A/B (Split)</span>
+                    </button>
+
+                    {(selectedStep.type === 'SALES' ||
+                      selectedStep.type === 'CHECKOUT' ||
+                      selectedStep.type === 'UPSELL' ||
+                      selectedStep.type === 'DOWNSELL') && (
                       <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOfferStepId(st.id);
-                          setIsAddOfferOpen(true);
-                        }}
-                        className="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800 font-bold text-xs cursor-pointer"
+                        onClick={() => setStepWorkbenchTab('OFFERS')}
+                        className={`py-3 flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                          stepWorkbenchTab === 'OFFERS'
+                            ? 'border-indigo-600 text-indigo-600'
+                            : 'border-transparent text-slate-500 hover:text-slate-800'
+                        }`}
                       >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Ajouter une offre / Order Bump</span>
+                        <Tag className="w-3.5 h-3.5 text-emerald-500" />
+                        <span>Offres & Order Bumps ({selectedStep.offers?.length || 0})</span>
                       </button>
+                    )}
+
+                    <button
+                      onClick={() => setStepWorkbenchTab('ROUTING')}
+                      className={`py-3 flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                        stepWorkbenchTab === 'ROUTING'
+                          ? 'border-indigo-600 text-indigo-600'
+                          : 'border-transparent text-slate-500 hover:text-slate-800'
+                      }`}
+                    >
+                      <ArrowRight className="w-3.5 h-3.5 text-indigo-500" />
+                      <span>Routage du Flux</span>
+                    </button>
+                  </div>
+
+                  {/* Contenu du Sous-Onglet Actif */}
+                  <div className="p-6">
+                    {/* SUB-TAB 1: BLOCKS & PAGE DESIGN */}
+                    {stepWorkbenchTab === 'BLOCKS' && (
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h4 className="font-bold text-slate-900 text-sm">
+                              Structure de la Page
+                            </h4>
+                            <p className="text-xs text-slate-500">
+                              Blocs visuels actifs sur cette étape. Cliquez sur « Modifier la page »
+                              pour éditer les textes, images et boutons.
+                            </p>
+                          </div>
+
+                          <button
+                            onClick={() => openBlockEditor(selectedStep)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold text-xs transition-colors cursor-pointer"
+                          >
+                            <Palette className="w-3.5 h-3.5" />
+                            <span>Ouvrir l&apos;Éditeur Visuel</span>
+                          </button>
+                        </div>
+
+                        {!selectedStep.contentJson ||
+                        (Array.isArray(selectedStep.contentJson) &&
+                          selectedStep.contentJson.length === 0) ? (
+                          <div className="p-8 text-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50">
+                            <Layers className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                            <p className="text-xs font-bold text-slate-700">
+                              Aucun bloc configuré sur cette page
+                            </p>
+                            <p className="text-[11px] text-slate-500 mt-1 max-w-sm mx-auto">
+                              Cliquez sur « Modifier la page » pour ajouter un titre percutant, une
+                              vidéo VSL, un formulaire de capture ou un bon de commande.
+                            </p>
+                            <button
+                              onClick={() => openBlockEditor(selectedStep)}
+                              className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>Ajouter les premiers blocs</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            {(selectedStep.contentJson as Record<string, unknown>[]).map(
+                              (block, bIdx) => (
+                                <div
+                                  key={(block.id as string) || bIdx}
+                                  className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-all flex items-center justify-between gap-3 shadow-xs"
+                                >
+                                  <div className="flex items-center gap-3">
+                                    <div className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-700 font-extrabold flex items-center justify-center text-xs">
+                                      {bIdx + 1}
+                                    </div>
+                                    <div>
+                                      <div className="flex items-center gap-2">
+                                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                                          {String(block.kind || 'bloc')}
+                                        </span>
+                                        <h5 className="font-bold text-slate-900 text-xs">
+                                          {String(block.title || block.kind || 'Bloc sans titre')}
+                                        </h5>
+                                      </div>
+                                      {Boolean(block.subtitle) && (
+                                        <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
+                                          {String(block.subtitle)}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  <button
+                                    onClick={() => openBlockEditor(selectedStep)}
+                                    className="text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                                  >
+                                    Éditer
+                                  </button>
+                                </div>
+                              ),
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* SUB-TAB 2: AUTOMATION RULES (Système.io style) */}
+                    {stepWorkbenchTab === 'AUTOMATION' && (
+                      <div className="space-y-5">
+                        <div>
+                          <h4 className="font-bold text-slate-900 text-sm">
+                            Règles d&apos;Automatisation pour cette Étape
+                          </h4>
+                          <p className="text-xs text-slate-500">
+                            Déclenchez des actions CRM automatiques lorsqu&apos;un visiteur
+                            interagit avec cette étape (façon Système.io).
+                          </p>
+                        </div>
+
+                        <div className="space-y-3">
+                          <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-3">
+                            <div className="flex items-center gap-2">
+                              <span className="p-1.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-xs flex items-center gap-1">
+                                <Zap className="w-3.5 h-3.5" />
+                                <span>Déclencheur</span>
+                              </span>
+                              <span className="font-bold text-slate-800 text-xs">
+                                {selectedStep.type === 'OPTIN'
+                                  ? 'Lorsque le visiteur valide le formulaire de capture (Opt-in)'
+                                  : 'Lorsque le visiteur finalise son paiement / bon de commande'}
+                              </span>
+                            </div>
+
+                            <div className="pl-4 border-l-2 border-indigo-200 space-y-2">
+                              <div className="text-xs font-bold text-slate-700">
+                                Actions exécutées automatiquement :
+                              </div>
+
+                              <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-xs flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                  <Tag className="w-3.5 h-3.5 text-indigo-600" />
+                                  <span>
+                                    Attribuer le tag CRM :{' '}
+                                    <code className="text-indigo-600 font-bold font-mono">
+                                      #{selectedStep.slug.replace(/-/g, '_')}
+                                    </code>
+                                  </span>
+                                </div>
+                                <span className="text-[10px] uppercase font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                                  Actif
+                                </span>
+                              </div>
+
+                              <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-xs flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                  <Users className="w-3.5 h-3.5 text-purple-600" />
+                                  <span>
+                                    Qualifier le prospect dans le pipeline CRM & déclencher le
+                                    Closer IA WhatsApp
+                                  </span>
+                                </div>
+                                <span className="text-[10px] uppercase font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                                  Actif
+                                </span>
+                              </div>
+
+                              {selectedStep.offers &&
+                                selectedStep.offers.some((o) => o.courseId) && (
+                                  <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-xs flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                      <span>
+                                        Débloquer l&apos;accès à la formation vidéo rattachée
+                                      </span>
+                                    </div>
+                                    <span className="text-[10px] uppercase font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                                      Actif
+                                    </span>
+                                  </div>
+                                )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SUB-TAB 3: A/B TESTING */}
+                    {stepWorkbenchTab === 'AB_TEST' && (
+                      <div className="space-y-5">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h4 className="font-bold text-slate-900 text-sm">Split Testing A/B</h4>
+                            <p className="text-xs text-slate-500">
+                              Comparez deux versions de cette page pour maximiser vos taux de
+                              conversion.
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-semibold text-slate-600">
+                              Test A/B actif :
+                            </span>
+                            <button
+                              onClick={() =>
+                                handleUpdateStepRouting(selectedStep.id, {
+                                  abTestEnabled: !selectedStep.abTestEnabled,
+                                })
+                              }
+                              className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                                selectedStep.abTestEnabled
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-slate-200 text-slate-600'
+                              }`}
+                            >
+                              {selectedStep.abTestEnabled ? 'Activé' : 'Désactivé'}
+                            </button>
+                          </div>
+                        </div>
+
+                        {selectedStep.abTestEnabled && (
+                          <div className="space-y-4 p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100">
+                            <div>
+                              <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>Répartition du trafic</span>
+                                <span className="text-indigo-600 font-mono">
+                                  Variante A : {100 - (selectedStep.abTrafficSplit ?? 50)}% |
+                                  Variante B : {selectedStep.abTrafficSplit ?? 50}%
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={10}
+                                max={90}
+                                step={5}
+                                value={selectedStep.abTrafficSplit ?? 50}
+                                onChange={(e) =>
+                                  handleUpdateStepRouting(selectedStep.id, {
+                                    abTrafficSplit: Number(e.target.value),
+                                  })
+                                }
+                                className="w-full accent-indigo-600 cursor-pointer"
+                              />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4 pt-2">
+                              <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+                                <div className="flex items-center justify-between">
+                                  <h5 className="font-bold text-xs text-slate-900">
+                                    Variante A (Originale)
+                                  </h5>
+                                  <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
+                                    {Array.isArray(selectedStep.contentJson)
+                                      ? selectedStep.contentJson.length
+                                      : 0}{' '}
+                                    blocs
+                                  </span>
+                                </div>
+                                <button
+                                  onClick={() => handleDeclareWinner(selectedStep.id, 'A')}
+                                  className="w-full py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                                >
+                                  Déclarer A Gagnante
+                                </button>
+                              </div>
+
+                              <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+                                <div className="flex items-center justify-between">
+                                  <h5 className="font-bold text-xs text-slate-900">
+                                    Variante B (Alternative)
+                                  </h5>
+                                  <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded">
+                                    {Array.isArray(selectedStep.variantBJson)
+                                      ? selectedStep.variantBJson.length
+                                      : 0}{' '}
+                                    blocs
+                                  </span>
+                                </div>
+                                <button
+                                  onClick={() => handleDeclareWinner(selectedStep.id, 'B')}
+                                  className="w-full py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                                >
+                                  Déclarer B Gagnante
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* SUB-TAB 4: OFFERS & BUMPS */}
+                    {stepWorkbenchTab === 'OFFERS' && (
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h4 className="font-bold text-slate-900 text-sm">
+                              Produits & Order Bumps de cette Étape
+                            </h4>
+                            <p className="text-xs text-slate-500">
+                              Liez un produit principal, des Order Bumps ou un Upsell à cette étape
+                              de paiement.
+                            </p>
+                          </div>
+
+                          <button
+                            onClick={() => {
+                              setOfferStepId(selectedStep.id);
+                              setIsAddOfferOpen(true);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Ajouter une offre</span>
+                          </button>
+                        </div>
+
+                        {!selectedStep.offers || selectedStep.offers.length === 0 ? (
+                          <div className="p-8 text-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50">
+                            <Tag className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                            <p className="text-xs font-bold text-slate-700">
+                              Aucune offre liée à cette étape
+                            </p>
+                            <button
+                              onClick={() => {
+                                setOfferStepId(selectedStep.id);
+                                setIsAddOfferOpen(true);
+                              }}
+                              className="mt-2 text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                            >
+                              + Créer l&apos;offre principale ou un Order Bump
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="space-y-3">
+                            {selectedStep.offers.map((offer) => (
+                              <div
+                                key={offer.id}
+                                className="p-4 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-4"
+                              >
+                                <div>
+                                  <div className="flex items-center gap-2">
+                                    <span
+                                      className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                                        offer.type === 'ORDER_BUMP'
+                                          ? 'bg-amber-100 text-amber-800'
+                                          : 'bg-emerald-100 text-emerald-800'
+                                      }`}
+                                    >
+                                      {offer.type}
+                                    </span>
+                                    <h5 className="font-bold text-slate-900 text-xs">
+                                      {offer.name}
+                                    </h5>
+                                  </div>
+                                  <p className="text-xs text-slate-500 font-black mt-1">
+                                    {offer.priceXof.toLocaleString('fr-FR')} F CFA
+                                  </p>
+                                </div>
+
+                                <button
+                                  onClick={() => handleDeleteOffer(offer.id, selectedStep.id)}
+                                  className="text-xs font-semibold text-rose-600 hover:text-rose-800 cursor-pointer"
+                                >
+                                  Supprimer
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* SUB-TAB 5: ROUTING FLOW */}
+                    {stepWorkbenchTab === 'ROUTING' && (
+                      <div className="space-y-4">
+                        <div>
+                          <h4 className="font-bold text-slate-900 text-sm">
+                            Routage Conditionnel du Flux
+                          </h4>
+                          <p className="text-xs text-slate-500">
+                            Définissez vers quelle étape le prospect est dirigé après action ou
+                            refus.
+                          </p>
+                        </div>
+
+                        <div className="space-y-3 max-w-lg">
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                              Étape suivante par défaut (Succès / Achat) :
+                            </label>
+                            <select
+                              value={selectedStep.nextStepId || ''}
+                              onChange={(e) =>
+                                handleUpdateStepRouting(selectedStep.id, {
+                                  nextStepId: e.target.value || null,
+                                })
+                              }
+                              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                            >
+                              <option value="">Étape suivante dans la liste (par défaut)</option>
+                              {funnel.steps
+                                .filter((s) => s.id !== selectedStep.id)
+                                .map((other) => (
+                                  <option key={other.id} value={other.id}>
+                                    {other.name} ({other.slug})
+                                  </option>
+                                ))}
+                            </select>
+                          </div>
+
+                          {(selectedStep.type === 'UPSELL' || selectedStep.type === 'DOWNSELL') && (
+                            <div>
+                              <label className="block text-xs font-bold text-rose-700 mb-1">
+                                Étape alternative en cas de refus (Non merci) :
+                              </label>
+                              <select
+                                value={selectedStep.altStepId || ''}
+                                onChange={(e) =>
+                                  handleUpdateStepRouting(selectedStep.id, {
+                                    altStepId: e.target.value || null,
+                                  })
+                                }
+                                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                              >
+                                <option value="">
+                                  Aucune (Rediriger vers la page de remerciement)
+                                </option>
+                                {funnel.steps
+                                  .filter((s) => s.id !== selectedStep.id)
+                                  .map((other) => (
+                                    <option key={other.id} value={other.id}>
+                                      {other.name} ({other.slug})
+                                    </option>
+                                  ))}
+                              </select>
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     )}
                   </div>
                 </div>
-              );
-            })}
+              ) : (
+                <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400">
+                  Sélectionnez une étape dans la liste de gauche pour la configurer.
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -1476,12 +1988,12 @@ export function FunnelBuilderClient({
                   className="w-full px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold"
                 >
                   <option value="OPTIN">Page de Capture (Opt-in)</option>
-                  <option value="SALES_PAGE">Page de Vente (Présentation)</option>
+                  <option value="SALES">Page de Vente (Présentation)</option>
                   <option value="CHECKOUT">Bon de Commande (avec Order Bump)</option>
                   <option value="UPSELL">Upsell en 1 Clic</option>
                   <option value="DOWNSELL">Downsell (Alternative allégée)</option>
                   <option value="THANK_YOU">Page de Remerciement</option>
-                  <option value="WAITING_ROOM">Salle d&apos;attente / Webinaire</option>
+                  <option value="WEBINAR">Salle de Webinaire / Vidéo</option>
                 </select>
               </div>
 

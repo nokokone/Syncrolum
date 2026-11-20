@@ -19,6 +19,8 @@ const CreateBody = z.object({
   company: z.string().trim().max(200).optional().nullable(),
   jobTitle: z.string().trim().max(200).optional().nullable(),
   stage: z.enum(['LEAD', 'PROSPECT', 'CUSTOMER', 'CHURNED']).optional(),
+  mlmRole: z.enum(['PROSPECT', 'FILLEUL', 'ACTIF', 'LEADER']).optional(),
+  sponsorId: z.string().nullable().optional(),
   notes: z.string().max(5000).optional().nullable(),
 });
 
@@ -31,7 +33,8 @@ export async function GET(req: NextRequest): Promise<Response> {
     const url = new URL(req.url);
     const search = url.searchParams.get('search')?.trim() ?? '';
     const limit = Math.min(Number(url.searchParams.get('limit') ?? 50), 200);
-    const smartListId = url.searchParams.get('smartListId')?.trim() || url.searchParams.get('listId')?.trim() || '';
+    const smartListId =
+      url.searchParams.get('smartListId')?.trim() || url.searchParams.get('listId')?.trim() || '';
 
     let baseWhere: Prisma.ContactWhereInput = { organizationId: auth.organizationId };
     let activeSmartList: { id: string; name: string } | null = null;
@@ -52,7 +55,11 @@ export async function GET(req: NextRequest): Promise<Response> {
       ...(search
         ? {
             AND: [
-              ...(baseWhere.AND ? (Array.isArray(baseWhere.AND) ? baseWhere.AND : [baseWhere.AND]) : []),
+              ...(baseWhere.AND
+                ? Array.isArray(baseWhere.AND)
+                  ? baseWhere.AND
+                  : [baseWhere.AND]
+                : []),
               {
                 OR: [
                   { firstName: { contains: search, mode: 'insensitive' as const } },
@@ -101,6 +108,8 @@ export async function POST(req: NextRequest): Promise<Response> {
           company: d.company ?? null,
           jobTitle: d.jobTitle ?? null,
           stage: d.stage ?? 'LEAD',
+          mlmRole: d.mlmRole ?? 'PROSPECT',
+          sponsorId: d.sponsorId ?? null,
           notes: d.notes ?? null,
           source: 'manual',
           assignedToUserId: auth.userId,

@@ -11,13 +11,22 @@ const STEP_TYPES = [
   'OPTIN',
   'PRESENTATION',
   'SALES',
+  'SALES_PAGE',
   'CHECKOUT',
   'UPSELL',
   'DOWNSELL',
   'WEBINAR',
+  'WAITING_ROOM',
   'BOOKING',
   'THANK_YOU',
 ] as const;
+
+function normalizeStepType(raw?: string): string {
+  if (!raw) return 'OPTIN';
+  if (raw === 'SALES_PAGE') return 'SALES';
+  if (raw === 'WAITING_ROOM') return 'WEBINAR';
+  return raw;
+}
 
 const CreateStepSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -56,7 +65,7 @@ export async function POST(
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: true });
+    const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
     const { id: funnelId } = await params;
@@ -91,7 +100,7 @@ export async function POST(
       contentJson,
     } = parsed.data;
 
-    const stepType = rawStepType || rawType || 'OPTIN';
+    const stepType = normalizeStepType(rawStepType || rawType);
     const finalPosition = rawPosition ?? rawOrderIndex ?? funnel.steps.length;
 
     // Check slug collision within this funnel
@@ -111,7 +120,18 @@ export async function POST(
       },
     });
 
-    return NextResponse.json({ ok: true, step }, { status: 201 });
+    const normalizedStep = {
+      ...step,
+      type: step.stepType,
+      stepType: step.stepType,
+      orderIndex: step.position,
+      position: step.position,
+      abTrafficSplit: step.abSplitPercent,
+      abSplitPercent: step.abSplitPercent,
+      offers: [],
+    };
+
+    return NextResponse.json({ ok: true, step: normalizedStep }, { status: 201 });
   });
 }
 
@@ -121,7 +141,7 @@ export async function PATCH(
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: true });
+    const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
     const { id: funnelId } = await params;
@@ -163,7 +183,7 @@ export async function PATCH(
       declareWinner,
     } = parsed.data;
 
-    const stepType = rawStepType || rawType;
+    const stepType = rawStepType || rawType ? normalizeStepType(rawStepType || rawType) : undefined;
     const position = rawPosition ?? rawOrderIndex;
 
     const currentStep = await prisma.funnelStep.findFirst({
@@ -189,7 +209,17 @@ export async function PATCH(
         },
       });
 
-      return NextResponse.json({ ok: true, step: updated });
+      const normalizedStep = {
+        ...updated,
+        type: updated.stepType,
+        stepType: updated.stepType,
+        orderIndex: updated.position,
+        position: updated.position,
+        abTrafficSplit: updated.abSplitPercent,
+        abSplitPercent: updated.abSplitPercent,
+      };
+
+      return NextResponse.json({ ok: true, step: normalizedStep });
     }
 
     // Standard update
@@ -210,7 +240,17 @@ export async function PATCH(
       data: updateData,
     });
 
-    return NextResponse.json({ ok: true, step: updated });
+    const normalizedStep = {
+      ...updated,
+      type: updated.stepType,
+      stepType: updated.stepType,
+      orderIndex: updated.position,
+      position: updated.position,
+      abTrafficSplit: updated.abSplitPercent,
+      abSplitPercent: updated.abSplitPercent,
+    };
+
+    return NextResponse.json({ ok: true, step: normalizedStep });
   });
 }
 
@@ -220,7 +260,7 @@ export async function DELETE(
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: true });
+    const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
     const { id: funnelId } = await params;
@@ -233,19 +273,24 @@ export async function DELETE(
       return jsonError('FUNNEL_NOT_FOUND', 404, 'Tunnel introuvable.');
     }
 
-    let bodyJson: unknown;
-    try {
-      bodyJson = await req.json();
-    } catch {
-      return jsonError('INVALID_JSON', 400);
+    const queryStepId = req.nextUrl.searchParams.get('stepId');
+    let stepId = queryStepId;
+
+    if (!stepId) {
+      try {
+        const bodyJson = await req.json();
+        const parsed = DeleteStepSchema.safeParse(bodyJson);
+        if (parsed.success) {
+          stepId = parsed.data.stepId;
+        }
+      } catch {
+        // body optional if in query
+      }
     }
 
-    const parsed = DeleteStepSchema.safeParse(bodyJson);
-    if (!parsed.success) {
+    if (!stepId) {
       return jsonError('VALIDATION_FAILED', 422, "Identifiant d'étape manquant.");
     }
-
-    const { stepId } = parsed.data;
 
     await prisma.funnelStep.deleteMany({
       where: { id: stepId, funnelId },

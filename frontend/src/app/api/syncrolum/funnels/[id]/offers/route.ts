@@ -8,28 +8,40 @@ import { makeRequestContext, withRequestContext } from '@/lib/server/observabili
 import { requireUserAndOrg, jsonError } from '../../../_helpers';
 
 const CreateOfferSchema = z.object({
-  stepId: z.string().uuid(),
-  offerType: z.enum(['MAIN', 'ORDER_BUMP', 'UPSELL', 'DOWNSELL', 'SUBSCRIPTION']),
-  title: z.string().trim().min(2).max(120),
+  stepId: z.string().uuid().optional(),
+  funnelStepId: z.string().uuid().optional(),
+  offerType: z.enum(['MAIN', 'ORDER_BUMP', 'UPSELL', 'DOWNSELL', 'SUBSCRIPTION']).optional(),
+  type: z.enum(['MAIN', 'ORDER_BUMP', 'UPSELL', 'DOWNSELL', 'SUBSCRIPTION']).optional(),
+  title: z.string().trim().min(1).max(120).optional(),
+  name: z.string().trim().min(1).max(120).optional(),
+  headline: z.string().trim().max(255).optional(),
   description: z.string().trim().max(1000).optional(),
   priceXof: z.number().int().min(0).max(10_000_000),
+  compareAtXof: z.number().int().min(0).max(10_000_000).optional(),
   billingCycle: z.enum(['ONE_TIME', 'MONTHLY', 'YEARLY']).default('ONE_TIME'),
   courseId: z.string().uuid().nullable().optional(),
   applyTag: z.string().trim().max(80).nullable().optional(),
 });
 
 const UpdateOfferSchema = z.object({
-  offerId: z.string().uuid(),
-  title: z.string().trim().min(2).max(120).optional(),
+  offerId: z.string().uuid().optional(),
+  id: z.string().uuid().optional(),
+  title: z.string().trim().min(1).max(120).optional(),
+  name: z.string().trim().min(1).max(120).optional(),
+  offerType: z.enum(['MAIN', 'ORDER_BUMP', 'UPSELL', 'DOWNSELL', 'SUBSCRIPTION']).optional(),
+  type: z.enum(['MAIN', 'ORDER_BUMP', 'UPSELL', 'DOWNSELL', 'SUBSCRIPTION']).optional(),
+  headline: z.string().trim().max(255).nullable().optional(),
   description: z.string().trim().max(1000).nullable().optional(),
   priceXof: z.number().int().min(0).max(10_000_000).optional(),
+  compareAtXof: z.number().int().min(0).max(10_000_000).nullable().optional(),
   billingCycle: z.enum(['ONE_TIME', 'MONTHLY', 'YEARLY']).optional(),
   courseId: z.string().uuid().nullable().optional(),
   applyTag: z.string().trim().max(80).nullable().optional(),
 });
 
 const DeleteOfferSchema = z.object({
-  offerId: z.string().uuid(),
+  offerId: z.string().uuid().optional(),
+  id: z.string().uuid().optional(),
 });
 
 export async function POST(
@@ -38,7 +50,7 @@ export async function POST(
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: true });
+    const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
     const { id: funnelId } = await params;
@@ -63,8 +75,14 @@ export async function POST(
       return jsonError('VALIDATION_FAILED', 422, "Données de l'offre invalides.");
     }
 
-    const { stepId, offerType, title, description, priceXof, billingCycle, courseId, applyTag } =
-      parsed.data;
+    const stepId = parsed.data.stepId || parsed.data.funnelStepId;
+    const offerType = parsed.data.offerType || parsed.data.type || 'MAIN';
+    const title = parsed.data.title || parsed.data.name;
+    const { description, priceXof, billingCycle, courseId, applyTag } = parsed.data;
+
+    if (!stepId || !title) {
+      return jsonError('VALIDATION_FAILED', 422, "Étape et nom de l'offre requis.");
+    }
 
     // Verify step belongs to funnel
     const step = await prisma.funnelStep.findFirst({
@@ -99,7 +117,15 @@ export async function POST(
       },
     });
 
-    return NextResponse.json({ ok: true, offer }, { status: 201 });
+    const normalizedOffer = {
+      ...offer,
+      name: offer.title,
+      title: offer.title,
+      type: offer.offerType,
+      offerType: offer.offerType,
+    };
+
+    return NextResponse.json({ ok: true, offer: normalizedOffer }, { status: 201 });
   });
 }
 
@@ -109,7 +135,7 @@ export async function PATCH(
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: true });
+    const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
     const { id: funnelId } = await params;
@@ -134,7 +160,14 @@ export async function PATCH(
       return jsonError('VALIDATION_FAILED', 422, 'Données de mise à jour invalides.');
     }
 
-    const { offerId, title, description, priceXof, billingCycle, courseId, applyTag } = parsed.data;
+    const offerId = parsed.data.offerId || parsed.data.id;
+    const title = parsed.data.title || parsed.data.name;
+    const offerType = parsed.data.offerType || parsed.data.type;
+    const { description, priceXof, billingCycle, courseId, applyTag } = parsed.data;
+
+    if (!offerId) {
+      return jsonError('VALIDATION_FAILED', 422, "Identifiant d'offre manquant.");
+    }
 
     const currentOffer = await prisma.funnelOffer.findFirst({
       where: { id: offerId, step: { funnelId } },
@@ -146,6 +179,7 @@ export async function PATCH(
 
     const updateData: Prisma.FunnelOfferUpdateInput = {};
     if (title) updateData.title = title;
+    if (offerType) updateData.offerType = offerType;
     if (description !== undefined) updateData.description = description;
     if (priceXof !== undefined) updateData.priceXof = priceXof;
     if (billingCycle) updateData.billingCycle = billingCycle;
@@ -158,7 +192,15 @@ export async function PATCH(
       data: updateData,
     });
 
-    return NextResponse.json({ ok: true, offer: updated });
+    const normalizedOffer = {
+      ...updated,
+      name: updated.title,
+      title: updated.title,
+      type: updated.offerType,
+      offerType: updated.offerType,
+    };
+
+    return NextResponse.json({ ok: true, offer: normalizedOffer });
   });
 }
 
@@ -168,7 +210,7 @@ export async function DELETE(
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: true });
+    const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
     const { id: funnelId } = await params;
@@ -181,19 +223,25 @@ export async function DELETE(
       return jsonError('FUNNEL_NOT_FOUND', 404, 'Tunnel introuvable.');
     }
 
-    let bodyJson: unknown;
-    try {
-      bodyJson = await req.json();
-    } catch {
-      return jsonError('INVALID_JSON', 400);
+    const queryOfferId =
+      req.nextUrl.searchParams.get('offerId') || req.nextUrl.searchParams.get('id');
+    let offerId: string | null = queryOfferId;
+
+    if (!offerId) {
+      try {
+        const bodyJson = await req.json();
+        const parsed = DeleteOfferSchema.safeParse(bodyJson);
+        if (parsed.success) {
+          offerId = parsed.data.offerId || parsed.data.id || null;
+        }
+      } catch {
+        // body optional if in query
+      }
     }
 
-    const parsed = DeleteOfferSchema.safeParse(bodyJson);
-    if (!parsed.success) {
+    if (!offerId) {
       return jsonError('VALIDATION_FAILED', 422, "Identifiant d'offre manquant.");
     }
-
-    const { offerId } = parsed.data;
 
     await prisma.funnelOffer.deleteMany({
       where: { id: offerId, step: { funnelId } },

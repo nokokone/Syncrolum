@@ -1,41 +1,35 @@
 // POST /api/syncrolum/snapshots/import
 //
-// Accepts { content: SnapshotContent, saveAsSnapshot?: boolean, name?: string }.
-// Applies the content to the caller's current org (importSnapshotIntoOrganization).
-// If saveAsSnapshot=true, also writes a Snapshot row so the user can
-// re-download the file they imported.
-//
-// Validation: we check `content.version` matches SNAPSHOT_VERSION; the engine
-// re-validates and throws a tagged error if not.
+// 1. Mode 1-Clic Leader Snapshot : { shareCode: string }
+//    Clone atomiquement Funnels, Agents IA, Connaissances RAG et Formations
+//    du Leader vers l'organisation courante.
+// 2. Mode Héritage Fichier JSON : { content: SnapshotContent }
 export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import type { Prisma } from '@prisma/client';
-import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
-import { log } from '@/lib/server/observability/log';
 import { requireUserAndOrg, jsonError } from '../../_helpers';
 import {
   importSnapshotIntoOrganization,
   SNAPSHOT_VERSION,
   type SnapshotContent,
 } from '@/lib/syncrolum/snapshots';
+import {
+  cloneLeaderSnapshot,
+  LeaderSnapshotError,
+} from '@/lib/syncrolum/snapshots/clone-leader-snapshot';
 
-const Body = z.object({
+const ShareCodeImportSchema = z.object({
+  shareCode: z.string().trim().min(3).max(50),
+});
+
+const LegacyFileImportSchema = z.object({
   content: z
     .object({
       version: z.string(),
       exportedAt: z.string().optional(),
       orgName: z.string().optional(),
-      pipelines: z.array(z.unknown()).optional(),
-      customFields: z.array(z.unknown()).optional(),
-      forms: z.array(z.unknown()).optional(),
-      snippets: z.array(z.unknown()).optional(),
-      triggerLinks: z.array(z.unknown()).optional(),
-      automations: z.array(z.unknown()).optional(),
-      sites: z.array(z.unknown()).optional(),
-      bookingSettings: z.unknown().optional(),
     })
     .passthrough(),
   saveAsSnapshot: z.boolean().optional(),
@@ -47,8 +41,42 @@ export async function POST(req: NextRequest): Promise<Response> {
   return withRequestContext(ctx, async () => {
     const auth = await requireUserAndOrg(req);
     if (auth instanceof NextResponse) return auth;
-    const json = await req.json().catch(() => null);
-    const parsed = Body.safeParse(json);
+
+    let json: unknown;
+    try {
+      json = await req.json();
+    } catch {
+      return jsonError('INVALID_JSON', 400);
+    }
+
+    // Branch A : Duplication 1-Clic via Code Leader Snapshot
+    if (typeof json === 'object' && json !== null && 'shareCode' in json) {
+      const parsed = ShareCodeImportSchema.safeParse(json);
+      if (!parsed.success) {
+        return jsonError('VALIDATION_FAILED', 422, 'Code de duplication invalide.');
+      }
+
+      try {
+        const result = await cloneLeaderSnapshot({
+          shareCode: parsed.data.shareCode,
+          targetOrganizationId: auth.organizationId,
+        });
+
+        return NextResponse.json(result, { status: 201 });
+      } catch (err) {
+        if (err instanceof LeaderSnapshotError) {
+          return jsonError(err.code, err.status, err.message);
+        }
+        return jsonError(
+          'CLONE_FAILED',
+          500,
+          err instanceof Error ? err.message : 'Erreur lors du clonage du système.',
+        );
+      }
+    }
+
+    // Branch B : Import fichier Snapshot JSON hérité
+    const parsed = LegacyFileImportSchema.safeParse(json);
     if (!parsed.success) return jsonError('VALIDATION_FAILED', 400);
 
     const content = parsed.data.content as unknown as SnapshotContent;
@@ -58,38 +86,13 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     try {
       const counts = await importSnapshotIntoOrganization(auth.organizationId, content);
-      log.info('snapshot imported', { ...counts, orgId: auth.organizationId });
-
-      if (parsed.data.saveAsSnapshot) {
-        const serialized = JSON.stringify(content);
-        await prisma.snapshot.create({
-          data: {
-            organizationId: auth.organizationId,
-            name: parsed.data.name ?? `Import ${new Date().toLocaleDateString('fr-FR')}`,
-            sizeBytes: Buffer.byteLength(serialized, 'utf8'),
-            itemCount:
-              counts.pipelines +
-              counts.customFields +
-              counts.forms +
-              counts.snippets +
-              counts.triggerLinks +
-              counts.automations +
-              counts.sites +
-              counts.sitePages +
-              counts.bookingSettings,
-            contentJson: content as unknown as Prisma.InputJsonValue,
-          },
-        });
-      }
-
       return NextResponse.json({ ok: true, counts });
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : 'unknown';
-      if (msg.startsWith('UNSUPPORTED_SNAPSHOT_VERSION')) {
-        return jsonError('UNSUPPORTED_SNAPSHOT_VERSION', 400);
-      }
-      log.warn('snapshot import failed', { err: msg });
-      return jsonError('IMPORT_FAILED', 500);
+    } catch (err) {
+      return jsonError(
+        'IMPORT_FAILED',
+        500,
+        err instanceof Error ? err.message : 'Erreur d’import',
+      );
     }
   });
 }

@@ -168,6 +168,7 @@ model Organization {
   emailApiKeys           EmailApiKey[]
   emailSuppressions      EmailSuppression[]
   emailLogs              EmailLog[]
+  leaderSnapshots        LeaderSnapshot[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -510,6 +511,12 @@ model Contact {
   // Pause automatique de l'IA (Handover au support humain)
   aiPausedAt DateTime? @map("ai_paused_at")
 
+  // MLM Network & Parrainage
+  mlmRole   String    @default("PROSPECT") @map("mlm_role") // PROSPECT | FILLEUL | ACTIF | LEADER
+  sponsorId String?   @map("sponsor_id")
+  sponsor   Contact?  @relation("ContactSponsorship", fields: [sponsorId], references: [id], onDelete: SetNull)
+  downline  Contact[] @relation("ContactSponsorship")
+
   deals             Deal[]
   tasks             Task[]
   appointments      Appointment[]
@@ -526,6 +533,8 @@ model Contact {
   @@index([organizationId, createdAt])
   @@index([organizationId, stage])
   @@index([organizationId, assignedToUserId])
+  @@index([organizationId, sponsorId])
+  @@index([organizationId, mlmRole])
   @@index([email])
 }
 
@@ -1873,3 +1882,26 @@ model EmailLog {
   @@index([organizationId, createdAt])
   @@index([organizationId, status])
 }
+
+// ─── DUPLICATION SNAPSHOT LEADER (MLM VIRALITY) ──────────────────────────────
+
+model LeaderSnapshot {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  name           String
+  description    String?      @db.Text
+  shareCode      String       @unique @map("share_code") // Ex: "SYNC-ABOU-48H"
+  isActive       Boolean      @default(true) @map("is_active")
+  includeFunnels Boolean      @default(true) @map("include_funnels")
+  includeAgents  Boolean      @default(true) @map("include_agents")
+  includeCourses Boolean      @default(true) @map("include_courses")
+  cloneCount     Int          @default(0) @map("clone_count")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([shareCode, isActive])
+}
+

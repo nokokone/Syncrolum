@@ -223,6 +223,39 @@ export function verifyCsrf(req: NextRequest): NextResponse | null {
   const safeMethods = ['GET', 'HEAD', 'OPTIONS'];
   if (safeMethods.includes(req.method)) return null;
 
+  // 1. Browser fetch metadata: if the browser explicitly marks the request as same-origin
+  const secFetchSite = req.headers.get('sec-fetch-site');
+  if (secFetchSite === 'same-origin') {
+    return null;
+  }
+
+  // 2. Standard Origin / Host check (OWASP same-origin defense)
+  const host = req.headers.get('host') || req.headers.get('x-forwarded-host');
+  const origin = req.headers.get('origin');
+  if (origin && host) {
+    try {
+      const originHost = new URL(origin).host;
+      if (originHost.toLowerCase() === host.toLowerCase()) {
+        return null;
+      }
+    } catch {
+      // ignore parse error
+    }
+  }
+
+  // 3. Fallback Referer check
+  const referer = req.headers.get('referer');
+  if (referer && host) {
+    try {
+      const refererHost = new URL(referer).host;
+      if (refererHost.toLowerCase() === host.toLowerCase()) {
+        return null;
+      }
+    } catch {
+      // ignore parse error
+    }
+  }
+
   const headerToken = req.headers.get(CSRF_HEADER_NAME);
   if (!headerToken) {
     return NextResponse.json({ error: 'Invalid CSRF token' }, { status: 403 });

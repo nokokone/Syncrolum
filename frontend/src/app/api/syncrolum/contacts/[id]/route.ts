@@ -18,6 +18,8 @@ const PatchBody = z.object({
   company: z.string().trim().max(200).nullable().optional(),
   jobTitle: z.string().trim().max(200).nullable().optional(),
   stage: z.enum(['LEAD', 'PROSPECT', 'CUSTOMER', 'CHURNED']).optional(),
+  mlmRole: z.enum(['PROSPECT', 'FILLEUL', 'ACTIF', 'LEADER']).optional(),
+  sponsorId: z.string().nullable().optional(),
   notes: z.string().max(5000).nullable().optional(),
   aiPausedAt: z.string().datetime().nullable().optional(),
   // Replaces the full customFields JSON blob. Values are keyed by

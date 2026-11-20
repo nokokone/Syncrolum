@@ -82,6 +82,7 @@ type NavKey =
   | 'snapshots'
   | 'marketplace'
   | 'mobile'
+  | 'duplication'
   | 'success'
   | 'settings';
 
@@ -98,6 +99,7 @@ const NAV: NavItem[] = [
   { href: '/app/inbox', key: 'inbox', icon: Inbox, group: 'main' },
   { href: '/app/calendar', key: 'calendar', icon: CalendarCheck, group: 'main' },
   { href: '/app/contacts', key: 'contacts', icon: Users, group: 'crm' },
+  { href: '/app/duplication', key: 'duplication', icon: Share2, group: 'crm' },
   { href: '/app/pipeline', key: 'pipeline', icon: LineChart, group: 'crm' },
   { href: '/app/tasks', key: 'tasks', icon: CheckSquare, group: 'crm' },
   { href: '/app/properties', key: 'properties', icon: Home, group: 'crm' },
