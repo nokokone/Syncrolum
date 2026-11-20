@@ -1,390 +1,376 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { api, ApiError } from '@/lib/api';
-import { Modal, ConfirmDelete } from '@/components/ui/Modal';
-import { CalendarCheck, Plus, Pencil, Trash2, MapPin, Video } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import {
+  Calendar as CalendarIcon,
+  Settings2,
+  Clock,
+  Link2,
+  Plus,
+  LayoutGrid,
+  ListFilter,
+  Loader2,
+} from 'lucide-react';
+import { AgendaView, type AppointmentItem } from './components/AgendaView';
+import {
+  CalendarsTab,
+  type CalendarItem,
+  type CalendarGroupItem,
+  type ServiceMenuItem,
+  type RoomItem,
+  type EquipmentItem,
+} from './components/CalendarsTab';
+import { PreferencesTab } from './components/PreferencesTab';
+import { AvailabilityTab } from './components/AvailabilityTab';
+import { ConnectionsTab } from './components/ConnectionsTab';
+import { CalendarEditorModal } from './components/CalendarEditorModal';
+import { ShareModal } from './components/ShareModal';
+import { CreateEventModal } from './components/CreateEventModal';
 
-type Appointment = {
-  id: string;
-  title: string;
-  description: string | null;
-  startAt: string;
-  endAt: string;
-  status: string;
-  contactId: string | null;
-  contact: {
-    id: string;
-    firstName: string | null;
-    lastName: string | null;
-    company: string | null;
-  } | null;
-  location: string | null;
-  meetingUrl: string | null;
-};
-type Contact = {
-  id: string;
-  firstName: string | null;
-  lastName: string | null;
-  company: string | null;
-};
+type MainTab = 'CALENDARS' | 'PREFERENCES' | 'AVAILABILITY' | 'CONNECTIONS';
 
 export function CalendarClient() {
-  const [items, setItems] = useState<Appointment[]>([]);
-  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [activeTab, setActiveTab] = useState<MainTab>('CALENDARS');
+  const [viewMode, setViewMode] = useState<'AGENDA' | 'CONFIG'>('AGENDA');
   const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
-  const [editing, setEditing] = useState<Appointment | null>(null);
-  const [deleting, setDeleting] = useState<Appointment | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  // Données
+  const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
+  const [calendars, setCalendars] = useState<CalendarItem[]>([]);
+  const [groups, setGroups] = useState<CalendarGroupItem[]>([]);
+  const [serviceMenus, setServiceMenus] = useState<ServiceMenuItem[]>([]);
+  const [rooms, setRooms] = useState<RoomItem[]>([]);
+  const [equipment, setEquipment] = useState<EquipmentItem[]>([]);
+
+  // Modals
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingCalendar, setEditingCalendar] = useState<CalendarItem | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [sharingCalendar, setSharingCalendar] = useState<CalendarItem | null>(null);
+  const [eventModalOpen, setEventModalOpen] = useState(false);
+  const [groupModalOpen, setGroupModalOpen] = useState(false);
+  const [newGroupName, setNewGroupName] = useState('');
+  const [newGroupSlug, setNewGroupSlug] = useState('');
+
+  const loadAll = useCallback(async () => {
     try {
-      const [a, c] = await Promise.all([
-        api<{ items: Appointment[] }>('/api/syncrolum/appointments'),
-        api<{ items: Contact[] }>('/api/syncrolum/contacts?limit=200'),
+      setLoading(true);
+      const [apptsRes, calsRes, grpsRes, menusRes, roomsRes, eqRes] = await Promise.all([
+        fetch('/api/syncrolum/appointments'),
+        fetch('/api/syncrolum/calendars'),
+        fetch('/api/syncrolum/calendar-groups'),
+        fetch('/api/syncrolum/service-menus'),
+        fetch('/api/syncrolum/calendar-rooms'),
+        fetch('/api/syncrolum/calendar-equipment'),
       ]);
-      setItems(a.items);
-      setContacts(c.items);
+
+      if (apptsRes.ok) {
+        const d = await apptsRes.json();
+        setAppointments(d.items || []);
+      }
+      if (calsRes.ok) {
+        const d = await calsRes.json();
+        setCalendars(d.calendars || []);
+      }
+      if (grpsRes.ok) {
+        const d = await grpsRes.json();
+        setGroups(d.items || []);
+      }
+      if (menusRes.ok) {
+        const d = await menusRes.json();
+        setServiceMenus(d.items || []);
+      }
+      if (roomsRes.ok) {
+        const d = await roomsRes.json();
+        setRooms(d.items || []);
+      }
+      if (eqRes.ok) {
+        const d = await eqRes.json();
+        setEquipment(d.items || []);
+      }
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void loadAll();
+  }, [loadAll]);
 
-  async function handleDelete() {
-    if (!deleting) return;
+  const handleCreateGroup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newGroupName) return;
     try {
-      await api(`/api/syncrolum/appointments/${deleting.id}`, { method: 'DELETE' });
-      setDeleting(null);
-      void load();
+      await fetch('/api/syncrolum/calendar-groups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newGroupName,
+          slug: newGroupSlug || newGroupName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        }),
+      });
+      setGroupModalOpen(false);
+      setNewGroupName('');
+      setNewGroupSlug('');
+      void loadAll();
     } catch {
-      /* silent */
+      /* ignore */
     }
-  }
+  };
 
-  const upcoming = items.filter((a) => new Date(a.endAt) >= new Date());
-  const past = items.filter((a) => new Date(a.endAt) < new Date());
+  const handleDeleteCalendar = async (id: string) => {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer ce calendrier ?')) return;
+    try {
+      await fetch(`/api/syncrolum/calendars/${id}`, { method: 'DELETE' });
+      void loadAll();
+    } catch {
+      /* ignore */
+    }
+  };
 
   return (
-    <div className="p-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="p-6 sm:p-8 space-y-6 max-w-7xl mx-auto">
+      {/* En-tête Principal */}
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-ink-100">
         <div>
-          <h1 className="text-2xl font-bold text-ink-900">Calendrier</h1>
-          <p className="mt-1 text-sm text-ink-600">Vos rendez-vous à venir et passés.</p>
+          <h1 className="text-2xl font-extrabold text-ink-900 tracking-tight">
+            Calendriers & Prise de Rendez-vous
+          </h1>
+          <p className="mt-1 text-xs text-ink-500">
+            Gérez vos disponibilités, vos liens de réservation et vos réunions clients.
+          </p>
         </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {activeTab === 'CALENDARS' && (
+            <div className="flex items-center rounded-xl border border-ink-200 bg-ink-50/60 p-1 mr-2">
+              <button
+                type="button"
+                onClick={() => setViewMode('AGENDA')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                  viewMode === 'AGENDA'
+                    ? 'bg-white text-brand-600 shadow-xs'
+                    : 'text-ink-600 hover:text-ink-900'
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" /> Agenda Vue Grille
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('CONFIG')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                  viewMode === 'CONFIG'
+                    ? 'bg-white text-brand-600 shadow-xs'
+                    : 'text-ink-600 hover:text-ink-900'
+                }`}
+              >
+                <ListFilter className="h-3.5 w-3.5" /> Gestion Calendriers
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setEventModalOpen(true)}
+            className="btn btn-secondary text-xs py-2 px-3 flex items-center gap-1.5"
+          >
+            <Plus className="h-4 w-4" /> + Rendez-vous
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditingCalendar(null);
+              setEditorOpen(true);
+            }}
+            className="btn btn-primary text-xs py-2 px-3.5 flex items-center gap-1.5"
+          >
+            <Plus className="h-4 w-4" /> + Nouveau calendrier
+          </button>
+        </div>
+      </div>
+
+      {/* 4 Onglets Principaux */}
+      <div className="flex border-b border-ink-200 gap-8">
         <button
           type="button"
-          onClick={() => {
-            setEditing(null);
-            setShowForm(true);
-          }}
-          className="btn btn-primary"
+          onClick={() => setActiveTab('CALENDARS')}
+          className={`pb-3 text-sm font-extrabold border-b-2 transition flex items-center gap-2 ${
+            activeTab === 'CALENDARS'
+              ? 'border-brand-600 text-brand-600'
+              : 'border-transparent text-ink-500 hover:text-ink-800'
+          }`}
         >
-          <Plus className="h-4 w-4" />
-          Nouveau rendez-vous
+          <CalendarIcon className="h-4 w-4" /> Calendriers
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('PREFERENCES')}
+          className={`pb-3 text-sm font-extrabold border-b-2 transition flex items-center gap-2 ${
+            activeTab === 'PREFERENCES'
+              ? 'border-brand-600 text-brand-600'
+              : 'border-transparent text-ink-500 hover:text-ink-800'
+          }`}
+        >
+          <Settings2 className="h-4 w-4" /> Préférences
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('AVAILABILITY')}
+          className={`pb-3 text-sm font-extrabold border-b-2 transition flex items-center gap-2 ${
+            activeTab === 'AVAILABILITY'
+              ? 'border-brand-600 text-brand-600'
+              : 'border-transparent text-ink-500 hover:text-ink-800'
+          }`}
+        >
+          <Clock className="h-4 w-4" /> Disponibilité
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('CONNECTIONS')}
+          className={`pb-3 text-sm font-extrabold border-b-2 transition flex items-center gap-2 ${
+            activeTab === 'CONNECTIONS'
+              ? 'border-brand-600 text-brand-600'
+              : 'border-transparent text-ink-500 hover:text-ink-800'
+          }`}
+        >
+          <Link2 className="h-4 w-4" /> Connexions (Google, Zoom, Teams)
         </button>
       </div>
 
+      {/* Contenu de l'onglet actif */}
       {loading ? (
-        <div className="card mt-6 p-12 text-center text-ink-500">Chargement…</div>
-      ) : items.length === 0 ? (
-        <div className="card mt-6 flex flex-col items-center justify-center p-12 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-700">
-            <CalendarCheck className="h-6 w-6" />
-          </div>
-          <h2 className="mt-5 text-lg font-semibold text-ink-900">Aucun rendez-vous</h2>
-          <p className="mt-2 text-sm text-ink-600">
-            Planifiez votre premier rendez-vous pour démarrer.
-          </p>
+        <div className="card p-16 text-center text-ink-500">
+          <Loader2 className="mx-auto h-7 w-7 animate-spin text-brand-600 mb-2" />
+          Chargement du module Calendrier...
         </div>
       ) : (
-        <div className="mt-6 space-y-8">
-          <section>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-500">
-              À venir ({upcoming.length})
-            </h2>
-            <AppointmentList
-              items={upcoming}
-              onEdit={(a) => {
-                setEditing(a);
-                setShowForm(true);
-              }}
-              onDelete={setDeleting}
-            />
-          </section>
-          {past.length > 0 && (
-            <section>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-500">
-                Passés ({past.length})
-              </h2>
-              <AppointmentList
-                items={past}
-                onEdit={(a) => {
-                  setEditing(a);
-                  setShowForm(true);
-                }}
-                onDelete={setDeleting}
-                dim
-              />
-            </section>
+        <div>
+          {/* ONGLET 1 : CALENDARS */}
+          {activeTab === 'CALENDARS' && (
+            <div>
+              {viewMode === 'AGENDA' ? (
+                <AgendaView
+                  appointments={appointments}
+                  onNewEvent={() => setEventModalOpen(true)}
+                />
+              ) : (
+                <CalendarsTab
+                  calendars={calendars}
+                  groups={groups}
+                  serviceMenus={serviceMenus}
+                  rooms={rooms}
+                  equipment={equipment}
+                  onRefresh={loadAll}
+                  onEditCalendar={(cal) => {
+                    setEditingCalendar(cal);
+                    setEditorOpen(true);
+                  }}
+                  onNewCalendar={() => {
+                    setEditingCalendar(null);
+                    setEditorOpen(true);
+                  }}
+                  onShareCalendar={(cal) => {
+                    setSharingCalendar(cal);
+                    setShareOpen(true);
+                  }}
+                  onDeleteCalendar={handleDeleteCalendar}
+                />
+              )}
+            </div>
           )}
+
+          {/* ONGLET 2 : PREFERENCES */}
+          {activeTab === 'PREFERENCES' && <PreferencesTab onSaved={loadAll} />}
+
+          {/* ONGLET 3 : AVAILABILITY */}
+          {activeTab === 'AVAILABILITY' && <AvailabilityTab />}
+
+          {/* ONGLET 4 : CONNECTIONS */}
+          {activeTab === 'CONNECTIONS' && <ConnectionsTab />}
         </div>
       )}
 
-      <AppointmentForm
-        open={showForm}
-        onClose={() => setShowForm(false)}
-        appointment={editing}
-        contacts={contacts}
-        onSaved={() => {
-          setShowForm(false);
-          void load();
+      {/* MODAL ÉDITEUR DE CALENDRIER (9 SECTIONS) */}
+      <CalendarEditorModal
+        open={editorOpen}
+        onClose={() => {
+          setEditorOpen(false);
+          setEditingCalendar(null);
         }}
+        calendar={editingCalendar}
+        groups={groups}
+        onSaved={loadAll}
       />
-      <ConfirmDelete
-        open={!!deleting}
-        onClose={() => setDeleting(null)}
-        onConfirm={handleDelete}
-        itemLabel={deleting?.title || 'ce rendez-vous'}
+
+      {/* MODAL DE PARTAGE 5-EN-1 */}
+      <ShareModal
+        open={shareOpen}
+        onClose={() => {
+          setShareOpen(false);
+          setSharingCalendar(null);
+        }}
+        calendar={sharingCalendar}
       />
+
+      {/* MODAL CRÉATION RAPIDE D'ÉVÉNEMENT */}
+      <CreateEventModal
+        open={eventModalOpen}
+        onClose={() => setEventModalOpen(false)}
+        calendars={calendars.map((c) => ({ id: c.id, name: c.name }))}
+        onCreated={loadAll}
+      />
+
+      {/* MODAL CRÉATION DE GROUPE */}
+      {groupModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 backdrop-blur-xs p-4">
+          <form onSubmit={handleCreateGroup} className="card w-full max-w-md p-6 space-y-4">
+            <h3 className="text-base font-bold text-ink-900">Nouveau groupe de calendriers</h3>
+            <div>
+              <label className="text-xs font-semibold text-ink-700">Nom du groupe *</label>
+              <input
+                type="text"
+                required
+                value={newGroupName}
+                onChange={(e) => {
+                  setNewGroupName(e.target.value);
+                  if (!newGroupSlug) {
+                    setNewGroupSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+                  }
+                }}
+                placeholder="Ex: Équipe Vente & Parrainage"
+                className="mt-1 input text-sm w-full"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-ink-700">Slug public *</label>
+              <input
+                type="text"
+                required
+                value={newGroupSlug}
+                onChange={(e) => setNewGroupSlug(e.target.value)}
+                placeholder="equipe-vente"
+                className="mt-1 input text-sm w-full font-mono"
+              />
+            </div>
+            <div className="pt-4 border-t border-ink-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setGroupModalOpen(false)}
+                className="btn btn-secondary text-xs"
+              >
+                Annuler
+              </button>
+              <button type="submit" className="btn btn-primary text-xs">
+                Créer le groupe
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
-  );
-}
-
-function AppointmentList({
-  items,
-  onEdit,
-  onDelete,
-  dim,
-}: {
-  items: Appointment[];
-  onEdit: (a: Appointment) => void;
-  onDelete: (a: Appointment) => void;
-  dim?: boolean;
-}) {
-  return (
-    <ul className={`mt-3 space-y-2 ${dim ? 'opacity-70' : ''}`}>
-      {items.map((a) => (
-        <li key={a.id} className="card group flex items-start gap-4 p-4">
-          <div className="shrink-0 text-center">
-            <div className="text-xs font-semibold uppercase tracking-wider text-brand-700">
-              {new Date(a.startAt).toLocaleDateString('fr-FR', { month: 'short' })}
-            </div>
-            <div className="text-2xl font-bold text-ink-900">{new Date(a.startAt).getDate()}</div>
-            <div className="text-xs text-ink-500">
-              {new Date(a.startAt).toLocaleTimeString('fr-FR', {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </div>
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-ink-900">{a.title}</p>
-            {a.description && <p className="mt-1 text-xs text-ink-600">{a.description}</p>}
-            <div className="mt-2 flex flex-wrap gap-3 text-xs text-ink-500">
-              <span>
-                {new Date(a.startAt).toLocaleTimeString('fr-FR', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
-                {' → '}
-                {new Date(a.endAt).toLocaleTimeString('fr-FR', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
-              </span>
-              {a.contact && (
-                <span>
-                  {[a.contact.firstName, a.contact.lastName].filter(Boolean).join(' ') ||
-                    a.contact.company ||
-                    '—'}
-                </span>
-              )}
-              {a.location && (
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-3 w-3" />
-                  {a.location}
-                </span>
-              )}
-              {a.meetingUrl && (
-                <a
-                  href={a.meetingUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-brand-700 hover:underline"
-                >
-                  <Video className="h-3 w-3" /> Rejoindre
-                </a>
-              )}
-            </div>
-          </div>
-          <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-            <button
-              type="button"
-              onClick={() => onEdit(a)}
-              className="rounded p-1.5 text-ink-500 hover:bg-ink-100 hover:text-ink-900"
-            >
-              <Pencil className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onDelete(a)}
-              className="rounded p-1.5 text-ink-500 hover:bg-danger/10 hover:text-danger"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function AppointmentForm({
-  open,
-  onClose,
-  appointment,
-  contacts,
-  onSaved,
-}: {
-  open: boolean;
-  onClose: () => void;
-  appointment: Appointment | null;
-  contacts: Contact[];
-  onSaved: () => void;
-}) {
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setSaving(true);
-    setError(null);
-    const f = new FormData(e.currentTarget);
-    const startAt = String(f.get('startAt') || '');
-    const endAt = String(f.get('endAt') || '');
-    const payload = {
-      title: String(f.get('title') || '').trim(),
-      description: String(f.get('description') || '').trim() || null,
-      startAt: new Date(startAt).toISOString(),
-      endAt: new Date(endAt).toISOString(),
-      contactId: String(f.get('contactId') || '') || null,
-      location: String(f.get('location') || '').trim() || null,
-      meetingUrl: String(f.get('meetingUrl') || '').trim() || null,
-    };
-    try {
-      if (appointment) {
-        await api(`/api/syncrolum/appointments/${appointment.id}`, {
-          method: 'PATCH',
-          body: payload,
-        });
-      } else {
-        await api('/api/syncrolum/appointments', { method: 'POST', body: payload });
-      }
-      onSaved();
-    } catch (err) {
-      setError(err instanceof ApiError ? `Erreur: ${err.code}` : 'Une erreur est survenue.');
-      setSaving(false);
-    }
-  }
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title={appointment ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous'}
-      maxWidth="lg"
-    >
-      <form onSubmit={onSubmit} className="space-y-4">
-        <div>
-          <label className="mb-1 block text-sm font-medium text-ink-800">Titre *</label>
-          <input required name="title" defaultValue={appointment?.title ?? ''} className="input" />
-        </div>
-        <div>
-          <label className="mb-1 block text-sm font-medium text-ink-800">Description</label>
-          <textarea
-            name="description"
-            rows={2}
-            defaultValue={appointment?.description ?? ''}
-            className="input resize-y"
-          />
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-ink-800">Début *</label>
-            <input
-              required
-              type="datetime-local"
-              name="startAt"
-              defaultValue={
-                appointment ? new Date(appointment.startAt).toISOString().slice(0, 16) : ''
-              }
-              className="input"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-ink-800">Fin *</label>
-            <input
-              required
-              type="datetime-local"
-              name="endAt"
-              defaultValue={
-                appointment ? new Date(appointment.endAt).toISOString().slice(0, 16) : ''
-              }
-              className="input"
-            />
-          </div>
-        </div>
-        <div>
-          <label className="mb-1 block text-sm font-medium text-ink-800">Contact</label>
-          <select name="contactId" defaultValue={appointment?.contactId ?? ''} className="input">
-            <option value="">— aucun —</option>
-            {contacts.map((c) => (
-              <option key={c.id} value={c.id}>
-                {[c.firstName, c.lastName].filter(Boolean).join(' ') ||
-                  c.company ||
-                  c.id.slice(0, 8)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-ink-800">Lieu</label>
-            <input
-              name="location"
-              defaultValue={appointment?.location ?? ''}
-              placeholder="Ex. Bureau, café, en ligne"
-              className="input"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-ink-800">Lien visio</label>
-            <input
-              type="url"
-              name="meetingUrl"
-              defaultValue={appointment?.meetingUrl ?? ''}
-              placeholder="https://meet.google.com/..."
-              className="input"
-            />
-          </div>
-        </div>
-
-        {error && <p className="rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
-
-        <div className="flex gap-3 pt-2">
-          <button type="button" onClick={onClose} className="btn btn-secondary flex-1">
-            Annuler
-          </button>
-          <button type="submit" disabled={saving} className="btn btn-primary flex-1">
-            {saving ? 'Enregistrement…' : appointment ? 'Mettre à jour' : 'Créer'}
-          </button>
-        </div>
-      </form>
-    </Modal>
   );
 }
