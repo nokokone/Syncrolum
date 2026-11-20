@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Save, Check, Loader2 } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 
 interface PreferencesTabProps {
   onSaved?: () => void;
@@ -13,20 +13,18 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
   const [saving, setSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // My preferences
-  const [meetingLocation, setMeetingLocation] = useState('CUSTOM');
-  const [customMeetingLocation, setCustomMeetingLocation] = useState(
-    'Google Meet ou Lien WhatsApp',
-  );
-  const [userTimezone, setUserTimezone] = useState('Africa/Abidjan');
+  // My preferences (conforme captures 5 & 9)
+  const [meetingLocation, setMeetingLocation] = useState('Custom');
+  const [customMeetingLocation, setCustomMeetingLocation] = useState('Meeting location');
+  const [userTimezone, setUserTimezone] = useState('Business timezone');
 
-  // Account preferences
-  const [weekStartsOn, setWeekStartsOn] = useState<'SUNDAY' | 'MONDAY'>('SUNDAY');
+  // Account preferences (conforme capture 8)
+  const [weekStartsOn, setWeekStartsOn] = useState<'Sunday' | 'Monday'>('Sunday');
   const [serviceMenuEnabled, setServiceMenuEnabled] = useState(true);
-  const [roomsEnabled, setRoomsEnabled] = useState(false);
-  const [equipmentEnabled, setEquipmentEnabled] = useState(false);
-  const [widgetLanguage, setWidgetLanguage] = useState('fr');
-  const [timeFormat, setTimeFormat] = useState<'12H' | '24H'>('24H');
+  const [roomsEnabled, setRoomsEnabled] = useState(true);
+  const [equipmentEnabled, setEquipmentEnabled] = useState(true);
+  const [widgetLanguage, setWidgetLanguage] = useState('English');
+  const [timeFormat, setTimeFormat] = useState('1:30 PM');
 
   useEffect(() => {
     async function loadPrefs() {
@@ -36,17 +34,23 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
         if (res.ok) {
           const data = await res.json();
           if (data.accountPreferences) {
-            setWeekStartsOn(data.accountPreferences.weekStartsOn || 'SUNDAY');
+            setWeekStartsOn(
+              data.accountPreferences.weekStartsOn === 'MONDAY' ? 'Monday' : 'Sunday',
+            );
             setServiceMenuEnabled(data.accountPreferences.serviceMenuEnabled ?? true);
-            setRoomsEnabled(data.accountPreferences.roomsEnabled ?? false);
-            setEquipmentEnabled(data.accountPreferences.equipmentEnabled ?? false);
-            setWidgetLanguage(data.accountPreferences.widgetLanguage || 'fr');
-            setTimeFormat(data.accountPreferences.timeFormat || '24H');
+            setRoomsEnabled(data.accountPreferences.roomsEnabled ?? true);
+            setEquipmentEnabled(data.accountPreferences.equipmentEnabled ?? true);
+            setWidgetLanguage(
+              data.accountPreferences.widgetLanguage === 'fr' ? 'Français' : 'English',
+            );
+            setTimeFormat(data.accountPreferences.timeFormat === '24H' ? '13:30' : '1:30 PM');
           }
           if (data.userPreferences) {
-            setMeetingLocation(data.userPreferences.meetingLocation || 'CUSTOM');
-            setCustomMeetingLocation(data.userPreferences.customMeetingLocation || '');
-            setUserTimezone(data.userPreferences.userTimezone || 'Africa/Abidjan');
+            setMeetingLocation(data.userPreferences.meetingLocation || 'Custom');
+            setCustomMeetingLocation(
+              data.userPreferences.customMeetingLocation || 'Meeting location',
+            );
+            setUserTimezone(data.userPreferences.userTimezone || 'Business timezone');
           }
         }
       } finally {
@@ -63,12 +67,12 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          weekStartsOn,
+          weekStartsOn: weekStartsOn.toUpperCase(),
           serviceMenuEnabled,
           roomsEnabled,
           equipmentEnabled,
-          widgetLanguage,
-          timeFormat,
+          widgetLanguage: widgetLanguage === 'Français' ? 'fr' : 'en',
+          timeFormat: timeFormat === '13:30' ? '24H' : '12H',
           meetingLocation,
           customMeetingLocation,
           userTimezone,
@@ -76,7 +80,7 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
       });
 
       if (res.ok) {
-        setSuccessMessage('Préférences enregistrées avec succès.');
+        setSuccessMessage('Preferences saved successfully.');
         setTimeout(() => setSuccessMessage(null), 3000);
         onSaved?.();
       }
@@ -89,266 +93,261 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
     return (
       <div className="card p-12 text-center text-ink-500">
         <Loader2 className="mx-auto h-6 w-6 animate-spin text-brand-600 mb-2" />
-        Chargement des préférences...
+        Loading preferences...
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Sous-onglets de navigation */}
-      <div className="flex border-b border-ink-100 gap-6">
+    <div className="space-y-6 max-w-4xl">
+      {/* Sub-tabs Preferences */}
+      <div className="flex border-b border-ink-200 gap-8">
         <button
           type="button"
           onClick={() => setSubTab('MY')}
-          className={`pb-3 text-sm font-bold border-b-2 transition ${
+          className={`pb-3 text-sm font-semibold border-b-2 transition ${
             subTab === 'MY'
               ? 'border-brand-600 text-brand-600'
               : 'border-transparent text-ink-500 hover:text-ink-800'
           }`}
         >
-          Mes préférences
+          My preference
         </button>
         <button
           type="button"
           onClick={() => setSubTab('ACCOUNT')}
-          className={`pb-3 text-sm font-bold border-b-2 transition ${
+          className={`pb-3 text-sm font-semibold border-b-2 transition ${
             subTab === 'ACCOUNT'
               ? 'border-brand-600 text-brand-600'
               : 'border-transparent text-ink-500 hover:text-ink-800'
           }`}
         >
-          Préférences du compte
+          Account preference
         </button>
       </div>
 
       {successMessage && (
-        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
-          <Check className="h-4 w-4 text-emerald-600" />
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
+          <Check className="h-4 w-4 text-emerald-600 shrink-0" />
           {successMessage}
         </div>
       )}
 
-      {/* Mes préférences */}
+      {/* MY PREFERENCE (conforme captures 5 & 9) */}
       {subTab === 'MY' && (
-        <div className="card p-6 sm:p-8 space-y-8 max-w-3xl">
+        <div className="card p-6 sm:p-8 space-y-8">
           <div>
-            <h2 className="text-base font-bold text-ink-900">Préférences utilisateur</h2>
-            <p className="mt-1 text-xs text-ink-500">
-              Définissez vos options de réunion et votre fuseau horaire personnel.
-            </p>
+            <h2 className="text-base font-bold text-ink-900">User preferences</h2>
+            <p className="mt-0.5 text-xs text-ink-500">Set your preferences for your account.</p>
           </div>
 
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+          <div className="space-y-6 pt-2">
+            {/* Scheduling options */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start border-b border-ink-100 pb-6">
               <div>
-                <label className="text-sm font-semibold text-ink-800">
-                  Options de planification
-                </label>
+                <label className="text-xs font-semibold text-ink-800">Scheduling options</label>
               </div>
               <div className="md:col-span-2 space-y-4">
                 <div>
-                  <label className="text-xs font-medium text-ink-600">Lieu de la réunion</label>
+                  <label className="text-xs text-ink-600 block mb-1">Meeting location</label>
                   <select
                     value={meetingLocation}
                     onChange={(e) => setMeetingLocation(e.target.value)}
-                    className="mt-1 select text-sm w-full"
+                    className="select text-sm w-full font-medium"
                   >
-                    <option value="CUSTOM">Personnalisé (Custom)</option>
-                    <option value="ZOOM">Zoom</option>
-                    <option value="GOOGLE_MEET">Google Meet</option>
-                    <option value="PHONE">Appel téléphonique</option>
-                    <option value="FULL_ADDRESS">Adresse physique complète</option>
-                    <option value="TEAMS">Microsoft Teams</option>
+                    <option value="Custom">Custom</option>
+                    <option value="Zoom">Zoom</option>
+                    <option value="Google Meet">Google Meet</option>
+                    <option value="Phone">Phone</option>
+                    <option value="Full address">Full address</option>
+                    <option value="Microsoft Teams">Microsoft Teams</option>
                   </select>
                 </div>
 
-                {meetingLocation === 'CUSTOM' && (
+                {meetingLocation === 'Custom' && (
                   <div>
-                    <label className="text-xs font-medium text-ink-600">
-                      Lieu personnalisé ou instructions
+                    <label className="text-xs text-ink-600 block mb-1">
+                      Custom meeting location
                     </label>
                     <input
                       type="text"
                       value={customMeetingLocation}
                       onChange={(e) => setCustomMeetingLocation(e.target.value)}
-                      placeholder="Ex: Lien WhatsApp https://wa.me/... ou adresse"
-                      className="mt-1 input text-sm w-full"
+                      placeholder="Meeting location"
+                      className="input text-sm w-full"
                     />
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start pt-6 border-t border-ink-100">
+            {/* View appointments in Timezone */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start border-b border-ink-100 pb-6">
               <div>
-                <label className="text-sm font-semibold text-ink-800">
-                  Affichage de l&apos;agenda
-                </label>
+                <label className="text-xs font-semibold text-ink-800">View appointments in</label>
               </div>
               <div className="md:col-span-2 space-y-2">
-                <label className="text-xs font-medium text-ink-600">Fuseau horaire</label>
+                <label className="text-xs text-ink-600 block">Timezone</label>
                 <select
                   value={userTimezone}
                   onChange={(e) => setUserTimezone(e.target.value)}
-                  className="select text-sm w-full"
+                  className="select text-sm w-full font-medium"
                 >
-                  <option value="Africa/Abidjan">
-                    GMT+00:00 Africa/Abidjan (Abidjan, Dakar, Bamako)
-                  </option>
-                  <option value="Africa/Lagos">GMT+01:00 Africa/Lagos (Lagos, Douala)</option>
-                  <option value="Europe/Paris">GMT+01:00 Europe/Paris (Paris, Bruxelles)</option>
+                  <option value="Business timezone">Business timezone</option>
+                  <option value="Africa/Abidjan">GMT+00:00 Africa/Abidjan (MST/GMT)</option>
+                  <option value="Africa/Dakar">GMT+00:00 Africa/Dakar</option>
                   <option value="America/Phoenix">GMT-07:00 America/Phoenix (MST)</option>
-                  <option value="America/New_York">GMT-05:00 America/New_York (EST)</option>
+                  <option value="Europe/Paris">GMT+01:00 Europe/Paris (CET)</option>
                 </select>
-                <p className="text-xs text-ink-400 leading-relaxed">
-                  Ce fuseau horaire sera utilisé pour afficher l&apos;heure de vos rendez-vous dans
-                  l&apos;application et dans vos notifications email.
+                <p className="text-xs text-ink-500 leading-relaxed pt-1">
+                  We&apos;ll use this timezone to display appointment times throughout the app and
+                  in your appointment-related emails — just for you. It won&apos;t affect your
+                  availability or how others book with you.
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-ink-100 flex justify-end">
+          <div className="flex justify-start pt-2">
             <button
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="btn btn-primary text-xs py-2 px-5 flex items-center gap-1.5"
+              className="btn btn-primary text-xs py-2 px-5 font-semibold"
             >
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-              Enregistrer les préférences
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save preferences'}
             </button>
           </div>
         </div>
       )}
 
-      {/* Préférences du compte */}
+      {/* ACCOUNT PREFERENCE (conforme capture 8) */}
       {subTab === 'ACCOUNT' && (
-        <div className="card p-6 sm:p-8 space-y-8 max-w-3xl">
+        <div className="card p-6 sm:p-8 space-y-8">
           <div>
-            <h2 className="text-base font-bold text-ink-900">Préférences de l&apos;application</h2>
-            <p className="mt-1 text-xs text-ink-500">
-              Paramètres globaux appliqués à l&apos;organisation et au widget public.
+            <h2 className="text-base font-bold text-ink-900">In app preferences</h2>
+            <p className="mt-0.5 text-xs text-ink-500">
+              Set preferences like start day for the app
             </p>
           </div>
 
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+          <div className="space-y-6 pt-2">
+            {/* View options: Week starts on */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center border-b border-ink-100 pb-6">
               <div>
-                <label className="text-sm font-semibold text-ink-800">Options de vue</label>
+                <label className="text-xs font-semibold text-ink-800">View options</label>
               </div>
               <div className="md:col-span-2">
-                <label className="text-xs font-medium text-ink-600">La semaine commence le</label>
+                <label className="text-xs text-ink-600 block mb-1">Week starts on</label>
                 <select
                   value={weekStartsOn}
-                  onChange={(e) => setWeekStartsOn(e.target.value as 'SUNDAY' | 'MONDAY')}
-                  className="mt-1 select text-sm w-full"
+                  onChange={(e) => setWeekStartsOn(e.target.value as 'Sunday' | 'Monday')}
+                  className="select text-sm w-full max-w-sm font-medium"
                 >
-                  <option value="SUNDAY">Dimanche (Sunday)</option>
-                  <option value="MONDAY">Lundi (Monday)</option>
+                  <option value="Sunday">Sunday</option>
+                  <option value="Monday">Monday</option>
                 </select>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start pt-6 border-t border-ink-100">
+            {/* Services toggles */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start border-b border-ink-100 pb-6">
               <div>
-                <label className="text-sm font-semibold text-ink-800">Modules de services</label>
-                <p className="text-xs text-ink-400 mt-1">
-                  Activez les modules nécessaires à votre activité.
-                </p>
+                <label className="text-xs font-semibold text-ink-800">Services</label>
               </div>
-              <div className="md:col-span-2 space-y-3">
-                <label className="flex items-center justify-between p-3 rounded-xl border border-ink-100 hover:bg-ink-50/50 cursor-pointer">
-                  <div>
-                    <span className="text-sm font-medium text-ink-800">Menu de services</span>
-                    <p className="text-xs text-ink-500">
-                      Permet de grouper plusieurs calendriers en catalogue
-                    </p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={serviceMenuEnabled}
-                    onChange={(e) => setServiceMenuEnabled(e.target.checked)}
-                    className="toggle rounded border-ink-300 text-brand-600 focus:ring-brand-500 h-5 w-5"
-                  />
-                </label>
+              <div className="md:col-span-2 space-y-4">
+                {/* Service menu */}
+                <div className="flex items-center justify-between max-w-md">
+                  <span className="text-sm font-medium text-ink-800">Service menu</span>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={serviceMenuEnabled}
+                      onChange={(e) => setServiceMenuEnabled(e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-9 h-5 bg-ink-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-ink-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
+                  </label>
+                </div>
 
-                <label className="flex items-center justify-between p-3 rounded-xl border border-ink-100 hover:bg-ink-50/50 cursor-pointer">
-                  <div>
-                    <span className="text-sm font-medium text-ink-800">Salles (Rooms)</span>
-                    <p className="text-xs text-ink-500">
-                      Gestion de la capacité physique des locaux
-                    </p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={roomsEnabled}
-                    onChange={(e) => setRoomsEnabled(e.target.checked)}
-                    className="toggle rounded border-ink-300 text-brand-600 focus:ring-brand-500 h-5 w-5"
-                  />
-                </label>
+                {/* Rooms */}
+                <div className="flex items-center justify-between max-w-md">
+                  <span className="text-sm font-medium text-ink-800">Rooms</span>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={roomsEnabled}
+                      onChange={(e) => setRoomsEnabled(e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-9 h-5 bg-ink-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-ink-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
+                  </label>
+                </div>
 
-                <label className="flex items-center justify-between p-3 rounded-xl border border-ink-100 hover:bg-ink-50/50 cursor-pointer">
-                  <div>
-                    <span className="text-sm font-medium text-ink-800">
-                      Équipements (Equipment)
-                    </span>
-                    <p className="text-xs text-ink-500">
-                      Gestion des quantités et appareils en service
-                    </p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={equipmentEnabled}
-                    onChange={(e) => setEquipmentEnabled(e.target.checked)}
-                    className="toggle rounded border-ink-300 text-brand-600 focus:ring-brand-500 h-5 w-5"
-                  />
-                </label>
+                {/* Equipments */}
+                <div className="flex items-center justify-between max-w-md">
+                  <span className="text-sm font-medium text-ink-800">Equipments</span>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={equipmentEnabled}
+                      onChange={(e) => setEquipmentEnabled(e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-9 h-5 bg-ink-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-ink-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
+                  </label>
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start pt-6 border-t border-ink-100">
-              <div>
-                <label className="text-sm font-semibold text-ink-800">Widget public</label>
-              </div>
-              <div className="md:col-span-2 space-y-4">
-                <div>
-                  <label className="text-xs font-medium text-ink-600">Langue par défaut</label>
-                  <select
-                    value={widgetLanguage}
-                    onChange={(e) => setWidgetLanguage(e.target.value)}
-                    className="mt-1 select text-sm w-full"
-                  >
-                    <option value="fr">Français</option>
-                    <option value="en">English</option>
-                  </select>
-                </div>
+            {/* Widget preferences */}
+            <div className="pt-2">
+              <h2 className="text-base font-bold text-ink-900">Widget preferences</h2>
+              <p className="mt-0.5 text-xs text-ink-500 mb-4">
+                Set preferences like language for widget
+              </p>
 
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
                 <div>
-                  <label className="text-xs font-medium text-ink-600">Format de l&apos;heure</label>
-                  <select
-                    value={timeFormat}
-                    onChange={(e) => setTimeFormat(e.target.value as '12H' | '24H')}
-                    className="mt-1 select text-sm w-full"
-                  >
-                    <option value="24H">Format 24 Heures (14:30)</option>
-                    <option value="12H">Format 12 Heures (02:30 PM)</option>
-                  </select>
+                  <label className="text-xs font-semibold text-ink-800">Language and region</label>
+                </div>
+                <div className="md:col-span-2 space-y-4">
+                  <div>
+                    <label className="text-xs text-ink-600 block mb-1">Language</label>
+                    <select
+                      value={widgetLanguage}
+                      onChange={(e) => setWidgetLanguage(e.target.value)}
+                      className="select text-sm w-full max-w-sm font-medium"
+                    >
+                      <option value="English">English</option>
+                      <option value="Français">Français</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-xs text-ink-600 block mb-1">Time format</label>
+                    <select
+                      value={timeFormat}
+                      onChange={(e) => setTimeFormat(e.target.value)}
+                      className="select text-sm w-full max-w-sm font-medium"
+                    >
+                      <option value="1:30 PM">1:30 PM</option>
+                      <option value="13:30">13:30</option>
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-ink-100 flex justify-end">
+          <div className="flex justify-start pt-2">
             <button
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="btn btn-primary text-xs py-2 px-5 flex items-center gap-1.5"
+              className="btn btn-primary text-xs py-2 px-5 font-semibold"
             >
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-              Enregistrer les préférences du compte
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save preferences'}
             </button>
           </div>
         </div>

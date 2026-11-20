@@ -185,13 +185,19 @@ export async function PUT(
           ...(d.slug !== undefined && { slug: d.slug }),
           ...(d.description !== undefined && { description: d.description }),
           ...(d.logoUrl !== undefined && { logoUrl: d.logoUrl }),
-          ...(d.color !== undefined && { color: d.color }),
+          ...(d.color !== undefined && { color: d.color, colorHex: d.color }),
           ...(d.type !== undefined && { type: d.type }),
           ...(d.groupId !== undefined && { groupId: d.groupId }),
           ...(d.scheduleId !== undefined && { scheduleId: d.scheduleId }),
-          ...(d.isActive !== undefined && { isActive: d.isActive }),
+          ...(d.isActive !== undefined && {
+            isActive: d.isActive,
+            status: d.isActive ? 'ACTIVE' : 'INACTIVE',
+          }),
 
-          ...(d.invitationTitle !== undefined && { invitationTitle: d.invitationTitle }),
+          ...(d.invitationTitle !== undefined && {
+            invitationTitle: d.invitationTitle,
+            inviteTitleTpl: d.invitationTitle,
+          }),
           ...(d.meetingIntervalMinutes !== undefined && {
             meetingIntervalMinutes: d.meetingIntervalMinutes,
           }),

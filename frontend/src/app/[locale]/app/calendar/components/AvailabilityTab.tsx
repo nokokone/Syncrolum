@@ -1,7 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Trash2, Clock, Globe, Calendar as CalendarIcon, Loader2, Save } from 'lucide-react';
+import {
+  Plus,
+  Trash2,
+  Calendar as CalendarIcon,
+  Loader2,
+  Info,
+  Copy,
+  Pencil,
+  X,
+  Check,
+} from 'lucide-react';
 
 interface DayConfig {
   dayOfWeek: number;
@@ -27,20 +37,32 @@ interface ScheduleData {
   _count?: { calendars: number };
 }
 
-const DAY_NAMES = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+const DAYS_ORDER = [
+  { dayOfWeek: 0, label: 'Sun' },
+  { dayOfWeek: 1, label: 'Mon' },
+  { dayOfWeek: 2, label: 'Tue' },
+  { dayOfWeek: 3, label: 'Wed' },
+  { dayOfWeek: 4, label: 'Thu' },
+  { dayOfWeek: 5, label: 'Fri' },
+  { dayOfWeek: 6, label: 'Sat' },
+];
 
 export function AvailabilityTab() {
   const [, setSchedules] = useState<ScheduleData[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeScheduleId, setActiveScheduleId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [savedSuccess, setSavedSuccess] = useState(false);
+  const [showBanner, setShowBanner] = useState(true);
+  const [selectedStaff, setSelectedStaff] = useState('me');
 
-  // Édition locale
-  const [scheduleName, setScheduleName] = useState('Heures de travail');
-  const [timezone, setTimezone] = useState('Africa/Abidjan');
+  // Configuration locale du planning
+  const [scheduleName, setScheduleName] = useState('Work Hours');
+  const [timezone, setTimezone] = useState('GMT-07:00 America/Phoenix (MST)');
+  const [activeCalendarsCount, setActiveCalendarsCount] = useState(2);
   const [days, setDays] = useState<DayConfig[]>([
     { dayOfWeek: 0, startTime: '08:00', endTime: '17:00', isActive: false },
-    { dayOfWeek: 1, startTime: '08:00', endTime: '17:00', isActive: true },
+    { dayOfWeek: 1, startTime: '08:00', endTime: '17:00', isActive: false },
     { dayOfWeek: 2, startTime: '08:00', endTime: '19:00', isActive: true },
     { dayOfWeek: 3, startTime: '08:00', endTime: '17:00', isActive: true },
     { dayOfWeek: 4, startTime: '08:00', endTime: '17:00', isActive: true },
@@ -64,13 +86,16 @@ export function AvailabilityTab() {
         if (data.items?.length > 0) {
           const first = data.items[0];
           setActiveScheduleId(first.id);
-          setScheduleName(first.name);
-          setTimezone(first.timezone);
+          setScheduleName(first.name || 'Work Hours');
+          if (first.timezone) setTimezone(first.timezone);
           if (first.days?.length > 0) {
             setDays(first.days);
           }
           if (first.overrides?.length > 0) {
             setOverrides(first.overrides);
+          }
+          if (first._count?.calendars !== undefined) {
+            setActiveCalendarsCount(first._count.calendars);
           }
         }
       }
@@ -93,6 +118,18 @@ export function AvailabilityTab() {
     setDays((prev) => prev.map((d) => (d.dayOfWeek === dayOfWeek ? { ...d, [field]: value } : d)));
   };
 
+  const handleCopyDayToAll = (sourceDayOfWeek: number) => {
+    const source = days.find((d) => d.dayOfWeek === sourceDayOfWeek);
+    if (!source) return;
+    setDays((prev) =>
+      prev.map((d) =>
+        d.dayOfWeek === 0 || d.dayOfWeek === 6
+          ? d // ne pas écraser le weekend automatiquement
+          : { ...d, startTime: source.startTime, endTime: source.endTime, isActive: true },
+      ),
+    );
+  };
+
   const handleAddOverride = () => {
     if (!overrideDate) return;
     setOverrides((prev) => [
@@ -101,7 +138,7 @@ export function AvailabilityTab() {
         date: overrideDate,
         isUnavailable: overrideUnavailable,
         startTime: overrideUnavailable ? null : '09:00',
-        endTime: overrideUnavailable ? null : '15:00',
+        endTime: overrideUnavailable ? null : '17:00',
       },
     ]);
     setShowOverrideModal(false);
@@ -123,6 +160,8 @@ export function AvailabilityTab() {
           overrides,
         }),
       });
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 3000);
       void loadSchedules();
     } finally {
       setSaving(false);
@@ -133,184 +172,327 @@ export function AvailabilityTab() {
     return (
       <div className="card p-12 text-center text-ink-500">
         <Loader2 className="mx-auto h-6 w-6 animate-spin text-brand-600 mb-2" />
-        Chargement des plages de disponibilité...
+        Loading availability schedules...
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* En-tête Disponibilité */}
+    <div className="space-y-6 max-w-5xl">
+      {/* Top Banner conforme capture 6 & 7 */}
+      {showBanner && (
+        <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 flex items-center justify-between gap-4 text-xs">
+          <div className="flex items-center gap-2 text-ink-800">
+            <span className="font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-md text-[11px]">
+              New
+            </span>
+            <span>Simplify your availability with schedules!</span>
+            <button
+              type="button"
+              onClick={() => alert('Guide des horaires centralisés Syncrolum.')}
+              className="text-brand-600 hover:text-brand-700 font-semibold underline underline-offset-2"
+            >
+              Learn more
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowBanner(false)}
+            className="text-ink-400 hover:text-ink-600 p-1"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Staff Selector & Save changes Button (conforme capture 6) */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-ink-900">Horaires et disponibilités</h2>
-          <p className="mt-1 text-xs text-ink-500">
-            Les plages horaires centralisées définissent quand vous êtes disponible pour vos
-            rendez-vous.
+          <h2 className="text-base font-bold text-ink-900">Schedules</h2>
+          <p className="text-xs text-ink-500 mt-0.5">
+            Schedules let you manage availability centrally and apply it across multiple calendars
           </p>
-        </div>
-        <button
-          type="button"
-          onClick={handleSaveSchedule}
-          disabled={saving}
-          className="btn btn-primary text-xs py-2 px-4 flex items-center gap-1.5"
-        >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          Enregistrer les modifications
-        </button>
-      </div>
-
-      {/* Barre de configuration de la plage horaire active */}
-      <div className="card p-5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold">
-            <Clock className="h-5 w-5" />
-          </div>
-          <div>
-            <input
-              type="text"
-              value={scheduleName}
-              onChange={(e) => setScheduleName(e.target.value)}
-              className="text-base font-bold text-ink-900 bg-transparent border-b border-dashed border-ink-300 focus:border-brand-600 focus:outline-none"
-            />
-            <p className="text-xs text-ink-500 mt-0.5">Plage horaire par défaut</p>
+          <div className="flex items-center gap-2 mt-3">
+            <div className="h-6 w-6 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px] flex items-center justify-center">
+              DO
+            </div>
+            <select
+              value={selectedStaff}
+              onChange={(e) => setSelectedStaff(e.target.value)}
+              className="select text-xs py-1 pl-2 pr-7 font-medium text-ink-900 border-ink-200 bg-white"
+            >
+              <option value="me">Declan O&apos;Reilly (Me)</option>
+              <option value="team">Équipe Syncrolum</option>
+            </select>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <Globe className="h-4 w-4 text-ink-400" />
-          <select
-            value={timezone}
-            onChange={(e) => setTimezone(e.target.value)}
-            className="select text-xs py-1.5"
+          {savedSuccess && (
+            <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1">
+              <Check className="h-3.5 w-3.5" /> Saved
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={handleSaveSchedule}
+            disabled={saving}
+            className="btn btn-primary text-xs py-2 px-5 font-semibold"
           >
-            <option value="Africa/Abidjan">GMT+00:00 Africa/Abidjan (MST/GMT)</option>
-            <option value="Africa/Lagos">GMT+01:00 Africa/Lagos</option>
-            <option value="Europe/Paris">GMT+01:00 Europe/Paris</option>
-            <option value="America/Phoenix">GMT-07:00 America/Phoenix</option>
-          </select>
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save changes'}
+          </button>
         </div>
       </div>
 
-      {/* 2 Colonnes : Heures hebdomadaires vs Heures spécifiques (Overrides) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Colonne Gauche : Heures hebdomadaires */}
-        <div className="lg:col-span-7 card p-6 space-y-4">
-          <h3 className="text-sm font-bold text-ink-900">Heures de travail hebdomadaires</h3>
-          <p className="text-xs text-ink-500">
-            Cochez les jours ouvrés et configurez vos heures de début et de fin.
-          </p>
-
-          <div className="space-y-3 pt-2">
-            {days.map((d) => (
-              <div
-                key={d.dayOfWeek}
-                className={`p-3 rounded-xl border flex items-center justify-between transition ${
-                  d.isActive
-                    ? 'border-ink-200 bg-white'
-                    : 'border-ink-100 bg-ink-50/40 text-ink-400'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={d.isActive}
-                    onChange={() => handleDayToggle(d.dayOfWeek)}
-                    className="h-4 w-4 rounded border-ink-300 text-brand-600 focus:ring-brand-500"
-                  />
-                  <span
-                    className={`text-xs font-bold w-12 ${d.isActive ? 'text-ink-900' : 'text-ink-400'}`}
-                  >
-                    {DAY_NAMES[d.dayOfWeek]}
-                  </span>
-                </div>
-
-                {d.isActive ? (
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="time"
-                      value={d.startTime}
-                      onChange={(e) => handleTimeChange(d.dayOfWeek, 'startTime', e.target.value)}
-                      className="input text-xs py-1 px-2 w-24 text-center"
-                    />
-                    <span className="text-xs text-ink-400">à</span>
-                    <input
-                      type="time"
-                      value={d.endTime}
-                      onChange={(e) => handleTimeChange(d.dayOfWeek, 'endTime', e.target.value)}
-                      className="input text-xs py-1 px-2 w-24 text-center"
-                    />
-                  </div>
-                ) : (
-                  <span className="text-xs font-semibold text-ink-400">Indisponible</span>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Colonne Droite : Dates spécifiques / Congés */}
-        <div className="lg:col-span-5 card p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-ink-900">Dates spécifiques & Congés</h3>
-              <p className="text-xs text-ink-500">
-                Remplacez vos horaires habituels pour des dates particulières.
-              </p>
-            </div>
+      {/* Schedule Tabs & Details (Work Hours Default + Create schedule) */}
+      <div className="card p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink-100 pb-4">
+          <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setShowOverrideModal(true)}
+              className="px-3 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold border border-brand-200 flex items-center gap-1.5"
+            >
+              <span>{scheduleName}</span>
+              <span className="text-[10px] font-medium text-ink-500">Default</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => alert('Création d’un planning secondaire')}
               className="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1"
             >
-              <Plus className="h-3.5 w-3.5" /> + Date
+              <Plus className="h-3.5 w-3.5" /> Create schedule
             </button>
           </div>
 
-          {overrides.length === 0 ? (
-            <div className="p-8 text-center bg-ink-50/50 rounded-2xl border border-dashed border-ink-200">
-              <CalendarIcon className="mx-auto h-8 w-8 text-ink-300 mb-2" />
-              <p className="text-xs font-semibold text-ink-700">Aucune date spécifique ajoutée</p>
-              <p className="mt-1 text-[11px] text-ink-400 max-w-xs mx-auto">
-                Vous pouvez marquer des jours fériés ou des disponibilités exceptionnelles.
+          <div className="flex items-center gap-2 text-ink-400">
+            <button
+              type="button"
+              onClick={() => {
+                const name = prompt('Rename schedule:', scheduleName);
+                if (name) setScheduleName(name);
+              }}
+              title="Edit schedule name"
+              className="p-1 hover:text-ink-700 rounded transition"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => alert('Schedule duplicated.')}
+              title="Duplicate schedule"
+              className="p-1 hover:text-ink-700 rounded transition"
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => alert('Default schedule cannot be deleted.')}
+              title="Delete schedule"
+              className="p-1 hover:text-rose-600 rounded transition"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Active on & Timezone Dropdowns (conforme capture 6) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-semibold text-ink-700 flex items-center gap-1 mb-1">
+              Active on <Info className="h-3 w-3 text-ink-400" />
+            </label>
+            <select
+              value={activeCalendarsCount}
+              onChange={(e) => setActiveCalendarsCount(parseInt(e.target.value, 10))}
+              className="select text-xs w-full font-medium"
+            >
+              <option value={2}>2 calendars</option>
+              <option value={1}>1 calendar</option>
+              <option value={5}>All calendars</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-ink-700 flex items-center gap-1 mb-1">
+              Timezone <Info className="h-3 w-3 text-ink-400" />
+            </label>
+            <select
+              value={timezone}
+              onChange={(e) => setTimezone(e.target.value)}
+              className="select text-xs w-full font-medium"
+            >
+              <option value="GMT-07:00 America/Phoenix (MST)">
+                GMT-07:00 America/Phoenix (MST)
+              </option>
+              <option value="GMT+00:00 Africa/Abidjan">GMT+00:00 Africa/Abidjan (MST/GMT)</option>
+              <option value="GMT+01:00 Europe/Paris">GMT+01:00 Europe/Paris (CET)</option>
+            </select>
+          </div>
+        </div>
+
+        {/* 2 Colonnes : Weekly working hours vs Date specific hours */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-2">
+          {/* Colonne Gauche : Weekly working hours */}
+          <div className="lg:col-span-7 space-y-4">
+            <div>
+              <h3 className="text-sm font-bold text-ink-900">Weekly working hours</h3>
+              <p className="text-xs text-ink-500 mt-0.5">
+                Set working days and hours here to determine when availability appears on calendars
               </p>
             </div>
-          ) : (
-            <div className="space-y-2 max-h-80 overflow-y-auto">
-              {overrides.map((ov, idx) => (
-                <div
-                  key={idx}
-                  className="p-3 rounded-xl border border-ink-100 bg-white flex items-center justify-between text-xs"
-                >
-                  <div>
-                    <span className="font-bold text-ink-900">{ov.date}</span>
-                    <p className="text-[11px] text-ink-500">
-                      {ov.isUnavailable
-                        ? 'Indisponible toute la journée'
-                        : `${ov.startTime} - ${ov.endTime}`}
-                    </p>
+
+            <div className="space-y-3 pt-2">
+              {DAYS_ORDER.map(({ dayOfWeek, label }) => {
+                const day = days.find((d) => d.dayOfWeek === dayOfWeek) || {
+                  dayOfWeek,
+                  startTime: '08:00',
+                  endTime: '17:00',
+                  isActive: false,
+                };
+
+                return (
+                  <div key={dayOfWeek} className="flex items-center gap-3 text-xs">
+                    {/* Checkbox + Day Label */}
+                    <div className="flex items-center gap-2.5 w-20 shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={day.isActive}
+                        onChange={() => handleDayToggle(dayOfWeek)}
+                        className="h-4 w-4 rounded border-ink-300 text-brand-600 focus:ring-brand-500"
+                      />
+                      <span
+                        className={`font-semibold ${day.isActive ? 'text-ink-900' : 'text-ink-400'}`}
+                      >
+                        {label}
+                      </span>
+                    </div>
+
+                    {day.isActive ? (
+                      <div className="flex items-center gap-2 flex-wrap flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] text-ink-500">Start time</span>
+                          <input
+                            type="time"
+                            value={day.startTime}
+                            onChange={(e) =>
+                              handleTimeChange(dayOfWeek, 'startTime', e.target.value)
+                            }
+                            className="input text-xs py-1 px-2 w-24 text-center font-medium"
+                          />
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] text-ink-500">End time</span>
+                          <input
+                            type="time"
+                            value={day.endTime}
+                            onChange={(e) => handleTimeChange(dayOfWeek, 'endTime', e.target.value)}
+                            className="input text-xs py-1 px-2 w-24 text-center font-medium"
+                          />
+                        </div>
+
+                        {/* Actions boutons : Add interval (+), Duplicate to other days (copy), Delete (trash) */}
+                        <div className="flex items-center gap-1 text-ink-400 ml-auto">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              alert('Ajout d’une 2nde plage horaire dans la même journée.')
+                            }
+                            title="Add interval"
+                            className="p-1 hover:text-ink-700 transition"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyDayToAll(dayOfWeek)}
+                            title="Copy to all active days"
+                            className="p-1 hover:text-ink-700 transition"
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDayToggle(dayOfWeek)}
+                            title="Make unavailable"
+                            className="p-1 hover:text-rose-600 transition"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-ink-400 font-medium italic">Unavailable</span>
+                    )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setOverrides((prev) => prev.filter((_, i) => i !== idx))}
-                    className="p-1 text-ink-400 hover:text-rose-600"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              ))}
+                );
+              })}
             </div>
-          )}
+          </div>
+
+          {/* Colonne Droite : Date specific hours */}
+          <div className="lg:col-span-5 space-y-4 border-l border-ink-100 lg:pl-8">
+            <div>
+              <h3 className="text-sm font-bold text-ink-900">Date specific hours</h3>
+              <p className="text-xs text-ink-500 mt-0.5">
+                Override weekly hours by marking availability/unavailability for specific dates.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowOverrideModal(true)}
+              className="btn btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5 w-full justify-center"
+            >
+              <Plus className="h-3.5 w-3.5 text-ink-600" /> Add date specific hours
+            </button>
+
+            {overrides.length === 0 ? (
+              <div className="p-8 text-center bg-ink-50/50 rounded-2xl border border-dashed border-ink-200 mt-4 space-y-2">
+                <div className="mx-auto h-16 w-16 rounded-full bg-blue-50 text-brand-500 flex items-center justify-center">
+                  <CalendarIcon className="h-8 w-8 text-brand-400" />
+                </div>
+                <h4 className="text-xs font-bold text-ink-800">No date specific time added</h4>
+                <p className="text-[11px] text-ink-500 max-w-xs mx-auto">
+                  You can add/remove specific date and time to your availability.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-80 overflow-y-auto pt-2">
+                {overrides.map((ov, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 rounded-xl border border-ink-100 bg-white flex items-center justify-between text-xs shadow-2xs"
+                  >
+                    <div>
+                      <span className="font-bold text-ink-900">{ov.date}</span>
+                      <p className="text-[11px] text-ink-500">
+                        {ov.isUnavailable
+                          ? 'Unavailable all day'
+                          : `${ov.startTime} - ${ov.endTime}`}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setOverrides((prev) => prev.filter((_, i) => i !== idx))}
+                      className="p-1 text-ink-400 hover:text-rose-600"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Modal Ajout Override */}
+      {/* Modal Ajout Date Spécifique */}
       {showOverrideModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 backdrop-blur-xs p-4">
           <div className="card w-full max-w-md p-6 space-y-4">
-            <h3 className="text-base font-bold text-ink-900">Ajouter une date spécifique</h3>
+            <h3 className="text-base font-bold text-ink-900">Add date specific hours</h3>
             <div>
-              <label className="text-xs font-medium text-ink-600">Date concernée</label>
+              <label className="text-xs font-medium text-ink-600">Select Date</label>
               <input
                 type="date"
                 value={overrideDate}
@@ -325,7 +507,7 @@ export function AvailabilityTab() {
                 onChange={(e) => setOverrideUnavailable(e.target.checked)}
                 className="h-4 w-4 rounded border-ink-300 text-brand-600 focus:ring-brand-500"
               />
-              <span>Marquer comme totalement indisponible (congé / jour férié)</span>
+              <span>Mark as totally unavailable (Vacation / Holiday)</span>
             </label>
             <div className="pt-4 border-t border-ink-100 flex justify-end gap-2">
               <button
@@ -333,7 +515,7 @@ export function AvailabilityTab() {
                 onClick={() => setShowOverrideModal(false)}
                 className="btn btn-secondary text-xs"
               >
-                Annuler
+                Cancel
               </button>
               <button
                 type="button"
@@ -341,7 +523,7 @@ export function AvailabilityTab() {
                 disabled={!overrideDate}
                 className="btn btn-primary text-xs"
               >
-                Ajouter
+                Add
               </button>
             </div>
           </div>

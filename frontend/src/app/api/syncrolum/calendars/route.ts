@@ -161,8 +161,11 @@ export async function POST(req: NextRequest): Promise<Response> {
         description: d.description ?? null,
         logoUrl: d.logoUrl ?? null,
         color: d.color,
+        colorHex: d.color,
         type: d.type,
+        status: 'ACTIVE',
         invitationTitle: d.invitationTitle,
+        inviteTitleTpl: d.invitationTitle,
 
         meetingIntervalMinutes: d.meetingIntervalMinutes,
         durationsMinutesJson: d.durationsMinutes,
@@ -174,6 +177,16 @@ export async function POST(req: NextRequest): Promise<Response> {
         maxBookingsPerDay: d.maxBookingsPerDay ?? null,
         maxBookingsPerSlot: d.maxBookingsPerSlot,
         lookBusyPercentage: d.lookBusyPercentage,
+        bookingRulesJson: {
+          meetingIntervalMinutes: d.meetingIntervalMinutes,
+          durationsMinutes: d.durationsMinutes,
+          minNoticeHours: d.minNoticeHours,
+          dateRangeDays: d.dateRangeDays,
+          preBufferMinutes: d.preBufferMinutes,
+          postBufferMinutes: d.postBufferMinutes,
+          maxBookingsPerDay: d.maxBookingsPerDay ?? null,
+          lookBusyPercentage: d.lookBusyPercentage,
+        },
 
         formId: d.formId ?? null,
         widgetOrder: d.widgetOrder,
@@ -187,6 +200,14 @@ export async function POST(req: NextRequest): Promise<Response> {
         redirectUrl: d.redirectUrl ?? null,
         metaPixelId: d.metaPixelId ?? null,
         autoConfirm: d.autoConfirm,
+        formConfigJson: {
+          stickyContactEnabled: d.stickyContactEnabled,
+          consentBoxEnabled: d.consentBoxEnabled,
+          consentText: d.consentText ?? null,
+          confirmationType: d.confirmationType,
+          confirmationMessage: d.confirmationMessage ?? null,
+          redirectUrl: d.redirectUrl ?? null,
+        },
 
         paymentRequired: d.paymentRequired,
         paymentEnvironment: d.paymentEnvironment,
@@ -195,6 +216,13 @@ export async function POST(req: NextRequest): Promise<Response> {
         currency: d.currency,
         depositType: d.depositType ?? null,
         depositValue: d.depositValue ?? null,
+        paymentConfigJson: {
+          paymentRequired: d.paymentRequired,
+          totalPriceCents: d.totalPriceCents,
+          currency: d.currency,
+          depositType: d.depositType ?? null,
+          depositValue: d.depositValue ?? null,
+        },
 
         themeStyle: d.themeStyle,
         coverImageUrl: d.coverImageUrl ?? null,
@@ -202,6 +230,11 @@ export async function POST(req: NextRequest): Promise<Response> {
         backgroundColor: d.backgroundColor,
         buttonText: d.buttonText,
         customCss: d.customCss ?? null,
+        appearanceJson: {
+          themeStyle: d.themeStyle,
+          primaryColor: d.primaryColor,
+          buttonText: d.buttonText,
+        },
 
         staff: {
           create: (d.staff.length > 0

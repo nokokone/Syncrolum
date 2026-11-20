@@ -17,18 +17,36 @@ interface ShareModalProps {
 export function ShareModal({ open, onClose, calendar }: ShareModalProps) {
   const [tab, setTab] = useState<'DIRECT' | 'PERMANENT' | 'ONE_TIME' | 'EMBED' | 'QR'>('DIRECT');
   const [copied, setCopied] = useState<string | null>(null);
-
-  if (!calendar) return null;
+  const [dbOneTimeToken, setDbOneTimeToken] = useState<string | null>(null);
+  const [generatingToken, setGeneratingToken] = useState(false);
 
   const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://syncrolum.com';
-  const directUrl = `${baseUrl}/widget/bookings/${calendar.slug}`;
-  const permanentUrl = `${baseUrl}/widget/bookings/${calendar.id}`;
-  const oneTimeToken = `ot_${Math.random().toString(36).substring(2, 10)}`;
-  const oneTimeUrl = `${directUrl}?token=${oneTimeToken}`;
+  const directUrl = calendar ? `${baseUrl}/widget/bookings/${calendar.slug}` : '';
+  const permanentUrl = calendar ? `${baseUrl}/widget/bookings/${calendar.id}` : '';
+  const activeToken = dbOneTimeToken || 'ot_preview';
+  const oneTimeUrl = `${directUrl}?token=${activeToken}`;
   const embedCode = `<iframe src="${directUrl}" width="100%" height="750" frameborder="0" style="border:none; border-radius:16px; overflow:hidden;" allow="camera; microphone; autoplay"></iframe>`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(
     directUrl,
   )}`;
+
+  const generateOneTimeLink = async () => {
+    if (!calendar) return;
+    setGeneratingToken(true);
+    try {
+      const res = await fetch(`/api/syncrolum/calendars/${calendar.id}/one-time-links`, {
+        method: 'POST',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setDbOneTimeToken(data.token);
+      }
+    } finally {
+      setGeneratingToken(false);
+    }
+  };
+
+  if (!calendar) return null;
 
   const copyToClipboard = async (text: string, label: string) => {
     try {
@@ -199,6 +217,17 @@ export function ShareModal({ open, onClose, calendar }: ShareModalProps) {
                   <Copy className="h-4 w-4" />
                 )}
                 {copied === 'onetime' ? 'Copié !' : 'Copier'}
+              </button>
+            </div>
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={generateOneTimeLink}
+                disabled={generatingToken}
+                className="btn btn-outline text-xs py-1 px-3 flex items-center gap-1.5"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-brand-600" />
+                {generatingToken ? 'Génération...' : 'Générer un nouveau lien à usage unique'}
               </button>
             </div>
           </div>

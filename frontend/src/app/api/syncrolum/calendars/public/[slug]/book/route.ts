@@ -18,6 +18,7 @@ const BookAppointmentSchema = z.object({
   notes: z.string().max(2000).optional().nullable(),
   assignedStaffUserId: z.string().optional().nullable(),
   guests: z.array(z.string().email()).default([]),
+  timezone: z.string().default('Africa/Abidjan'),
   consentGiven: z.boolean().default(true),
   oneTimeToken: z.string().optional().nullable(),
 });
@@ -65,6 +66,22 @@ export async function POST(
 
     if (endAt <= startAt) {
       return NextResponse.json({ error: 'INVALID_SLOT' }, { status: 400 });
+    }
+
+    // Vérifier si le One-Time Token a déjà été utilisé
+    if (d.oneTimeToken) {
+      const link = await prisma.calendarOneTimeLink.findFirst({
+        where: { token: d.oneTimeToken, calendarId: calendar.id },
+      });
+      if (link?.usedAt) {
+        return NextResponse.json(
+          {
+            error: 'LINK_EXPIRED',
+            message: 'Ce lien de réservation à usage unique a déjà été utilisé.',
+          },
+          { status: 410 },
+        );
+      }
     }
 
     // 1. Trouver ou créer le Contact
@@ -119,22 +136,35 @@ export async function POST(
         calendarId: calendar.id,
         contactId: contact.id,
         assignedToUserId: assignedUserId ?? null,
+        assignedUserId: assignedUserId ?? null,
         title,
         description: d.notes ?? null,
+        notes: d.notes ?? null,
         startAt,
         endAt,
         status: initialStatus,
         paymentStatus: requiresPayment ? 'PENDING' : 'FREE',
         amountCents: calendar.totalPriceCents,
         currency: calendar.currency,
+        timezone: d.timezone || 'Africa/Abidjan',
         guests: d.guests,
+        guestsJson: d.guests || [],
         oneTimeToken: d.oneTimeToken ?? null,
         location: calendar.staff[0]?.locationType ?? 'GOOGLE_MEET',
         meetingUrl: calendar.staff[0]?.locationUrl ?? null,
+        locationUrl: calendar.staff[0]?.locationUrl ?? null,
       },
     });
 
-    // 5. Générer lien de paiement si applicable (Bictorys XOF)
+    // 5. Invalider le One-Time Link si utilisé
+    if (d.oneTimeToken) {
+      await prisma.calendarOneTimeLink.updateMany({
+        where: { token: d.oneTimeToken, calendarId: calendar.id },
+        data: { usedAt: new Date() },
+      });
+    }
+
+    // 6. Générer lien de paiement si applicable (Bictorys XOF)
     let paymentUrl: string | null = null;
     if (requiresPayment) {
       try {

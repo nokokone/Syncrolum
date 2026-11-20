@@ -42,6 +42,23 @@ export async function GET(
     const { searchParams } = new URL(req.url);
     const dateParam = searchParams.get('date'); // YYYY-MM-DD
     const durationParam = searchParams.get('duration'); // in minutes
+    const tokenParam = searchParams.get('token');
+
+    // Vérifier si le One-Time Link est déjà expiré / consommé
+    if (tokenParam) {
+      const link = await prisma.calendarOneTimeLink.findFirst({
+        where: { token: tokenParam, calendarId: calendar.id },
+      });
+      if (link && link.usedAt) {
+        return NextResponse.json(
+          {
+            error: 'LINK_EXPIRED',
+            message: 'Ce lien de réservation à usage unique a déjà été utilisé.',
+          },
+          { status: 410 },
+        );
+      }
+    }
 
     const durationsMinutes: number[] = Array.isArray(calendar.durationsMinutesJson)
       ? (calendar.durationsMinutesJson as number[])

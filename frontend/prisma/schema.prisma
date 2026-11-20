@@ -50,6 +50,8 @@ model User {
   memberships        OrganizationMember[] @relation("OrgMembership")
   calendarStaffMembers CalendarStaffMember[]
   calendarConnections  CalendarConnection[]
+  availabilitySchedules AvailabilitySchedule[]
+  assignedAppointments Appointment[]        @relation("AssignedAppointments")
 
   @@index([email])
   @@index([role])
@@ -178,6 +180,7 @@ model Organization {
   calendarGroups         CalendarGroup[]
   calendars              Calendar[]
   calendarSchedules      CalendarSchedule[]
+  availabilitySchedules  AvailabilitySchedule[]
   calendarRooms          CalendarRoom[]
   calendarEquipments     CalendarEquipment[]
   serviceMenus           ServiceMenu[]
@@ -417,6 +420,7 @@ model Order {
   funnelStep        FunnelStep?        @relation(fields: [funnelStepId], references: [id], onDelete: SetNull)
   transactions      Transaction[]
   courseEnrollments CourseEnrollment[]
+  appointments      Appointment[]
 
   @@index([userId, createdAt])
   @@index([status, expiresAt])
@@ -724,6 +728,8 @@ model Appointment {
   location       String?
 
   assignedToUserId   String?
+  assignedUserId     String?      @map("assigned_user_id")
+  assignedUser       User?        @relation("AssignedAppointments", fields: [assignedUserId], references: [id], onDelete: SetNull)
   staffMemberId      String?  @map("staff_member_id")
   scheduleId         String?  @map("schedule_id")
   roomId             String?  @map("room_id")
@@ -731,6 +737,14 @@ model Appointment {
   serviceMenuId      String?  @map("service_menu_id")
   oneTimeToken       String?  @map("one_time_token")
   guests             Json?
+  guestsJson         Json     @default("[]") @map("guests_json")
+  notes              String?  @db.Text
+  timezone           String   @default("Africa/Abidjan")
+  locationUrl        String?  @map("location_url")
+  rescheduleToken    String   @unique @default(uuid()) @map("reschedule_token")
+  cancelToken        String   @unique @default(uuid()) @map("cancel_token")
+  orderId            String?  @map("order_id")
+  order              Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
   paymentStatus      String?  @map("payment_status") // UNPAID, PENDING, PAID, PARTIAL_DEPOSIT, REFUNDED
   amountCents        Int?     @map("amount_cents")
   currency           String?  @default("XOF")
@@ -2074,6 +2088,7 @@ model CalendarGroup {
   name           String
   slug           String
   description    String?      @db.Text
+  template       String       @default("NEO") // NEO | CLASSIC
   layoutTemplate String       @default("NEO") @map("layout_template") // NEO, CLASSIC
   isActive       Boolean      @default(true) @map("is_active")
   createdAt      DateTime     @default(now()) @map("created_at")
@@ -2091,16 +2106,22 @@ model Calendar {
   organizationId         String         @map("organization_id")
   groupId                String?        @map("group_id")
   scheduleId             String?        @map("schedule_id")
+  availabilityScheduleId String?        @map("availability_schedule_id")
   name                   String
   slug                   String
   description            String?        @db.Text
   logoUrl                String?        @map("logo_url")
+  coverImageUrl          String?        @map("cover_image_url")
   color                  String         @default("#3B82F6")
+  colorHex               String         @default("#178AF7") @map("color_hex")
   type                   String         @default("PERSONAL_BOOKING") // PERSONAL_BOOKING, ROUND_ROBIN, CLASS_BOOKING, COLLECTIVE_BOOKING, EVENT_CALENDAR, SERVICE_BOOKING
+  status                 String         @default("ACTIVE")   // ACTIVE | INACTIVE
   isActive               Boolean        @default(true) @map("is_active")
   
   // Section 1: Basic Details
   invitationTitle        String         @default("{{contact.name}} — Entretien Syncrolum") @map("invitation_title")
+  inviteTitleTpl         String         @default("{{contact.name}}") @map("invite_title_tpl")
+  staffConfigJson        Json           @default("[]") @map("staff_config_json")
 
   // Section 4: Booking Rules
   meetingIntervalMinutes Int            @default(30) @map("meeting_interval_minutes")
@@ -2113,6 +2134,7 @@ model Calendar {
   maxBookingsPerDay      Int?           @map("max_bookings_per_day")
   maxBookingsPerSlot     Int            @default(1) @map("max_bookings_per_slot")
   lookBusyPercentage     Int            @default(0) @map("look_busy_percentage") // 0 à 50% de créneaux masqués
+  bookingRulesJson       Json?          @map("booking_rules_json")
 
   // Section 5: Form & Confirmation
   formId                 String?        @map("form_id")
@@ -2127,6 +2149,7 @@ model Calendar {
   redirectUrl            String?        @map("redirect_url")
   metaPixelId            String?        @map("meta_pixel_id")
   autoConfirm            Boolean        @default(true) @map("auto_confirm")
+  formConfigJson         Json?          @map("form_config_json")
 
   // Section 6: Payments (Bictorys XOF + Stripe)
   paymentRequired        Boolean        @default(false) @map("payment_required")
@@ -2137,36 +2160,74 @@ model Calendar {
   depositType            String?        @map("deposit_type") // FIXED_AMOUNT, PERCENTAGE
   depositValue           Int?           @map("deposit_value")
   promoCodesJson         Json           @default("[]") @map("promo_codes_json")
+  paymentConfigJson      Json?          @map("payment_config_json")
 
   // Section 8: Widget Appearance
   themeStyle             String         @default("NEO") @map("theme_style") // NEO, CLASSIC
-  coverImageUrl          String?        @map("cover_image_url")
   primaryColor           String         @default("#2563EB") @map("primary_color")
   backgroundColor        String         @default("#FFFFFF") @map("background_color")
   buttonText             String         @default("Confirmer le rendez-vous") @map("button_text")
   customCss              String?        @map("custom_css") @db.Text
+  appearanceJson         Json?          @map("appearance_json")
+  clientPortalActive     Boolean        @default(false) @map("client_portal_active")
 
   // Section 7: Notifications & Policies
   rescheduleNoticeHours  Int            @default(4) @map("reschedule_notice_hours")
   cancelNoticeHours      Int            @default(4) @map("cancel_notice_hours")
   autoAssignContact      Boolean        @default(true) @map("auto_assign_contact")
   notificationsConfigJson Json          @default("{\"channels\":[\"EMAIL\",\"WHATSAPP\"],\"reminders\":[{\"hoursBefore\":24,\"channel\":\"WHATSAPP\"},{\"hoursBefore\":2,\"channel\":\"SMS\"}]}") @map("notifications_config_json")
+  notificationsJson      Json?          @map("notifications_json")
+  policiesJson           Json?          @map("policies_json")
 
   createdAt              DateTime       @default(now()) @map("created_at")
   updatedAt              DateTime       @updatedAt @map("updated_at")
 
-  organization           Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  group                  CalendarGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
-  schedule               CalendarSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+  organization           Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  group                  CalendarGroup?        @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  schedule               CalendarSchedule?     @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+  availabilitySchedule   AvailabilitySchedule? @relation(fields: [availabilityScheduleId], references: [id], onDelete: SetNull)
 
   staff                  CalendarStaffMember[]
   rooms                  CalendarRoomAssignment[]
   equipment              CalendarEquipmentAssignment[]
   appointments           Appointment[]
   serviceMenuItems       ServiceMenuItem[]
+  oneTimeLinks           CalendarOneTimeLink[]
 
   @@unique([organizationId, slug])
   @@index([organizationId, isActive])
+  @@index([organizationId, status])
+}
+
+model CalendarOneTimeLink {
+  id         String    @id @default(uuid())
+  calendarId String    @map("calendar_id")
+  token      String    @unique
+  usedAt     DateTime? @map("used_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  calendar   Calendar  @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+
+  @@index([calendarId, token])
+}
+
+model AvailabilitySchedule {
+  id             String     @id @default(uuid())
+  organizationId String     @map("organization_id")
+  userId         String     @map("user_id")
+  name           String     @default("Work Hours")
+  timezone       String     @default("Africa/Abidjan")
+  isDefault      Boolean    @default(false) @map("is_default")
+  weeklyHours    Json       @default("{\"mon\":[{\"start\":\"08:00\",\"end\":\"17:00\"}],\"tue\":[{\"start\":\"08:00\",\"end\":\"17:00\"}],\"wed\":[{\"start\":\"08:00\",\"end\":\"17:00\"}],\"thu\":[{\"start\":\"08:00\",\"end\":\"17:00\"}],\"fri\":[{\"start\":\"08:00\",\"end\":\"17:00\"}]}") @map("weekly_hours")
+  dateOverrides  Json       @default("[]") @map("date_overrides")
+  calendars      Calendar[]
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, userId])
 }
 
 model CalendarStaffMember {
@@ -2333,16 +2394,21 @@ model CalendarConnection {
   userId         String       @map("user_id")
   provider       String       // GOOGLE, OUTLOOK, ICLOUD, CALENDLY, ZOOM, TEAMS
   accountEmail   String?      @map("account_email")
+  encryptedToken String?      @map("encrypted_token") @db.Text
   accessToken    String?      @map("access_token") @db.Text
   refreshToken   String?      @map("refresh_token") @db.Text
   expiresAt      DateTime?    @map("expires_at")
   syncDirection  String       @default("TWO_WAY") @map("sync_direction") // TWO_WAY, ONE_WAY
   syncCalendarId String?      @map("sync_calendar_id")
+  privateMode    Boolean      @default(false) @map("private_mode")
   isActive       Boolean      @default(true) @map("is_active")
   lastSyncedAt   DateTime?    @map("last_synced_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
 
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([organizationId, userId, provider])
   @@index([organizationId, userId])
 }

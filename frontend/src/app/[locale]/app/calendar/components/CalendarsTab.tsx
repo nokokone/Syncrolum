@@ -13,6 +13,8 @@ import {
   ExternalLink,
   Clock,
   CreditCard,
+  X,
+  Info,
 } from 'lucide-react';
 
 export interface CalendarItem {
@@ -607,8 +609,19 @@ export function CalendarsTab({
       {showEquipmentModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 backdrop-blur-xs p-4">
           <form onSubmit={handleSaveEquipment} className="card w-full max-w-md p-6 space-y-4">
-            <h3 className="text-base font-bold text-ink-900">Add/edit equipment</h3>
-            <p className="text-xs text-ink-500">Ajoutez ou modifiez un équipement.</p>
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-ink-900">Add/edit equipment</h3>
+                <p className="text-xs text-ink-500 mt-0.5">Add or edit an equipment.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowEquipmentModal(false)}
+                className="text-ink-400 hover:text-ink-600 p-1 rounded-lg"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
 
             <div>
               <label className="text-xs font-semibold text-ink-700">Name *</label>
@@ -635,27 +648,85 @@ export function CalendarsTab({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-ink-700">Total quantity</label>
-                <input
-                  type="number"
-                  min={1}
-                  value={eqTotal}
-                  onChange={(e) => setEqTotal(parseInt(e.target.value, 10))}
-                  className="mt-1 input text-sm w-full"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-ink-700">
-                  Out of service quantity
+                <label className="text-xs font-semibold text-ink-700 flex items-center gap-1">
+                  Total quantity <Info className="h-3 w-3 text-ink-400" />
                 </label>
-                <input
-                  type="number"
-                  min={0}
-                  value={eqOutOfService}
-                  onChange={(e) => setEqOutOfService(parseInt(e.target.value, 10))}
-                  className="mt-1 input text-sm w-full"
-                />
+                <div className="mt-1 flex items-center border border-ink-200 rounded-lg overflow-hidden bg-white">
+                  <button
+                    type="button"
+                    onClick={() => setEqTotal((prev) => Math.max(1, prev - 1))}
+                    className="px-2.5 py-1.5 bg-ink-50 hover:bg-ink-100 text-ink-600 font-bold border-r border-ink-200"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    min={1}
+                    value={eqTotal}
+                    onChange={(e) => setEqTotal(parseInt(e.target.value, 10) || 1)}
+                    className="w-full text-center text-sm py-1 font-semibold text-ink-900 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setEqTotal((prev) => prev + 1)}
+                    className="px-2.5 py-1.5 bg-ink-50 hover:bg-ink-100 text-ink-600 font-bold border-l border-ink-200"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
+
+              <div>
+                <label className="text-xs font-semibold text-ink-700 flex items-center gap-1">
+                  Out of service quantity <Info className="h-3 w-3 text-ink-400" />
+                </label>
+                <div className="mt-1 flex items-center border border-ink-200 rounded-lg overflow-hidden bg-white">
+                  <button
+                    type="button"
+                    onClick={() => setEqOutOfService((prev) => Math.max(0, prev - 1))}
+                    className="px-2.5 py-1.5 bg-ink-50 hover:bg-ink-100 text-ink-600 font-bold border-r border-ink-200"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    min={0}
+                    value={eqOutOfService}
+                    onChange={(e) => setEqOutOfService(parseInt(e.target.value, 10) || 0)}
+                    className="w-full text-center text-sm py-1 font-semibold text-ink-900 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setEqOutOfService((prev) => prev + 1)}
+                    className="px-2.5 py-1.5 bg-ink-50 hover:bg-ink-100 text-ink-600 font-bold border-l border-ink-200"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Select calendar (conforme capture 10) */}
+            <div>
+              <label className="text-xs font-semibold text-ink-700 block">Select calendar</label>
+              <p className="text-[11px] text-ink-500 mb-1">
+                You can select multiple service calendars to associate with equipment.
+              </p>
+              <select
+                multiple
+                value={eqCalIds}
+                onChange={(e) => {
+                  const selected = Array.from(e.target.selectedOptions, (opt) => opt.value);
+                  setEqCalIds(selected);
+                }}
+                className="select text-xs w-full py-1.5 min-h-[70px]"
+              >
+                {calendars.map((cal) => (
+                  <option key={cal.id} value={cal.id}>
+                    {cal.name} ({cal.slug})
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="pt-4 border-t border-ink-100 flex justify-end gap-2">
