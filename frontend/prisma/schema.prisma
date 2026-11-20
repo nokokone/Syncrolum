@@ -1115,18 +1115,23 @@ model SocialConnection {
 // ─── SOCIAL INTELLIGENCE & ALERTES ───────────────────────────────────────
 
 model SocialListeningTopic {
-  id             String       @id @default(uuid())
-  organizationId String       @map("organization_id")
-  createdById    String       @map("created_by_id")
-  title          String       // Mot-clé, marque ou hashtag (ex: "Dynace", "#MLMAfrique")
-  networks       Json         @default("[\"GOOGLE\", \"YOUTUBE\", \"FACEBOOK\", \"INSTAGRAM\"]")
-  lastMentions   Int          @default(0) @map("last_mentions")
-  sentimentScore Int          @default(0) @map("sentiment_score") // -100 à +100
-  lastSyncedAt   DateTime?    @map("last_synced_at")
-  createdAt      DateTime     @default(now()) @map("created_at")
+  id                      String       @id @default(uuid())
+  organizationId          String       @map("organization_id")
+  createdById             String       @map("created_by_id")
+  title                   String       // Mot-clé, marque ou hashtag (ex: "Dynace", "#MLMAfrique")
+  networks                Json         @default("[\"GOOGLE\", \"YOUTUBE\", \"FACEBOOK\", \"INSTAGRAM\"]")
+  lastMentions            Int          @default(0) @map("last_mentions")
+  previousMentions        Int          @default(0) @map("previous_mentions")
+  sentimentScore          Int          @default(0) @map("sentiment_score") // -100 à +100
+  negativeMentions        Int          @default(0) @map("negative_mentions")
+  previousNegativeMentions Int         @default(0) @map("previous_negative_mentions")
+  topDriverNetwork        String?      @map("top_driver_network")
+  topQuoteJson            Json?        @map("top_quote_json")
+  lastSyncedAt            DateTime?    @map("last_synced_at")
+  createdAt               DateTime     @default(now()) @map("created_at")
 
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  alerts         SocialListeningAlert[]
+  organization            Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  alerts                  SocialListeningAlert[]
 
   @@unique([organizationId, title])
   @@index([organizationId])

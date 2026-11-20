@@ -1488,10 +1488,10 @@ export function SocialHubClient({
                             onClick={() => handleTransformTrendToPost(trend.keyword)}
                             disabled={isGeneratingAiPost}
                             className="w-full py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white font-bold text-[10px] transition-all flex items-center justify-center gap-1 cursor-pointer"
-                            title="Rédiger automatiquement un post sur ce sujet"
+                            title="Transformer cette tendance en post IA optimisé"
                           >
                             <Sparkles className="w-3 h-3" />
-                            <span>Poster avec l’IA</span>
+                            <span>Transformer en post IA</span>
                           </button>
                         </div>
                       </div>
