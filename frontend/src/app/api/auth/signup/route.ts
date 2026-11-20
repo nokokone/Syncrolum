@@ -24,6 +24,7 @@ import { isBanned } from '@/lib/server/auth/banned-passwords';
 import { isPwned } from '@/lib/server/auth/hibp';
 import { dummyBcryptCompare } from '@/lib/server/auth/dummy-bcrypt';
 import { enqueueOutbox } from '@/lib/server/outbox';
+import { triggerOutboxImmediate } from '@/lib/server/outbox/dispatcher';
 
 const PASSWORD_MIN = Number(process.env.AUTH_PASSWORD_MIN_LENGTH ?? 10);
 const VERIFICATION_TTL_MS = Number(process.env.AUTH_VERIFICATION_TTL_MIN ?? 15) * 60 * 1000;
@@ -118,6 +119,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     const code = generateVerificationCode();
     const expiresAt = new Date(Date.now() + VERIFICATION_TTL_MS);
 
+    let outboxId: string | null = null;
     await prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
         data: { email, passwordHash },
@@ -131,7 +133,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           expiresAt,
         },
       });
-      await enqueueOutbox(tx, {
+      const outbox = await enqueueOutbox(tx, {
         kind: 'email.verification_code',
         payload: {
           to: email,
@@ -139,7 +141,16 @@ export async function POST(req: NextRequest): Promise<Response> {
           expiresAt: expiresAt.toISOString(),
         },
       });
+      outboxId = outbox?.id ?? null;
     });
+
+    if (outboxId) {
+      triggerOutboxImmediate(outboxId).catch((err) => {
+        log.warn('signup: instant email dispatch error (cron will retry)', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+      });
+    }
 
     log.info('signup new user');
     const res = NextResponse.json({ ok: true }, { status: 201 });

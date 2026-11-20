@@ -42,3 +42,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   });
 }
+
+// Vercel Cron sends HTTP GET by default; export GET handler as alias
+export { POST as GET };

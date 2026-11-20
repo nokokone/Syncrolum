@@ -26,6 +26,7 @@ import { makeRequestContext, withRequestContext } from '@/lib/server/observabili
 import { log } from '@/lib/server/observability/log';
 import { generateVerificationCode } from '@/lib/server/auth';
 import { enqueueOutbox } from '@/lib/server/outbox';
+import { triggerOutboxImmediate } from '@/lib/server/outbox/dispatcher';
 
 const VERIFICATION_TTL_MS = Number(process.env.AUTH_VERIFICATION_TTL_MIN ?? 15) * 60 * 1000;
 
@@ -89,6 +90,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     if (user && !user.emailVerifiedAt) {
       const code = generateVerificationCode();
       const expiresAt = new Date(Date.now() + VERIFICATION_TTL_MS);
+      let outboxId: string | null = null;
       await prisma.$transaction(async (tx) => {
         await tx.verificationCode.create({
           data: {
@@ -98,7 +100,7 @@ export async function POST(req: NextRequest): Promise<Response> {
             expiresAt,
           },
         });
-        await enqueueOutbox(tx, {
+        const outbox = await enqueueOutbox(tx, {
           kind: 'email.verification_code',
           payload: {
             to: user.email,
@@ -106,7 +108,16 @@ export async function POST(req: NextRequest): Promise<Response> {
             expiresAt: expiresAt.toISOString(),
           },
         });
+        outboxId = outbox?.id ?? null;
       });
+
+      if (outboxId) {
+        triggerOutboxImmediate(outboxId).catch((err) => {
+          log.warn('resend-verification: instant email dispatch error (cron will retry)', {
+            error: err instanceof Error ? err.message : String(err),
+          });
+        });
+      }
       log.info('resend-verification: code re-issued', { userId: user.id });
     } else {
       // No user, OR already verified — log without leaking which case it is.

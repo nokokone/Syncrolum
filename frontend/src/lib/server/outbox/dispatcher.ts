@@ -149,21 +149,43 @@ async function dispatchEvent(deps: OutboxDispatcherDeps, event: OutboxEvent): Pr
       // email-queue cron will render via verificationEmail() and call enqueue.
       // O1 audit fix — thread `expiresAt` so the rendered TTL matches the
       // route-side `AUTH_VERIFICATION_TTL_MIN` env (was hardcoded "15 min").
-      if (!deps.emailQueue) throw new Error('email queue not configured');
       const { verificationEmail } = await import('../auth/email-templates');
       const { to, code, expiresAt } = event.payload;
       const tpl = verificationEmail({ code, email: to, expiresAt });
-      await deps.emailQueue.enqueue({ to, subject: tpl.subject, html: tpl.html });
+      if (deps.emailQueue) {
+        await deps.emailQueue.enqueue({ to, subject: tpl.subject, html: tpl.html, text: tpl.text });
+      } else if (process.env.RESEND_API_KEY && process.env.EMAIL_FROM) {
+        // Direct Resend fallback when Redis/EmailQueue is unavailable
+        const { createMailer } = await import('../email');
+        const mailer = createMailer({
+          RESEND_API_KEY: process.env.RESEND_API_KEY,
+          EMAIL_FROM: process.env.EMAIL_FROM,
+        });
+        await mailer.send({ to, subject: tpl.subject, html: tpl.html, text: tpl.text });
+      } else {
+        throw new Error('email queue not configured');
+      }
       return;
     }
     case 'email.password_reset': {
       // Phase 1 — emitted by forgot-password route.
       // O1 audit fix — thread `expiresAt` (see email.verification_code above).
-      if (!deps.emailQueue) throw new Error('email queue not configured');
       const { resetPasswordEmail } = await import('../auth/email-templates');
       const { to, code, expiresAt } = event.payload;
       const tpl = resetPasswordEmail({ code, email: to, expiresAt });
-      await deps.emailQueue.enqueue({ to, subject: tpl.subject, html: tpl.html });
+      if (deps.emailQueue) {
+        await deps.emailQueue.enqueue({ to, subject: tpl.subject, html: tpl.html, text: tpl.text });
+      } else if (process.env.RESEND_API_KEY && process.env.EMAIL_FROM) {
+        // Direct Resend fallback when Redis/EmailQueue is unavailable
+        const { createMailer } = await import('../email');
+        const mailer = createMailer({
+          RESEND_API_KEY: process.env.RESEND_API_KEY,
+          EMAIL_FROM: process.env.EMAIL_FROM,
+        });
+        await mailer.send({ to, subject: tpl.subject, html: tpl.html, text: tpl.text });
+      } else {
+        throw new Error('email queue not configured');
+      }
       return;
     }
     case 'email.contact_lead': {
@@ -197,7 +219,8 @@ async function dispatchEvent(deps: OutboxDispatcherDeps, event: OutboxEvent): Pr
     }
     case 'KNOWLEDGE_INGESTION_REQUESTED':
     case 'knowledge.ingestion_requested': {
-      const { documentId, organizationId, title, rawText, sourceType, folderId, sourceUrl } = event.payload;
+      const { documentId, organizationId, title, rawText, sourceType, folderId, sourceUrl } =
+        event.payload;
       try {
         let textToIngest = rawText;
         let finalTitle = title;
@@ -241,13 +264,15 @@ async function dispatchEvent(deps: OutboxDispatcherDeps, event: OutboxEvent): Pr
           organizationId,
           error: err instanceof Error ? err.message : String(err),
         });
-        await deps.prisma.knowledgeDocument.update({
-          where: { id: documentId },
-          data: {
-            status: 'FAILED',
-            errorMessage: err instanceof Error ? err.message : String(err),
-          },
-        }).catch(() => {});
+        await deps.prisma.knowledgeDocument
+          .update({
+            where: { id: documentId },
+            data: {
+              status: 'FAILED',
+              errorMessage: err instanceof Error ? err.message : String(err),
+            },
+          })
+          .catch(() => {});
         throw err;
       }
       return;
@@ -258,5 +283,87 @@ async function dispatchEvent(deps: OutboxDispatcherDeps, event: OutboxEvent): Pr
       void _exhaustive;
       throw new Error(`outbox: unknown event kind`);
     }
+  }
+}
+
+/**
+ * Fast-path dispatcher: immediately executes a specific OutboxEvent by ID
+ * so interactive auth emails (verification codes, password resets) are delivered
+ * in real-time (~300ms) without waiting for asynchronous cron ticks.
+ *
+ * Honors atomic single-instance claim semantics (marks PROCESSING, increments attempts).
+ */
+export async function fastDispatchOutbox(
+  deps: OutboxDispatcherDeps,
+  eventId: string,
+): Promise<boolean> {
+  const claimed = await deps.prisma.outboxEvent
+    .updateMany({
+      where: { id: eventId, status: 'PENDING' },
+      data: { status: 'PROCESSING', attempts: { increment: 1 } },
+    })
+    .catch(() => null);
+  if (!claimed || claimed.count === 0) return false;
+
+  const row = await deps.prisma.outboxEvent.findUnique({
+    where: { id: eventId },
+  });
+  if (!row) return false;
+
+  const event: OutboxEvent = {
+    kind: row.kind as OutboxEvent['kind'],
+    payload: row.payload as OutboxEvent['payload'],
+  } as OutboxEvent;
+
+  try {
+    await dispatchEvent(deps, event);
+
+    // If an EmailQueue was used, immediately drain the job just queued so the mail is sent NOW!
+    if (deps.emailQueue) {
+      await deps.emailQueue.drainOne().catch((err) => {
+        logger.warn('fastDispatchOutbox: drainOne error, background worker will retry', {
+          error: String(err),
+        });
+      });
+    }
+
+    await deps.prisma.outboxEvent.update({
+      where: { id: row.id },
+      data: { status: 'SENT', sentAt: new Date(), lastError: null },
+    });
+    return true;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    logger.warn('fastDispatchOutbox: failed (cron will retry)', {
+      id: row.id,
+      kind: row.kind,
+      error: message,
+    });
+    await deps.prisma.outboxEvent.update({
+      where: { id: row.id },
+      data: {
+        status: 'PENDING',
+        lastError: message,
+      },
+    });
+    return false;
+  }
+}
+
+/**
+ * Instantly triggers delivery for an OutboxEvent (using singleton prisma + emailQueue).
+ * Non-blocking / best-effort: failures are logged and retried by cron.
+ */
+export async function triggerOutboxImmediate(eventId: string): Promise<void> {
+  try {
+    const { prisma } = await import('../prisma');
+    const { getEmailQueue } = await import('../queues/email-queue-singleton');
+    const queue = getEmailQueue();
+    await fastDispatchOutbox({ prisma, ...(queue ? { emailQueue: queue } : {}) }, eventId);
+  } catch (err) {
+    logger.warn('triggerOutboxImmediate: caught error', {
+      eventId,
+      error: err instanceof Error ? err.message : String(err),
+    });
   }
 }

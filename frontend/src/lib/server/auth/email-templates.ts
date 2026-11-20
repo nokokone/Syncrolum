@@ -84,7 +84,32 @@ export function verificationEmail(args: VerificationEmailArgs): EmailTemplate {
   const ttl = ttlWording(args.expiresAt);
   return {
     subject: 'Verify your email',
-    html: `<p>Hi,</p><p>Your verification code is <strong>${code}</strong>.</p><p>It expires ${ttl}. If you did not request this, ignore this email.</p>`,
+    html: `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="margin:0;padding:24px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1e293b;">
+  <div style="max-width:540px;margin:0 auto;background:#ffffff;border-radius:16px;border:1px solid #e2e8f0;padding:32px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.05);">
+    <div style="text-align:center;margin-bottom:24px;">
+      <h1 style="margin:0;color:#0f172a;font-size:24px;font-weight:900;letter-spacing:-0.5px;">SYNCROLUM</h1>
+      <p style="margin:4px 0 0;color:#64748b;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;">Plateforme d'Automatisation MLM</p>
+    </div>
+    <h2 style="margin:0 0 12px;color:#0f172a;font-size:18px;font-weight:700;">Bienvenue sur Syncrolum / Welcome!</h2>
+    <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#475569;">
+      Voici votre code de validation sécurisé pour activer votre compte :<br>
+      Here is your verification code:
+    </p>
+    <div style="background:#f1f5f9;border:2px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;margin:0 0 20px;">
+      <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:32px;font-weight:800;letter-spacing:6px;color:#4f46e5;display:inline-block;">${code}</span>
+    </div>
+    <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#64748b;">
+      Your verification code is <strong>${code}</strong>. It expires ${ttl}.
+    </p>
+    <p style="margin:0;font-size:12px;line-height:1.5;color:#94a3b8;">
+      If you did not request this, ignore this email. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.
+    </p>
+  </div>
+</body>
+</html>`,
     text: `Your verification code is ${args.code}. It expires ${ttl}. If you did not request this, ignore this email.`,
   };
 }
@@ -94,7 +119,31 @@ export function resetPasswordEmail(args: ResetPasswordEmailArgs): EmailTemplate 
   const ttl = ttlWording(args.expiresAt);
   return {
     subject: 'Reset your password',
-    html: `<p>Hi,</p><p>Your password reset code is <strong>${code}</strong>.</p><p>It expires ${ttl}. If you did not request this, ignore this email.</p>`,
+    html: `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="margin:0;padding:24px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1e293b;">
+  <div style="max-width:540px;margin:0 auto;background:#ffffff;border-radius:16px;border:1px solid #e2e8f0;padding:32px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.05);">
+    <div style="text-align:center;margin-bottom:24px;">
+      <h1 style="margin:0;color:#0f172a;font-size:24px;font-weight:900;letter-spacing:-0.5px;">SYNCROLUM</h1>
+      <p style="margin:4px 0 0;color:#64748b;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;">Réinitialisation de mot de passe</p>
+    </div>
+    <h2 style="margin:0 0 12px;color:#0f172a;font-size:18px;font-weight:700;">Réinitialiser votre mot de passe</h2>
+    <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#475569;">
+      Voici votre code sécurisé pour réinitialiser le mot de passe de votre compte Syncrolum :
+    </p>
+    <div style="background:#f1f5f9;border:2px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;margin:0 0 20px;">
+      <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:32px;font-weight:800;letter-spacing:6px;color:#4f46e5;display:inline-block;">${code}</span>
+    </div>
+    <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#64748b;">
+      Your password reset code is <strong>${code}</strong>. It expires ${ttl}.
+    </p>
+    <p style="margin:0;font-size:12px;line-height:1.5;color:#94a3b8;">
+      If you did not request this, ignore this email. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.
+    </p>
+  </div>
+</body>
+</html>`,
     text: `Your password reset code is ${args.code}. It expires ${ttl}. If you did not request this, ignore this email.`,
   };
 }
