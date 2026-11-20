@@ -48,6 +48,8 @@ model User {
   // on their domain models.
   ownedOrganizations Organization[]       @relation("OrgOwner")
   memberships        OrganizationMember[] @relation("OrgMembership")
+  calendarStaffMembers CalendarStaffMember[]
+  calendarConnections  CalendarConnection[]
 
   @@index([email])
   @@index([role])
@@ -173,6 +175,14 @@ model Organization {
   leaderSnapshots        LeaderSnapshot[]
   askAiConversations     AskAiConversation[]
   askAiPendingActions    AskAiPendingAction[]
+  calendarGroups         CalendarGroup[]
+  calendars              Calendar[]
+  calendarSchedules      CalendarSchedule[]
+  calendarRooms          CalendarRoom[]
+  calendarEquipments     CalendarEquipment[]
+  serviceMenus           ServiceMenu[]
+  calendarAccountPreferences CalendarAccountPreferences?
+  calendarConnections    CalendarConnection[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -702,16 +712,29 @@ model Appointment {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   contactId      String?
   contact        Contact?     @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  calendarId     String?      @map("calendar_id")
+  calendar       Calendar?    @relation(fields: [calendarId], references: [id], onDelete: SetNull)
 
-  title       String
-  description String?
-  startAt     DateTime
-  endAt       DateTime
-  status      String   @default("SCHEDULED")
-  meetingUrl  String?
-  location    String?
+  title          String
+  description    String?
+  startAt        DateTime
+  endAt          DateTime
+  status         String       @default("SCHEDULED") // SCHEDULED, CONFIRMED, COMPLETED, CANCELLED, RESCHEDULED, NO_SHOW
+  meetingUrl     String?
+  location       String?
 
-  assignedToUserId String?
+  assignedToUserId   String?
+  staffMemberId      String?  @map("staff_member_id")
+  scheduleId         String?  @map("schedule_id")
+  roomId             String?  @map("room_id")
+  equipmentId        String?  @map("equipment_id")
+  serviceMenuId      String?  @map("service_menu_id")
+  oneTimeToken       String?  @map("one_time_token")
+  guests             Json?
+  paymentStatus      String?  @map("payment_status") // UNPAID, PENDING, PAID, PARTIAL_DEPOSIT, REFUNDED
+  amountCents        Int?     @map("amount_cents")
+  currency           String?  @default("XOF")
+  cancellationReason String?  @map("cancellation_reason")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -719,6 +742,7 @@ model Appointment {
   @@index([organizationId, startAt])
   @@index([assignedToUserId, startAt])
   @@index([contactId])
+  @@index([calendarId])
 }
 
 model Dashboard {
@@ -2040,3 +2064,285 @@ model AskAiPendingAction {
   @@index([conversationId])
 }
 
+
+
+// ─── MODULE CALENDRIER & RÉSERVATIONS V2.5 (STYLE GOHIGHLEVEL 2026) ─────────
+
+model CalendarGroup {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  name           String
+  slug           String
+  description    String?      @db.Text
+  layoutTemplate String       @default("NEO") @map("layout_template") // NEO, CLASSIC
+  isActive       Boolean      @default(true) @map("is_active")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  calendars      Calendar[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+}
+
+model Calendar {
+  id                     String         @id @default(uuid())
+  organizationId         String         @map("organization_id")
+  groupId                String?        @map("group_id")
+  scheduleId             String?        @map("schedule_id")
+  name                   String
+  slug                   String
+  description            String?        @db.Text
+  logoUrl                String?        @map("logo_url")
+  color                  String         @default("#3B82F6")
+  type                   String         @default("PERSONAL_BOOKING") // PERSONAL_BOOKING, ROUND_ROBIN, CLASS_BOOKING, COLLECTIVE_BOOKING, EVENT_CALENDAR, SERVICE_BOOKING
+  isActive               Boolean        @default(true) @map("is_active")
+  
+  // Section 1: Basic Details
+  invitationTitle        String         @default("{{contact.name}} — Entretien Syncrolum") @map("invitation_title")
+
+  // Section 4: Booking Rules
+  meetingIntervalMinutes Int            @default(30) @map("meeting_interval_minutes")
+  durationsMinutesJson   Json           @default("[30]") @map("durations_minutes_json")
+  minNoticeHours         Int            @default(2) @map("min_notice_hours")
+  dateRangeDays          Int            @default(14) @map("date_range_days")
+  countAvailableDaysOnly Boolean        @default(true) @map("count_available_days_only")
+  preBufferMinutes       Int            @default(0) @map("pre_buffer_minutes")
+  postBufferMinutes      Int            @default(0) @map("post_buffer_minutes")
+  maxBookingsPerDay      Int?           @map("max_bookings_per_day")
+  maxBookingsPerSlot     Int            @default(1) @map("max_bookings_per_slot")
+  lookBusyPercentage     Int            @default(0) @map("look_busy_percentage") // 0 à 50% de créneaux masqués
+
+  // Section 5: Form & Confirmation
+  formId                 String?        @map("form_id")
+  widgetOrder            String         @default("DATE_FIRST") @map("widget_order") // DATE_FIRST, FORM_FIRST
+  stickyContactEnabled   Boolean        @default(true) @map("sticky_contact_enabled")
+  consentBoxEnabled      Boolean        @default(true) @map("consent_box_enabled")
+  consentText            String?        @map("consent_text") @db.Text
+  guestPolicy            String         @default("DISABLED") @map("guest_policy") // DISABLED, COUNT_ONLY, COLLECT_DETAILS
+  isGuestRequired        Boolean        @default(false) @map("is_guest_required")
+  confirmationType       String         @default("THANK_YOU") @map("confirmation_type") // THANK_YOU, REDIRECT_URL
+  confirmationMessage    String?        @map("confirmation_message") @db.Text
+  redirectUrl            String?        @map("redirect_url")
+  metaPixelId            String?        @map("meta_pixel_id")
+  autoConfirm            Boolean        @default(true) @map("auto_confirm")
+
+  // Section 6: Payments (Bictorys XOF + Stripe)
+  paymentRequired        Boolean        @default(false) @map("payment_required")
+  paymentEnvironment     String         @default("TEST") @map("payment_environment") // TEST, LIVE
+  chargeStrategy         String         @default("UPFRONT") @map("charge_strategy") // UPFRONT, CARD_ON_FILE
+  totalPriceCents        Int            @default(0) @map("total_price_cents")
+  currency               String         @default("XOF")
+  depositType            String?        @map("deposit_type") // FIXED_AMOUNT, PERCENTAGE
+  depositValue           Int?           @map("deposit_value")
+  promoCodesJson         Json           @default("[]") @map("promo_codes_json")
+
+  // Section 8: Widget Appearance
+  themeStyle             String         @default("NEO") @map("theme_style") // NEO, CLASSIC
+  coverImageUrl          String?        @map("cover_image_url")
+  primaryColor           String         @default("#2563EB") @map("primary_color")
+  backgroundColor        String         @default("#FFFFFF") @map("background_color")
+  buttonText             String         @default("Confirmer le rendez-vous") @map("button_text")
+  customCss              String?        @map("custom_css") @db.Text
+
+  // Section 7: Notifications & Policies
+  rescheduleNoticeHours  Int            @default(4) @map("reschedule_notice_hours")
+  cancelNoticeHours      Int            @default(4) @map("cancel_notice_hours")
+  autoAssignContact      Boolean        @default(true) @map("auto_assign_contact")
+  notificationsConfigJson Json          @default("{\"channels\":[\"EMAIL\",\"WHATSAPP\"],\"reminders\":[{\"hoursBefore\":24,\"channel\":\"WHATSAPP\"},{\"hoursBefore\":2,\"channel\":\"SMS\"}]}") @map("notifications_config_json")
+
+  createdAt              DateTime       @default(now()) @map("created_at")
+  updatedAt              DateTime       @updatedAt @map("updated_at")
+
+  organization           Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  group                  CalendarGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  schedule               CalendarSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+
+  staff                  CalendarStaffMember[]
+  rooms                  CalendarRoomAssignment[]
+  equipment              CalendarEquipmentAssignment[]
+  appointments           Appointment[]
+  serviceMenuItems       ServiceMenuItem[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, isActive])
+}
+
+model CalendarStaffMember {
+  id             String       @id @default(uuid())
+  calendarId     String       @map("calendar_id")
+  userId         String       @map("user_id")
+  priority       Int          @default(1) // Pour le Round Robin pondéré
+  locationType   String       @default("GOOGLE_MEET") @map("location_type") // ZOOM, GOOGLE_MEET, MICROSOFT_TEAMS, PHONE, FULL_ADDRESS, ASK_THE_BOOKER, CUSTOM
+  locationUrl    String?      @map("location_url")
+  phoneOrAddress String?      @map("phone_or_address")
+  customLabel    String?      @map("custom_label")
+  isActive       Boolean      @default(true) @map("is_active")
+
+  calendar       Calendar     @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([calendarId, userId])
+  @@index([userId])
+}
+
+model CalendarSchedule {
+  id             String                     @id @default(uuid())
+  organizationId String                     @map("organization_id")
+  userId         String?                    @map("user_id")
+  name           String
+  timezone       String                     @default("Africa/Abidjan")
+  isDefault      Boolean                    @default(false) @map("is_default")
+  createdAt      DateTime                   @default(now()) @map("created_at")
+  updatedAt      DateTime                   @updatedAt @map("updated_at")
+
+  organization   Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  calendars      Calendar[]
+  days           CalendarScheduleDay[]
+  overrides      CalendarScheduleOverride[]
+
+  @@index([organizationId])
+}
+
+model CalendarScheduleDay {
+  id         String           @id @default(uuid())
+  scheduleId String           @map("schedule_id")
+  dayOfWeek  Int              @map("day_of_week") // 0 = Sunday, 1 = Monday ... 6 = Saturday
+  isEnabled  Boolean          @default(true) @map("is_enabled")
+  intervals  Json             @default("[{\"start\":\"08:00\",\"end\":\"17:00\"}]") // [{"start": "08:00", "end": "12:00"}, ...]
+
+  schedule   CalendarSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+
+  @@unique([scheduleId, dayOfWeek])
+}
+
+model CalendarScheduleOverride {
+  id          String           @id @default(uuid())
+  scheduleId  String           @map("schedule_id")
+  date        DateTime         @db.Date
+  isAvailable Boolean          @default(true) @map("is_available")
+  intervals   Json?
+
+  schedule    CalendarSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+
+  @@index([scheduleId, date])
+}
+
+model CalendarRoom {
+  id             String                   @id @default(uuid())
+  organizationId String                   @map("organization_id")
+  name           String
+  description    String?                  @db.Text
+  totalCapacity  Int                      @default(1) @map("total_capacity")
+  isActive       Boolean                  @default(true) @map("is_active")
+  createdAt      DateTime                 @default(now()) @map("created_at")
+  updatedAt      DateTime                 @updatedAt @map("updated_at")
+
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  calendars      CalendarRoomAssignment[]
+
+  @@index([organizationId])
+}
+
+model CalendarRoomAssignment {
+  calendarId String       @map("calendar_id")
+  roomId     String       @map("room_id")
+
+  calendar   Calendar     @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  room       CalendarRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@id([calendarId, roomId])
+}
+
+model CalendarEquipment {
+  id                   String                        @id @default(uuid())
+  organizationId       String                        @map("organization_id")
+  name                 String
+  description          String?                       @db.Text
+  totalQuantity        Int                           @default(1) @map("total_quantity")
+  outOfServiceQuantity Int                           @default(0) @map("out_of_service_quantity")
+  isActive             Boolean                       @default(true) @map("is_active")
+  createdAt            DateTime                      @default(now()) @map("created_at")
+  updatedAt            DateTime                      @updatedAt @map("updated_at")
+
+  organization         Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  calendars            CalendarEquipmentAssignment[]
+
+  @@index([organizationId])
+}
+
+model CalendarEquipmentAssignment {
+  calendarId  String            @map("calendar_id")
+  equipmentId String            @map("equipment_id")
+
+  calendar    Calendar          @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  equipment   CalendarEquipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  @@id([calendarId, equipmentId])
+}
+
+model ServiceMenu {
+  id             String            @id @default(uuid())
+  organizationId String            @map("organization_id")
+  title          String
+  slug           String
+  description    String?           @db.Text
+  isActive       Boolean           @default(true) @map("is_active")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  items          ServiceMenuItem[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+}
+
+model ServiceMenuItem {
+  id            String      @id @default(uuid())
+  serviceMenuId String      @map("service_menu_id")
+  calendarId    String      @map("calendar_id")
+  categoryName  String      @map("category_name")
+  imageUrl      String?     @map("image_url")
+  displayOrder  Int         @default(0) @map("display_order")
+
+  serviceMenu   ServiceMenu @relation(fields: [serviceMenuId], references: [id], onDelete: Cascade)
+  calendar      Calendar    @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+
+  @@index([serviceMenuId])
+}
+
+model CalendarAccountPreferences {
+  id                      String       @id @default(uuid())
+  organizationId          String       @unique @map("organization_id")
+  weekStartsOn            String       @default("MONDAY") @map("week_starts_on") // MONDAY, SUNDAY
+  serviceMenuEnabled      Boolean      @default(true) @map("service_menu_enabled")
+  roomsEnabled            Boolean      @default(false) @map("rooms_enabled")
+  equipmentEnabled        Boolean      @default(false) @map("equipment_enabled")
+  widgetLanguage          String       @default("fr") @map("widget_language")
+  timeFormat              String       @default("24H") @map("time_format") // 12H, 24H
+  hideEventDetailsPrivate Boolean      @default(false) @map("hide_event_details_private")
+
+  organization            Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model CalendarConnection {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  userId         String       @map("user_id")
+  provider       String       // GOOGLE, OUTLOOK, ICLOUD, CALENDLY, ZOOM, TEAMS
+  accountEmail   String?      @map("account_email")
+  accessToken    String?      @map("access_token") @db.Text
+  refreshToken   String?      @map("refresh_token") @db.Text
+  expiresAt      DateTime?    @map("expires_at")
+  syncDirection  String       @default("TWO_WAY") @map("sync_direction") // TWO_WAY, ONE_WAY
+  syncCalendarId String?      @map("sync_calendar_id")
+  isActive       Boolean      @default(true) @map("is_active")
+  lastSyncedAt   DateTime?    @map("last_synced_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, userId])
+}
