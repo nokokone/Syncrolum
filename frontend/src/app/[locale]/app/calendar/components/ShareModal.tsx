@@ -22,9 +22,9 @@ export function ShareModal({ open, onClose, calendar }: ShareModalProps) {
 
   const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://syncrolum.com';
   const directUrl = calendar ? `${baseUrl}/widget/bookings/${calendar.slug}` : '';
-  const permanentUrl = calendar ? `${baseUrl}/widget/bookings/${calendar.id}` : '';
+  const permanentUrl = calendar ? `${baseUrl}/book/id/${calendar.id}` : '';
   const activeToken = dbOneTimeToken || 'ot_preview';
-  const oneTimeUrl = `${directUrl}?token=${activeToken}`;
+  const oneTimeUrl = `${baseUrl}/book/otl/${activeToken}`;
   const embedCode = `<iframe src="${directUrl}" width="100%" height="750" frameborder="0" style="border:none; border-radius:16px; overflow:hidden;" allow="camera; microphone; autoplay"></iframe>`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(
     directUrl,

@@ -26,6 +26,7 @@ import { ConnectionsTab } from './components/ConnectionsTab';
 import { CalendarEditorModal } from './components/CalendarEditorModal';
 import { ShareModal } from './components/ShareModal';
 import { CreateEventModal } from './components/CreateEventModal';
+import { TroubleshootingModal } from './components/TroubleshootingModal';
 
 type MainTab = 'CALENDARS' | 'PREFERENCES' | 'AVAILABILITY' | 'CONNECTIONS';
 
@@ -47,6 +48,8 @@ export function CalendarClient() {
   const [editingCalendar, setEditingCalendar] = useState<CalendarItem | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [sharingCalendar, setSharingCalendar] = useState<CalendarItem | null>(null);
+  const [troubleshootOpen, setTroubleshootOpen] = useState(false);
+  const [troubleshootCalendar, setTroubleshootCalendar] = useState<CalendarItem | null>(null);
   const [eventModalOpen, setEventModalOpen] = useState(false);
   const [groupModalOpen, setGroupModalOpen] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
@@ -277,6 +280,10 @@ export function CalendarClient() {
                     setSharingCalendar(cal);
                     setShareOpen(true);
                   }}
+                  onTroubleshootCalendar={(cal) => {
+                    setTroubleshootCalendar(cal);
+                    setTroubleshootOpen(true);
+                  }}
                   onDeleteCalendar={handleDeleteCalendar}
                 />
               )}
@@ -314,6 +321,16 @@ export function CalendarClient() {
           setSharingCalendar(null);
         }}
         calendar={sharingCalendar}
+      />
+
+      {/* MODAL TROUBLESHOOTING VIEW */}
+      <TroubleshootingModal
+        open={troubleshootOpen}
+        onClose={() => {
+          setTroubleshootOpen(false);
+          setTroubleshootCalendar(null);
+        }}
+        calendar={troubleshootCalendar}
       />
 
       {/* MODAL CRÉATION RAPIDE D'ÉVÉNEMENT */}

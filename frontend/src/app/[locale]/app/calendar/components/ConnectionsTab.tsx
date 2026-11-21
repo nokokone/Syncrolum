@@ -200,16 +200,20 @@ export function ConnectionsTab() {
                   </div>
                   <button
                     type="button"
-                    onClick={() =>
-                      handleToggleConnection('GOOGLE_CALENDAR', !isConnected('GOOGLE_CALENDAR'))
-                    }
+                    onClick={() => {
+                      if (isConnected('GOOGLE_CALENDAR')) {
+                        void handleToggleConnection('GOOGLE_CALENDAR', false);
+                      } else {
+                        window.location.href = '/api/syncrolum/oauth/google-calendar/authorize';
+                      }
+                    }}
                     className={`btn text-xs py-1.5 px-4 ${
                       isConnected('GOOGLE_CALENDAR')
                         ? 'btn-secondary text-emerald-600 font-semibold'
                         : 'btn-primary'
                     }`}
                   >
-                    {isConnected('GOOGLE_CALENDAR') ? 'Connected' : 'Connect'}
+                    {isConnected('GOOGLE_CALENDAR') ? 'Connected (Disconnect)' : 'Connect'}
                   </button>
                 </div>
 
@@ -372,8 +376,7 @@ export function ConnectionsTab() {
               <button
                 type="button"
                 onClick={() => {
-                  setSubTab('CALENDARS');
-                  setShowAddCalendarsList(true);
+                  window.location.href = '/api/syncrolum/oauth/google-calendar/authorize';
                 }}
                 className="btn btn-primary text-xs py-1 px-3 whitespace-nowrap"
               >

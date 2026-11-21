@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { computeAvailability, type ComputeAvailabilityInput } from './availability-engine';
+import {
+  computeAvailability,
+  computeAvailabilityWithDiagnostics,
+  type ComputeAvailabilityInput,
+} from './availability-engine';
 
 describe('Calendar Availability Engine V2.5', () => {
   const baseInput: ComputeAvailabilityInput = {
@@ -198,5 +202,49 @@ describe('Calendar Availability Engine V2.5', () => {
 
     // A 09h00, les deux sont libres mais closer-1 a une priorité 2 > 1
     expect(slot09h00?.staffMemberId).toBe('closer-1');
+  });
+
+  it('fournit un diagnostic précis pour chaque créneau dans la Troubleshooting View', () => {
+    const diag = computeAvailabilityWithDiagnostics({
+      ...baseInput,
+      targetDate: '2026-11-23',
+      rules: {
+        ...baseInput.rules,
+        minNoticeHours: 2,
+        preBufferMinutes: 15,
+        postBufferMinutes: 15,
+      },
+      existingAppointments: [
+        {
+          id: 'apt-diag',
+          startAt: '2026-11-23T11:00:00.000Z',
+          endAt: '2026-11-23T11:30:00.000Z',
+          status: 'CONFIRMED',
+        },
+      ],
+    });
+
+    expect(diag.isWorkDay).toBe(true);
+    expect(diag.slots.length).toBe(6); // 9h00, 9h30, 10h00, 10h30, 11h00, 11h30
+
+    // 09:00 et 09:30 doivent être diagnostiqués BLOCKED_MIN_NOTICE (< 2h de 08:00 UTC)
+    const slot09 = diag.slots.find((s) => s.timeLabel.startsWith('09:00'));
+    expect(slot09?.status).toBe('BLOCKED_MIN_NOTICE');
+
+    // 10:30 a un post-buffer de 15m qui chevauche le rdv de 11h00 -> BLOCKED_BUFFER_COLLISION
+    const slot1030 = diag.slots.find((s) => s.timeLabel.startsWith('10:30'));
+    expect(slot1030?.status).toBe('BLOCKED_BUFFER_COLLISION');
+
+    // 11:00 est en collision directe -> BLOCKED_APPOINTMENT_COLLISION
+    const slot11 = diag.slots.find((s) => s.timeLabel.startsWith('11:00'));
+    expect(slot11?.status).toBe('BLOCKED_APPOINTMENT_COLLISION');
+
+    // 10:00 est libre -> AVAILABLE
+    const slot10 = diag.slots.find((s) => s.timeLabel.startsWith('10:00'));
+    expect(slot10?.status).toBe('AVAILABLE');
+
+    expect(diag.summary.totalScanned).toBe(6);
+    expect(diag.summary.availableCount).toBeGreaterThanOrEqual(1);
+    expect(diag.summary.blockedCount).toBeGreaterThanOrEqual(3);
   });
 });

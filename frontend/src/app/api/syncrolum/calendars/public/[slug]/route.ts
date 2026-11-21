@@ -18,7 +18,10 @@ export async function GET(
     if (!slug) return NextResponse.json({ error: 'MISSING_SLUG' }, { status: 400 });
 
     const calendar = await prisma.calendar.findFirst({
-      where: { slug, isActive: true },
+      where: {
+        OR: [{ slug }, { id: slug }],
+        isActive: true,
+      },
       include: {
         organization: { select: { id: true, name: true } },
         schedule: {

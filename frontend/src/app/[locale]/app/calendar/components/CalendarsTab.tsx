@@ -15,6 +15,7 @@ import {
   CreditCard,
   X,
   Info,
+  HelpCircle,
 } from 'lucide-react';
 
 export interface CalendarItem {
@@ -76,6 +77,7 @@ interface CalendarsTabProps {
   onNewCalendar: () => void;
   onShareCalendar: (cal: CalendarItem) => void;
   onDeleteCalendar: (id: string) => void;
+  onTroubleshootCalendar: (cal: CalendarItem) => void;
 }
 
 export function CalendarsTab({
@@ -89,6 +91,7 @@ export function CalendarsTab({
   onNewCalendar,
   onShareCalendar,
   onDeleteCalendar,
+  onTroubleshootCalendar,
 }: CalendarsTabProps) {
   const [subTab, setSubTab] = useState<'CALENDARS' | 'SERVICE_MENU' | 'ROOMS' | 'EQUIPMENT'>(
     'CALENDARS',
@@ -378,7 +381,16 @@ export function CalendarsTab({
                         </button>
                         <button
                           type="button"
+                          onClick={() => onTroubleshootCalendar(cal)}
+                          title="Troubleshooting view — Diagnostiquer les créneaux"
+                          className="p-1.5 rounded-lg border border-ink-200 text-ink-600 hover:text-brand-600 hover:bg-brand-50 transition"
+                        >
+                          <HelpCircle className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => onEditCalendar(cal)}
+                          title="Éditer le calendrier"
                           className="p-1.5 rounded-lg border border-ink-200 text-ink-600 hover:bg-ink-50"
                         >
                           <Edit2 className="h-4 w-4" />
@@ -386,6 +398,7 @@ export function CalendarsTab({
                         <button
                           type="button"
                           onClick={() => onDeleteCalendar(cal.id)}
+                          title="Supprimer le calendrier"
                           className="p-1.5 rounded-lg border border-ink-200 text-ink-400 hover:text-rose-600 hover:bg-rose-50"
                         >
                           <Trash2 className="h-4 w-4" />

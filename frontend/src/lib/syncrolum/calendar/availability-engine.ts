@@ -81,6 +81,41 @@ export interface DayAvailabilityResult {
   slots: AvailableSlot[];
 }
 
+export type SlotDiagnosticStatus =
+  | 'AVAILABLE'
+  | 'BLOCKED_MIN_NOTICE'
+  | 'BLOCKED_APPOINTMENT_COLLISION'
+  | 'BLOCKED_BUFFER_COLLISION'
+  | 'BLOCKED_THIRD_PARTY_BUSY'
+  | 'BLOCKED_SLOT_CAPACITY'
+  | 'BLOCKED_DAILY_LIMIT'
+  | 'BLOCKED_NO_STAFF_AVAILABLE'
+  | 'HIDDEN_LOOK_BUSY';
+
+export interface DiagnosticSlot {
+  slotStart: string; // ISO 8601
+  slotEnd: string;
+  timeLabel: string; // e.g. "14:00 - 14:30"
+  status: SlotDiagnosticStatus;
+  reason: string;
+  staffMemberId?: string | null;
+  attendeesCount?: number;
+  maxCapacity?: number;
+}
+
+export interface DayDiagnosticsResult {
+  date: string;
+  isWorkDay: boolean;
+  workIntervals: TimeInterval[];
+  slots: DiagnosticSlot[];
+  summary: {
+    totalScanned: number;
+    availableCount: number;
+    blockedCount: number;
+    hiddenLookBusyCount: number;
+  };
+}
+
 export interface ComputeAvailabilityInput {
   timezone: string; // e.g. "Africa/Abidjan", "Africa/Dakar", "Europe/Paris"
   scheduleDays: ScheduleDayRule[];
@@ -333,4 +368,266 @@ export function computeAvailability(input: ComputeAvailabilityInput): DayAvailab
   }
 
   return results;
+}
+
+/**
+ * Diagnostic Engine : Calcule et explique l'état de chaque créneau pour la Troubleshooting View.
+ * Répond à la question essentielle de l'administrateur : "Pourquoi tel créneau est-il bloqué ou masqué ?"
+ */
+export function computeAvailabilityWithDiagnostics(
+  input: ComputeAvailabilityInput & { targetDate: string },
+): DayDiagnosticsResult {
+  const now = input.now ? new Date(input.now) : new Date();
+  const dateStr = input.targetDate;
+  const visitorSeed = input.visitorSeed || 'syncrolum-default-seed';
+
+  const duration =
+    input.requestedDurationMinutes &&
+    input.rules.durationsMinutes.includes(input.requestedDurationMinutes)
+      ? input.requestedDurationMinutes
+      : input.rules.durationsMinutes[0] || input.rules.meetingIntervalMinutes || 30;
+
+  const interval = input.rules.meetingIntervalMinutes || duration;
+  const preBuffer = input.rules.preBufferMinutes || 0;
+  const postBuffer = input.rules.postBufferMinutes || 0;
+  const minNoticeMs = (input.rules.minNoticeHours || 0) * 60 * 60 * 1000;
+
+  const activeAppointments = (input.existingAppointments || [])
+    .filter((a) => !['CANCELLED', 'NO_SHOW', 'REJECTED'].includes(a.status))
+    .map((a) => ({
+      ...a,
+      startMs: new Date(a.startAt).getTime(),
+      endMs: new Date(a.endAt).getTime(),
+    }));
+
+  const thirdPartyBusyList = (input.thirdPartyBusy || []).map((b) => ({
+    ...b,
+    startMs: new Date(b.start).getTime(),
+    endMs: new Date(b.end).getTime(),
+  }));
+
+  const activeStaff = (input.staff || []).filter((s) => s.isActive);
+
+  const targetDateObj = new Date(`${dateStr}T00:00:00.000Z`);
+  const dayOfWeek = targetDateObj.getUTCDay();
+
+  // Résolution des plages de travail pour le jour
+  let intervals: TimeInterval[] = [];
+  let isWorkDay = true;
+
+  const override = (input.scheduleOverrides || []).find((o) => o.date === dateStr);
+  if (override) {
+    if (!override.isAvailable) {
+      isWorkDay = false;
+    } else if (override.intervals && override.intervals.length > 0) {
+      intervals = override.intervals;
+    }
+  } else {
+    const dayRule = input.scheduleDays.find((d) => d.dayOfWeek === dayOfWeek);
+    if (!dayRule || !dayRule.isEnabled) {
+      isWorkDay = false;
+    } else {
+      intervals = dayRule.intervals || [];
+    }
+  }
+
+  if (!isWorkDay || intervals.length === 0) {
+    return {
+      date: dateStr,
+      isWorkDay: false,
+      workIntervals: [],
+      slots: [],
+      summary: { totalScanned: 0, availableCount: 0, blockedCount: 0, hiddenLookBusyCount: 0 },
+    };
+  }
+
+  const dayStartMs = targetDateObj.getTime();
+  const dayEndMs = dayStartMs + 24 * 60 * 60 * 1000 - 1;
+  const dayAppointments = activeAppointments.filter(
+    (a) => a.startMs >= dayStartMs && a.startMs <= dayEndMs,
+  );
+
+  const isDailyLimitReached =
+    !!input.rules.maxBookingsPerDay && dayAppointments.length >= input.rules.maxBookingsPerDay;
+
+  const diagnosticSlots: DiagnosticSlot[] = [];
+
+  for (const range of intervals) {
+    const rangeStartMin = timeToMinutes(range.start);
+    const rangeEndMin = timeToMinutes(range.end);
+
+    let slotStartMin = rangeStartMin;
+
+    while (slotStartMin + duration <= rangeEndMin) {
+      const slotEndMin = slotStartMin + duration;
+
+      const slotStartDate = new Date(targetDateObj);
+      slotStartDate.setUTCHours(Math.floor(slotStartMin / 60), slotStartMin % 60, 0, 0);
+      const slotStartMs = slotStartDate.getTime();
+
+      const slotEndDate = new Date(targetDateObj);
+      slotEndDate.setUTCHours(Math.floor(slotEndMin / 60), slotEndMin % 60, 0, 0);
+      const slotEndMs = slotEndDate.getTime();
+
+      const timeLabel = `${minutesToTime(slotStartMin)} - ${minutesToTime(slotEndMin)}`;
+
+      // 1. Plafond journalier
+      if (isDailyLimitReached) {
+        diagnosticSlots.push({
+          slotStart: slotStartDate.toISOString(),
+          slotEnd: slotEndDate.toISOString(),
+          timeLabel,
+          status: 'BLOCKED_DAILY_LIMIT',
+          reason: `Plafond journalier de ${input.rules.maxBookingsPerDay} réservations atteint sur cette date.`,
+        });
+        slotStartMin += interval;
+        continue;
+      }
+
+      // 2. Préavis minimum
+      if (slotStartMs < now.getTime() + minNoticeMs) {
+        diagnosticSlots.push({
+          slotStart: slotStartDate.toISOString(),
+          slotEnd: slotEndDate.toISOString(),
+          timeLabel,
+          status: 'BLOCKED_MIN_NOTICE',
+          reason: `Préavis insuffisant (moins de ${input.rules.minNoticeHours}h entre maintenant et le créneau).`,
+        });
+        slotStartMin += interval;
+        continue;
+      }
+
+      // 3. Collision avec RDV existants (direct ou buffer)
+      const directCollisions = activeAppointments.filter(
+        (a) => a.startMs < slotEndMs && a.endMs > slotStartMs,
+      );
+
+      const bufferedStartMs = slotStartMs - preBuffer * 60 * 1000;
+      const bufferedEndMs = slotEndMs + postBuffer * 60 * 1000;
+
+      const bufferCollisions = activeAppointments.filter(
+        (a) =>
+          a.startMs < bufferedEndMs &&
+          a.endMs > bufferedStartMs &&
+          !directCollisions.some((dc) => dc.id === a.id),
+      );
+
+      // 4. Calendriers tiers (Google/Outlook)
+      const thirdPartyCollisions = thirdPartyBusyList.filter(
+        (b) => b.startMs < bufferedEndMs && b.endMs > bufferedStartMs,
+      );
+
+      // 5. Test selon type de calendrier
+      if (input.rules.type === 'ROUND_ROBIN' && activeStaff.length > 0) {
+        const availableStaff = activeStaff.filter((staff) => {
+          const directConflict = directCollisions.some(
+            (a) => a.assignedToUserId === staff.userId || a.staffMemberId === staff.userId,
+          );
+          const bufferConflict = bufferCollisions.some(
+            (a) => a.assignedToUserId === staff.userId || a.staffMemberId === staff.userId,
+          );
+          const tpConflict = thirdPartyCollisions.some((b) => b.userId === staff.userId);
+          return !directConflict && !bufferConflict && !tpConflict;
+        });
+
+        if (availableStaff.length === 0) {
+          diagnosticSlots.push({
+            slotStart: slotStartDate.toISOString(),
+            slotEnd: slotEndDate.toISOString(),
+            timeLabel,
+            status: 'BLOCKED_NO_STAFF_AVAILABLE',
+            reason: `Tous les collaborateurs affectés (${activeStaff.length}) ont un conflit horaire ou buffer.`,
+          });
+          slotStartMin += interval;
+          continue;
+        }
+      } else {
+        // Calendrier classique ou Class Booking
+        if (directCollisions.length >= (input.rules.maxBookingsPerSlot || 1)) {
+          const isClass = (input.rules.maxBookingsPerSlot || 1) > 1;
+          diagnosticSlots.push({
+            slotStart: slotStartDate.toISOString(),
+            slotEnd: slotEndDate.toISOString(),
+            timeLabel,
+            status: isClass ? 'BLOCKED_SLOT_CAPACITY' : 'BLOCKED_APPOINTMENT_COLLISION',
+            reason: isClass
+              ? `Capacité de groupe atteinte (${directCollisions.length}/${input.rules.maxBookingsPerSlot} inscrits).`
+              : `Rendez-vous déjà planifié sur ce créneau.`,
+            attendeesCount: directCollisions.length,
+            maxCapacity: input.rules.maxBookingsPerSlot || 1,
+          });
+          slotStartMin += interval;
+          continue;
+        }
+
+        if (bufferCollisions.length > 0) {
+          diagnosticSlots.push({
+            slotStart: slotStartDate.toISOString(),
+            slotEnd: slotEndDate.toISOString(),
+            timeLabel,
+            status: 'BLOCKED_BUFFER_COLLISION',
+            reason: `Conflit avec temps de battement tampon (Pré: ${preBuffer} min, Post: ${postBuffer} min).`,
+          });
+          slotStartMin += interval;
+          continue;
+        }
+
+        if (thirdPartyCollisions.length > 0) {
+          diagnosticSlots.push({
+            slotStart: slotStartDate.toISOString(),
+            slotEnd: slotEndDate.toISOString(),
+            timeLabel,
+            status: 'BLOCKED_THIRD_PARTY_BUSY',
+            reason: `Événement occupé détecté sur le calendrier synchronisé (Google Calendar / Outlook).`,
+          });
+          slotStartMin += interval;
+          continue;
+        }
+      }
+
+      // 6. Test Look Busy
+      const pct = Math.min(input.rules.lookBusyPercentage || 0, 50);
+      const timePart = slotStartDate.toISOString().substring(11, 16);
+      const isHiddenByLookBusy = pct > 0 && hashLookBusy(visitorSeed, dateStr, timePart) < pct;
+
+      if (isHiddenByLookBusy) {
+        diagnosticSlots.push({
+          slotStart: slotStartDate.toISOString(),
+          slotEnd: slotEndDate.toISOString(),
+          timeLabel,
+          status: 'HIDDEN_LOOK_BUSY',
+          reason: `Créneau disponible techniquement mais masqué délibérément par le filtre Look Busy (${pct}%) pour simuler un agenda rempli.`,
+          staffMemberId: activeStaff[0]?.userId || null,
+        });
+      } else {
+        diagnosticSlots.push({
+          slotStart: slotStartDate.toISOString(),
+          slotEnd: slotEndDate.toISOString(),
+          timeLabel,
+          status: 'AVAILABLE',
+          reason: `Créneau parfaitement disponible à la réservation.`,
+          staffMemberId: activeStaff[0]?.userId || null,
+        });
+      }
+
+      slotStartMin += interval;
+    }
+  }
+
+  const availableCount = diagnosticSlots.filter((s) => s.status === 'AVAILABLE').length;
+  const hiddenLookBusyCount = diagnosticSlots.filter((s) => s.status === 'HIDDEN_LOOK_BUSY').length;
+  const blockedCount = diagnosticSlots.length - availableCount - hiddenLookBusyCount;
+
+  return {
+    date: dateStr,
+    isWorkDay: true,
+    workIntervals: intervals,
+    slots: diagnosticSlots,
+    summary: {
+      totalScanned: diagnosticSlots.length,
+      availableCount,
+      blockedCount,
+      hiddenLookBusyCount,
+    },
+  };
 }

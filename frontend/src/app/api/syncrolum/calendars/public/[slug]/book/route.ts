@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { getProvider, breaker } from '@/lib/server/payments/provider-singleton';
+import { sendAppointmentNotification } from '@/lib/syncrolum/calendar/calendar-notifications';
+import { generateGoogleMeetLink } from '@/lib/syncrolum/calendar/google-calendar';
 
 const BookAppointmentSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -31,7 +33,10 @@ export async function POST(
   return withRequestContext(ctx, async () => {
     const { slug } = await context.params;
     const calendar = await prisma.calendar.findFirst({
-      where: { slug, isActive: true },
+      where: {
+        OR: [{ slug }, { id: slug }],
+        isActive: true,
+      },
       include: {
         organization: true,
         staff: true,
@@ -129,7 +134,18 @@ export async function POST(
         ? 'CONFIRMED'
         : 'SCHEDULED';
 
-    // 4. Créer le rendez-vous
+    // 4. Générer le lien de visioconférence Google Meet si applicable
+    let finalMeetingUrl = calendar.staff[0]?.locationUrl ?? null;
+    if (assignedUserId && (!finalMeetingUrl || calendar.staff[0]?.locationType === 'GOOGLE_MEET')) {
+      finalMeetingUrl = await generateGoogleMeetLink(calendar.organizationId, assignedUserId, {
+        title,
+        startAt,
+        endAt,
+        attendeeEmail: d.email,
+      });
+    }
+
+    // 5. Créer le rendez-vous
     const appointment = await prisma.appointment.create({
       data: {
         organizationId: calendar.organizationId,
@@ -151,17 +167,22 @@ export async function POST(
         guestsJson: d.guests || [],
         oneTimeToken: d.oneTimeToken ?? null,
         location: calendar.staff[0]?.locationType ?? 'GOOGLE_MEET',
-        meetingUrl: calendar.staff[0]?.locationUrl ?? null,
-        locationUrl: calendar.staff[0]?.locationUrl ?? null,
+        meetingUrl: finalMeetingUrl,
+        locationUrl: finalMeetingUrl,
       },
     });
 
-    // 5. Invalider le One-Time Link si utilisé
+    // 6. Invalider le One-Time Link si utilisé
     if (d.oneTimeToken) {
       await prisma.calendarOneTimeLink.updateMany({
         where: { token: d.oneTimeToken, calendarId: calendar.id },
         data: { usedAt: new Date() },
       });
+    }
+
+    // Déclencher la notification de confirmation si aucun paiement préalable n'est requis
+    if (!requiresPayment) {
+      void sendAppointmentNotification(appointment.id, 'CONFIRMATION');
     }
 
     // 6. Générer lien de paiement si applicable (Bictorys XOF)
