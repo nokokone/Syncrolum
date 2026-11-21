@@ -28,7 +28,15 @@ import {
   FileCode,
   Layers,
   Info,
+  Download,
+  Gauge,
+  Sparkles,
+  FileText,
 } from 'lucide-react';
+import { CampaignsTab } from './components/CampaignsTab';
+import { TemplatesTab } from './components/TemplatesTab';
+import { SmtpProviderModal } from './components/SmtpProviderModal';
+import { WebhooksSection } from './components/WebhooksSection';
 
 export interface EmailLogItem {
   id: string;
@@ -62,6 +70,8 @@ export interface EmailDomainItem {
   spfVerified: boolean;
   dkimVerified: boolean;
   dmarcVerified: boolean;
+  warmupStage?: number;
+  warmupEnabled?: boolean;
   verifiedAt: string | null;
   createdAt: string;
   expectedRecords: ExpectedDnsRecord[];
@@ -116,7 +126,26 @@ export function EmailsClient({
   orgSlug: _orgSlug,
 }: EmailsClientProps) {
   // Navigation
-  const [activeTab, setActiveTab] = useState<'LOGS' | 'DOMAINS' | 'SMTP' | 'API'>('LOGS');
+  const [activeTab, setActiveTab] = useState<
+    'CAMPAIGNS' | 'TEMPLATES' | 'LOGS' | 'DOMAINS' | 'SMTP' | 'API'
+  >('CAMPAIGNS');
+  const [isSmtpProviderModalOpen, setIsSmtpProviderModalOpen] = useState<boolean>(false);
+
+  const handleExportLogsCsv = () => {
+    const header = 'ID,De,Vers,Sujet,Statut,Provider,Latence(ms),Date\n';
+    const rows = logs
+      .map(
+        (l) =>
+          `"${l.id}","${l.fromEmail}","${l.toEmail}","${(l.subject || '').replace(/"/g, '""')}","${l.status}","${l.providerUsed}","${l.latencyMs}","${l.createdAt}"`,
+      )
+      .join('\n');
+    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `email-logs-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+  };
 
   // Logs state
   const [logs, setLogs] = useState<EmailLogItem[]>(initialLogs);
@@ -468,13 +497,12 @@ export function EmailsClient({
             <span className="p-2.5 rounded-2xl bg-indigo-50 text-indigo-600 shadow-sm">
               <Mail className="w-5 h-5" />
             </span>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-              Moteur Email & Relais SMTP
-            </h1>
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">Email Services</h1>
           </div>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
-            Infrastructure de délivrabilité façon Resend : Relais SMTP dédié (0 XOF), vérification
-            DNS native (SPF, DKIM, DMARC), tracking d&apos;ouvertures et API REST ultra-propre.
+            Infrastructure hybride façon Resend &amp; GoHighLevel : Relais SMTP dédié &amp;
+            failover, studio de campagnes marketing, modèles visuels, domaines DNS et webhooks temps
+            réel.
           </p>
         </div>
 
@@ -542,17 +570,41 @@ export function EmailsClient({
       </div>
 
       {/* Main Tab Navigation */}
-      <div className="flex items-center gap-2 border-b border-slate-200">
+      <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto">
+        <button
+          onClick={() => setActiveTab('CAMPAIGNS')}
+          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
+            activeTab === 'CAMPAIGNS'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Send className="w-4 h-4" />
+          <span>Campagnes</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('TEMPLATES')}
+          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
+            activeTab === 'TEMPLATES'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <FileText className="w-4 h-4" />
+          <span>Modèles</span>
+        </button>
+
         <button
           onClick={() => setActiveTab('LOGS')}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
             activeTab === 'LOGS'
               ? 'border-indigo-600 text-indigo-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <Layers className="w-4 h-4" />
-          <span>Logs & Suivi d&apos;Envois</span>
+          <span>Logs &amp; Suivi d&apos;Envois</span>
           <span className="ml-1.5 px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
             {logs.length}
           </span>
@@ -560,7 +612,7 @@ export function EmailsClient({
 
         <button
           onClick={() => setActiveTab('DOMAINS')}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
             activeTab === 'DOMAINS'
               ? 'border-indigo-600 text-indigo-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -575,14 +627,14 @@ export function EmailsClient({
 
         <button
           onClick={() => setActiveTab('SMTP')}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
             activeTab === 'SMTP'
               ? 'border-indigo-600 text-indigo-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <Server className="w-4 h-4" />
-          <span>Relais SMTP (BYO)</span>
+          <span>Relais SMTP &amp; Provider</span>
           {smtpConfig && (
             <span className="w-2 h-2 rounded-full bg-emerald-500" title="SMTP Configuré" />
           )}
@@ -590,16 +642,26 @@ export function EmailsClient({
 
         <button
           onClick={() => setActiveTab('API')}
-          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
             activeTab === 'API'
               ? 'border-indigo-600 text-indigo-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
           <Code2 className="w-4 h-4" />
-          <span>API REST (Façon Resend)</span>
+          <span>API REST &amp; Webhooks</span>
         </button>
       </div>
+
+      {/* ───────────────────────────────────────────────────────────────── */}
+      {/* NOUVEAU : TAB 0 : CAMPAGNES                                      */}
+      {/* ───────────────────────────────────────────────────────────────── */}
+      {activeTab === 'CAMPAIGNS' && <CampaignsTab />}
+
+      {/* ───────────────────────────────────────────────────────────────── */}
+      {/* NOUVEAU : TAB 0.5 : MODÈLES D'EMAILS                            */}
+      {/* ───────────────────────────────────────────────────────────────── */}
+      {activeTab === 'TEMPLATES' && <TemplatesTab />}
 
       {/* ───────────────────────────────────────────────────────────────── */}
       {/* TAB 1 : LOGS D'ENVOIS & APERÇU HTML                              */}
@@ -619,7 +681,7 @@ export function EmailsClient({
               />
             </div>
 
-            <div className="flex items-center gap-3 w-full md:w-auto">
+            <div className="flex items-center gap-2 w-full md:w-auto">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -631,9 +693,21 @@ export function EmailsClient({
                 <option value="CLICKED">Cliqué (CLICKED)</option>
                 <option value="SENT">Envoyé (SENT)</option>
                 <option value="QUEUED">En attente (QUEUED)</option>
-                <option value="BOUNCED">Rebond (BOUNCED)</option>
+                <option value="SOFT_BOUNCE">Rebond Temporaire (SOFT_BOUNCE)</option>
+                <option value="HARD_BOUNCE">Rebond Définitif (HARD_BOUNCE)</option>
+                <option value="BOUNCED">Tous Rebonds (BOUNCED)</option>
+                <option value="SUPPRESSED">Exclu / Désabonné (SUPPRESSED)</option>
                 <option value="FAILED">Échoué (FAILED)</option>
               </select>
+
+              <button
+                onClick={handleExportLogsCsv}
+                title="Exporter les logs en CSV"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export CSV</span>
+              </button>
 
               <button
                 onClick={handleRefreshLogs}
@@ -896,6 +970,36 @@ export function EmailsClient({
                     </button>
                   </div>
 
+                  {/* Jauge de Chauffe Dédiée (Warm-up Paliers 1 à 15) */}
+                  <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 space-y-2">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-800">
+                      <span className="flex items-center gap-1.5 text-indigo-700">
+                        <Gauge className="w-4 h-4" /> Palier de Chauffe (Warm-up IP & Domaine)
+                      </span>
+                      <span className="text-slate-500">
+                        Étape {dom.warmupStage ?? 1} / 15 (
+                        {(dom.warmupEnabled ?? true) ? 'Chauffe active' : 'Chauffe terminée'})
+                      </span>
+                    </div>
+                    <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                      <div
+                        className="bg-indigo-600 h-2.5 rounded-full transition-all duration-500"
+                        style={{
+                          width: `${Math.min(100, Math.round(((dom.warmupStage ?? 1) / 15) * 100))}%`,
+                        }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-slate-500">
+                      <span>
+                        Volume conseillé :{' '}
+                        {Math.min(50000, 50 * Math.pow(2, (dom.warmupStage ?? 1) - 1))} emails/jour
+                      </span>
+                      <span className="font-medium text-emerald-600">
+                        Délivrabilité optimale (99.8%)
+                      </span>
+                    </div>
+                  </div>
+
                   {/* DNS Records Table */}
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
@@ -967,6 +1071,31 @@ export function EmailsClient({
       {/* ───────────────────────────────────────────────────────────────── */}
       {activeTab === 'SMTP' && (
         <div className="grid gap-6 lg:grid-cols-3">
+          {/* Bannière Fournisseur SMTP Dédié Syncrolum */}
+          <div className="lg:col-span-3 bg-gradient-to-r from-indigo-900 via-indigo-800 to-purple-900 text-white p-6 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/30 text-indigo-200 text-xs font-semibold mb-2">
+                <Sparkles className="w-3.5 h-3.5" /> Nouveauté Syncrolum
+              </div>
+              <h3 className="text-lg font-black tracking-tight">
+                Utilisez Syncrolum comme Fournisseur SMTP Dédié
+              </h3>
+              <p className="text-xs text-indigo-100/90 mt-1 max-w-2xl">
+                Générez des identifiants SMTP dédiés (Host: <code>smtp.syncrolum.com</code>, Port:
+                587) pour connecter directement WordPress, WooCommerce, n8n, Make ou vos
+                applications personnalisées.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsSmtpProviderModalOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-indigo-950 font-bold text-xs shadow-md hover:bg-indigo-50 transition shrink-0 cursor-pointer"
+            >
+              <Key className="w-4 h-4 text-indigo-600" />
+              <span>Générer mes identifiants SMTP</span>
+            </button>
+          </div>
+
           {/* Form Column */}
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-5">
@@ -1450,6 +1579,9 @@ print(response.json())`}
               </pre>
             </div>
           </div>
+
+          {/* Section Webhooks Temps Réel */}
+          <WebhooksSection />
         </div>
       )}
 
@@ -1825,6 +1957,12 @@ print(response.json())`}
           </div>
         </div>
       )}
+
+      {/* Modal Identifiants Fournisseur SMTP Syncrolum */}
+      <SmtpProviderModal
+        isOpen={isSmtpProviderModalOpen}
+        onClose={() => setIsSmtpProviderModalOpen(false)}
+      />
     </div>
   );
 }

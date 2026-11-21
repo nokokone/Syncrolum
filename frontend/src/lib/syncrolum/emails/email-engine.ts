@@ -3,3 +3,8 @@ export * from '../email/smtp-crypto';
 export * from '../email/dns-verifier';
 export * from '../email/email-tracking';
 export * from '../email/anti-ssrf';
+export * from '../email/warmup-guard';
+export * from '../email/webhook-dispatcher';
+export * from '../email/risk-assessor';
+export * from '../email/design-compiler';
+export * from '../email/smart-failover-router';
