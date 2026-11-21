@@ -110,7 +110,7 @@ export function ConnectionsTab() {
               onChange={(e) => setSelectedStaff(e.target.value)}
               className="select text-xs py-1.5 pl-3 pr-8 font-medium text-ink-900 border-ink-200 bg-white shadow-2xs"
             >
-              <option value="me">Declan O&apos;Reilly (Me)</option>
+              <option value="me">Kone Noko (Moi)</option>
               <option value="team">Équipe Support Syncrolum</option>
             </select>
           </div>

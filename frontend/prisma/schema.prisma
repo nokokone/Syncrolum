@@ -169,11 +169,16 @@ model Organization {
   funnels              Funnel[]
   messagingRoutingPolicy MessagingRoutingPolicy?
   messageDispatchLogs    MessageDispatchLog[]
-  emailSmtpConfig        EmailSmtpConfig?
+  emailSmtpConfigs       EmailSmtpConfig[]
   emailDomains           EmailDomain[]
   emailApiKeys           EmailApiKey[]
   emailSuppressions      EmailSuppression[]
   emailLogs              EmailLog[]
+  emailSmtpCredentials   EmailSmtpCredential[]
+  emailWebhookEndpoints  EmailWebhookEndpoint[]
+  emailTemplateFolders   EmailTemplateFolder[]
+  emailTemplates         EmailTemplate[]
+  emailCampaigns         EmailCampaign[]
   leaderSnapshots        LeaderSnapshot[]
   askAiConversations     AskAiConversation[]
   askAiPendingActions    AskAiPendingAction[]
@@ -544,6 +549,7 @@ model Contact {
   courseEnrollments CourseEnrollment[]
   lessonProgress    LessonProgress[]
   funnelEvents      FunnelEvent[]
+  emailCampaignRecipients EmailCampaignRecipient[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1919,7 +1925,7 @@ model MessageDispatchLog {
 
 model EmailSmtpConfig {
   id               String       @id @default(uuid())
-  organizationId   String       @unique @map("organization_id")
+  organizationId   String       @map("organization_id")
   providerLabel    String       @default("CUSTOM_SMTP") @map("provider_label") // SES | QUEENSMTP | CUSTOM_SMTP
   host             String
   port             Int          @default(587)
@@ -1930,24 +1936,35 @@ model EmailSmtpConfig {
   fromEmail        String       @map("from_email")
   isVerified       Boolean      @default(false) @map("is_verified")
   lastTestedAt     DateTime?    @map("last_tested_at")
+  priority         Int          @default(1)
+  isFallback       Boolean      @default(false) @map("is_fallback")
+  dailyLimit       Int?         @map("daily_limit")
+  hourlyLimit      Int?         @map("hourly_limit")
   updatedAt        DateTime     @updatedAt @map("updated_at")
 
   organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([organizationId, priority])
 }
 
 model EmailDomain {
-  id             String       @id @default(uuid())
-  organizationId String       @map("organization_id")
-  domain         String
-  status         String       @default("PENDING") // PENDING | VERIFIED | FAILED
-  dkimSelector   String       @default("syncrolum") @map("dkim_selector")
-  spfVerified    Boolean      @default(false) @map("spf_verified")
-  dkimVerified   Boolean      @default(false) @map("dkim_verified")
-  dmarcVerified  Boolean      @default(false) @map("dmarc_verified")
-  verifiedAt     DateTime?    @map("verified_at")
-  createdAt      DateTime     @default(now()) @map("created_at")
+  id                  String       @id @default(uuid())
+  organizationId      String       @map("organization_id")
+  domain              String
+  status              String       @default("PENDING") // PENDING | VERIFIED | FAILED
+  dkimSelector        String       @default("syncrolum") @map("dkim_selector")
+  spfVerified         Boolean      @default(false) @map("spf_verified")
+  dkimVerified        Boolean      @default(false) @map("dkim_verified")
+  dmarcVerified       Boolean      @default(false) @map("dmarc_verified")
+  verifiedAt          DateTime?    @map("verified_at")
+  warmupStage         Int          @default(1) @map("warmup_stage")
+  warmupEnabled       Boolean      @default(true) @map("warmup_enabled")
+  dedicatedHeaderName String?      @map("dedicated_header_name")
+  dedicatedHeaderEmail String?     @map("dedicated_header_email")
+  createdAt           DateTime     @default(now()) @map("created_at")
 
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, domain])
 }
@@ -2001,6 +2018,123 @@ model EmailLog {
 
   @@index([organizationId, createdAt])
   @@index([organizationId, status])
+}
+
+model EmailSmtpCredential {
+  id              String       @id @default(uuid())
+  organizationId  String       @map("organization_id")
+  name            String
+  username        String       @unique
+  passwordHash    String       @map("password_hash")
+  allowedDomainId String?      @map("allowed_domain_id")
+  isActive        Boolean      @default(true) @map("is_active")
+  lastUsedAt      DateTime?    @map("last_used_at")
+  createdAt       DateTime     @default(now()) @map("created_at")
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([username, isActive])
+}
+
+model EmailWebhookEndpoint {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  url            String
+  secretHash     String       @map("secret_hash")
+  events         Json         @default("[\"DELIVERED\",\"OPENED\",\"CLICKED\",\"BOUNCED\",\"COMPLAINED\"]")
+  isActive       Boolean      @default(true) @map("is_active")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([organizationId, isActive])
+}
+
+model EmailTemplateFolder {
+  id             String          @id @default(uuid())
+  organizationId String          @map("organization_id")
+  name           String
+  createdAt      DateTime        @default(now()) @map("created_at")
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  templates      EmailTemplate[]
+
+  @@index([organizationId])
+}
+
+model EmailTemplate {
+  id             String               @id @default(uuid())
+  organizationId String?              @map("organization_id")
+  folderId       String?              @map("folder_id")
+  name           String
+  category       String               @default("GENERAL")
+  tags           Json                 @default("[]")
+  editorMode     String               @default("DESIGN") @map("editor_mode") // DESIGN | CODE
+  designJson     Json?                @map("design_json")
+  htmlContent    String               @db.Text @map("html_content")
+  isSystem       Boolean              @default(false) @map("is_system")
+  isFavorite     Boolean              @default(false) @map("is_favorite")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+
+  organization   Organization?        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  folder         EmailTemplateFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([folderId])
+  @@index([isSystem, category])
+}
+
+model EmailCampaign {
+  id                 String                   @id @default(uuid())
+  organizationId     String                   @map("organization_id")
+  name               String
+  status             String                   @default("DRAFT") // DRAFT | SCHEDULED | SENDING | SENT | PAUSED | FAILED
+  editorMode         String                   @default("DESIGN") @map("editor_mode") // DESIGN | CODE
+  fromName           String                   @map("from_name")
+  fromEmail          String                   @map("from_email")
+  subject            String
+  previewText        String?                  @map("preview_text")
+  designJson         Json?                    @map("design_json")
+  htmlContent        String                   @db.Text @map("html_content")
+  abTestConfigJson   Json?                    @map("ab_test_config_json")
+  audienceConfigJson Json                     @default("{}") @map("audience_config_json")
+  deliveryMode       String                   @default("SEND_NOW") @map("delivery_mode") // SEND_NOW | SCHEDULE | BATCH_DRIP | RSS
+  deliveryConfigJson Json?                    @map("delivery_config_json")
+  scheduledAt        DateTime?                @map("scheduled_at")
+  sentAt             DateTime?                @map("sent_at")
+  createdAt          DateTime                 @default(now()) @map("created_at")
+  updatedAt          DateTime                 @updatedAt @map("updated_at")
+
+  organization       Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  recipients         EmailCampaignRecipient[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, createdAt])
+  @@index([status, scheduledAt])
+}
+
+model EmailCampaignRecipient {
+  id           String        @id @default(uuid())
+  campaignId   String        @map("campaign_id")
+  contactId    String?       @map("contact_id")
+  email        String
+  variantId    String?       @map("variant_id")
+  status       String        @default("QUEUED") // QUEUED | DELIVERED | OPENED | CLICKED | REPLIED | SOFT_BOUNCE | HARD_BOUNCE | COMPLAINT | UNSUBSCRIBED | FAILED
+  errorMessage String?       @map("error_message")
+  sentAt       DateTime?     @map("sent_at")
+  openedAt     DateTime?     @map("opened_at")
+  clickedAt    DateTime?     @map("clicked_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  campaign     EmailCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contact      Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  @@index([campaignId, status])
+  @@index([email])
 }
 
 // ─── DUPLICATION SNAPSHOT LEADER (MLM VIRALITY) ──────────────────────────────

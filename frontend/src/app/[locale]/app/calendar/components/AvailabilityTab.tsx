@@ -213,15 +213,15 @@ export function AvailabilityTab() {
             Schedules let you manage availability centrally and apply it across multiple calendars
           </p>
           <div className="flex items-center gap-2 mt-3">
-            <div className="h-6 w-6 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px] flex items-center justify-center">
-              DO
+            <div className="h-6 w-6 rounded-full bg-brand-100 text-brand-800 font-bold text-[10px] flex items-center justify-center">
+              KN
             </div>
             <select
               value={selectedStaff}
               onChange={(e) => setSelectedStaff(e.target.value)}
               className="select text-xs py-1 pl-2 pr-7 font-medium text-ink-900 border-ink-200 bg-white"
             >
-              <option value="me">Declan O&apos;Reilly (Me)</option>
+              <option value="me">Kone Noko (Moi)</option>
               <option value="team">Équipe Syncrolum</option>
             </select>
           </div>

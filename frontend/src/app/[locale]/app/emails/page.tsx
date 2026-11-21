@@ -47,8 +47,9 @@ export default async function EmailsPage({ params }: { params: Promise<{ locale:
         where: { organizationId: org.id },
         orderBy: { createdAt: 'desc' },
       }),
-      prisma.emailSmtpConfig.findUnique({
+      prisma.emailSmtpConfig.findFirst({
         where: { organizationId: org.id },
+        orderBy: { priority: 'asc' },
       }),
       prisma.emailApiKey.findMany({
         where: { organizationId: org.id },
