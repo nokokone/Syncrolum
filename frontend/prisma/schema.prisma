@@ -192,6 +192,15 @@ model Organization {
   calendarAccountPreferences CalendarAccountPreferences?
   calendarConnections    CalendarConnection[]
   calendarResources      CalendarResource[]
+  marketingBrandKits     MarketingBrandKit[]
+  marketingBrandVoices   MarketingBrandVoice[]
+  marketingSnippetFolders MarketingSnippetFolder[]
+  marketingSnippets      MarketingSnippet[]
+  marketingCountdownTimers MarketingCountdownTimer[]
+  marketingAffiliateCampaigns MarketingAffiliateCampaign[]
+  marketingAffiliates    MarketingAffiliate[]
+  marketingAffiliatePayouts MarketingAffiliatePayout[]
+  emailMarketingSettings EmailMarketingSettings?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2565,4 +2574,162 @@ model CalendarResource {
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, kind])
+}
+
+// =============================================================================
+// Marketing Hub Models (V2)
+// =============================================================================
+
+model MarketingBrandKit {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  presetStyle    String       @default("BLANK") // BLANK | EARTH | LAGOON | ELEMENTS | TENDER | DESERT | DUSK | COFFEE
+  logosJson      Json         @default("{}") // { primaryUrl?, secondaryUrl? }
+  colorsJson     Json         @default("[]") // [{ name, hex }], max 10
+  typographyJson Json         @default("{\"headingFont\": \"Inter\", \"bodyFont\": \"Inter\"}")
+  isDefault      Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, isDefault])
+}
+
+model MarketingBrandVoice {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  toneOfVoice    String       @default("Professionnel et inspirant")
+  targetAudience String?      @db.Text
+  painPoints     String?      @db.Text
+  brandPromise   String?      @db.Text
+  brandValues    String?      @db.Text
+  whatBrandDoes  String?      @db.Text
+  differentiator String?      @db.Text
+  isDefault      Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, isDefault])
+}
+
+model MarketingSnippetFolder {
+  id             String             @id @default(cuid())
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  snippets       MarketingSnippet[]
+
+  @@index([organizationId])
+}
+
+model MarketingSnippet {
+  id             String                  @id @default(cuid())
+  organizationId String
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  folderId       String?
+  folder         MarketingSnippetFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  name           String
+  body           String                  @db.Text
+  channel        String                  @default("ALL") // EMAIL | SMS | WHATSAPP | ALL
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  @@index([organizationId, channel])
+  @@index([folderId])
+}
+
+model MarketingCountdownTimer {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  type           String       @default("FIXED") // FIXED | RECURRING | DYNAMIC
+  endAt          DateTime?
+  durationMin    Int?
+  timezone       String       @default("Africa/Abidjan")
+  expiredAction  String       @default("HIDE") // HIDE | REDIRECT | MESSAGE
+  expiredValue   String?
+  styleJson      Json?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, type])
+}
+
+model MarketingAffiliateCampaign {
+  id              String               @id @default(cuid())
+  organizationId  String
+  organization    Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name            String
+  gateway         String               @default("BICTORYS") // BICTORYS | STRIPE
+  commissionType  String               @default("PERCENT") // PERCENT | FIXED_XOF
+  commissionValue Int                  @default(20)
+  cookieDays      Int                  @default(30)
+  payoutDelayDays Int                  @default(14)
+  status          String               @default("ACTIVE") // ACTIVE | PAUSED
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  affiliates      MarketingAffiliate[]
+
+  @@index([organizationId, status])
+}
+
+model MarketingAffiliate {
+  id              String                     @id @default(cuid())
+  organizationId  String
+  organization    Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  campaignId      String
+  campaign        MarketingAffiliateCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contactId       String?
+  name            String
+  email           String
+  referralCode    String                     @unique
+  totalClicks     Int                        @default(0)
+  totalLeads      Int                        @default(0)
+  totalSalesXof   Int                        @default(0)
+  status          String                     @default("ACTIVE") // ACTIVE | PENDING | SUSPENDED
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+  payouts         MarketingAffiliatePayout[]
+
+  @@index([organizationId, campaignId])
+  @@index([referralCode])
+}
+
+model MarketingAffiliatePayout {
+  id             String             @id @default(cuid())
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  affiliateId    String
+  affiliate      MarketingAffiliate @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  amountXof      Int
+  status         String             @default("PENDING") // PENDING | PAID | CANCELLED
+  paidAt         DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([organizationId, status])
+  @@index([affiliateId])
+}
+
+model EmailMarketingSettings {
+  id                    String       @id @default(cuid())
+  organizationId        String       @unique
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  attributionWindowDays Int          @default(5)
+  attributionScope      String       @default("ALL_CAMPAIGNS") // ALL_CAMPAIGNS | WITH_PRODUCTS
+  verifiedSendersJson   Json         @default("[]") // [{ email, verifiedAt }]
+  testSenderEmail       String?
+  testRecipientsJson    Json         @default("[]")
+  customFontsJson       Json         @default("[]") // ["Roboto", ...]
+  clickTrackingDefault  Boolean      @default(true)
+  utmTrackingDefault    Boolean      @default(false)
+  utmDefaultsJson       Json         @default("{}") // { source, medium, campaign, custom: [] }
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
 }
