@@ -550,5 +550,93 @@
         "contact": "DPO contact"
       }
     }
+  },
+  "calendars": {
+    "title": "Calendars & Appointments",
+    "subtitle": "Manage schedules, team bookings, availability, and events.",
+    "tabs": {
+      "agenda": "Agenda View",
+      "calendars": "Calendars",
+      "preferences": "Preferences",
+      "availability": "Availability",
+      "connections": "Connections"
+    },
+    "subTabs": {
+      "calendars": "Calendars",
+      "serviceMenu": "Service Menu",
+      "rooms": "Rooms",
+      "equipment": "Equipment",
+      "myPreferences": "My Preferences",
+      "accountPreferences": "Account Preferences",
+      "connectedCalendars": "Connected Calendars",
+      "videoConferencing": "Video Conferencing",
+      "googleOrganic": "Google Organic Booking"
+    },
+    "actions": {
+      "newCalendar": "New Calendar",
+      "newGroup": "New Group",
+      "newEvent": "New Event",
+      "createSchedule": "Create Schedule",
+      "share": "Share",
+      "troubleshoot": "Troubleshoot",
+      "duplicate": "Duplicate",
+      "edit": "Edit",
+      "delete": "Delete",
+      "save": "Save",
+      "saveChanges": "Save Changes",
+      "cancel": "Cancel",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "create": "Create",
+      "back": "Back",
+      "copy": "Copy"
+    },
+    "agenda": {
+      "upcoming": "Upcoming Events",
+      "past": "Past Events",
+      "today": "Today",
+      "joinMeeting": "Join Meeting",
+      "noUpcoming": "No upcoming events",
+      "noPast": "No past events"
+    },
+    "editor": {
+      "sections": {
+        "basic": "Basic Details",
+        "team": "Team & Location",
+        "availability": "Availability",
+        "rules": "Booking Rules",
+        "form": "Form & Confirmation",
+        "payment": "Payments (Bictorys XOF / Stripe)",
+        "notifications": "Notifications & Policies",
+        "appearance": "Widget Appearance",
+        "channels": "Booking Channels"
+      }
+    },
+    "availability": {
+      "banner": "New: Simplify your availability with central schedules!",
+      "learnMore": "Learn more",
+      "weeklyHours": "Weekly Working Hours",
+      "dateOverrides": "Date-Specific Hours",
+      "addDateOverride": "Add Date-Specific Hours",
+      "workHoursDefault": "Work Hours (Default)",
+      "unavailable": "Unavailable",
+      "activeOn": "Active on"
+    },
+    "connections": {
+      "privateModeTitle": "Private mode for synced events",
+      "privateModeDesc": "When turned on, only you can see your third-party calendar details.",
+      "hideEventDetails": "Hide event details",
+      "noConnections": "No connections found",
+      "connectDesc": "Connect your third-party calendar(s) to sync bookings and check availability."
+    },
+    "widget": {
+      "confirmBooking": "Confirm appointment",
+      "consentDefault": "I agree to receive reminders and updates via email, SMS, or WhatsApp regarding this appointment.",
+      "thankYouDefault": "Thank you! Your appointment has been booked successfully.",
+      "selectSlot": "Choose a slot",
+      "timezone": "Timezone",
+      "selectDate": "Select a date",
+      "selectTime": "Select a time"
+    }
   }
 }

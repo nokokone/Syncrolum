@@ -186,6 +186,7 @@ model Organization {
   serviceMenus           ServiceMenu[]
   calendarAccountPreferences CalendarAccountPreferences?
   calendarConnections    CalendarConnection[]
+  calendarResources      CalendarResource[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -757,6 +758,7 @@ model Appointment {
   @@index([assignedToUserId, startAt])
   @@index([contactId])
   @@index([calendarId])
+  @@index([calendarId, startAt, status])
 }
 
 model Dashboard {
@@ -2411,4 +2413,22 @@ model CalendarConnection {
 
   @@unique([organizationId, userId, provider])
   @@index([organizationId, userId])
+}
+
+model CalendarResource {
+  id              String       @id @default(uuid())
+  organizationId  String       @map("organization_id")
+  kind            String       // ROOM | EQUIPMENT
+  name            String
+  description     String?      @db.Text
+  totalCapacity   Int          @default(1) @map("total_capacity")
+  outOfServiceQty Int          @default(0) @map("out_of_service_qty")
+  calendarIdsJson Json         @default("[]") @map("calendar_ids_json")
+  isActive        Boolean      @default(true) @map("is_active")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, kind])
 }

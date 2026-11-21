@@ -2,6 +2,7 @@ export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../_helpers';
@@ -98,8 +99,40 @@ export async function GET(req: NextRequest): Promise<Response> {
     const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
+    const { searchParams } = new URL(req.url);
+    const status = searchParams.get('status');
+    const type = searchParams.get('type');
+    const groupId = searchParams.get('groupId');
+    const search = searchParams.get('search');
+
+    const where: Prisma.CalendarWhereInput = {
+      organizationId: auth.organizationId,
+    };
+
+    if (status) {
+      if (status === 'ACTIVE' || status === 'INACTIVE') {
+        where.status = status;
+      }
+    }
+
+    if (type) {
+      where.type = type;
+    }
+
+    if (groupId) {
+      where.groupId = groupId === 'null' ? null : groupId;
+    }
+
+    if (search) {
+      where.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { slug: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
     const calendars = await prisma.calendar.findMany({
-      where: { organizationId: auth.organizationId },
+      where,
       include: {
         group: { select: { id: true, name: true, slug: true } },
         schedule: { select: { id: true, name: true, timezone: true } },

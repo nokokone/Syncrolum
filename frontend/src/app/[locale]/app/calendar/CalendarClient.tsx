@@ -73,7 +73,7 @@ export function CalendarClient() {
       }
       if (calsRes.ok) {
         const d = await calsRes.json();
-        setCalendars(d.calendars || []);
+        setCalendars(d.items || d.calendars || []);
       }
       if (grpsRes.ok) {
         const d = await grpsRes.json();

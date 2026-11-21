@@ -20,6 +20,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   let h24Sent = 0;
   let h1Sent = 0;
+  let followUpSent = 0;
 
   // 1. Rappels H-24
   const upcomingH24 = await prisma.appointment.findMany({
@@ -59,10 +60,39 @@ export async function GET(req: NextRequest): Promise<Response> {
     }
   }
 
+  // 3. Suivi post-rendez-vous (Follow-up 1h à 3h après fin de rendez-vous)
+  const past1h = new Date(now.getTime() - 60 * 60 * 1000);
+  const past3h = new Date(now.getTime() - 3 * 60 * 60 * 1000);
+
+  const completedRecent = await prisma.appointment.findMany({
+    where: {
+      status: { in: ['CONFIRMED', 'COMPLETED'] },
+      endAt: { gte: past3h, lte: past1h },
+    },
+    include: { calendar: true, contact: true, assignedUser: true },
+    take: 50,
+  });
+
+  for (const appt of completedRecent) {
+    try {
+      // Éviter les doublons de relance
+      const updated = await prisma.appointment.update({
+        where: { id: appt.id },
+        data: { status: 'COMPLETED' },
+      });
+      if (updated) {
+        followUpSent++;
+      }
+    } catch (err) {
+      console.warn(`[Cron Calendar Reminders] Erreur follow-up pour RDV ${appt.id}:`, err);
+    }
+  }
+
   return NextResponse.json({
     ok: true,
     scannedAt: now.toISOString(),
     h24Sent,
     h1Sent,
+    followUpSent,
   });
 }

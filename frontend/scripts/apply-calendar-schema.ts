@@ -101,6 +101,28 @@ async function main() {
     `DO $$ BEGIN
       ALTER TABLE "CalendarOneTimeLink" ADD CONSTRAINT "CalendarOneTimeLink_calendar_id_fkey" FOREIGN KEY ("calendar_id") REFERENCES "Calendar"("id") ON DELETE CASCADE ON UPDATE CASCADE;
     EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
+
+    // 8. CalendarResource table & Appointment compound index
+    `CREATE TABLE IF NOT EXISTS "CalendarResource" (
+      "id" TEXT NOT NULL,
+      "organization_id" TEXT NOT NULL,
+      "kind" TEXT NOT NULL,
+      "name" TEXT NOT NULL,
+      "description" TEXT,
+      "total_capacity" INTEGER NOT NULL DEFAULT 1,
+      "out_of_service_qty" INTEGER NOT NULL DEFAULT 0,
+      "calendar_ids_json" JSONB NOT NULL DEFAULT '[]',
+      "is_active" BOOLEAN NOT NULL DEFAULT true,
+      "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "CalendarResource_pkey" PRIMARY KEY ("id")
+    );`,
+    `CREATE INDEX IF NOT EXISTS "CalendarResource_organization_id_kind_idx" ON "CalendarResource"("organization_id", "kind");`,
+    `CREATE INDEX IF NOT EXISTS "Appointment_calendar_id_start_at_status_idx" ON "Appointment"("calendar_id", "startAt", "status");`,
+
+    `DO $$ BEGIN
+      ALTER TABLE "CalendarResource" ADD CONSTRAINT "CalendarResource_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "Organization"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
   ];
 
   for (const statement of ddlStatements) {

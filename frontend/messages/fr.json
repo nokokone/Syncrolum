@@ -553,5 +553,93 @@
         "contact": "Contact DPO"
       }
     }
+  },
+  "calendars": {
+    "title": "Calendriers & Rendez-vous",
+    "subtitle": "Gérez vos plannings, réservations d'équipe, disponibilités et événements.",
+    "tabs": {
+      "agenda": "Vue Agenda",
+      "calendars": "Calendriers",
+      "preferences": "Préférences",
+      "availability": "Disponibilités",
+      "connections": "Connexions"
+    },
+    "subTabs": {
+      "calendars": "Calendriers",
+      "serviceMenu": "Menu de services",
+      "rooms": "Salles",
+      "equipment": "Équipements",
+      "myPreferences": "Mes préférences",
+      "accountPreferences": "Préférences du compte",
+      "connectedCalendars": "Calendriers connectés",
+      "videoConferencing": "Visioconférence",
+      "googleOrganic": "Google Organic Booking"
+    },
+    "actions": {
+      "newCalendar": "Nouveau calendrier",
+      "newGroup": "Nouveau groupe",
+      "newEvent": "Nouveau rendez-vous",
+      "createSchedule": "Créer un planning",
+      "share": "Partager",
+      "troubleshoot": "Diagnostic",
+      "duplicate": "Dupliquer",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "save": "Enregistrer",
+      "saveChanges": "Enregistrer les modifications",
+      "cancel": "Annuler",
+      "connect": "Connecter",
+      "disconnect": "Déconnecter",
+      "create": "Créer",
+      "back": "Retour",
+      "copy": "Copier"
+    },
+    "agenda": {
+      "upcoming": "Rendez-vous à venir",
+      "past": "Rendez-vous passés",
+      "today": "Aujourd'hui",
+      "joinMeeting": "Rejoindre la visio",
+      "noUpcoming": "Aucun rendez-vous à venir",
+      "noPast": "Aucun historique récent"
+    },
+    "editor": {
+      "sections": {
+        "basic": "Détails de base",
+        "team": "Équipe & Lieu",
+        "availability": "Disponibilité",
+        "rules": "Règles de réservation",
+        "form": "Formulaire & Confirmation",
+        "payment": "Paiements (Bictorys XOF / Stripe)",
+        "notifications": "Notifications & Politiques",
+        "appearance": "Apparence du widget",
+        "channels": "Canaux de réservation"
+      }
+    },
+    "availability": {
+      "banner": "Nouveau : Simplifiez vos disponibilités avec les plannings centralisés !",
+      "learnMore": "En savoir plus",
+      "weeklyHours": "Horaires hebdomadaires",
+      "dateOverrides": "Exceptions de dates spécifiques",
+      "addDateOverride": "Ajouter une date spécifique",
+      "workHoursDefault": "Heures de travail (Défaut)",
+      "unavailable": "Indisponible",
+      "activeOn": "Actif sur"
+    },
+    "connections": {
+      "privateModeTitle": "Mode privé pour les événements synchronisés",
+      "privateModeDesc": "Lorsque activé, vous seul pouvez voir les détails de vos calendriers externes.",
+      "hideEventDetails": "Masquer les détails des événements",
+      "noConnections": "Aucune connexion trouvée",
+      "connectDesc": "Connectez vos calendriers tiers pour synchroniser les réservations et éviter les doublons."
+    },
+    "widget": {
+      "confirmBooking": "Confirmer le rendez-vous",
+      "consentDefault": "J'accepte de recevoir des rappels et informations par email, SMS ou WhatsApp concernant ce rendez-vous.",
+      "thankYouDefault": "Merci ! Votre rendez-vous a bien été enregistré avec succès.",
+      "selectSlot": "Choisir un créneau",
+      "timezone": "Fuseau horaire",
+      "selectDate": "Sélectionnez une date",
+      "selectTime": "Sélectionnez une heure"
+    }
   }
 }
