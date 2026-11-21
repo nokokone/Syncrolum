@@ -206,6 +206,10 @@ model Organization {
   automationFolders      AutomationFolder[]
   automationWorkflows    AutomationWorkflow[]
   automationGlobalSettings AutomationGlobalSettings?
+  crmCompanies           CrmCompany[]
+  contactSmartLists      ContactSmartList[]
+  contactBulkActionJobs  ContactBulkActionJob[]
+  contactDocuments       ContactDocument[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -555,17 +559,33 @@ model Contact {
   sponsor   Contact?  @relation("ContactSponsorship", fields: [sponsorId], references: [id], onDelete: SetNull)
   downline  Contact[] @relation("ContactSponsorship")
 
-  deals             Deal[]
-  tasks             Task[]
-  appointments      Appointment[]
-  submissions       FormSubmission[]
-  orders            Order[]
-  courseEnrollments CourseEnrollment[]
-  lessonProgress    LessonProgress[]
-  funnelEvents      FunnelEvent[]
+  // GoHighLevel-grade Additive Extensions
+  additionalEmails    Json        @default("[]")
+  additionalPhones    Json        @default("[]")
+  contactType         String      @default("LEAD") // LEAD | CUSTOMER | PARTNER_MLM
+  timezone            String      @default("Africa/Abidjan")
+  dateOfBirth         DateTime?
+  ownerId             String?     // Assignation CRM (User ID)
+  followerIds         Json        @default("[]")
+  companyId           String?
+  companyRel          CrmCompany? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  dndSettingsJson     Json        @default("{\"all\":false,\"email\":false,\"sms\":false,\"whatsapp\":false,\"calls\":false,\"inbound\":false}")
+  lastActivityAt      DateTime?
+  lastActivityChannel String?
+  deletedAt           DateTime?   // Soft-delete pour onglet Restaurer
+
+  deals                   Deal[]
+  tasks                   Task[]
+  appointments            Appointment[]
+  submissions             FormSubmission[]
+  orders                  Order[]
+  courseEnrollments       CourseEnrollment[]
+  lessonProgress          LessonProgress[]
+  funnelEvents            FunnelEvent[]
   emailCampaignRecipients EmailCampaignRecipient[]
   automationEnrollments   AutomationEnrollment[]
   automationExecutionLogs AutomationExecutionLog[]
+  documents               ContactDocument[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -576,7 +596,92 @@ model Contact {
   @@index([organizationId, assignedToUserId])
   @@index([organizationId, sponsorId])
   @@index([organizationId, mlmRole])
+  @@index([organizationId, deletedAt])
+  @@index([organizationId, companyId])
+  @@index([organizationId, ownerId])
   @@index([email])
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// CRM Companies (Comptes / Entreprises B2B)
+// ═══════════════════════════════════════════════════════════════════════
+model CrmCompany {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  phone          String?
+  email          String?
+  website        String?
+  description    String?
+  streetAddress  String?
+  city           String?
+  state          String?
+  postalCode     String?
+  country        String?
+  contacts       Contact[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, name])
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Contact Smart Lists (Vues sauvegardées avec filtres, colonnes & tri)
+// ═══════════════════════════════════════════════════════════════════════
+model ContactSmartList {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  filtersJson    Json         @default("[]")
+  sortJson       Json         @default("{\"field\":\"createdAt\",\"direction\":\"desc\"}")
+  columnsJson    Json         @default("[]")
+  isDefault      Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, isDefault])
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Contact Bulk Actions (Historique des actions en masse & imports/exports)
+// ═══════════════════════════════════════════════════════════════════════
+model ContactBulkActionJob {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  type           String       // IMPORT_CSV | EXPORT_CSV | ADD_TAG | REMOVE_TAG | ADD_WORKFLOW | SEND_SMS | SEND_EMAIL | SEND_WHATSAPP | DELETE
+  status         String       @default("QUEUED") // QUEUED | PROCESSING | COMPLETED | FAILED
+  totalCount     Int          @default(0)
+  processedCount Int          @default(0)
+  errorCount     Int          @default(0)
+  metaJson       Json         @default("{}")
+  createdById    String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, status])
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Contact Documents (Pièces jointes, contrats, factures, docs client)
+// ═══════════════════════════════════════════════════════════════════════
+model ContactDocument {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contactId      String
+  contact        Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  title          String
+  direction      String       @default("INTERNAL") // INTERNAL | SENT | RECEIVED
+  fileUrl        String
+  mimeType       String?
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, contactId])
+  @@index([contactId, direction])
 }
 
 // ═══════════════════════════════════════════════════════════════════════

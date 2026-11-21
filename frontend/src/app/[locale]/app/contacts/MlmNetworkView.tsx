@@ -190,7 +190,7 @@ export function MlmNetworkView() {
             placeholder="Rechercher par nom, email ou WhatsApp..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
         </div>
 
@@ -213,7 +213,7 @@ export function MlmNetworkView() {
       {/* Network Members Table */}
       {loading ? (
         <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
-          <Loader2 className="w-6 h-6 animate-spin text-indigo-600 mx-auto" />
+          <Loader2 className="w-6 h-6 animate-spin text-teal-600 mx-auto" />
           <p className="text-xs text-slate-500 mt-2">Chargement du réseau de parrainage...</p>
         </div>
       ) : filtered.length === 0 ? (
@@ -244,7 +244,7 @@ export function MlmNetworkView() {
                 <tr key={m.id} className="hover:bg-slate-50/80 transition-colors">
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-800 font-bold flex items-center justify-center text-xs shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-teal-100 text-teal-800 font-bold flex items-center justify-center text-xs shrink-0">
                         {m.displayName.slice(0, 2).toUpperCase()}
                       </div>
                       <div>
@@ -261,7 +261,7 @@ export function MlmNetworkView() {
                   <td className="py-3 px-4">
                     {m.sponsor ? (
                       <div className="flex items-center gap-1.5 text-slate-700">
-                        <GitBranch className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                        <GitBranch className="w-3.5 h-3.5 text-teal-500 shrink-0" />
                         <span>
                           {[m.sponsor.firstName, m.sponsor.lastName].filter(Boolean).join(' ') ||
                             m.sponsor.email ||
@@ -295,7 +295,7 @@ export function MlmNetworkView() {
                     <button
                       type="button"
                       onClick={() => openEditModal(m)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-indigo-50 hover:text-indigo-600 font-bold text-xs transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-teal-50 hover:text-teal-600 font-bold text-xs transition-colors"
                     >
                       <Pencil className="w-3 h-3" />
                       <span>Modifier</span>
@@ -381,7 +381,7 @@ export function MlmNetworkView() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md disabled:opacity-50 flex items-center gap-2 cursor-pointer"
                 >
                   {saving ? (
                     <>
