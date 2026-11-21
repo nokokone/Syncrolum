@@ -173,7 +173,7 @@ export function TemplatesTab() {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-indigo-600 text-white shadow-sm'
+                  ? 'bg-teal-600 text-white shadow-sm'
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
               }`}
             >
@@ -202,13 +202,13 @@ export function TemplatesTab() {
               placeholder="Rechercher un modèle..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-4 py-2 rounded-xl text-xs border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 w-56 font-medium"
+              className="pl-9 pr-4 py-2 rounded-xl text-xs border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 w-56 font-medium"
             />
           </div>
 
           <button
             onClick={() => handleOpenEditor()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>+ Nouveau modèle</span>
@@ -219,7 +219,7 @@ export function TemplatesTab() {
       {/* Grille des Modèles */}
       {loading ? (
         <div className="bg-white p-16 rounded-2xl border border-slate-200 text-center text-slate-500">
-          <Loader2 className="w-6 h-6 animate-spin text-indigo-600 mx-auto mb-2" />
+          <Loader2 className="w-6 h-6 animate-spin text-teal-600 mx-auto mb-2" />
           Chargement de la bibliothèque de modèles...
         </div>
       ) : filteredTemplates.length === 0 ? (
@@ -235,11 +235,11 @@ export function TemplatesTab() {
           {filteredTemplates.map((tpl) => (
             <div
               key={tpl.id}
-              className="bg-white rounded-2xl border border-slate-200 hover:border-indigo-300 hover:shadow-md transition flex flex-col justify-between p-5 space-y-4"
+              className="bg-white rounded-2xl border border-slate-200 hover:border-teal-300 hover:shadow-md transition flex flex-col justify-between p-5 space-y-4"
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-teal-50 text-teal-700 border border-teal-100">
                     {tpl.category}
                   </span>
                   <div className="flex items-center gap-1">
@@ -298,7 +298,7 @@ export function TemplatesTab() {
                   </button>
                   <button
                     onClick={() => handleOpenEditor(tpl)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-bold transition cursor-pointer"
                   >
                     <Edit2 className="w-3 h-3" /> Modifier
                   </button>
@@ -315,7 +315,7 @@ export function TemplatesTab() {
           <div className="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
               <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-indigo-600" />
+                <FileText className="w-4 h-4 text-teal-600" />
                 {editingTemplate ? 'Modifier le modèle' : 'Créer un nouveau modèle d’email'}
               </h3>
               <button
@@ -338,7 +338,7 @@ export function TemplatesTab() {
                     required
                     value={templateName}
                     onChange={(e) => setTemplateName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium"
                   />
                 </div>
                 <div>
@@ -346,7 +346,7 @@ export function TemplatesTab() {
                   <select
                     value={templateCategory}
                     onChange={(e) => setTemplateCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium"
                   >
                     <option value="Welcome">Bienvenue</option>
                     <option value="Webinar">Webinaire</option>
@@ -367,11 +367,11 @@ export function TemplatesTab() {
                     onClick={() => setTemplateMode('DESIGN')}
                     className={`p-3 rounded-xl border text-left flex items-start gap-3 transition cursor-pointer ${
                       templateMode === 'DESIGN'
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
+                        ? 'border-teal-600 bg-teal-50 text-teal-900'
                         : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                     }`}
                   >
-                    <Layout className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+                    <Layout className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
                     <div>
                       <span className="font-bold block">Éditeur Visuel de Design</span>
                       <span className="text-[11px] text-slate-500">
@@ -385,11 +385,11 @@ export function TemplatesTab() {
                     onClick={() => setTemplateMode('CODE')}
                     className={`p-3 rounded-xl border text-left flex items-start gap-3 transition cursor-pointer ${
                       templateMode === 'CODE'
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
+                        ? 'border-teal-600 bg-teal-50 text-teal-900'
                         : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                     }`}
                   >
-                    <Code2 className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+                    <Code2 className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
                     <div>
                       <span className="font-bold block">Éditeur HTML & CSS</span>
                       <span className="text-[11px] text-slate-500">
@@ -412,7 +412,7 @@ export function TemplatesTab() {
                   required
                   value={templateHtml}
                   onChange={(e) => setTemplateHtml(e.target.value)}
-                  className="w-full px-3 py-2 font-mono text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 font-mono text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
 
@@ -427,7 +427,7 @@ export function TemplatesTab() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold transition flex items-center gap-1.5 cursor-pointer"
                 >
                   {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Enregistrer le modèle</span>

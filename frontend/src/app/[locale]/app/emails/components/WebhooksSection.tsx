@@ -92,7 +92,7 @@ export function WebhooksSection() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-            <Activity className="w-4 h-4 text-indigo-600" />
+            <Activity className="w-4 h-4 text-teal-600" />
             Webhooks Temps Réel (Façon Resend / Postmark)
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -106,7 +106,7 @@ export function WebhooksSection() {
             setIsAddOpen(true);
             setCreatedSecret(null);
           }}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>+ Ajouter un Webhook</span>
@@ -142,10 +142,10 @@ export function WebhooksSection() {
       {isAddOpen && (
         <form
           onSubmit={handleCreate}
-          className="p-4 rounded-xl border border-indigo-200 bg-indigo-50/50 space-y-4 text-xs"
+          className="p-4 rounded-xl border border-teal-200 bg-teal-50/50 space-y-4 text-xs"
         >
           <div className="flex items-center justify-between">
-            <span className="font-bold text-indigo-900">Configurer un nouveau webhook</span>
+            <span className="font-bold text-teal-900">Configurer un nouveau webhook</span>
             <button
               type="button"
               onClick={() => setIsAddOpen(false)}
@@ -165,7 +165,7 @@ export function WebhooksSection() {
               placeholder="https://n8n.votredomaine.com/webhook/syncrolum-emails"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium"
             />
           </div>
 
@@ -180,7 +180,7 @@ export function WebhooksSection() {
                     onClick={() => handleToggleEvent(ev)}
                     className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
                       selectedEvents.includes(ev)
-                        ? 'border-indigo-600 bg-indigo-600 text-white'
+                        ? 'border-teal-600 bg-teal-600 text-white'
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                     }`}
                   >
@@ -202,7 +202,7 @@ export function WebhooksSection() {
             <button
               type="submit"
               disabled={creating}
-              className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 flex items-center gap-1 cursor-pointer"
+              className="px-4 py-1.5 rounded-xl bg-teal-600 text-white font-bold hover:bg-teal-700 flex items-center gap-1 cursor-pointer"
             >
               {creating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>Enregistrer le webhook</span>
@@ -214,7 +214,7 @@ export function WebhooksSection() {
       {/* Liste des endpoints */}
       {loading ? (
         <div className="py-8 text-center text-slate-400 text-xs">
-          <Loader2 className="w-5 h-5 animate-spin mx-auto mb-1 text-indigo-600" />
+          <Loader2 className="w-5 h-5 animate-spin mx-auto mb-1 text-teal-600" />
           Chargement des webhooks...
         </div>
       ) : endpoints.length === 0 ? (

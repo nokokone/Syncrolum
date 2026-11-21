@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useLocale } from 'next-intl';
 import { api } from '@/lib/api';
 import { MarketingNav } from '@/components/app/MarketingNav';
 import {
@@ -125,6 +126,7 @@ export function EmailsClient({
   stats: initialStats,
   orgSlug: _orgSlug,
 }: EmailsClientProps) {
+  const locale = useLocale();
   // Navigation
   const [activeTab, setActiveTab] = useState<
     'CAMPAIGNS' | 'TEMPLATES' | 'LOGS' | 'DOMAINS' | 'SMTP' | 'API'
@@ -494,22 +496,22 @@ export function EmailsClient({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2.5 rounded-2xl bg-indigo-50 text-indigo-600 shadow-sm">
+            <span className="p-2.5 rounded-2xl bg-teal-50 text-teal-600 shadow-sm">
               <Mail className="w-5 h-5" />
             </span>
             <h1 className="text-2xl font-black text-slate-900 tracking-tight">Email Services</h1>
           </div>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
-            Infrastructure hybride façon Resend &amp; GoHighLevel : Relais SMTP dédié &amp;
-            failover, studio de campagnes marketing, modèles visuels, domaines DNS et webhooks temps
-            réel.
+            {locale === 'en'
+              ? 'Professional email infrastructure: dedicated SMTP relay & failover, campaign studio, visual templates, DNS domains, and real-time webhooks.'
+              : 'Infrastructure email professionnelle : relais SMTP dédié & failover, studio de campagnes, modèles visuels, domaines DNS et webhooks temps réel.'}
           </p>
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={() => setIsQuickSendOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-lg shadow-teal-600/20 transition-all cursor-pointer"
           >
             <Send className="w-4 h-4" />
             <span>Envoyer un email</span>
@@ -522,7 +524,7 @@ export function EmailsClient({
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-bold uppercase tracking-wider">Emails Expédiés</span>
-            <Send className="w-4 h-4 text-indigo-600" />
+            <Send className="w-4 h-4 text-teal-600" />
           </div>
           <div className="text-2xl font-black text-slate-900">
             {stats.totalSent.toLocaleString('fr-FR')}
@@ -575,7 +577,7 @@ export function EmailsClient({
           onClick={() => setActiveTab('CAMPAIGNS')}
           className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
             activeTab === 'CAMPAIGNS'
-              ? 'border-indigo-600 text-indigo-600'
+              ? 'border-teal-600 text-teal-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -587,7 +589,7 @@ export function EmailsClient({
           onClick={() => setActiveTab('TEMPLATES')}
           className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
             activeTab === 'TEMPLATES'
-              ? 'border-indigo-600 text-indigo-600'
+              ? 'border-teal-600 text-teal-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -599,7 +601,7 @@ export function EmailsClient({
           onClick={() => setActiveTab('LOGS')}
           className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
             activeTab === 'LOGS'
-              ? 'border-indigo-600 text-indigo-600'
+              ? 'border-teal-600 text-teal-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -614,7 +616,7 @@ export function EmailsClient({
           onClick={() => setActiveTab('DOMAINS')}
           className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
             activeTab === 'DOMAINS'
-              ? 'border-indigo-600 text-indigo-600'
+              ? 'border-teal-600 text-teal-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -629,7 +631,7 @@ export function EmailsClient({
           onClick={() => setActiveTab('SMTP')}
           className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
             activeTab === 'SMTP'
-              ? 'border-indigo-600 text-indigo-600'
+              ? 'border-teal-600 text-teal-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -644,7 +646,7 @@ export function EmailsClient({
           onClick={() => setActiveTab('API')}
           className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
             activeTab === 'API'
-              ? 'border-indigo-600 text-indigo-600'
+              ? 'border-teal-600 text-teal-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -677,7 +679,7 @@ export function EmailsClient({
                 placeholder="Rechercher par destinataire ou sujet..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900"
+                className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900"
               />
             </div>
 
@@ -685,7 +687,7 @@ export function EmailsClient({
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
               >
                 <option value="ALL">Tous les statuts</option>
                 <option value="DELIVERED">Délivré (DELIVERED)</option>
@@ -723,7 +725,7 @@ export function EmailsClient({
           {/* Table */}
           {filteredLogs.length === 0 ? (
             <div className="bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center max-w-md mx-auto">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+              <div className="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto mb-3">
                 <Mail className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-slate-900">Aucun log d&apos;envoi trouvé</h3>
@@ -733,7 +735,7 @@ export function EmailsClient({
               </p>
               <button
                 onClick={() => setIsQuickSendOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm transition-all cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Envoyer un email de test</span>
@@ -772,7 +774,7 @@ export function EmailsClient({
                                   : isOpened
                                     ? 'bg-emerald-100 text-emerald-800'
                                     : log.status === 'DELIVERED' || log.status === 'SENT'
-                                      ? 'bg-indigo-100 text-indigo-800'
+                                      ? 'bg-teal-100 text-teal-800'
                                       : isFailed
                                         ? 'bg-rose-100 text-rose-800'
                                         : 'bg-slate-100 text-slate-700'
@@ -871,7 +873,7 @@ export function EmailsClient({
             </div>
             <button
               onClick={() => setIsAddDomainOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>Ajouter un domaine</span>
@@ -880,7 +882,7 @@ export function EmailsClient({
 
           {domains.length === 0 ? (
             <div className="bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center max-w-md mx-auto">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+              <div className="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto mb-3">
                 <Globe className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-slate-900">Aucun domaine DNS configuré</h3>
@@ -890,7 +892,7 @@ export function EmailsClient({
               </p>
               <button
                 onClick={() => setIsAddDomainOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition-all cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Ajouter mon domaine</span>
@@ -905,7 +907,7 @@ export function EmailsClient({
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+                      <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
                         <Globe className="w-5 h-5" />
                       </div>
                       <div>
@@ -973,7 +975,7 @@ export function EmailsClient({
                   {/* Jauge de Chauffe Dédiée (Warm-up Paliers 1 à 15) */}
                   <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 space-y-2">
                     <div className="flex items-center justify-between text-xs font-bold text-slate-800">
-                      <span className="flex items-center gap-1.5 text-indigo-700">
+                      <span className="flex items-center gap-1.5 text-teal-700">
                         <Gauge className="w-4 h-4" /> Palier de Chauffe (Warm-up IP & Domaine)
                       </span>
                       <span className="text-slate-500">
@@ -983,7 +985,7 @@ export function EmailsClient({
                     </div>
                     <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
                       <div
-                        className="bg-indigo-600 h-2.5 rounded-full transition-all duration-500"
+                        className="bg-teal-600 h-2.5 rounded-full transition-all duration-500"
                         style={{
                           width: `${Math.min(100, Math.round(((dom.warmupStage ?? 1) / 15) * 100))}%`,
                         }}
@@ -1020,7 +1022,7 @@ export function EmailsClient({
                         <tbody className="divide-y divide-slate-100">
                           {dom.expectedRecords.map((rec, idx) => (
                             <tr key={idx} className="hover:bg-slate-50/50">
-                              <td className="py-2.5 px-3 font-mono font-bold text-indigo-600">
+                              <td className="py-2.5 px-3 font-mono font-bold text-teal-600">
                                 {rec.type}
                               </td>
                               <td className="py-2.5 px-3 font-mono text-slate-900 select-all">
@@ -1043,7 +1045,7 @@ export function EmailsClient({
                               <td className="py-2.5 px-3 text-right">
                                 <button
                                   onClick={() => handleCopy(rec.value, `${dom.id}-${idx}`)}
-                                  className="p-1 rounded text-slate-400 hover:text-indigo-600 transition-colors"
+                                  className="p-1 rounded text-slate-400 hover:text-teal-600 transition-colors"
                                   title="Copier la valeur"
                                 >
                                   {copiedKey === `${dom.id}-${idx}` ? (
@@ -1072,15 +1074,15 @@ export function EmailsClient({
       {activeTab === 'SMTP' && (
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Bannière Fournisseur SMTP Dédié Syncrolum */}
-          <div className="lg:col-span-3 bg-gradient-to-r from-indigo-900 via-indigo-800 to-purple-900 text-white p-6 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="lg:col-span-3 bg-gradient-to-r from-teal-900 via-teal-800 to-slate-900 text-white p-6 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/30 text-indigo-200 text-xs font-semibold mb-2">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-500/30 text-teal-200 text-xs font-semibold mb-2">
                 <Sparkles className="w-3.5 h-3.5" /> Nouveauté Syncrolum
               </div>
               <h3 className="text-lg font-black tracking-tight">
                 Utilisez Syncrolum comme Fournisseur SMTP Dédié
               </h3>
-              <p className="text-xs text-indigo-100/90 mt-1 max-w-2xl">
+              <p className="text-xs text-teal-100/90 mt-1 max-w-2xl">
                 Générez des identifiants SMTP dédiés (Host: <code>smtp.syncrolum.com</code>, Port:
                 587) pour connecter directement WordPress, WooCommerce, n8n, Make ou vos
                 applications personnalisées.
@@ -1089,9 +1091,9 @@ export function EmailsClient({
             <button
               type="button"
               onClick={() => setIsSmtpProviderModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-indigo-950 font-bold text-xs shadow-md hover:bg-indigo-50 transition shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-teal-950 font-bold text-xs shadow-md hover:bg-teal-50 transition shrink-0 cursor-pointer"
             >
-              <Key className="w-4 h-4 text-indigo-600" />
+              <Key className="w-4 h-4 text-teal-600" />
               <span>Générer mes identifiants SMTP</span>
             </button>
           </div>
@@ -1130,28 +1132,28 @@ export function EmailsClient({
                   <button
                     type="button"
                     onClick={() => applyPreset('SES')}
-                    className="px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-500 text-xs font-bold text-slate-700 hover:text-indigo-600 text-center transition-all cursor-pointer"
+                    className="px-3 py-2 rounded-xl border border-slate-200 hover:border-teal-500 text-xs font-bold text-slate-700 hover:text-teal-600 text-center transition-all cursor-pointer"
                   >
                     Amazon SES
                   </button>
                   <button
                     type="button"
                     onClick={() => applyPreset('QUEENSMTP')}
-                    className="px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-500 text-xs font-bold text-slate-700 hover:text-indigo-600 text-center transition-all cursor-pointer"
+                    className="px-3 py-2 rounded-xl border border-slate-200 hover:border-teal-500 text-xs font-bold text-slate-700 hover:text-teal-600 text-center transition-all cursor-pointer"
                   >
                     QueenSMTP
                   </button>
                   <button
                     type="button"
                     onClick={() => applyPreset('BREVO')}
-                    className="px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-500 text-xs font-bold text-slate-700 hover:text-indigo-600 text-center transition-all cursor-pointer"
+                    className="px-3 py-2 rounded-xl border border-slate-200 hover:border-teal-500 text-xs font-bold text-slate-700 hover:text-teal-600 text-center transition-all cursor-pointer"
                   >
                     Brevo (Sendinblue)
                   </button>
                   <button
                     type="button"
                     onClick={() => applyPreset('MAILGUN')}
-                    className="px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-500 text-xs font-bold text-slate-700 hover:text-indigo-600 text-center transition-all cursor-pointer"
+                    className="px-3 py-2 rounded-xl border border-slate-200 hover:border-teal-500 text-xs font-bold text-slate-700 hover:text-teal-600 text-center transition-all cursor-pointer"
                   >
                     Mailgun
                   </button>
@@ -1170,7 +1172,7 @@ export function EmailsClient({
                       value={fromName}
                       onChange={(e) => setFromName(e.target.value)}
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
 
@@ -1184,7 +1186,7 @@ export function EmailsClient({
                       value={fromEmail}
                       onChange={(e) => setFromEmail(e.target.value)}
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
                 </div>
@@ -1200,7 +1202,7 @@ export function EmailsClient({
                       value={host}
                       onChange={(e) => setHost(e.target.value)}
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono"
                     />
                   </div>
 
@@ -1213,7 +1215,7 @@ export function EmailsClient({
                       value={port}
                       onChange={(e) => setPort(Number(e.target.value))}
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono"
                     />
                   </div>
                 </div>
@@ -1224,7 +1226,7 @@ export function EmailsClient({
                     id="smtpSecure"
                     checked={secure}
                     onChange={(e) => setSecure(e.target.checked)}
-                    className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                    className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500"
                   />
                   <label htmlFor="smtpSecure" className="text-xs font-semibold text-slate-700">
                     Connexion sécurisée SSL/TLS directe (Port 465)
@@ -1242,7 +1244,7 @@ export function EmailsClient({
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono"
                     />
                   </div>
 
@@ -1255,7 +1257,7 @@ export function EmailsClient({
                       placeholder="••••••••••••••••••••••••"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono"
                     />
                     <span className="text-[10px] text-slate-400 mt-1 block">
                       🔒 Chiffré en AES-256-GCM. Jamais affiché en clair.
@@ -1267,7 +1269,7 @@ export function EmailsClient({
                   <button
                     type="submit"
                     disabled={savingSmtp}
-                    className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {savingSmtp ? (
                       <>
@@ -1308,7 +1310,7 @@ export function EmailsClient({
                   placeholder="votre-email@gmail.com"
                   value={testEmailTo}
                   onChange={(e) => setTestEmailTo(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
 
@@ -1394,7 +1396,7 @@ export function EmailsClient({
 
               <button
                 onClick={() => setIsCreateKeyOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer self-start sm:self-auto"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer self-start sm:self-auto"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Créer une clé API</span>
@@ -1424,7 +1426,7 @@ export function EmailsClient({
                       return (
                         <tr key={key.id} className="hover:bg-slate-50/50">
                           <td className="py-3 px-3 font-semibold text-slate-900">{key.name}</td>
-                          <td className="py-3 px-3 font-mono text-indigo-600">
+                          <td className="py-3 px-3 font-mono text-teal-600">
                             {key.keyPrefix}••••••••
                           </td>
                           <td className="py-3 px-3 text-slate-500">
@@ -1697,7 +1699,7 @@ print(response.json())`}
                   value={newDomainInput}
                   onChange={(e) => setNewDomainInput(e.target.value)}
                   required
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
                 <span className="text-[11px] text-slate-500 mt-1 block">
                   Nous recommandons d&apos;utiliser un sous-domaine dédié comme{' '}
@@ -1716,7 +1718,7 @@ print(response.json())`}
                 <button
                   type="submit"
                   disabled={addingDomain}
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {addingDomain ? (
                     <>
@@ -1807,7 +1809,7 @@ print(response.json())`}
                     value={newKeyName}
                     onChange={(e) => setNewKeyName(e.target.value)}
                     required
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
 
@@ -1818,7 +1820,7 @@ print(response.json())`}
                     onClick={() => setNewKeyLive(true)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
                       newKeyLive
-                        ? 'bg-indigo-600 text-white'
+                        ? 'bg-teal-600 text-white'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
@@ -1848,7 +1850,7 @@ print(response.json())`}
                   <button
                     type="submit"
                     disabled={creatingKey}
-                    className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {creatingKey ? (
                       <>
@@ -1896,7 +1898,7 @@ print(response.json())`}
                   value={quickTo}
                   onChange={(e) => setQuickTo(e.target.value)}
                   required
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
 
@@ -1910,7 +1912,7 @@ print(response.json())`}
                   value={quickSubject}
                   onChange={(e) => setQuickSubject(e.target.value)}
                   required
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
 
@@ -1923,7 +1925,7 @@ print(response.json())`}
                   value={quickHtml}
                   onChange={(e) => setQuickHtml(e.target.value)}
                   required
-                  className="w-full p-3.5 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full p-3.5 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
 
@@ -1938,7 +1940,7 @@ print(response.json())`}
                 <button
                   type="submit"
                   disabled={sendingQuick}
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {sendingQuick ? (
                     <>
