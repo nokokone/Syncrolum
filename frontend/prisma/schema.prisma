@@ -203,6 +203,9 @@ model Organization {
   emailMarketingSettings EmailMarketingSettings?
   voiceAiAgents          VoiceAiAgent[]
   aiContentGenerationLogs AiContentGenerationLog[]
+  automationFolders      AutomationFolder[]
+  automationWorkflows    AutomationWorkflow[]
+  automationGlobalSettings AutomationGlobalSettings?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -561,6 +564,8 @@ model Contact {
   lessonProgress    LessonProgress[]
   funnelEvents      FunnelEvent[]
   emailCampaignRecipients EmailCampaignRecipient[]
+  automationEnrollments   AutomationEnrollment[]
+  automationExecutionLogs AutomationExecutionLog[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -859,6 +864,95 @@ model AutomationRun {
   @@index([automationId, createdAt])
   @@index([status, scheduledAt])
   @@index([status, leaseUntil])
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Automatisations & Workflows Visuels V2 (GoHighLevel-grade Workflow Engine)
+// ═══════════════════════════════════════════════════════════════════════
+
+model AutomationFolder {
+  id             String               @id @default(uuid())
+  organizationId String
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  workflows      AutomationWorkflow[]
+  createdAt      DateTime             @default(now())
+
+  @@index([organizationId])
+}
+
+model AutomationWorkflow {
+  id             String                   @id @default(uuid())
+  organizationId String
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  folderId       String?
+  folder         AutomationFolder?        @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  name           String
+  status         String                   @default("DRAFT") // DRAFT | PUBLISHED | PAUSED | DELETED
+  recipeKey      String?
+  graphJson      Json                     @default("{\"triggers\":[],\"nodes\":[],\"edges\":[]}")
+  settingsJson   Json                     @default("{\"allowReEntry\":false,\"stopOnResponse\":false,\"timezone\":\"Africa/Abidjan\",\"senderName\":\"\",\"senderEmail\":\"\"}")
+  totalEnrolled  Int                      @default(0)
+  activeEnrolled Int                      @default(0)
+  enrollments    AutomationEnrollment[]
+  logs           AutomationExecutionLog[]
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  @@index([organizationId, status])
+  @@index([folderId])
+}
+
+model AutomationEnrollment {
+  id            String                   @id @default(uuid())
+  workflowId    String
+  workflow      AutomationWorkflow       @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  contactId     String
+  contact       Contact                  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  currentNodeId String?
+  status        String                   @default("ACTIVE") // ACTIVE | WAITING | COMPLETED | FAILED | CANCELLED
+  nextRunAt     DateTime?
+  contextJson   Json                     @default("{}")
+  jumpCount     Int                      @default(0)
+  logs          AutomationExecutionLog[]
+  enrolledAt    DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+
+  @@index([workflowId, status])
+  @@index([contactId])
+  @@index([status, nextRunAt])
+}
+
+model AutomationExecutionLog {
+  id           String                @id @default(uuid())
+  workflowId   String
+  workflow     AutomationWorkflow    @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  enrollmentId String
+  enrollment   AutomationEnrollment  @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  contactId    String
+  contact      Contact               @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  nodeId       String
+  nodeType     String
+  nodeLabel    String
+  status       String                @default("SUCCESS") // SUCCESS | SKIPPED | FAILED | WAITING
+  details      String?               @db.Text
+  executedAt   DateTime              @default(now())
+
+  @@index([workflowId, executedAt])
+  @@index([enrollmentId])
+  @@index([contactId])
+}
+
+model AutomationGlobalSettings {
+  id                     String       @id @default(uuid())
+  organizationId         String       @unique
+  organization           Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  errorNotifyEnabled     Boolean      @default(true)
+  errorNotifyUserIds     Json         @default("[]")
+  errorNotifyExtraEmails Json         @default("[]")
+  pauseSchedulesJson     Json         @default("[]") // max 15 plages : [{ id, startAt, endAt, annually, workflowIds }]
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
 }
 
 // =============================================================================

@@ -638,5 +638,29 @@
       "selectDate": "Select a date",
       "selectTime": "Select a time"
     }
+  },
+  "automationsModule": {
+    "title": "Automations & Workflows",
+    "subtitle": "Design, automate and orchestrate your CRM, marketing and MLM funnels.",
+    "tabs": {
+      "workflows": "Workflows",
+      "settings": "Global Settings",
+      "builder": "Builder",
+      "enrollments": "Enrollments",
+      "logs": "Execution Logs"
+    },
+    "quickCreate": {
+      "title": "If this happens → Do that",
+      "badge": "Quick Express Creation",
+      "continue": "Continue"
+    },
+    "aiModal": {
+      "title": "Create a full Workflow with AI",
+      "generate": "Generate Workflow"
+    },
+    "pauseWorkflow": {
+      "title": "Pause Workflows",
+      "schedule": "Schedule Pause"
+    }
   }
 }

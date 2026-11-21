@@ -641,5 +641,29 @@
       "selectDate": "Sélectionnez une date",
       "selectTime": "Sélectionnez une heure"
     }
+  },
+  "automationsModule": {
+    "title": "Automatisations & Workflows",
+    "subtitle": "Concevez, automatisez et orchestrez vos tunnels CRM, marketing et MLM.",
+    "tabs": {
+      "workflows": "Workflows",
+      "settings": "Paramètres Globaux",
+      "builder": "Constructeur",
+      "enrollments": "Inscriptions",
+      "logs": "Logs d'exécution"
+    },
+    "quickCreate": {
+      "title": "Si ceci se produit → Faire cela",
+      "badge": "Création Rapide Express",
+      "continue": "Continuer"
+    },
+    "aiModal": {
+      "title": "Créer un Workflow complet avec l'IA",
+      "generate": "Générer le Workflow"
+    },
+    "pauseWorkflow": {
+      "title": "Mettre en pause les Workflows",
+      "schedule": "Programmer la pause"
+    }
   }
 }
