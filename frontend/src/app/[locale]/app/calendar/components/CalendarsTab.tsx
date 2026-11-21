@@ -16,6 +16,7 @@ import {
   X,
   Info,
   HelpCircle,
+  Search,
 } from 'lucide-react';
 
 export interface CalendarItem {
@@ -106,6 +107,7 @@ export function CalendarsTab({
   const [roomCalIds, setRoomCalIds] = useState<string[]>([]);
 
   const [showEquipmentModal, setShowEquipmentModal] = useState(false);
+  const [eqSearch, setEqSearch] = useState('');
   const [eqName, setEqName] = useState('');
   const [eqTotal, setEqTotal] = useState(1);
   const [eqOutOfService, setEqOutOfService] = useState(0);
@@ -515,52 +517,106 @@ export function CalendarsTab({
         </div>
       )}
 
-      {/* SOUS-ONGLET 4 : ÉQUIPEMENT */}
+      {/* SOUS-ONGLET 4 : ÉQUIPEMENT (calqué sur Screen 10) */}
       {subTab === 'EQUIPMENT' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h3 className="text-sm font-bold text-ink-900">Équipement & Matériel</h3>
+              <h3 className="text-base font-bold text-ink-900">Equipment</h3>
               <p className="text-xs text-ink-500">
-                Inventaire et disponibilité du matériel nécessaire aux rendez-vous.
+                Manage inventory and availability of physical equipment required for appointments.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowEquipmentModal(true)}
-              className="btn btn-primary text-xs py-1.5 px-3 flex items-center gap-1"
-            >
-              <Plus className="h-3.5 w-3.5" /> + Créer équipement
-            </button>
+
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-400" />
+                <input
+                  type="text"
+                  value={eqSearch}
+                  onChange={(e) => setEqSearch(e.target.value)}
+                  placeholder="Name"
+                  className="input text-xs py-1.5 pl-8 pr-3 w-48 font-medium"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowEquipmentModal(true)}
+                className="btn btn-primary text-xs py-1.5 px-3 flex items-center gap-1.5 font-semibold"
+              >
+                <Plus className="h-3.5 w-3.5" /> + Create equipment
+              </button>
+            </div>
           </div>
 
-          {equipment.length === 0 ? (
-            <div className="card p-10 text-center text-ink-500">
-              <Wrench className="mx-auto h-8 w-8 text-ink-300 mb-2" />
-              <p className="text-sm font-bold text-ink-900">Aucun équipement configuré</p>
-              <p className="text-xs text-ink-500 mt-1">
-                Gérez vos projecteurs, micros ou appareils de soins.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {equipment.map((eq) => (
-                <div key={eq.id} className="card p-5 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-bold text-ink-900">{eq.name}</h4>
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                      Qté : {eq.totalQuantity}
-                    </span>
-                  </div>
-                  {eq.description && <p className="text-xs text-ink-500">{eq.description}</p>}
-                  <div className="flex items-center justify-between text-[11px] text-ink-400 pt-2 border-t border-ink-100">
-                    <span>Hors service : {eq.outOfServiceQuantity}</span>
-                    <span>{eq.calendars?.length || 0} cal. liés</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          {/* Table conforme capture 10 (Name, Total quantity, Action dropdown) */}
+          <div className="card overflow-hidden">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-ink-50/70 border-b border-ink-100 text-ink-600 font-semibold uppercase tracking-wider">
+                <tr>
+                  <th className="py-3 px-4">Name</th>
+                  <th className="py-3 px-4">Total quantity</th>
+                  <th className="py-3 px-4 text-right">Action dropdown</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ink-100">
+                {equipment.filter((eq) => eq.name.toLowerCase().includes(eqSearch.toLowerCase()))
+                  .length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="py-12 text-center text-ink-400">
+                      <Wrench className="mx-auto h-7 w-7 text-ink-300 mb-2" />
+                      <p className="font-semibold text-ink-800">No equipment found</p>
+                      <p className="text-[11px] text-ink-500 mt-0.5">
+                        Click &quot;+ Create equipment&quot; to register microphones, projectors or
+                        devices.
+                      </p>
+                    </td>
+                  </tr>
+                ) : (
+                  equipment
+                    .filter((eq) => eq.name.toLowerCase().includes(eqSearch.toLowerCase()))
+                    .map((eq) => (
+                      <tr key={eq.id} className="hover:bg-ink-50/40 transition">
+                        <td className="py-3 px-4">
+                          <p className="font-bold text-ink-900">{eq.name}</p>
+                          {eq.description && (
+                            <p className="text-[11px] text-ink-500 truncate max-w-xs">
+                              {eq.description}
+                            </p>
+                          )}
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className="font-semibold text-ink-800">{eq.totalQuantity}</span>
+                          {eq.outOfServiceQuantity > 0 && (
+                            <span className="ml-2 text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
+                              ({eq.outOfServiceQuantity} out of service)
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (confirm(`Delete equipment "${eq.name}"?`)) {
+                                await fetch(`/api/syncrolum/calendar-equipment?id=${eq.id}`, {
+                                  method: 'DELETE',
+                                });
+                                onRefresh();
+                              }
+                            }}
+                            className="p-1 text-ink-400 hover:text-rose-600 rounded transition"
+                            title="Delete equipment"
+                          >
+                            <Trash2 className="h-4 w-4 inline" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
