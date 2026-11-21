@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../_helpers';
+import { ensureDefaultDashboard } from '@/lib/syncrolum/metrics';
 
 const CreateBody = z.object({
   name: z.string().trim().min(1).max(120),
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
-    const items = await prisma.dashboard.findMany({
+    let items = await prisma.dashboard.findMany({
       where: {
         organizationId: auth.organizationId,
         OR: [{ isPrivate: false }, { ownerUserId: auth.userId }],
@@ -27,6 +28,20 @@ export async function GET(req: NextRequest): Promise<Response> {
       orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
       include: { _count: { select: { widgets: true } } },
     });
+
+    // Auto-provision if no dashboard exists yet
+    if (items.length === 0) {
+      await ensureDefaultDashboard(auth.organizationId, auth.userId);
+      items = await prisma.dashboard.findMany({
+        where: {
+          organizationId: auth.organizationId,
+          OR: [{ isPrivate: false }, { ownerUserId: auth.userId }],
+        },
+        orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
+        include: { _count: { select: { widgets: true } } },
+      });
+    }
+
     return NextResponse.json({ items });
   });
 }

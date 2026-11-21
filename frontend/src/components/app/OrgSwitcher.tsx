@@ -93,7 +93,7 @@ export function OrgSwitcher() {
       >
         <div
           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white ${
-            current.kind === 'SUB_ACCOUNT' ? 'bg-indigo-600' : 'bg-brand-600'
+            current.kind === 'SUB_ACCOUNT' ? 'bg-teal-700' : 'bg-teal-600'
           }`}
         >
           {current.kind === 'SUB_ACCOUNT' ? (
