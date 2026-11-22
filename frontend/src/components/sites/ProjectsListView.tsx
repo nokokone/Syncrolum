@@ -258,8 +258,8 @@ export function ProjectsListView({
     kind === 'TUNNEL'
       ? 'Concevez des tunnels de capture, d’opportunité MLM et de vente à haute conversion.'
       : kind === 'WEBSITE'
-      ? 'Construisez des sites multi-pages vitrine, corporate et institutionnels.'
-      : 'Créez votre boutique e-commerce avec encaissement Mobile Money & Stripe synchronisé.';
+        ? 'Construisez des sites multi-pages vitrine, corporate et institutionnels.'
+        : 'Créez votre boutique e-commerce avec encaissement Mobile Money & Stripe synchronisé.';
 
   const filteredTemplates = (SITES_TEMPLATES_CATALOG || []).filter((t) => {
     if (!t) return false;
@@ -343,11 +343,10 @@ export function ProjectsListView({
               ].map((step, idx) => (
                 <div
                   key={idx}
-                  className={`p-3 rounded-xl border flex items-center justify-between transition ${
-                    step.done
+                  className={`p-3 rounded-xl border flex items-center justify-between transition ${step.done
                       ? 'bg-white border-teal-200 text-teal-900'
                       : 'bg-white/80 border-slate-200 text-slate-700 hover:border-teal-300'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-2">
                     {step.done ? (
@@ -358,11 +357,10 @@ export function ProjectsListView({
                     <span className="font-semibold">{step.title}</span>
                   </div>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      step.done
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${step.done
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         : 'bg-teal-50 text-teal-700 border border-teal-200'
-                    }`}
+                      }`}
                   >
                     {step.actionText}
                   </span>
@@ -379,11 +377,10 @@ export function ProjectsListView({
           <button
             type="button"
             onClick={() => setSelectedFolder('ALL')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${
-              selectedFolder === 'ALL'
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${selectedFolder === 'ALL'
                 ? 'bg-teal-50 text-teal-800 border border-teal-200'
                 : 'text-slate-600 hover:text-slate-900'
-            }`}
+              }`}
           >
             Tous les projets ({list.length})
           </button>
@@ -392,11 +389,10 @@ export function ProjectsListView({
               key={f.id}
               type="button"
               onClick={() => setSelectedFolder(f.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${
-                selectedFolder === f.id
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${selectedFolder === f.id
                   ? 'bg-teal-50 text-teal-800 border border-teal-200'
                   : 'text-slate-600 hover:text-slate-900'
-              }`}
+                }`}
             >
               📁 {f.name} ({f._count?.projects ?? 0})
             </button>
@@ -452,11 +448,10 @@ export function ProjectsListView({
                   </h4>
                   <div className="flex items-center gap-1 shrink-0">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        p.status === 'PUBLISHED'
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${p.status === 'PUBLISHED'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           : 'bg-slate-100 text-slate-600'
-                      }`}
+                        }`}
                     >
                       {p.status === 'PUBLISHED' ? 'En ligne' : 'Brouillon'}
                     </span>
@@ -716,11 +711,10 @@ export function ProjectsListView({
                   key={c.id}
                   type="button"
                   onClick={() => setSelectedTemplateCategory(c.id)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                    selectedTemplateCategory === c.id
+                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${selectedTemplateCategory === c.id
                       ? 'bg-teal-50 text-teal-800 border border-teal-200'
                       : 'text-slate-500 hover:text-slate-800'
-                  }`}
+                    }`}
                 >
                   {c.label}
                 </button>

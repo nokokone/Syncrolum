@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Tag,
   Plus,
@@ -73,6 +73,13 @@ export function CourseOffersView({
   const [upsellTitle, setUpsellTitle] = useState('');
   const [upsellPrice, setUpsellPrice] = useState<number>(5000);
   const [addingUpsell, setAddingUpsell] = useState(false);
+
+  const [origin, setOrigin] = useState('');
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setOrigin(window.location.origin);
+    }
+  }, []);
 
   async function reloadOffers() {
     try {
@@ -193,9 +200,8 @@ export function CourseOffersView({
 
   // VUE ÉDITEUR CHECKOUT EN ÉCRAN SCINDÉ
   if (selectedOffer) {
-    const offerCheckoutUrl = typeof window !== 'undefined'
-      ? `${window.location.origin}/portal/${portalSlug}/offers/${selectedOffer.slug || selectedOffer.id}`
-      : `/portal/${portalSlug}/offers/${selectedOffer.slug || selectedOffer.id}`;
+    const offerRelativeUrl = `/portal/${portalSlug}/offers/${selectedOffer.slug || selectedOffer.id}`;
+    const offerCheckoutUrl = origin ? `${origin}${offerRelativeUrl}` : offerRelativeUrl;
 
     return (
       <div className="space-y-6">

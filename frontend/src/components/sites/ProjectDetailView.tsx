@@ -153,7 +153,7 @@ export function ProjectDetailView({
     if (showAttachProduct) {
       api<{ items: CatalogProductOption[] }>('/api/syncrolum/payments/products')
         .then((r) => setCatalogProducts(r.items || []))
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [showAttachProduct]);
 
@@ -162,7 +162,7 @@ export function ProjectDetailView({
     if (activeTab === 'SETTINGS') {
       api<{ items: DomainOption[] }>('/api/syncrolum/sites/domains')
         .then((r) => setAvailableDomains(r.items || []))
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [activeTab]);
 
@@ -342,11 +342,10 @@ export function ProjectDetailView({
                 {project.kind}
               </span>
               <span
-                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                  project.status === 'PUBLISHED'
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : 'bg-slate-100 text-slate-600'
-                }`}
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${project.status === 'PUBLISHED'
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'bg-slate-100 text-slate-600'
+                  }`}
               >
                 {project.status === 'PUBLISHED' ? 'En ligne' : 'Brouillon'}
               </span>
@@ -394,11 +393,10 @@ export function ProjectDetailView({
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id as 'PAGES' | 'STATS' | 'SALES' | 'SECURITY' | 'SETTINGS')}
-              className={`pb-3 flex items-center gap-1.5 transition whitespace-nowrap ${
-                activeTab === t.id
-                  ? 'border-b-2 border-teal-600 text-teal-800'
-                  : 'hover:text-slate-800'
-              }`}
+              className={`pb-3 flex items-center gap-1.5 transition whitespace-nowrap ${activeTab === t.id
+                ? 'border-b-2 border-teal-600 text-teal-800'
+                : 'hover:text-slate-800'
+                }`}
             >
               <Icon className="h-4 w-4" />
               {t.label}
@@ -434,11 +432,10 @@ export function ProjectDetailView({
                     setSplitTestEnabled(p.isSplitTestEnabled);
                     setControlPct(p.controlTrafficPct);
                   }}
-                  className={`p-3 rounded-xl border text-xs cursor-pointer transition flex items-center justify-between ${
-                    p.id === activePage?.id
-                      ? 'border-teal-600 bg-teal-50/60 text-teal-950 font-bold shadow-2xs'
-                      : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
-                  }`}
+                  className={`p-3 rounded-xl border text-xs cursor-pointer transition flex items-center justify-between ${p.id === activePage?.id
+                    ? 'border-teal-600 bg-teal-50/60 text-teal-950 font-bold shadow-2xs'
+                    : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                    }`}
                 >
                   <div className="flex items-center gap-2.5 truncate">
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200/60 font-mono text-[10px] text-slate-700 shrink-0">

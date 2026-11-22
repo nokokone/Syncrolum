@@ -6,10 +6,12 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../../_helpers';
+import { CERTIFICATES_TEMPLATES_CATALOG } from '@/lib/memberships/templates-catalog';
 
 const CreateTemplateSchema = z.object({
+  seedDefaults: z.boolean().optional(),
   type: z.enum(['CERTIFICATE', 'BADGE']).default('CERTIFICATE'),
-  title: z.string().trim().min(2).max(120),
+  title: z.string().trim().min(2).max(120).optional(),
   description: z.string().trim().optional(),
   courseId: z.string().trim().nullable().optional(),
   canvasJson: z.any().optional(),
@@ -51,6 +53,38 @@ export async function POST(req: NextRequest): Promise<Response> {
     const body = await req.json().catch(() => null);
     const parsed = CreateTemplateSchema.safeParse(body);
     if (!parsed.success) return jsonError(parsed.error.message, 400);
+
+    if (parsed.data.seedDefaults) {
+      for (const tpl of CERTIFICATES_TEMPLATES_CATALOG) {
+        const exists = await prisma.credentialTemplate.findFirst({
+          where: { organizationId: auth.organizationId, title: tpl.title },
+        });
+        if (!exists) {
+          await prisma.credentialTemplate.create({
+            data: {
+              organizationId: auth.organizationId,
+              title: tpl.title,
+              type: tpl.type,
+              description: tpl.description,
+              canvasJson: tpl.canvasJson,
+            },
+          });
+        }
+      }
+      const all = await prisma.credentialTemplate.findMany({
+        where: { organizationId: auth.organizationId },
+        include: {
+          course: { select: { id: true, title: true } },
+          _count: { select: { issued: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+      return NextResponse.json({ success: true, templates: all });
+    }
+
+    if (!parsed.data.title) {
+      return jsonError('Titre du modèle obligatoire.', 400);
+    }
 
     const defaultCanvas = parsed.data.canvasJson || {
       width: 1000,

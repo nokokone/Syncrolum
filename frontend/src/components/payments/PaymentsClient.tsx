@@ -205,9 +205,8 @@ export function PaymentsClient({ orders = [] }: PaymentsClientProps) {
                   </td>
                   <td className="px-5 py-3">
                     <span
-                      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
-                        STATUS_COLORS[o.status] || STATUS_COLORS.PENDING
-                      }`}
+                      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[o.status] || STATUS_COLORS.PENDING
+                        }`}
                     >
                       {o.status}
                     </span>
@@ -226,9 +225,8 @@ export function PaymentsClient({ orders = [] }: PaymentsClientProps) {
                           type="button"
                           onClick={() => handleCopyLink(o.id, o.paymentUrl!)}
                           title="Copier le lien de paiement"
-                          className={`btn ${
-                            copiedOrderId === o.id ? 'btn-success' : 'btn-secondary'
-                          } h-8 px-2 py-1 text-xs`}
+                          className={`btn ${copiedOrderId === o.id ? 'btn-success' : 'btn-secondary'
+                            } h-8 px-2 py-1 text-xs`}
                         >
                           {copiedOrderId === o.id ? (
                             <>

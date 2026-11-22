@@ -213,11 +213,10 @@ export function ChatWidgetView() {
                   key={tab.id}
                   type="button"
                   onClick={() => setBuilderTab(tab.id as 'STYLE' | 'WINDOW' | 'MESSAGING')}
-                  className={`py-2 px-3 border-b-2 transition ${
-                    builderTab === tab.id
+                  className={`py-2 px-3 border-b-2 transition ${builderTab === tab.id
                       ? 'border-teal-600 text-teal-800'
                       : 'border-transparent text-slate-500 hover:text-slate-800'
-                  }`}
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -234,11 +233,10 @@ export function ChatWidgetView() {
                       <button
                         type="button"
                         onClick={() => setSelectedWidget({ ...selectedWidget, widgetType: 'ALL_IN_ONE' })}
-                        className={`p-3 rounded-xl border text-left transition ${
-                          selectedWidget.widgetType === 'ALL_IN_ONE'
+                        className={`p-3 rounded-xl border text-left transition ${selectedWidget.widgetType === 'ALL_IN_ONE'
                             ? 'border-teal-600 bg-teal-50/50 text-teal-900'
                             : 'border-slate-200 hover:bg-slate-50'
-                        }`}
+                          }`}
                       >
                         <p className="font-bold">Chat Tout-en-Un</p>
                         <p className="text-[11px] text-slate-500 mt-0.5">WhatsApp + Live Chat + SMS / Email</p>
@@ -246,11 +244,10 @@ export function ChatWidgetView() {
                       <button
                         type="button"
                         onClick={() => setSelectedWidget({ ...selectedWidget, widgetType: 'SMS_EMAIL' })}
-                        className={`p-3 rounded-xl border text-left transition ${
-                          selectedWidget.widgetType === 'SMS_EMAIL'
+                        className={`p-3 rounded-xl border text-left transition ${selectedWidget.widgetType === 'SMS_EMAIL'
                             ? 'border-teal-600 bg-teal-50/50 text-teal-900'
                             : 'border-slate-200 hover:bg-slate-50'
-                        }`}
+                          }`}
                       >
                         <p className="font-bold">Chat SMS / Email</p>
                         <p className="text-[11px] text-slate-500 mt-0.5">Formulaire léger de rappel direct</p>
@@ -425,9 +422,8 @@ export function ChatWidgetView() {
               <button
                 type="button"
                 onClick={() => setPreviewDevice('desktop')}
-                className={`p-1.5 rounded-lg transition ${
-                  previewDevice === 'desktop' ? 'bg-teal-50 text-teal-700' : 'text-slate-400 hover:text-slate-700'
-                }`}
+                className={`p-1.5 rounded-lg transition ${previewDevice === 'desktop' ? 'bg-teal-50 text-teal-700' : 'text-slate-400 hover:text-slate-700'
+                  }`}
                 title="Aperçu Ordinateur"
               >
                 <Monitor className="h-4 w-4" />
@@ -435,9 +431,8 @@ export function ChatWidgetView() {
               <button
                 type="button"
                 onClick={() => setPreviewDevice('tablet')}
-                className={`p-1.5 rounded-lg transition ${
-                  previewDevice === 'tablet' ? 'bg-teal-50 text-teal-700' : 'text-slate-400 hover:text-slate-700'
-                }`}
+                className={`p-1.5 rounded-lg transition ${previewDevice === 'tablet' ? 'bg-teal-50 text-teal-700' : 'text-slate-400 hover:text-slate-700'
+                  }`}
                 title="Aperçu Tablette"
               >
                 <Tablet className="h-4 w-4" />
@@ -445,9 +440,8 @@ export function ChatWidgetView() {
               <button
                 type="button"
                 onClick={() => setPreviewDevice('mobile')}
-                className={`p-1.5 rounded-lg transition ${
-                  previewDevice === 'mobile' ? 'bg-teal-50 text-teal-700' : 'text-slate-400 hover:text-slate-700'
-                }`}
+                className={`p-1.5 rounded-lg transition ${previewDevice === 'mobile' ? 'bg-teal-50 text-teal-700' : 'text-slate-400 hover:text-slate-700'
+                  }`}
                 title="Aperçu Mobile"
               >
                 <Smartphone className="h-4 w-4" />
@@ -456,13 +450,12 @@ export function ChatWidgetView() {
 
             {/* Simulated Frame */}
             <div
-              className={`rounded-3xl border-4 border-slate-800 bg-slate-100 shadow-xl overflow-hidden relative transition-all duration-300 flex flex-col ${
-                previewDevice === 'mobile'
+              className={`rounded-3xl border-4 border-slate-800 bg-slate-100 shadow-xl overflow-hidden relative transition-all duration-300 flex flex-col ${previewDevice === 'mobile'
                   ? 'w-[320px] h-[540px]'
                   : previewDevice === 'tablet'
-                  ? 'w-[380px] h-[540px]'
-                  : 'w-[420px] h-[540px]'
-              }`}
+                    ? 'w-[380px] h-[540px]'
+                    : 'w-[420px] h-[540px]'
+                }`}
             >
               {/* Simulated website background */}
               <div className="p-4 bg-white border-b border-slate-200 flex items-center justify-between">
@@ -539,18 +532,16 @@ export function ChatWidgetView() {
             <button
               type="button"
               onClick={() => setCodeTab('SCRIPT')}
-              className={`pb-2 font-bold transition ${
-                codeTab === 'SCRIPT' ? 'border-b-2 border-teal-600 text-teal-800' : 'text-slate-500'
-              }`}
+              className={`pb-2 font-bold transition ${codeTab === 'SCRIPT' ? 'border-b-2 border-teal-600 text-teal-800' : 'text-slate-500'
+                }`}
             >
               1. Code Direct (Script HTML)
             </button>
             <button
               type="button"
               onClick={() => setCodeTab('GTM')}
-              className={`pb-2 font-bold transition ${
-                codeTab === 'GTM' ? 'border-b-2 border-teal-600 text-teal-800' : 'text-slate-500'
-              }`}
+              className={`pb-2 font-bold transition ${codeTab === 'GTM' ? 'border-b-2 border-teal-600 text-teal-800' : 'text-slate-500'
+                }`}
             >
               2. Google Tag Manager (GTM)
             </button>
