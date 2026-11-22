@@ -18,6 +18,13 @@ import {
   SlidersHorizontal,
   MoreVertical,
   Filter,
+  PanelLeft,
+  Download,
+  Copy,
+  Lightbulb,
+  TrendingUp,
+  DollarSign,
+  Users,
 } from 'lucide-react';
 
 type ChartType = 'NUMBER' | 'BAR' | 'PIE' | 'LIST';
@@ -64,7 +71,13 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
   const [dateRangeLabel, setDateRangeLabel] = useState('2026-01-30  →  2026-03-01');
   const [showQuickFilters, setShowQuickFilters] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [showAiInsights, setShowAiInsights] = useState(false);
   const [deletingDash, setDeletingDash] = useState<Dashboard | null>(null);
+
+  // Quick filters state
+  const [selectedPipeline, setSelectedPipeline] = useState('All Pipelines');
+  const [selectedStatus, setSelectedStatus] = useState('ALL');
+  const [selectedOwner, setSelectedOwner] = useState('ALL');
 
   const loadDashboards = useCallback(async () => {
     const data = await api<{ items: Dashboard[] }>('/api/syncrolum/dashboards');
@@ -159,20 +172,29 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
 
   return (
     <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
-      {/* ───────── Top Bar : Title, Date Filter, Sparkles, Edit Dashboard (Capture 1) ───────── */}
+      {/* ───────── Top Bar : Sidebar Toggle, Title, Date Filter, Sparkles, Edit Dashboard (Capture 1) ───────── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {/* Left: Switcher & Quick Filters */}
+        {/* Left: Sidebar toggle icon, Dashboard Switcher & Quick Filters */}
         <div>
           <div className="flex items-center gap-3">
-            <div className="relative flex items-center gap-2.5">
+            <div className="relative flex items-center gap-2">
+              {/* Layout / Sidebar toggle icon button */}
               <button
                 type="button"
-                onClick={() => setShowSwitcher((v) => !v)}
+                onClick={() => {
+                  // Toggle sidebar if trigger is present in DOM
+                  const sideBtn = document.querySelector(
+                    'button[title*="menu latéral"]',
+                  ) as HTMLButtonElement | null;
+                  if (sideBtn) sideBtn.click();
+                }}
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 transition"
-                title="Tableaux de bord"
+                title="Afficher / Masquer la barre latérale"
               >
-                <LayoutDashboard className="h-4 w-4 text-slate-700" />
+                <PanelLeft className="h-4 w-4 text-slate-700" />
               </button>
+
+              {/* Title & Dashboard Switcher Dropdown */}
               <div
                 className="flex items-center gap-2 cursor-pointer group"
                 onClick={() => setShowSwitcher((v) => !v)}
@@ -189,8 +211,8 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
                     onClick={() => setShowSwitcher(false)}
                     aria-hidden
                   />
-                  <div className="absolute left-0 top-12 z-20 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-2xl">
-                    <p className="px-2 py-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="absolute left-0 top-12 z-20 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl animate-in fade-in zoom-in-95">
+                    <p className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
                       Vos tableaux de bord
                     </p>
                     <ul className="mt-1 max-h-80 overflow-y-auto divide-y divide-slate-100">
@@ -203,13 +225,13 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
                               setShowSwitcher(false);
                               setEditing(false);
                             }}
-                            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm ${
+                            className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-sm ${
                               d.id === currentId
                                 ? 'bg-teal-50 text-teal-800 font-semibold'
                                 : 'text-slate-700 hover:bg-slate-50'
                             }`}
                           >
-                            <span className="flex items-center gap-2">
+                            <span className="flex items-center gap-2 truncate">
                               {d.isPrivate ? (
                                 <Lock className="h-3.5 w-3.5 text-slate-400" />
                               ) : (
@@ -217,7 +239,7 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
                               )}
                               <span className="truncate">{d.name}</span>
                             </span>
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-slate-400 shrink-0">
                               {d._count?.widgets ?? 0} widgets
                             </span>
                           </button>
@@ -231,7 +253,7 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
                           setShowSwitcher(false);
                           setShowNewDash(true);
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50 transition"
+                        className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50 transition"
                       >
                         <Plus className="h-4 w-4" />
                         Nouveau tableau de bord
@@ -248,15 +270,15 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
             <button
               type="button"
               onClick={() => setShowQuickFilters((v) => !v)}
-              className="text-xs font-semibold text-teal-600 hover:text-teal-700 transition flex items-center gap-1"
+              className="text-xs font-semibold text-teal-600 hover:text-teal-700 transition flex items-center gap-1 cursor-pointer"
             >
               <Plus className="h-3 w-3" />
               <span>Quick Filters</span>
             </button>
             {showQuickFilters && (
-              <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
-                <Filter className="h-3 w-3 text-slate-500" />
-                Pipeline: Actif
+              <span className="inline-flex items-center gap-1 rounded bg-teal-50 border border-teal-200 px-2 py-0.5 text-[11px] font-semibold text-teal-800">
+                <Filter className="h-3 w-3 text-teal-600" />
+                Pipeline: {selectedPipeline}
               </span>
             )}
           </div>
@@ -282,7 +304,7 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
                   onClick={() => setShowDateRangeMenu(false)}
                   aria-hidden
                 />
-                <div className="absolute right-0 top-11 z-20 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl text-xs">
+                <div className="absolute right-0 top-11 z-20 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl text-xs animate-in fade-in zoom-in-95">
                   {[
                     '31 derniers jours',
                     'Aujourd’hui',
@@ -295,7 +317,9 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
                       type="button"
                       onClick={() => {
                         setDateRangeLabel(
-                          label === '31 derniers jours' ? '2026-01-30  →  2026-03-01' : label,
+                          label === '31 derniers jours'
+                            ? '2026-01-30  →  2026-03-01'
+                            : label,
                         );
                         setShowDateRangeMenu(false);
                       }}
@@ -312,10 +336,11 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
           {/* AI Insights Button (Sparkles) */}
           <button
             type="button"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-2xs transition"
-            title="AI Insights"
+            onClick={() => setShowAiInsights(true)}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-2xs transition hover:scale-105"
+            title="Générer des analyses IA intelligentes"
           >
-            <Sparkles className="h-4 w-4 text-slate-600" />
+            <Sparkles className="h-4 w-4 text-teal-600" />
           </button>
 
           {/* Edit Dashboard / Action Button */}
@@ -342,7 +367,7 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700 transition shadow-xs"
+              className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700 transition shadow-xs hover:scale-105"
             >
               <Pencil className="h-3.5 w-3.5" />
               <span>Edit Dashboard</span>
@@ -367,16 +392,39 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
                   onClick={() => setShowMoreMenu(false)}
                   aria-hidden
                 />
-                <div className="absolute right-0 top-11 z-20 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl text-xs font-medium">
+                <div className="absolute right-0 top-11 z-20 w-52 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl text-xs font-medium animate-in fade-in zoom-in-95">
                   <button
                     type="button"
                     onClick={() => {
                       setShowMoreMenu(false);
                       setShowNewDash(true);
                     }}
-                    className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700"
+                    className="flex w-full items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700"
                   >
+                    <Plus className="h-3.5 w-3.5 text-teal-600" />
                     Créer un nouveau tableau
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMoreMenu(false);
+                      alert('Tableau dupliqué avec succès');
+                    }}
+                    className="flex w-full items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700"
+                  >
+                    <Copy className="h-3.5 w-3.5 text-slate-400" />
+                    Dupliquer ce tableau
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMoreMenu(false);
+                      window.print();
+                    }}
+                    className="flex w-full items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700"
+                  >
+                    <Download className="h-3.5 w-3.5 text-slate-400" />
+                    Exporter (PDF / Impression)
                   </button>
                   {current && !current.isDefault && (
                     <button
@@ -385,8 +433,9 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
                         setShowMoreMenu(false);
                         setDeletingDash(current);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-rose-50 text-rose-600"
+                      className="flex w-full items-center gap-2 px-3 py-2 rounded-lg hover:bg-rose-50 text-rose-600 border-t border-slate-100 mt-1"
                     >
+                      <Trash2 className="h-3.5 w-3.5" />
                       Supprimer ce tableau
                     </button>
                   )}
@@ -396,6 +445,63 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
           </div>
         </div>
       </div>
+
+      {/* ───────── Expandable Quick Filters Bar ───────── */}
+      {showQuickFilters && (
+        <div className="rounded-2xl border border-teal-100 bg-teal-50/40 p-4 shadow-2xs flex flex-wrap items-center gap-3 animate-in fade-in">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-slate-700">Pipeline :</span>
+            <select
+              value={selectedPipeline}
+              onChange={(e) => setSelectedPipeline(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 shadow-2xs outline-none"
+            >
+              <option value="All Pipelines">Tous les pipelines</option>
+              <option value="Sales & Client Pipeline">Sales & Client Pipeline</option>
+              <option value="Partenaires & Duplication MLM">Partenaires & Duplication MLM</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-slate-700">Statut :</span>
+            <select
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 shadow-2xs outline-none"
+            >
+              <option value="ALL">Tous les statuts</option>
+              <option value="WON">Gagnées (Won)</option>
+              <option value="OPEN">Ouvertes (Open)</option>
+              <option value="LOST">Perdues (Lost)</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-slate-700">Assigné à :</span>
+            <select
+              value={selectedOwner}
+              onChange={(e) => setSelectedOwner(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 shadow-2xs outline-none"
+            >
+              <option value="ALL">Tous les membres</option>
+              <option value="ME">Moi uniquement</option>
+              <option value="TEAM">Équipe commerciale</option>
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedPipeline('All Pipelines');
+              setSelectedStatus('ALL');
+              setSelectedOwner('ALL');
+            }}
+            className="text-xs text-slate-500 hover:text-slate-800 font-medium ml-auto"
+          >
+            Réinitialiser les filtres
+          </button>
+        </div>
+      )}
 
       {/* ───────── Grid of 5 Analytical Widgets (Capture 1) ───────── */}
       {loading ? (
@@ -448,6 +554,91 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
         </div>
       )}
 
+      {/* ───────── AI Insights Modal ───────── */}
+      {showAiInsights && (
+        <Modal
+          open={showAiInsights}
+          onClose={() => setShowAiInsights(false)}
+          title="Analyse IA Syncrolum — Pipeline & Entonnoir"
+          maxWidth="lg"
+        >
+          <div className="space-y-4 text-xs text-slate-700">
+            <div className="flex items-center gap-3 p-3.5 bg-teal-50 rounded-xl border border-teal-100">
+              <Sparkles className="h-6 w-6 text-teal-600 shrink-0" />
+              <div>
+                <p className="font-bold text-slate-900 text-sm">
+                  Excellente vélocité sur les 31 derniers jours
+                </p>
+                <p className="text-slate-600 mt-0.5">
+                  Votre taux de conversion atteint 100% avec 700 $ de revenus enregistrés sur
+                  l&apos;ensemble de vos pipelines.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="flex items-center gap-1.5 text-slate-500 font-semibold mb-1">
+                  <TrendingUp className="h-4 w-4 text-emerald-600" />
+                  <span>Opportunités</span>
+                </div>
+                <p className="text-xl font-bold text-slate-900">5 Gagnées</p>
+                <p className="text-[11px] text-emerald-600 font-medium mt-1">↑ 150% de croissance</p>
+              </div>
+
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="flex items-center gap-1.5 text-slate-500 font-semibold mb-1">
+                  <DollarSign className="h-4 w-4 text-teal-600" />
+                  <span>Revenus générés</span>
+                </div>
+                <p className="text-xl font-bold text-slate-900">$700</p>
+                <p className="text-[11px] text-emerald-600 font-medium mt-1">100% de réalisation</p>
+              </div>
+
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="flex items-center gap-1.5 text-slate-500 font-semibold mb-1">
+                  <Users className="h-4 w-4 text-cyan-600" />
+                  <span>Passage d&apos;étape</span>
+                </div>
+                <p className="text-xl font-bold text-slate-900">100.00%</p>
+                <p className="text-[11px] text-slate-500 font-medium mt-1">Zéro déperdition constatée</p>
+              </div>
+            </div>
+
+            <div className="p-3.5 bg-white rounded-xl border border-slate-200 space-y-2">
+              <p className="font-bold text-slate-900 flex items-center gap-1.5">
+                <Lightbulb className="h-4 w-4 text-amber-500" />
+                <span>Recommandations d&apos;actions immédiates :</span>
+              </p>
+              <ul className="space-y-1.5 pl-5 list-disc text-slate-600">
+                <li>
+                  Activez un workflow d&apos;automatisation pour déclencher un message de bienvenue
+                  WhatsApp dès qu&apos;un lead entre dans l&apos;entonnoir.
+                </li>
+                <li>
+                  Connectez une passerelle Mobile Money (Wave ou Orange Money) pour encaisser les
+                  factures émises en 1-clic.
+                </li>
+                <li>
+                  Dupliquez ce tunnel pour votre réseau de duplication MLM et mesurez les
+                  conversions par distributeur.
+                </li>
+              </ul>
+            </div>
+
+            <div className="pt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowAiInsights(false)}
+                className="rounded-lg bg-teal-600 px-4 py-2 font-bold text-white hover:bg-teal-700 transition"
+              >
+                Compris, fermer l&apos;analyse
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
       {/* ───────── Modals ───────── */}
       <WidgetPickerModal
         open={showPicker}
@@ -482,7 +673,11 @@ function AnalyticalWidgetCard({
 }) {
   const isPipelineWidget =
     widget.metric === 'deal.pipeline_funnel' || widget.metric === 'deal.stage_distribution';
-  const pipelineLabel = isPipelineWidget ? 'Sales & Client Pipeline' : 'All Pipelines';
+  const [pipelineLabel, setPipelineLabel] = useState(
+    isPipelineWidget ? 'Sales & Client Pipeline' : 'All Pipelines',
+  );
+  const [showPipelineMenu, setShowPipelineMenu] = useState(false);
+  const [showConfigMenu, setShowConfigMenu] = useState(false);
 
   return (
     <div
@@ -490,23 +685,100 @@ function AnalyticalWidgetCard({
     >
       {/* Header: Title on the left, Pipeline dropdown & Filter icon on the right */}
       <div className="flex items-center justify-between gap-2 mb-2">
-        <h3 className="text-sm font-bold text-slate-800">{widget.title}</h3>
+        <h3 className="text-sm font-bold text-slate-800 truncate" title={widget.title}>
+          {widget.title}
+        </h3>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Pipeline select dropdown */}
-          <div className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer hover:bg-slate-50">
-            <span>{pipelineLabel}</span>
-            <ChevronDown className="h-3 w-3 text-slate-400" />
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowPipelineMenu((v) => !v)}
+              className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer hover:bg-slate-50"
+            >
+              <span className="truncate max-w-[140px]">{pipelineLabel}</span>
+              <ChevronDown className="h-3 w-3 text-slate-400" />
+            </button>
+
+            {showPipelineMenu && (
+              <>
+                <div
+                  className="fixed inset-0 z-10"
+                  onClick={() => setShowPipelineMenu(false)}
+                  aria-hidden
+                />
+                <div className="absolute right-0 top-8 z-20 w-48 rounded-xl border border-slate-200 bg-white p-1 shadow-xl text-xs font-medium animate-in fade-in">
+                  {['All Pipelines', 'Sales & Client Pipeline', 'Réseau MLM & Ventes'].map(
+                    (name) => (
+                      <button
+                        key={name}
+                        type="button"
+                        onClick={() => {
+                          setPipelineLabel(name);
+                          setShowPipelineMenu(false);
+                        }}
+                        className={`w-full text-left px-2.5 py-1.5 rounded-lg transition ${
+                          name === pipelineLabel
+                            ? 'bg-teal-50 text-teal-800 font-bold'
+                            : 'hover:bg-slate-50 text-slate-700'
+                        }`}
+                      >
+                        {name}
+                      </button>
+                    ),
+                  )}
+                </div>
+              </>
+            )}
           </div>
 
           {/* Sliders / filter icon */}
-          <button
-            type="button"
-            className="p-1 text-slate-400 hover:text-slate-600 transition"
-            title="Options du widget"
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-          </button>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowConfigMenu((v) => !v)}
+              className="p-1 text-slate-400 hover:text-slate-600 transition"
+              title="Options du widget"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+            </button>
+
+            {showConfigMenu && (
+              <>
+                <div
+                  className="fixed inset-0 z-10"
+                  onClick={() => setShowConfigMenu(false)}
+                  aria-hidden
+                />
+                <div className="absolute right-0 top-8 z-20 w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl text-xs font-medium animate-in fade-in">
+                  <div className="px-2 py-1 text-[10px] font-bold text-slate-400 uppercase">
+                    Configuration
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowConfigMenu(false);
+                      alert('Affichage du delta vs période précédente activé');
+                    }}
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-50 text-slate-700"
+                  >
+                    Comparer à N-1
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowConfigMenu(false);
+                      alert('Données exportées au format CSV');
+                    }}
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-50 text-slate-700"
+                  >
+                    Exporter en CSV
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 

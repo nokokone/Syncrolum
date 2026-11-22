@@ -186,7 +186,7 @@ function OrgRow({
     >
       <div
         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white ${
-          org.kind === 'SUB_ACCOUNT' ? 'bg-indigo-500' : 'bg-brand-500'
+          org.kind === 'SUB_ACCOUNT' ? 'bg-teal-700' : 'bg-teal-600'
         }`}
       >
         {org.kind === 'SUB_ACCOUNT' ? (
