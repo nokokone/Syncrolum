@@ -246,31 +246,28 @@ export function ClientPortalView({
         <div className="flex items-center gap-2">
           <button
             onClick={() => onSubTabChange?.('dashboard')}
-            className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${
-              subTab === 'dashboard'
-                ? 'bg-teal-50 text-teal-700 font-semibold'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-            }`}
+            className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${subTab === 'dashboard'
+              ? 'bg-teal-50 text-teal-700 font-semibold'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              }`}
           >
             Tableau de bord
           </button>
           <button
             onClick={() => onSubTabChange?.('settings')}
-            className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${
-              subTab === 'settings'
-                ? 'bg-teal-50 text-teal-700 font-semibold'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-            }`}
+            className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${subTab === 'settings'
+              ? 'bg-teal-50 text-teal-700 font-semibold'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              }`}
           >
             Paramètres (6 cartes)
           </button>
           <button
             onClick={() => onSubTabChange?.('mobile')}
-            className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${
-              subTab === 'mobile'
-                ? 'bg-teal-50 text-teal-700 font-semibold'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-            }`}
+            className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${subTab === 'mobile'
+              ? 'bg-teal-50 text-teal-700 font-semibold'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              }`}
           >
             Application mobile (PWA)
           </button>
@@ -430,11 +427,10 @@ export function ClientPortalView({
                     </div>
                     <div className="flex items-center gap-3">
                       <span
-                        className={`text-xs px-2 py-0.5 rounded font-medium ${
-                          m.status === 'ACTIVE'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-amber-50 text-amber-700'
-                        }`}
+                        className={`text-xs px-2 py-0.5 rounded font-medium ${m.status === 'ACTIVE'
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-amber-50 text-amber-700'
+                          }`}
                       >
                         {m.status === 'ACTIVE' ? 'Actif' : 'Invité'}
                       </span>
@@ -660,19 +656,18 @@ export function ClientPortalView({
                   <button
                     key={tab}
                     onClick={() => setEmailTab(tab)}
-                    className={`px-2.5 py-1.5 font-medium border-b-2 capitalize transition ${
-                      emailTab === tab
-                        ? 'border-teal-600 text-teal-700 font-semibold'
-                        : 'border-transparent text-slate-500 hover:text-slate-800'
-                    }`}
+                    className={`px-2.5 py-1.5 font-medium border-b-2 capitalize transition ${emailTab === tab
+                      ? 'border-teal-600 text-teal-700 font-semibold'
+                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                      }`}
                   >
                     {tab === 'portal'
                       ? 'Portail'
                       : tab === 'communities'
-                      ? 'Communautés'
-                      : tab === 'certificates'
-                      ? 'Certificats'
-                      : 'Cours'}
+                        ? 'Communautés'
+                        : tab === 'certificates'
+                          ? 'Certificats'
+                          : 'Cours'}
                   </button>
                 ))}
               </div>

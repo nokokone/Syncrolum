@@ -114,19 +114,19 @@ export function SecondaryTabsView({
     const defaultFields =
       newFormType === 'QUIZ'
         ? [
-            { id: 'name', type: 'text', label: 'Votre nom complet', required: true },
-            { id: 'email', type: 'email', label: 'Votre adresse email', required: true },
-            { id: 'question_1', type: 'text', label: 'Quel est votre objectif financier principal à 12 mois ?', required: true },
-            { id: 'question_2', type: 'text', label: 'Quel temps hebdomadaire pouvez-vous consacrer à votre activité ?', required: true },
-          ]
+          { id: 'name', type: 'text', label: 'Votre nom complet', required: true },
+          { id: 'email', type: 'email', label: 'Votre adresse email', required: true },
+          { id: 'question_1', type: 'text', label: 'Quel est votre objectif financier principal à 12 mois ?', required: true },
+          { id: 'question_2', type: 'text', label: 'Quel temps hebdomadaire pouvez-vous consacrer à votre activité ?', required: true },
+        ]
         : newFormType === 'SURVEY'
-        ? [
+          ? [
             { id: 'name', type: 'text', label: 'Prénom & Nom', required: false },
             { id: 'email', type: 'email', label: 'Email', required: false },
             { id: 'satisfaction', type: 'text', label: 'Note globale de satisfaction (1 à 5)', required: true },
             { id: 'feedback', type: 'textarea', label: 'Quels points devrions-nous améliorer en priorité ?', required: true },
           ]
-        : [
+          : [
             { id: 'name', type: 'text', label: 'Prénom & Nom', required: true },
             { id: 'email', type: 'email', label: 'Adresse email', required: true },
             { id: 'phone', type: 'phone', label: 'Numéro WhatsApp', required: true },
@@ -595,8 +595,8 @@ export function SecondaryTabsView({
             {isQuiz
               ? 'Créez des quiz qualifiants avec calcul de score et redirection personnalisée selon le résultat.'
               : isSurvey
-              ? 'Collectez les retours de vos clients et partenaires avec des questions à choix multiples ou notation par étoiles.'
-              : 'Concevez des formulaires avec glisser-déposer, champs personnalisés, RGPD et intégration directe dans vos tunnels.'}
+                ? 'Collectez les retours de vos clients et partenaires avec des questions à choix multiples ou notation par étoiles.'
+                : 'Concevez des formulaires avec glisser-déposer, champs personnalisés, RGPD et intégration directe dans vos tunnels.'}
           </p>
         </div>
 
@@ -625,11 +625,10 @@ export function SecondaryTabsView({
               key={st.id}
               type="button"
               onClick={() => setSubTab(st.id as 'BUILDER' | 'ANALYZE' | 'SUBMISSIONS')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                subTab === st.id
-                  ? 'bg-teal-50 text-teal-800 border border-teal-200'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${subTab === st.id
+                ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
             >
               {st.label}
             </button>
@@ -732,11 +731,10 @@ export function SecondaryTabsView({
                       </div>
                       <span
                         onClick={() => handleTogglePublish(item)}
-                        className={`cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          item.isPublished
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-slate-100 text-slate-600'
-                        }`}
+                        className={`cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-bold ${item.isPublished
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-slate-100 text-slate-600'
+                          }`}
                       >
                         {item.isPublished ? 'En ligne' : 'Brouillon'}
                       </span>
@@ -805,8 +803,8 @@ export function SecondaryTabsView({
             {newFormType === 'QUIZ'
               ? 'Le quiz sera initialisé avec 4 questions qualifiantes et calcul de score pour qualifier le profil de vos prospects.'
               : newFormType === 'SURVEY'
-              ? 'Le sondage intégrera des champs de notation de satisfaction et un bloc d’avis libre.'
-              : 'Le formulaire comportera les champs essentiels Nom, Email et Numéro WhatsApp.'}
+                ? 'Le sondage intégrera des champs de notation de satisfaction et un bloc d’avis libre.'
+                : 'Le formulaire comportera les champs essentiels Nom, Email et Numéro WhatsApp.'}
           </div>
 
           <div className="pt-2 flex justify-end gap-2">
