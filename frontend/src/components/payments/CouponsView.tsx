@@ -62,7 +62,7 @@ export function CouponsView({ initialCoupons = [], onRefresh }: CouponsViewProps
     try {
       const res = await fetch(`/api/syncrolum/payments/coupons/${id}`, { method: 'DELETE' });
       if (res.ok) {
-        setCoupons(coupons.filter((c) => c.id !== id));
+        setCoupons((prev) => (Array.isArray(prev) ? prev.filter((c) => c.id !== id) : []));
         onRefresh();
       }
     } catch (err) {

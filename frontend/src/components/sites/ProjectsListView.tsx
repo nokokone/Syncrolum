@@ -737,7 +737,7 @@ export function ProjectsListView({
                     </div>
                     <p className="text-[11px] text-slate-500 leading-snug">{tmpl.description}</p>
                     <div className="flex flex-wrap gap-1 pt-1">
-                      {tmpl.badges.map((b, i) => (
+                      {(tmpl.badges || []).map((b, i) => (
                         <span key={i} className="text-[9px] bg-slate-100 text-slate-600 font-medium px-1.5 py-0.5 rounded">
                           ✓ {b}
                         </span>

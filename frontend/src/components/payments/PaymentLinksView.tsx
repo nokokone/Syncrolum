@@ -84,7 +84,7 @@ export function PaymentLinksView({ initialLinks = [], products = [], onRefresh }
     try {
       const res = await fetch(`/api/syncrolum/payments/payment-links/${id}`, { method: 'DELETE' });
       if (res.ok) {
-        setLinks(links.filter((l) => l.id !== id));
+        setLinks((prev) => (Array.isArray(prev) ? prev.filter((l) => l.id !== id) : []));
         onRefresh();
       }
     } catch (err) {

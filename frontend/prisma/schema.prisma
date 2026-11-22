@@ -3966,14 +3966,18 @@ model AIStudioProject {
   organizationId   String
   organization     Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   userId           String?
+  createdByUserId  String?
   name             String
   slug             String
   type             String               @default("WEBSITE") // WEBSITE | LANDING_PAGE | FUNNEL | WEB_APP | MEMBERSHIP_PORTAL
-  status           String               @default("DRAFT") // DRAFT | IN_PROGRESS | READY_TO_PUBLISH | PUBLISHED | ARCHIVED
+  projectType      String?              // Alias pour convenir aux spécifications du module
+  status           String               @default("DRAFT") // DRAFT | IN_PROGRESS | READY | READY_TO_PUBLISH | PUBLISHED | ARCHIVED
   description      String?              @db.Text
   promptInitial    String?              @db.Text
   designDna        Json?                @default("{\"primaryColor\":\"#0d9488\",\"secondaryColor\":\"#10b981\",\"font\":\"Inter\",\"style\":\"modern-clean\"}")
+  designDnaJson    Json?                @default("{}")
   thumbnailUrl     String?
+  previewImageUrl  String?
   customDomain     String?
   publishedUrl     String?
   isPublished      Boolean              @default(false)
@@ -3999,13 +4003,17 @@ model AIStudioPage {
   id             String          @id @default(cuid())
   projectId      String
   project        AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  organizationId String?
   title          String
   slug           String
+  path           String?
   order          Int             @default(0)
   isHomePage     Boolean         @default(false)
   layoutTreeJson Json            @default("[]")
+  contentJson    Json?           @default("{}")
   seoTitle       String?
   seoDescription String?
+  seoMetaJson    Json?           @default("{}")
   customCss      String?         @db.Text
   customJs       String?         @db.Text
   createdAt      DateTime        @default(now())
@@ -4016,15 +4024,18 @@ model AIStudioPage {
 }
 
 model AIStudioFile {
-  id        String          @id @default(cuid())
-  projectId String
-  project   AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  path      String
-  content   String          @db.Text
-  fileType  String          @default("html") // html | css | js | ts | jsx | tsx | json
-  sizeBytes Int             @default(0)
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
+  id             String          @id @default(cuid())
+  projectId      String
+  project        AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  organizationId String?
+  path           String
+  filePath       String?
+  language       String?
+  content        String          @db.Text
+  fileType       String          @default("html") // html | css | js | ts | jsx | tsx | json
+  sizeBytes      Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   @@unique([projectId, path])
   @@index([projectId])
@@ -4046,10 +4057,11 @@ model AIStudioMessage {
   id             String               @id @default(cuid())
   conversationId String
   conversation   AIStudioConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  role           String               // user | assistant | system
+  role           String               // user | assistant | system | USER | ASSISTANT | SYSTEM
   content        String               @db.Text
   actionType     String?              // GENERATE_LAYOUT | EDIT_SECTION | ADD_PAGE | CONNECT_INTEGRATION | REWRITE_COPY
   actionPayload  Json?
+  metadataJson   Json?                @default("{}")
   creditsUsed    Int                  @default(1)
   modelUsed      String?
   createdAt      DateTime             @default(now())
@@ -4063,6 +4075,7 @@ model AIStudioVersion {
   project       AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
   versionNumber Int
   name          String?
+  label         String?
   snapshotJson  Json
   commitMessage String?
   createdBy     String?
@@ -4130,6 +4143,7 @@ model AIStudioUsage {
   organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   userId           String?
   projectId        String?
+  monthKey         String?      // e.g. "2026-11"
   model            String
   operation        String       // GENERATE_INITIAL | REVISE_PAGE | CODE_FIX | CODE_EXPLAIN | SEO_OPTIMIZE
   promptTokens     Int          @default(0)
@@ -4138,6 +4152,7 @@ model AIStudioUsage {
   createdAt        DateTime     @default(now())
 
   @@index([organizationId, createdAt])
+  @@index([organizationId, monthKey])
 }
 
 model AIStudioTask {

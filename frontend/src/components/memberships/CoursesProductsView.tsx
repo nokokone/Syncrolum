@@ -79,7 +79,9 @@ export function CoursesProductsView({
   communities,
   credentialTemplates,
 }: CoursesProductsViewProps) {
-  const [products, setProducts] = useState<CourseProductItem[]>(initialProducts);
+  const [products, setProducts] = useState<CourseProductItem[]>(
+    Array.isArray(initialProducts) ? initialProducts : []
+  );
   const [search, setSearch] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<CourseProductItem | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
@@ -120,10 +122,12 @@ export function CoursesProductsView({
     }>
   >([]);
 
-  const filteredProducts = products.filter(
+  const productList = Array.isArray(products) ? products : [];
+  const filteredProducts = productList.filter(
     (p) =>
-      p.title.toLowerCase().includes(search.toLowerCase()) ||
-      (p.description && p.description.toLowerCase().includes(search.toLowerCase()))
+      p &&
+      ((p.title || '').toLowerCase().includes(search.toLowerCase()) ||
+        (p.description && p.description.toLowerCase().includes(search.toLowerCase())))
   );
 
   async function reloadProducts() {

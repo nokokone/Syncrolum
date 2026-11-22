@@ -26,47 +26,80 @@ export async function GET(req: NextRequest): Promise<Response> {
     if (auth instanceof NextResponse) return auth;
 
     const { searchParams } = new URL(req.url);
-    const type = searchParams.get('type');
+    const type = searchParams.get('type') || searchParams.get('projectType');
     const status = searchParams.get('status');
+    const search = searchParams.get('search') || searchParams.get('q');
 
-    const [projects, totalCount, publishedCount, draftCount, usages] = await Promise.all([
-      prisma.aIStudioProject.findMany({
-        where: {
-          organizationId: auth.organizationId,
-          ...(type ? { type } : {}),
-          ...(status ? { status } : {}),
-        },
-        include: {
-          _count: { select: { pages: true, files: true, deployments: true } },
-        },
-        orderBy: { updatedAt: 'desc' },
-      }),
-      prisma.aIStudioProject.count({ where: { organizationId: auth.organizationId } }),
-      prisma.aIStudioProject.count({ where: { organizationId: auth.organizationId, isPublished: true } }),
-      prisma.aIStudioProject.count({ where: { organizationId: auth.organizationId, status: 'DRAFT' } }),
-      prisma.aIStudioUsage.aggregate({
-        where: { organizationId: auth.organizationId },
-        _sum: { creditsCharged: true },
-      }),
-    ]);
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    const totalCreditsConsumed = usages._sum.creditsCharged || 0;
+    const [projects, totalCount, publishedCount, draftCount, totalPages, monthlyUsage] =
+      await Promise.all([
+        prisma.aIStudioProject.findMany({
+          where: {
+            organizationId: auth.organizationId,
+            ...(type ? { OR: [{ type }, { projectType: type }] } : {}),
+            ...(status ? { status } : {}),
+            ...(search
+              ? {
+                  OR: [
+                    { name: { contains: search, mode: 'insensitive' } },
+                    { slug: { contains: search, mode: 'insensitive' } },
+                    { description: { contains: search, mode: 'insensitive' } },
+                  ],
+                }
+              : {}),
+          },
+          include: {
+            _count: { select: { pages: true, files: true, deployments: true } },
+          },
+          orderBy: { updatedAt: 'desc' },
+        }),
+        prisma.aIStudioProject.count({ where: { organizationId: auth.organizationId } }),
+        prisma.aIStudioProject.count({
+          where: {
+            organizationId: auth.organizationId,
+            OR: [{ status: 'PUBLISHED' }, { isPublished: true }],
+          },
+        }),
+        prisma.aIStudioProject.count({
+          where: { organizationId: auth.organizationId, status: 'DRAFT' },
+        }),
+        prisma.aIStudioPage.count({
+          where: { project: { organizationId: auth.organizationId } },
+        }),
+        prisma.aIStudioUsage.aggregate({
+          where: {
+            organizationId: auth.organizationId,
+            createdAt: { gte: startOfMonth },
+          },
+          _sum: { creditsCharged: true },
+        }),
+      ]);
+
+    const monthlyCreditsUsed = monthlyUsage._sum.creditsCharged || 0;
 
     return NextResponse.json({
       projects,
       stats: {
         totalProjects: totalCount,
+        publishedCount,
+        draftCount,
+        totalPages,
+        monthlyCreditsUsed,
+        // Alias de compatibilité
         publishedProjects: publishedCount,
         draftProjects: draftCount,
-        totalCreditsConsumed,
+        totalCreditsConsumed: monthlyCreditsUsed,
       },
     });
   });
 }
 
 const CreateProjectSchema = z.object({
-  prompt: z.string().trim().min(3).max(4000),
-  type: z.enum(['WEBSITE', 'LANDING_PAGE', 'FUNNEL', 'WEB_APP', 'MEMBERSHIP_PORTAL']).optional(),
+  prompt: z.string().trim().max(4000).optional(),
+  type: z.enum(['WEBSITE', 'LANDING_PAGE', 'FUNNEL', 'WEB_APP', 'INTERNAL_TOOL', 'WIDGET', 'MEMBERSHIP_PORTAL', 'STORE', 'MEMBERSHIP']).optional(),
+  projectType: z.string().optional(),
   name: z.string().trim().max(100).optional(),
 });
 
@@ -76,17 +109,19 @@ export async function POST(req: NextRequest): Promise<Response> {
     const auth = await requireUserAndOrg(req);
     if (auth instanceof NextResponse) return auth;
 
-    const body = await req.json().catch(() => null);
+    const body = await req.json().catch(() => ({}));
     const parsed = CreateProjectSchema.safeParse(body);
     if (!parsed.success) {
-      return jsonError('Veuillez fournir une description détaillée de votre projet.', 400);
+      return jsonError('Veuillez fournir une description ou un nom pour votre projet.', 400);
     }
 
-    const { prompt, type, name } = parsed.data;
+    const { prompt: rawPrompt, type, projectType, name } = parsed.data;
+    const chosenType = (type || projectType || 'WEBSITE') as any;
+    const prompt = rawPrompt || `Nouveau projet ${chosenType} créé dans Syncrolum AI Studio`;
 
     // 1. Analyse IA du prompt
-    const analysis = await analyzePrompt(prompt, type);
-    const projectName = name || analysis.suggestedName;
+    const analysis = await analyzePrompt(prompt, chosenType);
+    const projectName = name || analysis.suggestedName || `Mon Projet ${chosenType}`;
 
     // 2. Génération unique du slug
     const baseSlug = slugify(projectName);
@@ -114,13 +149,16 @@ export async function POST(req: NextRequest): Promise<Response> {
         data: {
           organizationId: auth.organizationId,
           userId: auth.userId,
+          createdByUserId: auth.userId,
           name: projectName,
           slug: finalSlug,
           type: analysis.projectType,
+          projectType: analysis.projectType,
           status: 'IN_PROGRESS',
           description: analysis.summary,
           promptInitial: prompt,
           designDna: bundle.designDna as any,
+          designDnaJson: bundle.designDna as any,
           lastGeneratedAt: new Date(),
         },
       });
@@ -132,11 +170,14 @@ export async function POST(req: NextRequest): Promise<Response> {
         await tx.aIStudioPage.create({
           data: {
             projectId: proj.id,
+            organizationId: auth.organizationId,
             title: p.title,
             slug: p.slug,
+            path: p.slug === 'home' || p.isHomePage ? '/' : `/${p.slug}`,
             order: i,
             isHomePage: p.isHomePage,
             layoutTreeJson: p.layoutTree as any,
+            contentJson: p.layoutTree as any,
             seoTitle: p.seoTitle || null,
             seoDescription: p.seoDescription || null,
           },
@@ -148,7 +189,10 @@ export async function POST(req: NextRequest): Promise<Response> {
         await tx.aIStudioFile.create({
           data: {
             projectId: proj.id,
+            organizationId: auth.organizationId,
             path: f.path,
+            filePath: f.path,
+            language: f.fileType,
             content: f.content,
             fileType: f.fileType,
             sizeBytes: Buffer.byteLength(f.content, 'utf8'),

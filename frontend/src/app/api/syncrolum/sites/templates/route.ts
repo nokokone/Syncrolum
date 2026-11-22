@@ -34,7 +34,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     const url = new URL(req.url);
     const kind = url.searchParams.get('kind');
 
-    let items = SITES_TEMPLATES_CATALOG;
+    let items = Array.isArray(SITES_TEMPLATES_CATALOG) ? SITES_TEMPLATES_CATALOG : [];
     if (kind) {
       const upperKind = kind.toUpperCase();
       items = items.filter((t) => t.kind === upperKind);

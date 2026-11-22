@@ -65,9 +65,10 @@ export default async function FunnelsPage({ params }: { params: Promise<{ locale
     let sumRevenue = 0;
 
     serializedFunnels = rawFunnels.map((f) => {
-      const views = f.events.filter((e) => e.eventType === 'VIEW').length;
-      const purchases = f.events.filter((e) => e.eventType === 'PURCHASE').length;
-      const revenue = f.events
+      const events = Array.isArray(f.events) ? f.events : [];
+      const views = events.filter((e) => e.eventType === 'VIEW').length;
+      const purchases = events.filter((e) => e.eventType === 'PURCHASE').length;
+      const revenue = events
         .filter((e) => e.eventType === 'PURCHASE')
         .reduce((sum, e) => sum + (e.revenueXof ?? 0), 0);
       const conversionRate = views > 0 ? (purchases / views) * 100 : 0;

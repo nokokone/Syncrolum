@@ -45,10 +45,15 @@ export async function GET(
 
 const UpdateProjectSchema = z.object({
   name: z.string().trim().max(100).optional(),
-  status: z.enum(['DRAFT', 'IN_PROGRESS', 'READY_TO_PUBLISH', 'PUBLISHED', 'ARCHIVED']).optional(),
+  status: z.enum(['DRAFT', 'IN_PROGRESS', 'READY', 'READY_TO_PUBLISH', 'PUBLISHED', 'ARCHIVED']).optional(),
+  type: z.string().optional(),
+  projectType: z.string().optional(),
+  description: z.string().optional(),
   designDna: z.any().optional(),
+  designDnaJson: z.any().optional(),
   settingsJson: z.any().optional(),
   customDomain: z.string().trim().optional(),
+  publishedUrl: z.string().trim().optional(),
 });
 
 export async function PATCH(
@@ -75,14 +80,20 @@ export async function PATCH(
       return jsonError('Projet introuvable.', 404);
     }
 
+    const effectiveDesignDna = parsed.data.designDna ?? parsed.data.designDnaJson;
+    const effectiveType = parsed.data.type ?? parsed.data.projectType;
+
     const updated = await prisma.aIStudioProject.update({
       where: { id },
       data: {
         ...(parsed.data.name ? { name: parsed.data.name } : {}),
         ...(parsed.data.status ? { status: parsed.data.status } : {}),
-        ...(parsed.data.designDna ? { designDna: parsed.data.designDna } : {}),
+        ...(effectiveType ? { type: effectiveType, projectType: effectiveType } : {}),
+        ...(parsed.data.description !== undefined ? { description: parsed.data.description } : {}),
+        ...(effectiveDesignDna ? { designDna: effectiveDesignDna, designDnaJson: effectiveDesignDna } : {}),
         ...(parsed.data.settingsJson ? { settingsJson: parsed.data.settingsJson } : {}),
         ...(parsed.data.customDomain !== undefined ? { customDomain: parsed.data.customDomain } : {}),
+        ...(parsed.data.publishedUrl !== undefined ? { publishedUrl: parsed.data.publishedUrl } : {}),
       },
     });
 

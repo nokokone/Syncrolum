@@ -59,9 +59,19 @@ export default function middleware(req: NextRequest): NextResponse {
   // Auth gate for protected paths.
   if (isAuthedPath(rest)) {
     const target = pathname + search;
+    const hasAccessToken = Boolean(
+      req.cookies.get(ACCESS_COOKIE)?.value ||
+      req.cookies.get('syncrolum-token')?.value ||
+      req.cookies.get('app-token')?.value
+    );
+    const hasRefreshToken = Boolean(
+      req.cookies.get(REFRESH_COOKIE)?.value ||
+      req.cookies.get('syncrolum-refresh')?.value ||
+      req.cookies.get('app-refresh')?.value
+    );
 
-    if (!req.cookies.get(ACCESS_COOKIE)?.value) {
-      if (!req.cookies.get(REFRESH_COOKIE)?.value) {
+    if (!hasAccessToken) {
+      if (!hasRefreshToken) {
         const url = req.nextUrl.clone();
         url.pathname = `/${locale}/login`;
         url.search = `?next=${encodeURIComponent(target)}`;
