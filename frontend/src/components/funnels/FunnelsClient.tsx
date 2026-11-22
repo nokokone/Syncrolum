@@ -94,20 +94,20 @@ export function FunnelsClient({
       const payload =
         createMode === 'TEMPLATE'
           ? {
-              templateKey: selectedTemplateKey,
-              name: templates[selectedTemplateKey]?.name || 'Nouveau Tunnel de Vente',
-              type: selectedTemplateKey,
-              useTemplate: true,
-            }
+            templateKey: selectedTemplateKey,
+            name: templates[selectedTemplateKey]?.name || 'Nouveau Tunnel de Vente',
+            type: selectedTemplateKey,
+            useTemplate: true,
+          }
           : {
-              name: blankName.trim(),
-              slug: blankSlug
-                .trim()
-                .toLowerCase()
-                .replace(/[^a-z0-9-]/g, '-'),
-              type: blankType,
-              useTemplate: false,
-            };
+            name: blankName.trim(),
+            slug: blankSlug
+              .trim()
+              .toLowerCase()
+              .replace(/[^a-z0-9-]/g, '-'),
+            type: blankType,
+            useTemplate: false,
+          };
 
       const data = await api<{ ok: boolean; funnel: { id: string } }>('/api/syncrolum/funnels', {
         method: 'POST',
@@ -299,11 +299,10 @@ export function FunnelsClient({
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span
-                      className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                        funnel.status === 'PUBLISHED'
+                      className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${funnel.status === 'PUBLISHED'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           : 'bg-amber-50 text-amber-700 border border-amber-200'
-                      }`}
+                        }`}
                     >
                       {funnel.status === 'PUBLISHED' ? 'Publié' : 'Brouillon'}
                     </span>
@@ -426,22 +425,20 @@ export function FunnelsClient({
               <button
                 type="button"
                 onClick={() => setCreateMode('TEMPLATE')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  createMode === 'TEMPLATE'
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${createMode === 'TEMPLATE'
                     ? 'bg-teal-600 text-white shadow'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
+                  }`}
               >
                 10 Templates Pré-Câblés (1 Clic)
               </button>
               <button
                 type="button"
                 onClick={() => setCreateMode('BLANK')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  createMode === 'BLANK'
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${createMode === 'BLANK'
                     ? 'bg-teal-600 text-white shadow'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
+                  }`}
               >
                 Tunnel Personnalisé
               </button>
@@ -464,11 +461,10 @@ export function FunnelsClient({
                       <div
                         key={key}
                         onClick={() => setSelectedTemplateKey(key)}
-                        className={`p-4 rounded-2xl border-2 text-left cursor-pointer transition-all ${
-                          isSelected
+                        className={`p-4 rounded-2xl border-2 text-left cursor-pointer transition-all ${isSelected
                             ? 'border-teal-600 bg-teal-50/50 shadow-sm'
                             : 'border-slate-200 hover:border-slate-300 bg-white'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center justify-between gap-2 mb-1">
                           <h4 className="font-bold text-slate-900 text-sm">{tmpl.name}</h4>

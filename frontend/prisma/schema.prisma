@@ -245,6 +245,9 @@ model Organization {
   communityGroups        CommunityGroup[]
   credentialTemplates    CredentialTemplate[]
   issuedCredentials      IssuedCredential[]
+  aiStudioProjects       AIStudioProject[]
+  aiStudioTemplates      AIStudioTemplate[]
+  aiStudioUsages         AIStudioUsage[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -3952,4 +3955,203 @@ model IssuedCredential {
   @@index([organizationId])
   @@index([verificationCode])
   @@index([memberId])
+}
+
+// ==========================================================
+// SYNCROLUM AI STUDIO (AI-Powered App & Web Experience Builder)
+// ==========================================================
+
+model AIStudioProject {
+  id               String               @id @default(cuid())
+  organizationId   String
+  organization     Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId           String?
+  name             String
+  slug             String
+  type             String               @default("WEBSITE") // WEBSITE | LANDING_PAGE | FUNNEL | WEB_APP | MEMBERSHIP_PORTAL
+  status           String               @default("DRAFT") // DRAFT | IN_PROGRESS | READY_TO_PUBLISH | PUBLISHED | ARCHIVED
+  description      String?              @db.Text
+  promptInitial    String?              @db.Text
+  designDna        Json?                @default("{\"primaryColor\":\"#0d9488\",\"secondaryColor\":\"#10b981\",\"font\":\"Inter\",\"style\":\"modern-clean\"}")
+  thumbnailUrl     String?
+  customDomain     String?
+  publishedUrl     String?
+  isPublished      Boolean              @default(false)
+  publishedAt      DateTime?
+  lastGeneratedAt  DateTime?
+  settingsJson     Json?                @default("{}")
+  pages            AIStudioPage[]
+  files            AIStudioFile[]
+  conversations    AIStudioConversation[]
+  versions         AIStudioVersion[]
+  deployments      AIStudioDeployment[]
+  integrations     AIStudioIntegration[]
+  tasks            AIStudioTask[]
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, status])
+  @@index([organizationId, type])
+}
+
+model AIStudioPage {
+  id             String          @id @default(cuid())
+  projectId      String
+  project        AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title          String
+  slug           String
+  order          Int             @default(0)
+  isHomePage     Boolean         @default(false)
+  layoutTreeJson Json            @default("[]")
+  seoTitle       String?
+  seoDescription String?
+  customCss      String?         @db.Text
+  customJs       String?         @db.Text
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([projectId, slug])
+  @@index([projectId, order])
+}
+
+model AIStudioFile {
+  id        String          @id @default(cuid())
+  projectId String
+  project   AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  path      String
+  content   String          @db.Text
+  fileType  String          @default("html") // html | css | js | ts | jsx | tsx | json
+  sizeBytes Int             @default(0)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([projectId, path])
+  @@index([projectId])
+}
+
+model AIStudioConversation {
+  id        String            @id @default(cuid())
+  projectId String
+  project   AIStudioProject   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String            @default("Session de conception IA")
+  messages  AIStudioMessage[]
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([projectId])
+}
+
+model AIStudioMessage {
+  id             String               @id @default(cuid())
+  conversationId String
+  conversation   AIStudioConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String               // user | assistant | system
+  content        String               @db.Text
+  actionType     String?              // GENERATE_LAYOUT | EDIT_SECTION | ADD_PAGE | CONNECT_INTEGRATION | REWRITE_COPY
+  actionPayload  Json?
+  creditsUsed    Int                  @default(1)
+  modelUsed      String?
+  createdAt      DateTime             @default(now())
+
+  @@index([conversationId])
+}
+
+model AIStudioVersion {
+  id            String          @id @default(cuid())
+  projectId     String
+  project       AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  versionNumber Int
+  name          String?
+  snapshotJson  Json
+  commitMessage String?
+  createdBy     String?
+  createdAt     DateTime        @default(now())
+
+  @@index([projectId, versionNumber])
+}
+
+model AIStudioDeployment {
+  id             String          @id @default(cuid())
+  projectId      String
+  project        AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  environment    String          @default("PRODUCTION") // PREVIEW | STAGING | PRODUCTION
+  url            String
+  versionId      String?
+  status         String          @default("ACTIVE") // ACTIVE | SUPERSEDED | FAILED
+  deployedAt     DateTime        @default(now())
+  deploymentLogs String?         @db.Text
+  metricsJson    Json?           @default("{\"views\":0,\"uniqueVisitors\":0,\"submissions\":0,\"conversions\":0}")
+
+  @@index([projectId, environment])
+}
+
+model AIStudioIntegration {
+  id               String          @id @default(cuid())
+  projectId        String
+  project          AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type             String          // CRM_FORM | PAYMENT_GATEWAY | AUTOMATION_WORKFLOW | MLM_AFFILIATION | WEBHOOK | GOOGLE_ANALYTICS | META_PIXEL | WHATSAPP_CHAT
+  name             String
+  configJson       Json            @default("{}")
+  secretsEncrypted String?         @db.Text
+  enabled          Boolean         @default(true)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([projectId, type])
+}
+
+model AIStudioTemplate {
+  id             String        @id @default(cuid())
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  slug           String        @unique
+  category       String        // BUSINESS | MARKETING | ECOMMERCE | FORMATION | MLM | WEBAPP
+  type           String        @default("WEBSITE") // WEBSITE | LANDING_PAGE | FUNNEL | WEB_APP
+  description    String        @db.Text
+  thumbnailUrl   String?
+  demoUrl        String?
+  designDna      Json?         @default("{}")
+  pagesJson      Json          @default("[]")
+  filesJson      Json          @default("[]")
+  isOfficial     Boolean       @default(true)
+  isFeatured     Boolean       @default(false)
+  usageCount     Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([category, isOfficial])
+}
+
+model AIStudioUsage {
+  id               String       @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId           String?
+  projectId        String?
+  model            String
+  operation        String       // GENERATE_INITIAL | REVISE_PAGE | CODE_FIX | CODE_EXPLAIN | SEO_OPTIMIZE
+  promptTokens     Int          @default(0)
+  completionTokens Int          @default(0)
+  creditsCharged   Int          @default(1)
+  createdAt        DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+}
+
+model AIStudioTask {
+  id              String          @id @default(cuid())
+  projectId       String
+  project         AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type            String          // GENERATION | REFACTORING | COMPILATION | DEPLOYMENT
+  status          String          @default("PENDING") // PENDING | PROCESSING | COMPLETED | FAILED
+  progressPercent Int             @default(0)
+  stepName        String?
+  errorMessage    String?
+  resultJson      Json?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([projectId, status])
 }

@@ -292,11 +292,10 @@ export function SocialPlannerView() {
                 key={t.id}
                 type="button"
                 onClick={() => setFilter(t.id)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
-                  filter === t.id
-                    ? 'bg-teal-600 text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${filter === t.id
+                  ? 'bg-teal-600 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  }`}
               >
                 {t.label}
               </button>
@@ -347,13 +346,12 @@ export function SocialPlannerView() {
                         {meta.label}
                       </span>
                       <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                          p.status === 'PUBLISHED'
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : p.status === 'SCHEDULED'
-                              ? 'bg-teal-50 text-teal-700 border border-teal-200'
-                              : 'bg-slate-100 text-slate-700'
-                        }`}
+                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${p.status === 'PUBLISHED'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : p.status === 'SCHEDULED'
+                            ? 'bg-teal-50 text-teal-700 border border-teal-200'
+                            : 'bg-slate-100 text-slate-700'
+                          }`}
                       >
                         {p.status === 'PUBLISHED'
                           ? 'Publié'
@@ -432,11 +430,10 @@ export function SocialPlannerView() {
                         key={p}
                         type="button"
                         onClick={() => setSelectedPlatform(p)}
-                        className={`p-2 rounded-xl text-xs font-semibold flex items-center gap-2 border transition ${
-                          selectedPlatform === p
-                            ? 'bg-teal-50 border-teal-500 text-teal-800'
-                            : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                        }`}
+                        className={`p-2 rounded-xl text-xs font-semibold flex items-center gap-2 border transition ${selectedPlatform === p
+                          ? 'bg-teal-50 border-teal-500 text-teal-800'
+                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                          }`}
                       >
                         <Icon className="h-3.5 w-3.5" />
                         <span>{meta.label}</span>

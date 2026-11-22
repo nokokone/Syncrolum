@@ -285,7 +285,10 @@
           "title": "Accessibility",
           "description": "An affordable starting price, a translated interface, a responsive support team."
         },
-        { "title": "Reliability", "description": "Cloud infrastructure, backups, 24/7 monitoring." }
+        {
+          "title": "Reliability",
+          "description": "Cloud infrastructure, backups, 24/7 monitoring."
+        }
       ]
     }
   },
@@ -499,6 +502,28 @@
         "subtitle": "Choose the default language for your workspace.",
         "save": "Save"
       }
+    },
+    "aiStudio": {
+      "title": "Syncrolum AI Studio",
+      "subtitle": "Imagine. Describe. Create. Deploy.",
+      "promptPlaceholder": "Describe the website, sales funnel or web app you want to generate...",
+      "generateButton": "Generate with AI",
+      "generating": "Creating in progress…",
+      "myProjects": "My Projects & Experiences",
+      "templatesCatalog": "Ready-to-use Templates",
+      "newProject": "New Project",
+      "publish": "1-Click Publish",
+      "preview": "Live Preview",
+      "desktop": "Desktop",
+      "tablet": "Tablet",
+      "mobile": "Mobile",
+      "codeEditor": "Source Code",
+      "integrations": "Integrations Hub",
+      "undo": "Undo",
+      "redo": "Redo",
+      "creditsUsed": "Credits used",
+      "emptyProjects": "No projects yet. Describe your idea above to launch your first creation.",
+      "deploySuccess": "Your project is now live and globally accessible!"
     }
   },
   "footer": {

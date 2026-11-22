@@ -198,7 +198,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       });
 
       return proj;
-    });
+    }, { timeout: 30000, maxWait: 15000 });
 
     return NextResponse.json({
       success: true,

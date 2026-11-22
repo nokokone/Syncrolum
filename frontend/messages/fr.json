@@ -502,6 +502,28 @@
         "subtitle": "Choisissez la langue par défaut de votre espace.",
         "save": "Enregistrer"
       }
+    },
+    "aiStudio": {
+      "title": "Syncrolum AI Studio",
+      "subtitle": "Imaginez. Décrivez. Créez. Déployez.",
+      "promptPlaceholder": "Décrivez le site web, tunnel de vente ou application métier que vous souhaitez générer...",
+      "generateButton": "Générer avec l’IA",
+      "generating": "Conception en cours…",
+      "myProjects": "Mes Projets & Expériences",
+      "templatesCatalog": "Modèles Prêts à l’Emploi",
+      "newProject": "Nouveau Projet",
+      "publish": "Publier en 1 Clic",
+      "preview": "Aperçu Direct",
+      "desktop": "Ordinateur",
+      "tablet": "Tablette",
+      "mobile": "Mobile",
+      "codeEditor": "Code Source",
+      "integrations": "Hub Intégrations",
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "creditsUsed": "Crédits consommés",
+      "emptyProjects": "Aucun projet pour le moment. Décrivez votre idée ci-dessus pour lancer votre première création.",
+      "deploySuccess": "Votre projet est désormais en ligne et accessible mondialement !"
     }
   },
   "footer": {

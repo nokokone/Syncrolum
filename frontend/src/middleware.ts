@@ -44,9 +44,10 @@ function isAuthedPath(rest: string): boolean {
 export default function middleware(req: NextRequest): NextResponse {
   const { pathname, search } = req.nextUrl;
 
-  // Skip API, static, Next internals.
+  // Skip API, static, Next internals, and public AI Studio sites.
   if (
     pathname.startsWith('/api/') ||
+    pathname.startsWith('/ai/') ||
     pathname.startsWith('/_next/') ||
     pathname.includes('.')
   ) {

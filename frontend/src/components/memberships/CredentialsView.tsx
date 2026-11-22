@@ -405,31 +405,28 @@ export function CredentialsView({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveSubTab('templates')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
-              activeSubTab === 'templates'
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${activeSubTab === 'templates'
                 ? 'bg-teal-50 text-teal-700'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-            }`}
+              }`}
           >
             Modèles de Certificats ({certTemplates.length})
           </button>
           <button
             onClick={() => setActiveSubTab('issued')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
-              activeSubTab === 'issued'
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${activeSubTab === 'issued'
                 ? 'bg-teal-50 text-teal-700'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-            }`}
+              }`}
           >
             Certificats Émis ({certIssued.length})
           </button>
           <button
             onClick={() => setActiveSubTab('badges')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
-              activeSubTab === 'badges'
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${activeSubTab === 'badges'
                 ? 'bg-teal-50 text-teal-700'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-            }`}
+              }`}
           >
             Badges d'Honneur ({badgeTemplates.length + badgeIssued.length})
           </button>

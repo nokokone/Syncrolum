@@ -1,6 +1,13 @@
-import { redirect } from 'next/navigation';
+import { setRequestLocale } from 'next-intl/server';
+import { AIStudioHomeClient } from '@/components/ai-studio/AIStudioHomeClient';
 
-export default async function AIStudioPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function AIStudioPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
   const { locale } = await params;
-  redirect(`/${locale}/app/ai-agents`);
+  setRequestLocale(locale);
+
+  return <AIStudioHomeClient locale={locale} />;
 }

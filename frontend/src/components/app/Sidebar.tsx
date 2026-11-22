@@ -14,6 +14,7 @@ import {
   LineChart,
   CreditCard,
   Sparkles,
+  Wand2,
   Target,
   Zap,
   Share2,
@@ -114,6 +115,7 @@ export function Sidebar() {
   // Section 2 — Croissance, IA & Suite Complète (11 entrées dans cet ordre exact)
   const SECTION_2 = [
     { href: '/app/ai-agents', label: t('aiAgents'), icon: Sparkles },
+    { href: '/app/ai-studio', label: t('aiStudio'), icon: Wand2 },
     { href: '/app/marketing', label: t('marketing'), icon: Target },
     { href: '/app/automations', label: t('automations'), icon: Zap },
     {
@@ -287,7 +289,16 @@ export function Sidebar() {
                     <Icon
                       className={`h-4 w-4 shrink-0 ${active ? 'text-teal-600' : 'text-slate-500'}`}
                     />
-                    {!isCollapsed && <span className="truncate">{item.label}</span>}
+                    {!isCollapsed && (
+                      <span className="flex flex-1 items-center justify-between min-w-0">
+                        <span className="truncate">{item.label}</span>
+                        {item.href === '/app/ai-studio' && (
+                          <span className="ml-1.5 shrink-0 rounded-full bg-teal-100 px-1.5 py-0.5 text-[9px] font-bold text-teal-800">
+                            Nouveau
+                          </span>
+                        )}
+                      </span>
+                    )}
                   </Link>
                 </li>
               );
@@ -323,7 +334,16 @@ export function Sidebar() {
                     <Icon
                       className={`h-4 w-4 shrink-0 ${active ? 'text-teal-600' : 'text-slate-500'}`}
                     />
-                    {!isCollapsed && <span className="truncate">{item.label}</span>}
+                    {!isCollapsed && (
+                      <span className="flex flex-1 items-center justify-between min-w-0">
+                        <span className="truncate">{item.label}</span>
+                        {item.href === '/app/ai-studio' && (
+                          <span className="ml-1.5 shrink-0 rounded-full bg-teal-100 px-1.5 py-0.5 text-[9px] font-bold text-teal-800">
+                            Nouveau
+                          </span>
+                        )}
+                      </span>
+                    )}
                   </Link>
                 </li>
               );

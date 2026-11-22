@@ -211,11 +211,10 @@ export function TemplatesTab() {
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                selectedCategory === cat
-                  ? 'bg-teal-600 text-white shadow-sm'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-              }`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${selectedCategory === cat
+                ? 'bg-teal-600 text-white shadow-sm'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                }`}
             >
               {cat === 'ALL'
                 ? 'Tous les modèles'
@@ -321,9 +320,8 @@ export function TemplatesTab() {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => handleToggleFavorite(tpl)}
-                      className={`p-1 rounded-lg transition cursor-pointer ${
-                        tpl.isFavorite ? 'text-amber-500' : 'text-slate-300 hover:text-slate-400'
-                      }`}
+                      className={`p-1 rounded-lg transition cursor-pointer ${tpl.isFavorite ? 'text-amber-500' : 'text-slate-300 hover:text-slate-400'
+                        }`}
                       title="Mettre en favori"
                     >
                       <Star className="w-4 h-4 fill-current" />
@@ -441,11 +439,10 @@ export function TemplatesTab() {
                   <button
                     type="button"
                     onClick={() => setTemplateMode('DESIGN')}
-                    className={`p-3 rounded-xl border text-left flex items-start gap-3 transition cursor-pointer ${
-                      templateMode === 'DESIGN'
-                        ? 'border-teal-600 bg-teal-50 text-teal-900'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
+                    className={`p-3 rounded-xl border text-left flex items-start gap-3 transition cursor-pointer ${templateMode === 'DESIGN'
+                      ? 'border-teal-600 bg-teal-50 text-teal-900'
+                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                      }`}
                   >
                     <Layout className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
                     <div>
@@ -459,11 +456,10 @@ export function TemplatesTab() {
                   <button
                     type="button"
                     onClick={() => setTemplateMode('CODE')}
-                    className={`p-3 rounded-xl border text-left flex items-start gap-3 transition cursor-pointer ${
-                      templateMode === 'CODE'
-                        ? 'border-teal-600 bg-teal-50 text-teal-900'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
+                    className={`p-3 rounded-xl border text-left flex items-start gap-3 transition cursor-pointer ${templateMode === 'CODE'
+                      ? 'border-teal-600 bg-teal-50 text-teal-900'
+                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                      }`}
                   >
                     <Code2 className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
                     <div>
