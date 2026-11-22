@@ -210,6 +210,8 @@ model Organization {
   contactSmartLists      ContactSmartList[]
   contactBulkActionJobs  ContactBulkActionJob[]
   contactDocuments       ContactDocument[]
+  launchpadRewardClaims  LaunchpadRewardClaim[]
+  teamInvitations        TeamInvitation[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -682,6 +684,42 @@ model ContactDocument {
 
   @@index([organizationId, contactId])
   @@index([contactId, direction])
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Launchpad Rewards & Gamification
+// ═══════════════════════════════════════════════════════════════════════
+model LaunchpadRewardClaim {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  rewardKey      String       // KICKOFF_CALL | FIRST_TASK | PAID_PLAN
+  claimedAt      DateTime?
+  status         String       @default("LOCKED") // LOCKED | UNLOCKED | CLAIMED
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, rewardKey])
+  @@index([organizationId])
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Team Invitations
+// ═══════════════════════════════════════════════════════════════════════
+model TeamInvitation {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String
+  role           String       @default("MEMBER") // MEMBER | ADMIN
+  token          String       @unique
+  status         String       @default("PENDING") // PENDING | ACCEPTED | EXPIRED
+  invitedById    String?
+  createdAt      DateTime     @default(now())
+  expiresAt      DateTime
+
+  @@index([organizationId, status])
+  @@index([email])
 }
 
 // ═══════════════════════════════════════════════════════════════════════
