@@ -36,8 +36,8 @@ interface PaymentLinksViewProps {
   onRefresh: () => void;
 }
 
-export function PaymentLinksView({ initialLinks, products, onRefresh }: PaymentLinksViewProps) {
-  const [links, setLinks] = useState<PaymentLinkRecord[]>(initialLinks);
+export function PaymentLinksView({ initialLinks = [], products = [], onRefresh }: PaymentLinksViewProps) {
+  const [links, setLinks] = useState<PaymentLinkRecord[]>(Array.isArray(initialLinks) ? initialLinks : []);
   const [modalOpen, setModalOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 

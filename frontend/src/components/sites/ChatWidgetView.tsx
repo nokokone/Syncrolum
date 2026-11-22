@@ -17,6 +17,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { Modal, ConfirmDelete } from '@/components/ui/Modal';
+import { useToast } from '@/contexts/ToastContext';
 
 type ChatWidgetConfig = {
   id: string;
@@ -47,6 +48,7 @@ type ChatWidgetConfig = {
 };
 
 export function ChatWidgetView() {
+  const { toast } = useToast();
   const [widgets, setWidgets] = useState<ChatWidgetConfig[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedWidget, setSelectedWidget] = useState<ChatWidgetConfig | null>(null);
@@ -84,8 +86,9 @@ export function ChatWidgetView() {
       });
       await load();
       setSelectedWidget(res.widget);
+      toast('Nouveau widget créé avec succès !', 'success');
     } catch {
-      alert('Impossible de créer le widget');
+      toast('Impossible de créer le widget', 'error');
     }
   }
 
@@ -105,9 +108,9 @@ export function ChatWidgetView() {
           channelsJson: selectedWidget.channelsJson,
         },
       });
-      alert('Widget sauvegardé avec succès !');
+      toast('Widget sauvegardé avec succès !', 'success');
     } catch {
-      alert('Erreur lors de la sauvegarde');
+      toast('Erreur lors de la sauvegarde du widget', 'error');
     } finally {
       setSaving(false);
     }

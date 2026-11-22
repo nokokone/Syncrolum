@@ -18,7 +18,10 @@ export default async function PageBuilderPage({
   if (!org) redirect(`/${locale}/app/onboarding`);
 
   const page = await prisma.sitePage.findFirst({
-    where: { id: pageId, organizationId: org.id },
+    where: {
+      id: pageId,
+      OR: [{ organizationId: org.id }, { project: { organizationId: org.id } }],
+    },
     include: {
       project: {
         include: {

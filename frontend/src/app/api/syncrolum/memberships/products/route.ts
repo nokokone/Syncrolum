@@ -45,11 +45,11 @@ export async function GET(req: NextRequest): Promise<Response> {
         organizationId: auth.organizationId,
         ...(search
           ? {
-              OR: [
-                { title: { contains: search, mode: 'insensitive' } },
-                { description: { contains: search, mode: 'insensitive' } },
-              ],
-            }
+            OR: [
+              { title: { contains: search, mode: 'insensitive' } },
+              { description: { contains: search, mode: 'insensitive' } },
+            ],
+          }
           : {}),
       },
       include: {

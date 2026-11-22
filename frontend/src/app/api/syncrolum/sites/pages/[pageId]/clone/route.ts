@@ -18,7 +18,13 @@ export async function POST(
     const { pageId } = await params;
 
     const source = await prisma.sitePage.findFirst({
-      where: { id: pageId, organizationId: auth.organizationId },
+      where: {
+        id: pageId,
+        OR: [
+          { organizationId: auth.organizationId },
+          { project: { organizationId: auth.organizationId } },
+        ],
+      },
       include: { pageProducts: true },
     });
     if (!source) return jsonError('NOT_FOUND', 404);

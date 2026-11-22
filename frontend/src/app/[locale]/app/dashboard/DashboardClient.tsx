@@ -225,11 +225,10 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
                               setShowSwitcher(false);
                               setEditing(false);
                             }}
-                            className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-sm ${
-                              d.id === currentId
-                                ? 'bg-teal-50 text-teal-800 font-semibold'
-                                : 'text-slate-700 hover:bg-slate-50'
-                            }`}
+                            className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-sm ${d.id === currentId
+                              ? 'bg-teal-50 text-teal-800 font-semibold'
+                              : 'text-slate-700 hover:bg-slate-50'
+                              }`}
                           >
                             <span className="flex items-center gap-2 truncate">
                               {d.isPrivate ? (
@@ -718,11 +717,10 @@ function AnalyticalWidgetCard({
                           setPipelineLabel(name);
                           setShowPipelineMenu(false);
                         }}
-                        className={`w-full text-left px-2.5 py-1.5 rounded-lg transition ${
-                          name === pipelineLabel
-                            ? 'bg-teal-50 text-teal-800 font-bold'
-                            : 'hover:bg-slate-50 text-slate-700'
-                        }`}
+                        className={`w-full text-left px-2.5 py-1.5 rounded-lg transition ${name === pipelineLabel
+                          ? 'bg-teal-50 text-teal-800 font-bold'
+                          : 'hover:bg-slate-50 text-slate-700'
+                          }`}
                       >
                         {name}
                       </button>
@@ -825,13 +823,13 @@ function WidgetPickerModal({
   const list = Array.isArray(catalog) ? catalog : [];
   const filtered = search
     ? list.filter((m) => {
-        const q = search.toLowerCase();
-        return (
-          (m.label || '').toLowerCase().includes(q) ||
-          (m.category || '').toLowerCase().includes(q) ||
-          (m.description || '').toLowerCase().includes(q)
-        );
-      })
+      const q = search.toLowerCase();
+      return (
+        (m.label || '').toLowerCase().includes(q) ||
+        (m.category || '').toLowerCase().includes(q) ||
+        (m.description || '').toLowerCase().includes(q)
+      );
+    })
     : list;
 
   const grouped = filtered.reduce<Record<string, MetricDef[]>>((acc, m) => {

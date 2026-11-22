@@ -150,10 +150,18 @@ export default async function PublicSitePage({
                             {el.type === 'HEADING' && (
                               <h1
                                 style={{ textAlign: el.props?.textAlign || 'center', color: el.props?.color || '#0f172a' }}
-                                className="text-3xl font-extrabold tracking-tight"
+                                className="text-3xl sm:text-4xl font-extrabold tracking-tight"
                               >
                                 {el.props?.text}
                               </h1>
+                            )}
+                            {el.type === 'SUBHEADING' && (
+                              <h2
+                                style={{ textAlign: el.props?.textAlign || 'center', color: el.props?.color || '#334155' }}
+                                className="text-xl sm:text-2xl font-bold tracking-tight"
+                              >
+                                {el.props?.text}
+                              </h2>
                             )}
                             {el.type === 'PARAGRAPH' && (
                               <p
@@ -172,6 +180,81 @@ export default async function PublicSitePage({
                                 >
                                   {el.props?.text}
                                 </a>
+                              </div>
+                            )}
+                            {el.type === 'VIDEO' && (
+                              <div className="rounded-2xl border border-slate-200 bg-slate-900 p-8 text-center text-white space-y-2">
+                                <p className="font-bold text-base">{el.props?.text || 'Vidéo de Présentation'}</p>
+                                <p className="text-xs text-slate-400 font-mono">{el.props?.videoUrl || 'https://youtube.com'}</p>
+                              </div>
+                            )}
+                            {el.type === 'COUNTDOWN' && (
+                              <div className="p-4 bg-teal-50 rounded-2xl border border-teal-200 text-center">
+                                <span className="text-xs font-bold text-teal-800 uppercase tracking-widest block">
+                                  {el.props?.text || 'Offre à durée limitée'}
+                                </span>
+                                <div className="flex justify-center gap-4 text-2xl font-mono font-bold text-teal-950 mt-1">
+                                  <span>02j</span>:<span>14h</span>:<span>45m</span>:<span>20s</span>
+                                </div>
+                              </div>
+                            )}
+                            {el.type === 'PROGRESS_BAR' && (
+                              <div className="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div className="flex justify-between text-xs font-bold text-slate-700">
+                                  <span>{el.props?.text}</span>
+                                  <span className="text-teal-700">{el.props?.progressPct || 65}%</span>
+                                </div>
+                                <div className="h-2.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                                  <div
+                                    className="h-full bg-teal-600 rounded-full"
+                                    style={{ width: `${el.props?.progressPct || 65}%` }}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                            {el.type === 'FORM' && (
+                              <div className="p-6 rounded-2xl border border-teal-200 bg-teal-50/40 space-y-4 max-w-lg mx-auto shadow-sm">
+                                <h3 className="font-bold text-slate-900 text-base text-center">{el.props?.text}</h3>
+                                <div className="space-y-3 text-xs">
+                                  <input
+                                    type="text"
+                                    placeholder="Votre Prénom"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 outline-none focus:border-teal-500"
+                                  />
+                                  <input
+                                    type="email"
+                                    placeholder="Votre Adresse Email"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 outline-none focus:border-teal-500"
+                                  />
+                                  <input
+                                    type="tel"
+                                    placeholder="Numéro WhatsApp (+225...)"
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 outline-none focus:border-teal-500"
+                                  />
+                                  <button
+                                    type="button"
+                                    className="w-full py-3 rounded-xl bg-teal-600 text-white font-bold hover:bg-teal-700 shadow-xs transition"
+                                  >
+                                    {el.props?.buttonText || 'Valider et Continuer →'}
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                            {el.type === 'PRODUCT_CARD' && (
+                              <div className="p-6 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-3 max-w-md mx-auto">
+                                <span className="rounded bg-teal-50 text-teal-700 text-[11px] font-bold px-2 py-0.5 border border-teal-200">
+                                  Produit Officiel
+                                </span>
+                                <h4 className="font-bold text-slate-900 text-base">{el.props?.text}</h4>
+                                <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                                  <span className="text-xl font-extrabold text-teal-700">25 000 XOF</span>
+                                  <button
+                                    type="button"
+                                    className="rounded-xl bg-teal-600 px-5 py-2 text-xs font-bold text-white hover:bg-teal-700 shadow-xs"
+                                  >
+                                    Commander
+                                  </button>
+                                </div>
                               </div>
                             )}
                           </div>

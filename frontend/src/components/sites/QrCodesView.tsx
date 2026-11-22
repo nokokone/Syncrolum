@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { QrCode, Plus, Trash2, ExternalLink, Copy, Check, Download } from 'lucide-react';
 import { Modal, ConfirmDelete } from '@/components/ui/Modal';
+import { useToast } from '@/contexts/ToastContext';
 
 type QrItem = {
   id: string;
@@ -17,6 +18,7 @@ type QrItem = {
 };
 
 export function QrCodesView() {
+  const { toast } = useToast();
   const [items, setItems] = useState<QrItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showNew, setShowNew] = useState(false);
@@ -51,9 +53,10 @@ export function QrCodesView() {
       setShowNew(false);
       setName('');
       setTargetUrl('');
+      toast('QR Code dynamique généré avec succès !', 'success');
       void load();
     } catch {
-      alert('Impossible de générer le QR Code');
+      toast('Impossible de générer le QR Code', 'error');
     }
   }
 

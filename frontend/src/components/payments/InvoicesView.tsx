@@ -280,11 +280,10 @@ export function InvoicesView({
               <button
                 key={tab.id}
                 onClick={() => setCurrentSubView(tab.id as typeof currentSubView)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                  currentSubView === tab.id
-                    ? 'bg-white text-teal-800 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${currentSubView === tab.id
+                  ? 'bg-white text-teal-800 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 {tab.label}
               </button>
@@ -379,7 +378,7 @@ export function InvoicesView({
                       <p className="font-semibold text-slate-800">
                         {inv.contact
                           ? `${inv.contact.firstName || ''} ${inv.contact.lastName || ''}`.trim() ||
-                            'Client'
+                          'Client'
                           : '—'}
                       </p>
                       {inv.contact?.company && (

@@ -21,8 +21,8 @@ interface CouponsViewProps {
   onRefresh: () => void;
 }
 
-export function CouponsView({ initialCoupons, onRefresh }: CouponsViewProps) {
-  const [coupons, setCoupons] = useState<CouponRecord[]>(initialCoupons);
+export function CouponsView({ initialCoupons = [], onRefresh }: CouponsViewProps) {
+  const [coupons, setCoupons] = useState<CouponRecord[]>(Array.isArray(initialCoupons) ? initialCoupons : []);
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -36,7 +36,8 @@ export function CouponsView({ initialCoupons, onRefresh }: CouponsViewProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const filtered = coupons.filter((c) => {
+  const list = Array.isArray(coupons) ? coupons : [];
+  const filtered = list.filter((c) => {
     if (!search.trim()) return true;
     return c.code.toLowerCase().includes(search.toLowerCase());
   });

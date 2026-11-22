@@ -18,9 +18,15 @@ import {
   Clock,
   ArrowRight,
   SlidersHorizontal,
+  MoreVertical,
+  Settings,
+  Pencil,
+  Eye,
+  Check,
 } from 'lucide-react';
 import { Modal, ConfirmDelete } from '@/components/ui/Modal';
-import { FUNNEL_PRESETS } from '@/lib/syncrolum/sites/templates';
+import { useToast } from '@/contexts/ToastContext';
+import { SITES_TEMPLATES_CATALOG } from '@/lib/sites/templates-catalog';
 
 type ProjectItem = {
   id: string;
@@ -50,6 +56,7 @@ export function ProjectsListView({
   locale: string;
   onSelectProject: (projectId: string) => void;
 }) {
+  const { toast } = useToast();
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [folders, setFolders] = useState<FolderItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -59,6 +66,8 @@ export function ProjectsListView({
   // 3-way Creation Modal
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createMode, setCreateMode] = useState<'CHOICE' | 'SCRATCH' | 'AI' | 'TEMPLATES'>('CHOICE');
+  const [selectedTemplateCategory, setSelectedTemplateCategory] = useState<string>('ALL');
+  const [applyingTemplate, setApplyingTemplate] = useState(false);
 
   // Scratch Form
   const [scratchName, setScratchName] = useState('');
@@ -74,6 +83,9 @@ export function ProjectsListView({
   // New Folder Modal
   const [showFolderModal, setShowFolderModal] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
+
+  // Actions menu dropdown open id
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   // Delete
   const [deleting, setDeleting] = useState<ProjectItem | null>(null);
@@ -99,6 +111,17 @@ export function ProjectsListView({
     void loadData();
   }, [loadData]);
 
+  // Close card menu on global click
+  useEffect(() => {
+    function handleClickOutside() {
+      setOpenMenuId(null);
+    }
+    if (openMenuId) {
+      window.addEventListener('click', handleClickOutside);
+      return () => window.removeEventListener('click', handleClickOutside);
+    }
+  }, [openMenuId]);
+
   async function handleCreateScratch(e: React.FormEvent) {
     e.preventDefault();
     if (!scratchName) return;
@@ -114,10 +137,11 @@ export function ProjectsListView({
       setShowCreateModal(false);
       setScratchName('');
       setCreateMode('CHOICE');
+      toast('Projet créé avec succès !', 'success');
       await loadData();
       onSelectProject(res.project.id);
     } catch {
-      alert('Impossible de créer le projet');
+      toast('Impossible de créer le projet', 'error');
     }
   }
 
@@ -134,12 +158,56 @@ export function ProjectsListView({
       setAiName('');
       setAiNiche('');
       setCreateMode('CHOICE');
+      toast('Tunnel complet généré par l’IA avec succès !', 'success');
       await loadData();
       onSelectProject(res.project.id);
     } catch {
-      alert('Erreur lors de la génération par IA');
+      toast('Erreur lors de la génération par IA', 'error');
     } finally {
       setGeneratingAi(false);
+    }
+  }
+
+  async function handleApplyTemplate(templateId: string) {
+    setApplyingTemplate(true);
+    try {
+      const res = await api<{ ok: boolean; project?: ProjectItem; blogSite?: any; type: string }>(
+        '/api/syncrolum/sites/templates/apply',
+        {
+          method: 'POST',
+          body: {
+            templateId,
+            folderId: selectedFolder !== 'ALL' ? selectedFolder : undefined,
+          },
+        },
+      );
+      setShowCreateModal(false);
+      setCreateMode('CHOICE');
+      toast('Modèle appliqué et instancié avec succès !', 'success');
+      await loadData();
+      if (res?.project?.id) {
+        onSelectProject(res.project.id);
+      }
+    } catch {
+      toast('Erreur lors de l’application du modèle', 'error');
+    } finally {
+      setApplyingTemplate(false);
+    }
+  }
+
+  async function handleCloneProject(e: React.MouseEvent, id: string) {
+    e.stopPropagation();
+    try {
+      const res = await api<{ ok: boolean; project: ProjectItem }>(`/api/syncrolum/sites/projects/${id}/clone`, {
+        method: 'POST',
+      });
+      toast('Projet dupliqué avec succès', 'success');
+      await loadData();
+      if (res?.project?.id) {
+        onSelectProject(res.project.id);
+      }
+    } catch {
+      toast('Erreur lors de la duplication du projet', 'error');
     }
   }
 
@@ -153,9 +221,10 @@ export function ProjectsListView({
       });
       setShowFolderModal(false);
       setNewFolderName('');
+      toast('Dossier créé', 'success');
       void loadData();
     } catch {
-      alert('Erreur lors de la création du dossier');
+      toast('Erreur lors de la création du dossier', 'error');
     }
   }
 
@@ -163,10 +232,11 @@ export function ProjectsListView({
     if (!deleting) return;
     try {
       await api(`/api/syncrolum/sites/projects/${deleting.id}`, { method: 'DELETE' });
+      toast('Projet supprimé', 'success');
       setDeleting(null);
       void loadData();
     } catch {
-      /* silent */
+      toast('Erreur lors de la suppression', 'error');
     }
   }
 
@@ -184,11 +254,20 @@ export function ProjectsListView({
   });
 
   const title = kind === 'TUNNEL' ? 'Tunnels de Vente' : kind === 'WEBSITE' ? 'Sites Web' : 'Boutiques en Ligne';
-  const desc = kind === 'TUNNEL'
-    ? 'Concevez des tunnels de capture, d’opportunité MLM et de vente à haute conversion.'
-    : kind === 'WEBSITE'
+  const desc =
+    kind === 'TUNNEL'
+      ? 'Concevez des tunnels de capture, d’opportunité MLM et de vente à haute conversion.'
+      : kind === 'WEBSITE'
       ? 'Construisez des sites multi-pages vitrine, corporate et institutionnels.'
       : 'Créez votre boutique e-commerce avec encaissement Mobile Money & Stripe synchronisé.';
+
+  const filteredTemplates = (SITES_TEMPLATES_CATALOG || []).filter((t) => {
+    if (!t) return false;
+    if (selectedTemplateCategory === 'ALL') {
+      return kind === 'TUNNEL' ? t.kind === 'TUNNEL' : kind === 'WEBSITE' ? t.kind === 'WEBSITE' : t.kind === 'STORE';
+    }
+    return t.kind === selectedTemplateCategory;
+  });
 
   return (
     <div className="space-y-6">
@@ -233,7 +312,7 @@ export function ProjectsListView({
               </div>
               <div>
                 <h4 className="text-sm font-bold text-slate-900">
-                  Créez votre boutique en 6 étapes faciles (3/6)
+                  Créez votre boutique en 6 étapes faciles (Progression guidée)
                 </h4>
                 <p className="text-xs text-slate-600">
                   Connectez votre catalogue, configurez vos passerelles Wave & Orange Money et lancez vos ventes.
@@ -251,30 +330,42 @@ export function ProjectsListView({
             </button>
           </div>
 
-          {/* Expandable Store Steps */}
+          {/* Expandable Store Steps with direct actions */}
           {storeDrawerOpen && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-3 border-t border-teal-100 animate-in fade-in text-xs">
               {[
-                { title: '1. Nom & Identité Visuelle', done: true },
-                { title: '2. Catalogue Produits Rattaché', done: true },
-                { title: '3. Passerelles de Paiement Actives', done: true },
-                { title: '4. Personnaliser le Template', done: false },
-                { title: '5. Configurer la Livraison & Taxes', done: false },
-                { title: '6. Connecter un Nom de Domaine', done: false },
+                { title: '1. Nom & Identité Visuelle', done: true, actionText: 'Vérifié' },
+                { title: '2. Catalogue Produits Rattaché', done: true, actionText: 'Connecté' },
+                { title: '3. Passerelles de Paiement Actives', done: true, actionText: 'Wave & OM' },
+                { title: '4. Personnaliser le Template', done: false, actionText: 'Ouvrir l’éditeur' },
+                { title: '5. Configurer la Livraison & Taxes', done: false, actionText: 'Configurer' },
+                { title: '6. Connecter un Nom de Domaine', done: false, actionText: 'Lier domaine' },
               ].map((step, idx) => (
                 <div
                   key={idx}
-                  className={`p-3 rounded-xl border flex items-center justify-between ${step.done
-                    ? 'bg-white border-teal-200 text-teal-900'
-                    : 'bg-white/60 border-slate-200 text-slate-600'
-                    }`}
+                  className={`p-3 rounded-xl border flex items-center justify-between transition ${
+                    step.done
+                      ? 'bg-white border-teal-200 text-teal-900'
+                      : 'bg-white/80 border-slate-200 text-slate-700 hover:border-teal-300'
+                  }`}
                 >
-                  <span className="font-semibold">{step.title}</span>
-                  {step.done ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                  ) : (
-                    <Clock className="h-4 w-4 text-slate-400 shrink-0" />
-                  )}
+                  <div className="flex items-center gap-2">
+                    {step.done ? (
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                    ) : (
+                      <Clock className="h-4 w-4 text-amber-500 shrink-0" />
+                    )}
+                    <span className="font-semibold">{step.title}</span>
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      step.done
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-teal-50 text-teal-700 border border-teal-200'
+                    }`}
+                  >
+                    {step.actionText}
+                  </span>
                 </div>
               ))}
             </div>
@@ -284,14 +375,15 @@ export function ProjectsListView({
 
       {/* Filter Bar (Folders + Search) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           <button
             type="button"
             onClick={() => setSelectedFolder('ALL')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${selectedFolder === 'ALL'
-              ? 'bg-teal-50 text-teal-800 border border-teal-200'
-              : 'text-slate-600 hover:text-slate-900'
-              }`}
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${
+              selectedFolder === 'ALL'
+                ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
             Tous les projets ({list.length})
           </button>
@@ -300,12 +392,13 @@ export function ProjectsListView({
               key={f.id}
               type="button"
               onClick={() => setSelectedFolder(f.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${selectedFolder === f.id
-                ? 'bg-teal-50 text-teal-800 border border-teal-200'
-                : 'text-slate-600 hover:text-slate-900'
-                }`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${
+                selectedFolder === f.id
+                  ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
-              {f.name} ({f._count?.projects ?? 0})
+              📁 {f.name} ({f._count?.projects ?? 0})
             </button>
           ))}
         </div>
@@ -316,7 +409,7 @@ export function ProjectsListView({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Rechercher…"
+            placeholder="Rechercher par nom ou slug…"
             className="w-full rounded-xl border border-slate-200 pl-8 pr-3 py-1.5 text-xs text-slate-900 outline-none focus:border-teal-500 shadow-2xs"
           />
         </div>
@@ -330,7 +423,7 @@ export function ProjectsListView({
           <Layers className="h-10 w-10 text-teal-600 mx-auto mb-3" />
           <h3 className="text-sm font-bold text-slate-900">Aucun projet trouvé</h3>
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            Créez votre premier {kind.toLowerCase()} en partant de zéro, avec le générateur IA ou depuis un modèle.
+            Créez votre premier {kind.toLowerCase()} en partant de zéro, avec le générateur IA ou depuis un modèle professionnel.
           </p>
           <button
             type="button"
@@ -350,21 +443,92 @@ export function ProjectsListView({
             <div
               key={p.id}
               onClick={() => onSelectProject(p.id)}
-              className="group cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs hover:shadow-md hover:border-teal-300 transition space-y-4 flex flex-col justify-between"
+              className="group relative cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs hover:shadow-md hover:border-teal-300 transition space-y-4 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <h4 className="text-sm font-bold text-slate-900 group-hover:text-teal-700 transition truncate" title={p.name}>
                     {p.name}
                   </h4>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0 ${p.status === 'PUBLISHED'
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : 'bg-slate-100 text-slate-600'
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        p.status === 'PUBLISHED'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-slate-100 text-slate-600'
                       }`}
-                  >
-                    {p.status === 'PUBLISHED' ? 'En ligne' : 'Brouillon'}
-                  </span>
+                    >
+                      {p.status === 'PUBLISHED' ? 'En ligne' : 'Brouillon'}
+                    </span>
+
+                    {/* ⋮ Dropdown Button */}
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpenMenuId(openMenuId === p.id ? null : p.id);
+                        }}
+                        className="p-1 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition"
+                        title="Actions"
+                      >
+                        <MoreVertical className="h-4 w-4" />
+                      </button>
+
+                      {/* Dropdown Menu */}
+                      {openMenuId === p.id && (
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="absolute right-0 top-6 z-30 w-44 rounded-xl border border-slate-200 bg-white py-1 shadow-lg text-xs animate-in fade-in"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenMenuId(null);
+                              onSelectProject(p.id);
+                            }}
+                            className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium"
+                          >
+                            <Pencil className="h-3.5 w-3.5 text-teal-600" />
+                            Modifier / Ouvrir
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              setOpenMenuId(null);
+                              void handleCloneProject(e, p.id);
+                            }}
+                            className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium"
+                          >
+                            <Copy className="h-3.5 w-3.5 text-teal-600" />
+                            Dupliquer / Cloner
+                          </button>
+                          <a
+                            href={`/s/${p.slug}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={() => setOpenMenuId(null)}
+                            className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium"
+                          >
+                            <Eye className="h-3.5 w-3.5 text-teal-600" />
+                            Aperçu en direct
+                          </a>
+                          <div className="my-1 border-t border-slate-100" />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenMenuId(null);
+                              setDeleting(p);
+                            }}
+                            className="w-full px-3 py-2 text-left text-rose-600 hover:bg-rose-50 flex items-center gap-2 font-medium"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Supprimer
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
                 <p className="text-[11px] text-slate-500 font-mono mt-1 truncate">
@@ -378,6 +542,11 @@ export function ProjectsListView({
                       📁 {p.folder.name}
                     </span>
                   )}
+                  {p.domain && (
+                    <span className="rounded bg-teal-50 px-2 py-0.5 text-[10px] font-medium text-teal-700 border border-teal-200">
+                      🌐 {p.domain.hostname}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -385,22 +554,9 @@ export function ProjectsListView({
                 <span className="text-slate-400 text-[11px]">
                   {new Date(p.createdAt).toLocaleDateString('fr-FR')}
                 </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDeleting(p);
-                    }}
-                    className="p-1 text-slate-400 hover:text-rose-600 transition"
-                    title="Supprimer"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                  <span className="font-bold text-teal-600 group-hover:translate-x-0.5 transition flex items-center gap-0.5">
-                    Gérer <ArrowRight className="h-3 w-3" />
-                  </span>
-                </div>
+                <span className="font-bold text-teal-600 group-hover:translate-x-0.5 transition flex items-center gap-0.5">
+                  Gérer <ArrowRight className="h-3 w-3" />
+                </span>
               </div>
             </div>
           ))}
@@ -408,7 +564,12 @@ export function ProjectsListView({
       )}
 
       {/* Modal: 3-Way Project Creation */}
-      <Modal open={showCreateModal} onClose={() => setShowCreateModal(false)} title="Créer un nouveau projet" maxWidth="xl">
+      <Modal
+        open={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title={createMode === 'TEMPLATES' ? 'Bibliothèque de modèles professionnels' : 'Créer un nouveau projet'}
+        maxWidth={createMode === 'TEMPLATES' ? 'xl' : 'lg'}
+      >
         {createMode === 'CHOICE' && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <button
@@ -494,7 +655,7 @@ export function ProjectsListView({
             <div className="p-3 bg-teal-50 rounded-xl border border-teal-100 flex items-center gap-2 text-teal-800">
               <Sparkles className="h-5 w-5 text-teal-600 shrink-0" />
               <span>
-                L&apos;IA génère un tunnel complet de 3 étapes (Capture Opt-in, Offre & Bon de commande, Page de Remerciement) avec textes et appels à l&apos;action adaptés.
+                L’IA génère un tunnel complet de 3 étapes (Capture Opt-in, Offre & Bon de commande, Page de Remerciement) avec textes et appels à l’action adaptés.
               </span>
             </div>
 
@@ -543,31 +704,79 @@ export function ProjectsListView({
 
         {createMode === 'TEMPLATES' && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-80 overflow-y-auto">
-              {FUNNEL_PRESETS.map((tmpl) => (
+            {/* Category tabs */}
+            <div className="flex gap-2 border-b border-slate-200 pb-2">
+              {[
+                { id: 'ALL', label: 'Recommandés pour vous' },
+                { id: 'TUNNEL', label: 'Tunnels (4)' },
+                { id: 'WEBSITE', label: 'Sites Web (3)' },
+                { id: 'STORE', label: 'Boutiques (2)' },
+              ].map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setSelectedTemplateCategory(c.id)}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    selectedTemplateCategory === c.id
+                      ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Template Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1">
+              {filteredTemplates.map((tmpl) => (
                 <div
                   key={tmpl.id}
-                  onClick={() => {
-                    setScratchName(tmpl.name);
-                    setCreateMode('SCRATCH');
-                  }}
-                  className="p-3.5 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/30 cursor-pointer transition space-y-1"
+                  className="p-4 rounded-xl border border-slate-200 hover:border-teal-400 bg-white hover:bg-teal-50/20 transition space-y-3 flex flex-col justify-between shadow-2xs"
                 >
-                  <p className="font-bold text-slate-900">{tmpl.name}</p>
-                  <p className="text-[11px] text-slate-500">{tmpl.description}</p>
-                  <span className="text-teal-600 font-semibold text-[11px] block mt-1">
-                    {tmpl.steps.length} étapes incluses
-                  </span>
+                  <div className="space-y-1.5">
+                    <div className="flex items-start justify-between gap-1">
+                      <span className="font-bold text-slate-900 text-xs">{tmpl.name}</span>
+                      <span className="rounded bg-teal-50 text-teal-700 text-[10px] font-bold px-1.5 py-0.5 border border-teal-200 shrink-0">
+                        {tmpl.kind}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 leading-snug">{tmpl.description}</p>
+                    <div className="flex flex-wrap gap-1 pt-1">
+                      {tmpl.badges.map((b, i) => (
+                        <span key={i} className="text-[9px] bg-slate-100 text-slate-600 font-medium px-1.5 py-0.5 rounded">
+                          ✓ {b}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                    <span className="text-[10px] text-slate-400">
+                      {tmpl.pages?.length || 0} pages complètes
+                    </span>
+                    <button
+                      type="button"
+                      disabled={applyingTemplate}
+                      onClick={() => handleApplyTemplate(tmpl.id)}
+                      className="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-700 shadow-xs transition"
+                    >
+                      {applyingTemplate ? 'Application…' : 'Utiliser ce modèle →'}
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={() => setCreateMode('CHOICE')}
-              className="text-slate-500 hover:text-slate-800 font-semibold"
-            >
-              ← Retour au choix
-            </button>
+
+            <div className="pt-2 flex justify-start">
+              <button
+                type="button"
+                onClick={() => setCreateMode('CHOICE')}
+                className="text-slate-500 hover:text-slate-800 font-semibold"
+              >
+                ← Retour au choix
+              </button>
+            </div>
           </div>
         )}
       </Modal>

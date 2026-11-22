@@ -17,6 +17,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { Modal, ConfirmDelete } from '@/components/ui/Modal';
+import { useToast } from '@/contexts/ToastContext';
 
 type BlogPost = {
   id: string;
@@ -52,6 +53,7 @@ type BlogKpi = {
 };
 
 export function BlogsView() {
+  const { toast } = useToast();
   const [blogs, setBlogs] = useState<BlogSite[]>([]);
   const [kpi, setKpi] = useState<BlogKpi>({ totalPosts: 0, publishedSites: 0, weeklyVisitors: 0 });
   const [loading, setLoading] = useState(true);
@@ -121,10 +123,11 @@ export function BlogsView() {
       setBlogName('');
       setBlogDesc('');
       setBlogDomain('');
+      toast('Blog créé avec succès !', 'success');
       await loadBlogs();
       setSelectedBlog(res.blog);
     } catch {
-      alert('Impossible de créer le blog');
+      toast('Impossible de créer le blog', 'error');
     }
   }
 
@@ -158,11 +161,12 @@ export function BlogsView() {
           },
         });
       }
+      toast('Article enregistré avec succès !', 'success');
       setEditingPost(null);
       void loadPosts(selectedBlog.id);
       void loadBlogs();
     } catch {
-      alert('Erreur lors de l’enregistrement de l’article');
+      toast('Erreur lors de l’enregistrement de l’article', 'error');
     } finally {
       setSavingPost(false);
     }

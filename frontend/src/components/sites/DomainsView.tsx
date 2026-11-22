@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { Globe, Plus, Trash2, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import { Modal, ConfirmDelete } from '@/components/ui/Modal';
+import { useToast } from '@/contexts/ToastContext';
 
 type DomainItem = {
   id: string;
@@ -16,6 +17,7 @@ type DomainItem = {
 };
 
 export function DomainsView() {
+  const { toast } = useToast();
   const [domains, setDomains] = useState<DomainItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showNew, setShowNew] = useState(false);
@@ -47,9 +49,10 @@ export function DomainsView() {
       });
       setShowNew(false);
       setHostname('');
+      toast('Domaine ajouté. Configurez vos enregistrements DNS pour la validation.', 'success');
       void load();
     } catch {
-      alert('Impossible d’ajouter ce domaine ou il existe déjà.');
+      toast('Impossible d’ajouter ce domaine ou il existe déjà.', 'error');
     }
   }
 

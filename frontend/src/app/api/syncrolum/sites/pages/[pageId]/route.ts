@@ -33,7 +33,14 @@ export async function GET(
     const { pageId } = await params;
 
     const page = await prisma.sitePage.findFirst({
-      where: { id: pageId, organizationId: auth.organizationId },
+      where: {
+        id: pageId,
+        OR: [
+          { organizationId: auth.organizationId },
+          { project: { organizationId: auth.organizationId } },
+          { site: { organizationId: auth.organizationId } },
+        ],
+      },
       include: {
         project: {
           select: {
@@ -74,7 +81,14 @@ export async function PATCH(
     if (!parsed.success) return jsonError('VALIDATION_FAILED', 400);
 
     const existing = await prisma.sitePage.findFirst({
-      where: { id: pageId, organizationId: auth.organizationId },
+      where: {
+        id: pageId,
+        OR: [
+          { organizationId: auth.organizationId },
+          { project: { organizationId: auth.organizationId } },
+          { site: { organizationId: auth.organizationId } },
+        ],
+      },
     });
     if (!existing) return jsonError('NOT_FOUND', 404);
 
@@ -110,7 +124,14 @@ export async function DELETE(
     const { pageId } = await params;
 
     const existing = await prisma.sitePage.findFirst({
-      where: { id: pageId, organizationId: auth.organizationId },
+      where: {
+        id: pageId,
+        OR: [
+          { organizationId: auth.organizationId },
+          { project: { organizationId: auth.organizationId } },
+          { site: { organizationId: auth.organizationId } },
+        ],
+      },
     });
     if (!existing) return jsonError('NOT_FOUND', 404);
 
