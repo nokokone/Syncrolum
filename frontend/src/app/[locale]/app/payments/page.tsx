@@ -11,7 +11,11 @@ import type { TransactionRecord } from '@/components/payments/TransactionsView';
 import type { CouponRecord } from '@/components/payments/CouponsView';
 import type { GatewayConfigItem } from '@/components/payments/IntegrationsView';
 
-export default async function PaymentsPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function PaymentsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
   const { locale } = await params;
   setRequestLocale(locale);
 
@@ -67,9 +71,7 @@ export default async function PaymentsPage({ params }: { params: Promise<{ local
     prisma.customerSubscription.findMany({
       where: { organizationId: org.id },
       include: {
-        contact: {
-          select: { id: true, firstName: true, lastName: true, email: true, company: true },
-        },
+        contact: { select: { id: true, firstName: true, lastName: true, email: true, company: true } },
         product: { select: { id: true, title: true } },
         price: { select: { id: true, name: true, billingPeriod: true } },
       },
@@ -90,9 +92,7 @@ export default async function PaymentsPage({ params }: { params: Promise<{ local
     prisma.paymentTransaction.findMany({
       where: { organizationId: org.id },
       include: {
-        contact: {
-          select: { id: true, firstName: true, lastName: true, email: true, phone: true },
-        },
+        contact: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
         invoice: { select: { id: true, invoiceNumber: true, title: true } },
       },
       orderBy: { createdAt: 'desc' },
@@ -304,9 +304,7 @@ export default async function PaymentsPage({ params }: { params: Promise<{ local
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* En-tête de la page */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-          Paiements & Facturation
-        </h1>
+        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Paiements & Facturation</h1>
         <p className="text-sm text-slate-500 mt-1">
           Gérez vos factures, devis, produits, abonnements et encaissements Mobile Money & Cartes
         </p>

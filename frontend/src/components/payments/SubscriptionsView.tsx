@@ -81,7 +81,8 @@ export function SubscriptionsView({
     }).format(val);
   };
 
-  const filtered = subscriptions.filter((sub) => {
+  const list = Array.isArray(subscriptions) ? subscriptions : [];
+  const filtered = list.filter((sub) => {
     if (statusFilter !== 'ALL' && sub.status !== statusFilter) return false;
     if (search.trim()) {
       const q = search.toLowerCase();

@@ -82,7 +82,8 @@ export function TransactionsView({
     }).format(val);
   };
 
-  const filtered = transactions.filter((tx) => {
+  const list = Array.isArray(transactions) ? transactions : [];
+  const filtered = list.filter((tx) => {
     if (statusFilter !== 'ALL' && tx.status !== statusFilter) return false;
     if (providerFilter !== 'ALL' && tx.provider !== providerFilter) return false;
     if (search.trim()) {

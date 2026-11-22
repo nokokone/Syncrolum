@@ -816,22 +816,23 @@ function WidgetPickerModal({
   useEffect(() => {
     if (!open) return;
     api<{ items: MetricDef[] }>('/api/syncrolum/widget-catalog')
-      .then((r) => setCatalog(r.items))
+      .then((r) => setCatalog(Array.isArray(r?.items) ? r.items : []))
       .catch(() => {
-        /* silent */
+        setCatalog([]);
       });
   }, [open]);
 
+  const list = Array.isArray(catalog) ? catalog : [];
   const filtered = search
-    ? catalog.filter((m) => {
+    ? list.filter((m) => {
         const q = search.toLowerCase();
         return (
-          m.label.toLowerCase().includes(q) ||
-          m.category.toLowerCase().includes(q) ||
-          m.description.toLowerCase().includes(q)
+          (m.label || '').toLowerCase().includes(q) ||
+          (m.category || '').toLowerCase().includes(q) ||
+          (m.description || '').toLowerCase().includes(q)
         );
       })
-    : catalog;
+    : list;
 
   const grouped = filtered.reduce<Record<string, MetricDef[]>>((acc, m) => {
     (acc[m.category] ||= []).push(m);

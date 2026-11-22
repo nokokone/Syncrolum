@@ -56,7 +56,8 @@ export function ProductsView({ initialProducts, collections = [], onRefresh }: P
     }).format(val);
   };
 
-  const filtered = products.filter((p) => {
+  const list = Array.isArray(products) ? products : [];
+  const filtered = list.filter((p) => {
     if (typeFilter !== 'ALL' && p.productType !== typeFilter) return false;
     if (search.trim()) {
       const q = search.toLowerCase();
@@ -87,7 +88,7 @@ export function ProductsView({ initialProducts, collections = [], onRefresh }: P
         method: 'DELETE',
       });
       if (res.ok) {
-        setProducts(products.filter((p) => p.id !== productId));
+        setProducts((prev) => (Array.isArray(prev) ? prev.filter((p) => p.id !== productId) : []));
         onRefresh();
       }
     } catch (err) {

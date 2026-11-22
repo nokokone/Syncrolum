@@ -230,6 +230,21 @@ model Organization {
   paymentLinks           PaymentLink[]
   paymentCoupons         PaymentCoupon[]
   paymentTransactions    PaymentTransaction[]
+  siteFolders            SiteFolder[]
+  siteProjects           SiteProject[]
+  sitePages              SitePage[]
+  siteDomains            SiteDomain[]
+  siteQrCodes            SiteQrCode[]
+  blogSites              BlogSite[]
+  blogPosts              BlogPost[]
+  chatWidgetConfigs      ChatWidgetConfig[]
+  clientPortalConfig     ClientPortalConfig?
+  portalMembers          PortalMember[]
+  courseProducts         CourseProduct[]
+  courseOffers           CourseOffer[]
+  communityGroups        CommunityGroup[]
+  credentialTemplates    CredentialTemplate[]
+  issuedCredentials      IssuedCredential[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -613,6 +628,8 @@ model Contact {
   invoices                Invoice[]
   customerSubscriptions   CustomerSubscription[]
   paymentTransactions     PaymentTransaction[]
+  portalMembers           PortalMember[]
+  issuedCredentials       IssuedCredential[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1173,22 +1190,173 @@ model Site {
 }
 
 model SitePage {
-  id             String    @id @default(cuid())
-  siteId         String
-  site           Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
-  slug           String
-  title          String
-  seoTitle       String?
-  seoDescription String?
-  blocksJson     Json      @default("[]")
-  isPublished    Boolean   @default(false)
-  publishedAt    DateTime?
-  orders         Order[]
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  id                   String            @id @default(cuid())
+  siteId               String?
+  site                 Site?             @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  projectId            String?
+  project              SiteProject?      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  organizationId       String?
+  organization         Organization?     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slug                 String
+  path                 String?
+  name                 String?
+  title                String            @default("")
+  order                Int               @default(0)
+  isSplitTestEnabled   Boolean           @default(false)
+  controlTrafficPct    Int               @default(100)
+  contentJson          Json              @default("{}")
+  variationContentJson Json?
+  seoMetaJson          Json              @default("{}")
+  seoTitle             String?
+  seoDescription       String?
+  blocksJson           Json              @default("[]")
+  isPublished          Boolean           @default(false)
+  publishedAt          DateTime?
+  orders               Order[]
+  pageProducts         SitePageProduct[]
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
 
-  @@unique([siteId, slug])
   @@index([siteId])
+  @@index([projectId, order])
+  @@index([organizationId])
+}
+
+// =============================================================================
+// Syncrolum Sites 2.0 (Funnels, Websites, Stores, Blogs, Chat Widgets, QR Codes)
+// =============================================================================
+
+model SiteFolder {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  kind           String        @default("FUNNEL") // FUNNEL | WEBSITE | STORE
+  name           String
+  projects       SiteProject[]
+  createdAt      DateTime      @default(now())
+
+  @@index([organizationId, kind])
+}
+
+model SiteDomain {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  hostname       String        @unique
+  status         String        @default("PENDING") // PENDING | VERIFIED
+  sslEnabled     Boolean       @default(true)
+  projects       SiteProject[]
+  blogSites      BlogSite[]
+  createdAt      DateTime      @default(now())
+
+  @@index([organizationId])
+}
+
+model SiteProject {
+  id             String         @id @default(cuid())
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  folderId       String?
+  folder         SiteFolder?    @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  domainId       String?
+  domain         SiteDomain?    @relation(fields: [domainId], references: [id], onDelete: SetNull)
+  kind           String         @default("FUNNEL") // FUNNEL | WEBSITE | STORE
+  name           String
+  slug           String
+  status         String         @default("DRAFT") // DRAFT | PUBLISHED
+  settingsJson   Json           @default("{}")
+  pages          SitePage[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, kind])
+  @@index([folderId])
+}
+
+model SitePageProduct {
+  id                   String               @id @default(cuid())
+  pageId               String
+  page                 SitePage             @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  productId            String
+  product              CatalogProduct       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  priceId              String?
+  price                CatalogProductPrice? @relation(fields: [priceId], references: [id], onDelete: SetNull)
+  displayPriceOverride Float?
+  createdAt            DateTime             @default(now())
+
+  @@index([pageId])
+  @@index([productId])
+}
+
+model BlogSite {
+  id               String        @id @default(cuid())
+  organizationId   String
+  organization     Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  domainId         String?
+  domain           SiteDomain?   @relation(fields: [domainId], references: [id], onDelete: SetNull)
+  title            String
+  slug             String
+  metaDescription  String?
+  canonicalBaseUrl String?
+  status           String        @default("DRAFT") // DRAFT | PUBLISHED
+  posts            BlogPost[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+}
+
+model BlogPost {
+  id             String       @id @default(cuid())
+  blogSiteId     String
+  blogSite       BlogSite     @relation(fields: [blogSiteId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  slug           String
+  contentHtml    String       @db.Text
+  categories     Json         @default("[]")
+  authorName     String?
+  status         String       @default("DRAFT") // DRAFT | PUBLISHED
+  wordCount      Int          @default(0)
+  publishedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([blogSiteId, slug])
+  @@index([organizationId])
+}
+
+model ChatWidgetConfig {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  widgetType     String       @default("ALL_IN_ONE") // ALL_IN_ONE | SMS_EMAIL | LIVE_CHAT | WHATSAPP
+  channelsJson   Json         @default("[\"LIVE_CHAT\",\"WHATSAPP\",\"EMAIL_SMS\"]")
+  styleJson      Json         @default("{}")
+  windowJson     Json         @default("{}")
+  messagingJson  Json         @default("{}")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model SiteQrCode {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  targetUrl      String
+  fgColor        String       @default("#0d9488")
+  bgColor        String       @default("#ffffff")
+  scansCount     Int          @default(0)
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId])
 }
 
 // =============================================================================
@@ -3303,6 +3471,7 @@ model CatalogProduct {
   prices           CatalogProductPrice[]
   subscriptions    CustomerSubscription[]
   paymentLinks     PaymentLink[]
+  sitePageProducts SitePageProduct[]
 
   @@index([organizationId, productType])
   @@index([organizationId, collectionId])
@@ -3324,6 +3493,7 @@ model CatalogProductPrice {
   updatedAt      DateTime               @updatedAt
   subscriptions  CustomerSubscription[]
   paymentLinks   PaymentLink[]
+  sitePageProducts SitePageProduct[]
 
   @@index([productId])
 }
@@ -3455,4 +3625,331 @@ model PaymentTransaction {
   @@index([organizationId, provider])
   @@index([contactId])
   @@index([invoiceId])
+}
+
+// =============================================================================
+// Syncrolum Memberships & Formations 2.0 (LMS, Client Portal, Communities, Credentials)
+// =============================================================================
+
+model ClientPortalConfig {
+  id                 String       @id @default(cuid())
+  organizationId     String       @unique
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  portalSlug         String       @unique
+  customDomain       String?
+  portalName         String       @default("Portail Membre")
+  description        String?
+  primaryColor       String       @default("#0d9488")
+  secondaryColor     String       @default("#0f766e")
+  logoUrl            String?
+  faviconUrl         String?
+  appPermissionsJson Json         @default("{\"courses\":true,\"communities\":true,\"certificates\":true,\"affiliates\":true}")
+  defaultLanguage    String       @default("fr")
+  chatWidgetEnabled  Boolean      @default(true)
+  emailSettingsJson  Json         @default("{\"portalInvite\":true,\"communityNotify\":true,\"certificateAward\":true,\"courseProgress\":true}")
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([portalSlug])
+}
+
+model PortalMember {
+  id                String             @id @default(cuid())
+  organizationId    String
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contactId         String?
+  contact           Contact?           @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  email             String
+  fullName          String?
+  avatarUrl         String?
+  status            String             @default("ACTIVE") // ACTIVE | INVITED | SUSPENDED
+  magicToken        String?            @unique
+  magicTokenExpiry  DateTime?
+  lastLoginAt       DateTime?
+  progresses        CourseProgress[]
+  comments          CourseComment[]
+  communityMembers  CommunityMember[]
+  communityPosts    CommunityPost[]
+  issuedCredentials IssuedCredential[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@unique([organizationId, email])
+  @@index([organizationId, status])
+}
+
+model CourseProduct {
+  id                  String               @id @default(cuid())
+  organizationId      String
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title               String
+  slug                String
+  description         String?              @db.Text
+  thumbnailUrl        String?
+  bannerUrl           String?
+  themeLayout         String               @default("CLASSIC") // CLASSIC | NEW_YORK | NEUE | NEO_CLASSIC
+  instructorName      String?
+  instructorBio       String?              @db.Text
+  instructorAvatar    String?
+  published           Boolean              @default(false)
+  categories          CourseCategory[]
+  lessons             CourseLesson[]
+  offers              CourseOfferProduct[]
+  progresses          CourseProgress[]
+  credentialTemplates CredentialTemplate[]
+  communityGroupId    String?
+  communityGroup      CommunityGroup?      @relation(fields: [communityGroupId], references: [id], onDelete: SetNull)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, published])
+}
+
+model CourseCategory {
+  id            String           @id @default(cuid())
+  courseId      String
+  course        CourseProduct    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  parentId      String?
+  parent        CourseCategory?  @relation("SubCategories", fields: [parentId], references: [id], onDelete: Cascade)
+  subCategories CourseCategory[] @relation("SubCategories")
+  title         String
+  description   String?
+  order         Int              @default(0)
+  lessons       CourseLesson[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([courseId, order])
+}
+
+model CourseLesson {
+  id              String           @id @default(cuid())
+  courseId        String
+  course          CourseProduct    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  categoryId      String
+  category        CourseCategory   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  title           String
+  slug            String
+  order           Int              @default(0)
+  contentType     String           @default("VIDEO") // VIDEO | AUDIO | ARTICLE | ASSESSMENT
+  videoUrl        String?
+  audioUrl        String?
+  thumbnailUrl    String?
+  bodyHtml        String?          @db.Text
+  attachmentsJson Json             @default("[]")
+  assessmentJson  Json?            @default("{}")
+  published       Boolean          @default(true)
+  progresses      CourseProgress[]
+  comments        CourseComment[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([categoryId, order])
+  @@index([courseId])
+}
+
+model CourseProgress {
+  id          String        @id @default(cuid())
+  memberId    String
+  member      PortalMember  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  courseId    String
+  course      CourseProduct @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId    String
+  lesson      CourseLesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  completed   Boolean       @default(false)
+  completedAt DateTime?
+  quizScore   Float?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([memberId, lessonId])
+  @@index([memberId, courseId])
+}
+
+model CourseComment {
+  id        String          @id @default(cuid())
+  lessonId  String
+  lesson    CourseLesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    PortalMember    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    CourseComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   CourseComment[] @relation("CommentReplies")
+  body      String          @db.Text
+  status    String          @default("APPROVED") // APPROVED | PENDING | SPAM
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([lessonId, status])
+  @@index([memberId])
+}
+
+model CourseOffer {
+  id                 String               @id @default(cuid())
+  organizationId     String
+  organization       Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title              String
+  slug               String               @unique
+  description        String?              @db.Text
+  pricingType        String               @default("FREE") // FREE | ONE_TIME | RECURRING
+  price              Float                @default(0)
+  currency           String               @default("XOF")
+  customPriceDisplay String?
+  isTestMode         Boolean              @default(false)
+  published          Boolean              @default(true)
+  checkoutPosterUrl  String?
+  checkoutLogoUrl    String?
+  requirePhone       Boolean              @default(false)
+  requireAddress     Boolean              @default(false)
+  termsType          String               @default("NONE") // NONE | REQUIRED | CUSTOM
+  customTermsText    String?              @db.Text
+  products           CourseOfferProduct[]
+  upsells            CourseOfferUpsell[]
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  @@index([organizationId, published])
+}
+
+model CourseOfferProduct {
+  id        String        @id @default(cuid())
+  offerId   String
+  offer     CourseOffer   @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    CourseProduct @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@unique([offerId, courseId])
+}
+
+model CourseOfferUpsell {
+  id                 String      @id @default(cuid())
+  offerId            String
+  offer              CourseOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  title              String
+  description        String?
+  price              Float       @default(0)
+  currency           String      @default("XOF")
+  targetProductTitle String?
+  bannerUrl          String?
+  order              Int         @default(0)
+  createdAt          DateTime    @default(now())
+
+  @@index([offerId])
+}
+
+model CommunityGroup {
+  id             String             @id @default(cuid())
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  slug           String             @unique
+  description    String?
+  isPublic       Boolean            @default(true)
+  faviconUrl     String?
+  coverImageUrl  String?
+  ownerEmail     String?
+  channels       CommunityChannel[]
+  members        CommunityMember[]
+  posts          CommunityPost[]
+  courses        CourseProduct[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([organizationId])
+}
+
+model CommunityChannel {
+  id          String         @id @default(cuid())
+  groupId     String
+  group       CommunityGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name        String
+  slug        String
+  description String?
+  type        String         @default("DISCUSSION") // DISCUSSION | LEARNING | EVENTS | CHAT
+  order       Int            @default(0)
+  posts       CommunityPost[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([groupId, slug])
+  @@index([groupId, order])
+}
+
+model CommunityMember {
+  id        String         @id @default(cuid())
+  groupId   String
+  group     CommunityGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    PortalMember   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  role      String         @default("MEMBER") // OWNER | ADMIN | MODERATOR | MEMBER
+  points30d Int            @default(0)
+  joinedAt  DateTime       @default(now())
+
+  @@unique([groupId, memberId])
+  @@index([groupId, points30d])
+}
+
+model CommunityPost {
+  id              String           @id @default(cuid())
+  groupId         String
+  group           CommunityGroup   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  channelId       String
+  channel         CommunityChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  memberId        String
+  member          PortalMember     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  parentId        String?
+  parent          CommunityPost?   @relation("PostReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies         CommunityPost[]  @relation("PostReplies")
+  title           String?
+  contentHtml     String           @db.Text
+  attachmentsJson Json             @default("[]")
+  likesCount      Int              @default(0)
+  pinned          Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([channelId, pinned, createdAt])
+  @@index([groupId])
+}
+
+model CredentialTemplate {
+  id             String             @id @default(cuid())
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  type           String             @default("CERTIFICATE") // CERTIFICATE | BADGE
+  title          String
+  description    String?
+  courseId       String?
+  course         CourseProduct?     @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  canvasJson     Json               @default("{}")
+  bgImageUrl     String?
+  badgeIconUrl   String?
+  issued         IssuedCredential[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([organizationId, type])
+}
+
+model IssuedCredential {
+  id               String             @id @default(cuid())
+  organizationId   String
+  organization     Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  templateId       String
+  template         CredentialTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  memberId         String
+  member           PortalMember       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  contactId        String?
+  contact          Contact?           @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  recipientName    String
+  courseTitle      String?
+  verificationCode String             @unique
+  issuedAt         DateTime           @default(now())
+  metadataJson     Json?              @default("{}")
+
+  @@index([organizationId])
+  @@index([verificationCode])
+  @@index([memberId])
 }

@@ -98,7 +98,8 @@ export function InvoicesView({
     }).format(val);
   };
 
-  const filteredInvoices = invoices.filter((inv) => {
+  const list = Array.isArray(invoices) ? invoices : [];
+  const filteredInvoices = list.filter((inv) => {
     // Filter by subView
     if (currentSubView === 'ESTIMATES' && inv.type !== 'ESTIMATE') return false;
     if (currentSubView === 'RECURRING' && inv.type !== 'RECURRING_TEMPLATE') return false;
@@ -150,7 +151,7 @@ export function InvoicesView({
         method: 'DELETE',
       });
       if (res.ok) {
-        setInvoices(invoices.filter((i) => i.id !== invoiceId));
+        setInvoices((prev) => (Array.isArray(prev) ? prev.filter((i) => i.id !== invoiceId) : []));
         onRefresh();
       }
     } catch (err) {
