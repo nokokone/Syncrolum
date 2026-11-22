@@ -7,7 +7,7 @@
  * Conversion Rate, Funnel with Cumulative/Next-Step columns, and Stage Distribution).
  */
 import { useMemo } from 'react';
-import { TrendingUp } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 export type ScalarData = { kind: 'scalar'; value: number; label?: string; delta?: number };
 export type SeriesData = {
@@ -122,17 +122,17 @@ function StatusOverviewChart({ data }: { data: StatusOverviewData }) {
     <div className="flex flex-col justify-between h-full">
       <div>
         <p className="text-3xl font-extrabold text-slate-900 tracking-tight">{total}</p>
-        <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-          <TrendingUp className="h-3.5 w-3.5" />
-          <span>↑ {data.deltaPercent}% vs 31 derniers jours</span>
+        <div className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-emerald-500">
+          <span className="font-bold">↑ {data.deltaPercent}%</span>
+          <span className="font-medium text-emerald-600">vs Last 31 Days</span>
         </div>
       </div>
 
-      <div className="mt-6 flex items-center justify-between gap-6">
+      <div className="mt-6 flex items-center justify-start gap-8">
         {/* Donut Chart with central counter */}
         <div className="relative flex items-center justify-center shrink-0 w-28 h-28">
           <svg className="w-28 h-28 transform -rotate-90" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="40" stroke="#e2e8f0" strokeWidth="12" fill="transparent" />
+            <circle cx="50" cy="50" r="40" stroke="#f1f5f9" strokeWidth="12" fill="transparent" />
             <circle
               cx="50"
               cy="50"
@@ -145,20 +145,23 @@ function StatusOverviewChart({ data }: { data: StatusOverviewData }) {
               strokeLinecap="round"
             />
           </svg>
-          <span className="absolute text-xl font-bold text-slate-800">{total}</span>
+          <span className="absolute text-2xl font-bold text-slate-800">{total}</span>
         </div>
 
         {/* Legend */}
-        <ul className="space-y-2 text-xs font-medium text-slate-600">
+        <div className="flex flex-col gap-2 text-xs font-medium text-slate-700">
           {data.items.map((it) => (
-            <li key={it.status} className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-sm shrink-0" style={{ backgroundColor: it.color }} />
-              <span className="text-slate-700 font-semibold">{it.status}</span>
+            <div key={it.status} className="flex items-center gap-2">
+              <span
+                className="h-3 w-3 rounded-xs shrink-0"
+                style={{ backgroundColor: it.color || '#38bdf8' }}
+              />
+              <span className="text-slate-700 font-medium">{it.status}</span>
               <span className="text-slate-400">-</span>
               <span className="text-slate-900 font-bold">{it.count}</span>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
     </div>
   );
@@ -178,17 +181,21 @@ function ValueOverviewChart({ data }: { data: ValueOverviewData }) {
     <div className="flex flex-col justify-between h-full">
       <div>
         <p className="text-3xl font-extrabold text-slate-900 tracking-tight">{formattedTotal}</p>
-        <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-          <TrendingUp className="h-3.5 w-3.5" />
-          <span>↑ {data.deltaPercent}% vs 31 derniers jours</span>
+        <div className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-emerald-500">
+          <span className="font-bold">↑ {data.deltaPercent}%</span>
+          <span className="font-medium text-emerald-600">vs Last 31 Days</span>
         </div>
       </div>
 
-      <div className="mt-6 space-y-4">
-        {/* Horizontal bar with status label */}
+      <div className="mt-6 space-y-3">
+        {/* Horizontal bar with angled Won label */}
         <div className="flex items-center gap-3">
-          <span className="w-10 text-xs font-bold text-slate-500 uppercase">Won</span>
-          <div className="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden relative">
+          <div className="w-8 shrink-0 flex items-center justify-end">
+            <span className="inline-block transform -rotate-35 text-[11px] font-semibold text-slate-500 uppercase">
+              Won
+            </span>
+          </div>
+          <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden relative">
             <div
               className="h-full bg-sky-400 rounded-full transition-all duration-500"
               style={{ width: `${Math.min(100, Math.round((wonVal / max) * 100))}%` }}
@@ -197,16 +204,16 @@ function ValueOverviewChart({ data }: { data: ValueOverviewData }) {
         </div>
 
         {/* Axis graduation */}
-        <div className="flex justify-between text-[10px] font-semibold text-slate-400 pl-12 pr-1">
+        <div className="flex justify-between text-[10px] font-semibold text-slate-400 pl-11 pr-0.5">
           {steps.map((s) => (
             <span key={s}>${s}</span>
           ))}
         </div>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-slate-100 text-center">
+      <div className="mt-4 pt-3 text-center">
         <p className="text-xs font-medium text-slate-500">Total revenue</p>
-        <p className="text-sm font-bold text-slate-900">{formattedTotal}</p>
+        <p className="text-base font-bold text-slate-900 mt-0.5">{formattedTotal}</p>
       </div>
     </div>
   );
@@ -221,9 +228,9 @@ function ConversionRateChart({ data }: { data: ConversionRateData }) {
     <div className="flex flex-col justify-between h-full">
       <div>
         <p className="text-3xl font-extrabold text-slate-900 tracking-tight">{formattedRevenue}</p>
-        <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-          <TrendingUp className="h-3.5 w-3.5" />
-          <span>↑ {data.deltaPercent}% vs 31 derniers jours</span>
+        <div className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-emerald-500">
+          <span className="font-bold">↑ {data.deltaPercent}%</span>
+          <span className="font-medium text-emerald-600">vs Last 31 Days</span>
         </div>
       </div>
 
@@ -231,7 +238,7 @@ function ConversionRateChart({ data }: { data: ConversionRateData }) {
         {/* Donut Chart with central percentage */}
         <div className="relative flex items-center justify-center w-28 h-28">
           <svg className="w-28 h-28 transform -rotate-90" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="40" stroke="#e2e8f0" strokeWidth="12" fill="transparent" />
+            <circle cx="50" cy="50" r="40" stroke="#f1f5f9" strokeWidth="12" fill="transparent" />
             <circle
               cx="50"
               cy="50"
@@ -244,13 +251,13 @@ function ConversionRateChart({ data }: { data: ConversionRateData }) {
               strokeLinecap="round"
             />
           </svg>
-          <span className="absolute text-lg font-extrabold text-slate-900">{pct}%</span>
+          <span className="absolute text-2xl font-extrabold text-slate-900">{pct}%</span>
         </div>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-slate-100 text-center">
+      <div className="mt-4 pt-3 text-center">
         <p className="text-xs font-medium text-slate-500">Won revenue</p>
-        <p className="text-sm font-bold text-slate-900">{formattedRevenue}</p>
+        <p className="text-base font-bold text-slate-900 mt-0.5">{formattedRevenue}</p>
       </div>
     </div>
   );
@@ -263,42 +270,53 @@ function FunnelChart({ data }: { data: FunnelData }) {
 
   return (
     <div className="flex flex-col justify-between h-full">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-3xl font-extrabold text-slate-900 tracking-tight">{formattedTotal}</p>
-          <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-            <TrendingUp className="h-3.5 w-3.5" />
-            <span>↑ {data.deltaPercent}% vs 31 derniers jours</span>
-          </div>
+      <div>
+        <p className="text-3xl font-extrabold text-slate-900 tracking-tight">{formattedTotal}</p>
+        <div className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-emerald-500">
+          <span className="font-bold">↑ {data.deltaPercent}%</span>
+          <span className="font-medium text-emerald-600">vs Last 31 Days</span>
         </div>
       </div>
 
       <div className="mt-6">
-        {/* Top numeric scale */}
-        <div className="grid grid-cols-12 gap-2 mb-2 items-center">
+        {/* Top numeric scale + Column headers */}
+        <div className="grid grid-cols-12 gap-3 mb-2 items-end">
           <div className="col-span-8 flex justify-between text-[11px] font-semibold text-slate-400 px-2">
             {[0, 1, 2, 3, 4, 5].map((n) => (
               <span key={n}>{n}</span>
             ))}
           </div>
-          <div className="col-span-2 text-center text-[10px] font-bold text-slate-500 uppercase">
-            Cumulative
+          <div className="col-span-2 text-center">
+            <div className="inline-flex flex-col items-center">
+              <span className="text-[10px] font-bold text-slate-500 uppercase leading-none">
+                Cumulative
+              </span>
+              <ChevronDown className="h-3 w-3 text-slate-400 mt-0.5" />
+            </div>
           </div>
-          <div className="col-span-2 text-center text-[10px] font-bold text-slate-500 uppercase">
-            Next Step Conversion
+          <div className="col-span-2 text-center">
+            <div className="inline-flex flex-col items-center">
+              <span className="text-[10px] font-bold text-slate-500 uppercase leading-none">
+                Next Step
+              </span>
+              <span className="text-[9px] font-semibold text-slate-400 leading-none">
+                Conversion
+              </span>
+              <ChevronDown className="h-3 w-3 text-slate-400 mt-0.5" />
+            </div>
           </div>
         </div>
 
         {/* Funnel rows */}
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {data.stages.map((stg) => {
-            const widthPct = Math.min(100, Math.max(20, Math.round((stg.count / max) * 100)));
+            const widthPct = Math.min(100, Math.max(30, Math.round((stg.count / max) * 100)));
             return (
-              <div key={stg.id} className="grid grid-cols-12 gap-2 items-center">
+              <div key={stg.id} className="grid grid-cols-12 gap-3 items-center">
                 {/* Stage Bar */}
                 <div className="col-span-8">
                   <div
-                    className="h-10 rounded-md flex items-center justify-between px-3 text-white font-medium shadow-sm transition-all duration-300"
+                    className="h-11 rounded-lg flex items-center justify-between px-3.5 text-white font-medium shadow-2xs transition-all duration-300"
                     style={{
                       width: `${widthPct}%`,
                       backgroundColor: stg.color || '#38bdf8',
@@ -311,14 +329,14 @@ function FunnelChart({ data }: { data: FunnelData }) {
 
                 {/* Cumulative Badge */}
                 <div className="col-span-2 flex justify-center">
-                  <div className="w-full bg-slate-50 border border-slate-200 rounded py-1.5 text-center text-xs font-bold text-slate-800 shadow-sm">
+                  <div className="w-full bg-slate-50 border border-slate-200 rounded-md py-1.5 text-center text-xs font-bold text-slate-800 shadow-2xs">
                     {stg.cumulativePct.toFixed(2)}%
                   </div>
                 </div>
 
                 {/* Next Step Conversion Badge */}
                 <div className="col-span-2 flex justify-center">
-                  <div className="w-full bg-slate-50 border border-slate-200 rounded py-1.5 text-center text-xs font-bold text-slate-800 shadow-sm">
+                  <div className="w-full bg-slate-50 border border-slate-200 rounded-md py-1.5 text-center text-xs font-bold text-slate-800 shadow-2xs">
                     {stg.nextStepPct.toFixed(2)}%
                   </div>
                 </div>
@@ -339,9 +357,9 @@ function StageDistributionChart({ data }: { data: StageDistributionData }) {
     <div className="flex flex-col justify-between h-full">
       <div>
         <p className="text-3xl font-extrabold text-slate-900 tracking-tight">{total}</p>
-        <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-          <TrendingUp className="h-3.5 w-3.5" />
-          <span>↑ {data.deltaPercent}% vs 31 derniers jours</span>
+        <div className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-emerald-500">
+          <span className="font-bold">↑ {data.deltaPercent}%</span>
+          <span className="font-medium text-emerald-600">vs Last 31 Days</span>
         </div>
       </div>
 
@@ -349,9 +367,8 @@ function StageDistributionChart({ data }: { data: StageDistributionData }) {
         {/* Donut Chart */}
         <div className="relative flex items-center justify-center shrink-0 w-28 h-28">
           <svg className="w-28 h-28 transform -rotate-90" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="40" stroke="#e2e8f0" strokeWidth="12" fill="transparent" />
+            <circle cx="50" cy="50" r="40" stroke="#f1f5f9" strokeWidth="12" fill="transparent" />
             {data.items.map((it, idx) => {
-              // Stroke dash offset calculation for stacked donut
               const pct = it.percent;
               if (pct <= 0) return null;
               return (
@@ -378,7 +395,7 @@ function StageDistributionChart({ data }: { data: StageDistributionData }) {
             <li key={i} className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 truncate">
                 <span
-                  className="h-2.5 w-2.5 rounded-sm shrink-0"
+                  className="h-2.5 w-2.5 rounded-xs shrink-0"
                   style={{ backgroundColor: it.color }}
                 />
                 <span className="text-slate-700 font-medium truncate">{it.name}</span>

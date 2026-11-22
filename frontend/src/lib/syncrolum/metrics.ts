@@ -790,16 +790,28 @@ export async function ensureDefaultDashboard(organizationId: string, ownerUserId
   });
 
   if (!existing) {
-    existing = await prisma.dashboard.create({
-      data: {
-        organizationId,
-        name: 'Tableau de bord principal',
-        isDefault: true,
-        isPrivate: false,
-        ownerUserId,
-      },
+    const firstAny = await prisma.dashboard.findFirst({
+      where: { organizationId },
       include: { widgets: { orderBy: { position: 'asc' } } },
     });
+    if (firstAny) {
+      existing = await prisma.dashboard.update({
+        where: { id: firstAny.id },
+        data: { isDefault: true, name: 'Dashboard' },
+        include: { widgets: { orderBy: { position: 'asc' } } },
+      });
+    } else {
+      existing = await prisma.dashboard.create({
+        data: {
+          organizationId,
+          name: 'Dashboard',
+          isDefault: true,
+          isPrivate: false,
+          ownerUserId,
+        },
+        include: { widgets: { orderBy: { position: 'asc' } } },
+      });
+    }
   }
 
   const dashboard = existing;

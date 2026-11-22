@@ -164,17 +164,23 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
         {/* Left: Switcher & Quick Filters */}
         <div>
           <div className="flex items-center gap-3">
-            <div className="relative">
+            <div className="relative flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowSwitcher((v) => !v)}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-base font-bold text-slate-900 shadow-sm hover:bg-slate-50 transition"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 transition"
+                title="Tableaux de bord"
               >
-                <LayoutDashboard className="h-5 w-5 text-teal-600" />
-                <span>{current?.name || 'Tableau de bord'}</span>
-                {current?.isPrivate && <Lock className="h-3.5 w-3.5 text-slate-400" />}
-                <ChevronDown className="h-4 w-4 text-slate-500" />
+                <LayoutDashboard className="h-4 w-4 text-slate-700" />
               </button>
+              <div
+                className="flex items-center gap-2 cursor-pointer group"
+                onClick={() => setShowSwitcher((v) => !v)}
+              >
+                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Dashboard</h1>
+                {current?.isPrivate && <Lock className="h-3.5 w-3.5 text-slate-400" />}
+                <ChevronDown className="h-4 w-4 text-slate-400 group-hover:text-slate-600 transition" />
+              </div>
 
               {showSwitcher && (
                 <>
@@ -245,7 +251,7 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
               className="text-xs font-semibold text-teal-600 hover:text-teal-700 transition flex items-center gap-1"
             >
               <Plus className="h-3 w-3" />
-              <span>Filtres rapides</span>
+              <span>Quick Filters</span>
             </button>
             {showQuickFilters && (
               <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
@@ -263,10 +269,10 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
             <button
               type="button"
               onClick={() => setShowDateRangeMenu((v) => !v)}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 transition"
+              className="inline-flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition"
             >
-              <Calendar className="h-4 w-4 text-slate-400" />
               <span>{dateRangeLabel}</span>
+              <Calendar className="h-4 w-4 text-slate-400" />
             </button>
 
             {showDateRangeMenu && (
@@ -306,10 +312,10 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
           {/* AI Insights Button (Sparkles) */}
           <button
             type="button"
-            className="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-teal-600 hover:border-teal-300 shadow-sm transition"
-            title="Assistant IA & Insights"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-2xs transition"
+            title="AI Insights"
           >
-            <Sparkles className="h-4 w-4 text-amber-500" />
+            <Sparkles className="h-4 w-4 text-slate-600" />
           </button>
 
           {/* Edit Dashboard / Action Button */}
@@ -318,7 +324,7 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
               <button
                 type="button"
                 onClick={() => setShowPicker(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-teal-600 bg-teal-50 px-3.5 py-2 text-xs font-bold text-teal-700 hover:bg-teal-100 transition shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-teal-600 bg-teal-50 px-3.5 py-2 text-xs font-bold text-teal-700 hover:bg-teal-100 transition shadow-xs"
               >
                 <Plus className="h-4 w-4" />
                 <span>Ajouter un widget</span>
@@ -326,7 +332,7 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700 transition shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700 transition shadow-xs"
               >
                 <X className="h-4 w-4" />
                 <span>Terminer</span>
@@ -336,10 +342,10 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700 transition shadow-sm"
+              className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700 transition shadow-xs"
             >
-              <Pencil className="h-4 w-4" />
-              <span>Modifier le tableau</span>
+              <Pencil className="h-3.5 w-3.5" />
+              <span>Edit Dashboard</span>
             </button>
           )}
 
@@ -348,7 +354,7 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
             <button
               type="button"
               onClick={() => setShowMoreMenu((v) => !v)}
-              className="p-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 shadow-sm transition"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 shadow-2xs transition"
               aria-label="Options du tableau"
             >
               <MoreVertical className="h-4 w-4" />
@@ -480,15 +486,15 @@ function AnalyticalWidgetCard({
 
   return (
     <div
-      className={`group relative rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:shadow-md ${colSpan} flex flex-col justify-between`}
+      className={`group relative rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:shadow-xs ${colSpan} flex flex-col justify-between`}
     >
       {/* Header: Title on the left, Pipeline dropdown & Filter icon on the right */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+      <div className="flex items-center justify-between gap-2 mb-2">
         <h3 className="text-sm font-bold text-slate-800">{widget.title}</h3>
 
         <div className="flex items-center gap-2">
           {/* Pipeline select dropdown */}
-          <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs">
+          <div className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs cursor-pointer hover:bg-slate-50">
             <span>{pipelineLabel}</span>
             <ChevronDown className="h-3 w-3 text-slate-400" />
           </div>

@@ -29,8 +29,9 @@ export async function GET(req: NextRequest): Promise<Response> {
       include: { _count: { select: { widgets: true } } },
     });
 
-    // Auto-provision if no dashboard exists yet
-    if (items.length === 0) {
+    // Auto-provision if no dashboard exists or if existing dashboards have no widgets
+    const hasDefaultWithWidgets = items.some((d) => d.isDefault && (d._count?.widgets ?? 0) > 0);
+    if (items.length === 0 || !hasDefaultWithWidgets) {
       await ensureDefaultDashboard(auth.organizationId, auth.userId);
       items = await prisma.dashboard.findMany({
         where: {

@@ -38,8 +38,8 @@ export async function GET(
     });
     if (!dashboard) return jsonError('NOT_FOUND', 404);
 
-    // If default dashboard has no widgets, auto-populate with the 5 default analytical widgets
-    if (dashboard.widgets.length === 0 && dashboard.isDefault) {
+    // If dashboard has no widgets, auto-populate with the 5 default analytical widgets
+    if (dashboard.widgets.length === 0) {
       dashboard = await ensureDefaultDashboard(auth.organizationId, auth.userId);
     }
 
