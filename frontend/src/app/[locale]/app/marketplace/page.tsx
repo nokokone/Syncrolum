@@ -111,7 +111,7 @@ export default async function MarketplacePage({ params }: { params: Promise<{ lo
   return (
     <div className="p-8">
       <div className="flex items-start gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-indigo-600 text-white shadow-lg">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-lg">
           <Store className="h-6 w-6" />
         </div>
         <div>

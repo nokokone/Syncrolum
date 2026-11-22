@@ -193,7 +193,7 @@ export function TemplatesTab() {
     'Storytelling',
   ];
 
-  const filteredTemplates = templates.filter((t) => {
+  const filteredTemplates = (Array.isArray(templates) ? templates : []).filter((t) => {
     const matchesCat = selectedCategory === 'ALL' || t.category === selectedCategory;
     const matchesQuery =
       !searchQuery.trim() ||

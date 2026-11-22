@@ -83,8 +83,8 @@ export function CommunityClientView({
   const [newChannelName, setNewChannelName] = useState('');
   const [creatingChannel, setCreatingChannel] = useState(false);
 
-  const activeChannel = channels.find((c) => c.id === selectedChannelId) || channels[0];
-  const filteredPosts = posts.filter(
+  const activeChannel = (Array.isArray(channels) ? channels : []).find((c) => c.id === selectedChannelId) || (Array.isArray(channels) ? channels[0] : null);
+  const filteredPosts = (Array.isArray(posts) ? posts : []).filter(
     (p) => !selectedChannelId || p.channelId === selectedChannelId
   );
 

@@ -116,8 +116,9 @@ export function SocialPlannerView() {
   }, []);
 
   const filteredPosts = useMemo(() => {
-    if (filter === 'all') return posts;
-    return posts.filter((p) => p.status === filter);
+    const list = Array.isArray(posts) ? posts : [];
+    if (filter === 'all') return list;
+    return list.filter((p) => p.status === filter);
   }, [posts, filter]);
 
   const handleCreatePost = async (asDraft = false) => {

@@ -108,7 +108,7 @@ export function MlmNetworkView() {
   };
 
   // Filtered members
-  const filtered = members.filter((m) => {
+  const filtered = (Array.isArray(members) ? members : []).filter((m) => {
     const matchesSearch =
       m.displayName.toLowerCase().includes(search.toLowerCase()) ||
       (m.email && m.email.toLowerCase().includes(search.toLowerCase())) ||

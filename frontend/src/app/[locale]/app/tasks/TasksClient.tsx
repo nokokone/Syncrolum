@@ -84,7 +84,7 @@ export function TasksClient() {
     }
   }
 
-  const filtered = items.filter((t) => (filter === 'ALL' ? true : t.status === filter));
+  const filtered = (Array.isArray(items) ? items : []).filter((t) => (filter === 'ALL' ? true : t.status === filter));
 
   return (
     <div className="p-8">

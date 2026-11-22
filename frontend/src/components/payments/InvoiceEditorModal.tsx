@@ -136,7 +136,7 @@ export function InvoiceEditorModal({
 
   const removeItem = (index: number) => {
     if (items.length <= 1) return;
-    setItems(items.filter((_, i) => i !== index));
+    setItems((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (status: 'DRAFT' | 'SENT') => {

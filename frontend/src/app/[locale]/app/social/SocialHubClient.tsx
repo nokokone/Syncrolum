@@ -564,12 +564,12 @@ export function SocialHubClient({
   };
 
   // Filtered Topics
-  const filteredTopics = topics.filter((t) =>
-    t.title.toLowerCase().includes(topicFilter.toLowerCase()),
+  const filteredTopics = (Array.isArray(topics) ? topics : []).filter((t) =>
+    (t.title || '').toLowerCase().includes(topicFilter.toLowerCase()),
   );
 
   // Filtered Content Posts
-  const filteredPosts = posts.filter((p) => {
+  const filteredPosts = (Array.isArray(posts) ? posts : []).filter((p) => {
     if (contentFilter === 'ALL') return true;
     return p.status === contentFilter;
   });
@@ -701,7 +701,7 @@ export function SocialHubClient({
               {Array.from({ length: 35 }).map((_, idx) => {
                 const dayNum = (idx % 30) + 1;
                 const isToday = dayNum === 20;
-                const dayPosts = posts.filter((p) => {
+                const dayPosts = (Array.isArray(posts) ? posts : []).filter((p) => {
                   if (!p.scheduledAt) return false;
                   return new Date(p.scheduledAt).getDate() === dayNum;
                 });

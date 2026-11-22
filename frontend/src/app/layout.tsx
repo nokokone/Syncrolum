@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 
@@ -7,6 +7,10 @@ const inter = Inter({
   variable: '--font-inter',
   display: 'swap',
 });
+
+export const viewport: Viewport = {
+  themeColor: '#0d9488',
+};
 
 export const metadata: Metadata = {
   title: 'Syncrolum',
@@ -19,8 +23,6 @@ export const metadata: Metadata = {
   // Next.js serves this from app/manifest.ts (public web app manifest for PWA
   // install prompts on iOS/Android/Desktop).
   manifest: '/manifest.webmanifest',
-  // Theme color for the mobile browser chrome and the PWA splash screen.
-  themeColor: '#0e7490',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',

@@ -55,7 +55,9 @@ export function ReputationClient({ orgSlug }: { orgSlug: string }) {
     setLoading(true);
     try {
       const data = await api<{ items: Testimonial[] }>('/api/syncrolum/testimonials');
-      setItems(data.items);
+      setItems(Array.isArray(data?.items) ? data.items : []);
+    } catch {
+      setItems([]);
     } finally {
       setLoading(false);
     }
@@ -65,20 +67,21 @@ export function ReputationClient({ orgSlug }: { orgSlug: string }) {
   }, [load]);
 
   const filtered = useMemo(() => {
-    if (tab === 'all') return items;
-    return items.filter((t) =>
+    const list = Array.isArray(items) ? items : [];
+    if (tab === 'all') return list;
+    return list.filter((t) =>
       tab === 'pending' ? t.status === 'PENDING' : t.status === 'APPROVED',
     );
   }, [items, tab]);
 
-  const counts = useMemo(
-    () => ({
-      pending: items.filter((t) => t.status === 'PENDING').length,
-      approved: items.filter((t) => t.status === 'APPROVED').length,
-      all: items.length,
-    }),
-    [items],
-  );
+  const counts = useMemo(() => {
+    const list = Array.isArray(items) ? items : [];
+    return {
+      pending: list.filter((t) => t.status === 'PENDING').length,
+      approved: list.filter((t) => t.status === 'APPROVED').length,
+      all: list.length,
+    };
+  }, [items]);
 
   async function setStatus(t: Testimonial, status: Testimonial['status']) {
     setItems((xs) => xs.map((x) => (x.id === t.id ? { ...x, status } : x)));

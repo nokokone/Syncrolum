@@ -192,7 +192,7 @@ export default function ContentAiView({ onDeployTemplate }: ContentAiViewProps) 
     return true;
   });
 
-  const filteredTemplates = templates.filter((tpl) => {
+  const filteredTemplates = (Array.isArray(templates) ? templates : []).filter((tpl) => {
     if (selectedChannelType !== 'ALL' && tpl.type !== selectedChannelType) return false;
     if (!templateSearch.trim()) return true;
     const q = templateSearch.toLowerCase();

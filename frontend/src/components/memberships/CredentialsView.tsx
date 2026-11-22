@@ -393,10 +393,10 @@ export function CredentialsView({
     );
   }
 
-  const certTemplates = templates.filter((t) => t.type !== 'BADGE');
-  const badgeTemplates = templates.filter((t) => t.type === 'BADGE');
-  const certIssued = issuedList.filter((i) => i.template?.type !== 'BADGE');
-  const badgeIssued = issuedList.filter((i) => i.template?.type === 'BADGE');
+  const certTemplates = (Array.isArray(templates) ? templates : []).filter((t) => t.type !== 'BADGE');
+  const badgeTemplates = (Array.isArray(templates) ? templates : []).filter((t) => t.type === 'BADGE');
+  const certIssued = (Array.isArray(issuedList) ? issuedList : []).filter((i) => i.template?.type !== 'BADGE');
+  const badgeIssued = (Array.isArray(issuedList) ? issuedList : []).filter((i) => i.template?.type === 'BADGE');
 
   return (
     <div className="space-y-6">
