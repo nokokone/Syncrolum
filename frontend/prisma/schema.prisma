@@ -222,6 +222,14 @@ model Organization {
   opportunities          Opportunity[]
   opportunitySavedViews  OpportunitySavedView[]
   opportunityImportJobs  OpportunityBulkImportJob[]
+  paymentProviderConfigs PaymentProviderConfig[]
+  productCollections     ProductCollection[]
+  catalogProducts        CatalogProduct[]
+  invoices               Invoice[]
+  customerSubscriptions  CustomerSubscription[]
+  paymentLinks           PaymentLink[]
+  paymentCoupons         PaymentCoupon[]
+  paymentTransactions    PaymentTransaction[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -602,6 +610,9 @@ model Contact {
   conversationMessages    ConversationMessage[]
   manualActionItems       ManualActionItem[]
   opportunities           Opportunity[]
+  invoices                Invoice[]
+  customerSubscriptions   CustomerSubscription[]
+  paymentTransactions     PaymentTransaction[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -3086,6 +3097,7 @@ model Opportunity {
   expectedCloseAt DateTime?
   closedAt        DateTime?
   notes           String?
+  invoices        Invoice[]
 
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
@@ -3221,4 +3233,226 @@ model ManualActionItem {
   @@index([organizationId, status])
   @@index([organizationId, assignedToId])
   @@index([contactId])
+}
+
+// =============================================================================
+// Module Paiements & Facturation (GoHighLevel-grade Payments & Invoicing)
+// =============================================================================
+
+model PaymentProviderConfig {
+  id                   String       @id @default(cuid())
+  organizationId       String
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  provider             String       // BICTORYS | SASPAY | STRIPE | PAYPAL | MANUAL
+  mode                 String       @default("SANDBOX") // LIVE | SANDBOX
+  isEnabled            Boolean      @default(false)
+  isDefault            Boolean      @default(false)
+  credentialsEncrypted Json?        @default("{}")
+  settingsJson         Json?        @default("{}")
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@unique([organizationId, provider, mode])
+  @@index([organizationId, isEnabled])
+}
+
+model ProductCollection {
+  id             String           @id @default(cuid())
+  organizationId String
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  slug           String
+  description    String?
+  imageUrl       String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  products       CatalogProduct[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+}
+
+model CatalogProduct {
+  id               String                 @id @default(cuid())
+  organizationId   String
+  organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  collectionId     String?
+  collection       ProductCollection?     @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  title            String
+  descriptionHtml  String?                @db.Text
+  productType      String                 @default("PHYSICAL") // PHYSICAL | DIGITAL
+  includeInStore   Boolean                @default(true)
+  labelEnabled     Boolean                @default(false)
+  labelText        String?
+  labelStartAt     DateTime?
+  labelEndAt       DateTime?
+  mediaUrls        Json                   @default("[]")
+  taxCode          String?
+  taxBehavior      String                 @default("GLOBAL") // GLOBAL | INCLUSIVE | EXCLUSIVE
+  sku              String?
+  trackInventory   Boolean                @default(false)
+  availableQty     Int?                   @default(0)
+  digitalFilesJson Json                   @default("[]")
+  variantsJson     Json                   @default("[]")
+  seoTitle         String?
+  seoDescription   String?
+  handle           String?
+  stripeProductId  String?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  prices           CatalogProductPrice[]
+  subscriptions    CustomerSubscription[]
+  paymentLinks     PaymentLink[]
+
+  @@index([organizationId, productType])
+  @@index([organizationId, collectionId])
+}
+
+model CatalogProductPrice {
+  id             String                 @id @default(cuid())
+  productId      String
+  product        CatalogProduct         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name           String                 @default("Prix Standard")
+  pricingType    String                 @default("ONETIME") // ONETIME | RECURRING
+  amount         Float                  @default(0)
+  compareAtPrice Float?
+  currency       String                 @default("XOF")
+  billingPeriod  String?                // MONTHLY | YEARLY | WEEKLY | QUARTERLY
+  trialDays      Int?                   @default(0)
+  stripePriceId  String?
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  subscriptions  CustomerSubscription[]
+  paymentLinks   PaymentLink[]
+
+  @@index([productId])
+}
+
+model Invoice {
+  id                  String               @id @default(cuid())
+  organizationId      String
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contactId           String
+  contact             Contact              @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  opportunityId       String?
+  opportunity         Opportunity?         @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  type                String               @default("INVOICE") // INVOICE | ESTIMATE | RECURRING_TEMPLATE
+  invoiceNumber       String
+  title               String?
+  status              String               @default("DRAFT") // DRAFT | SENT | DUE | PAID | OVERDUE | CANCELLED
+  issueDate           DateTime             @default(now())
+  dueDate             DateTime
+  currency            String               @default("XOF")
+  itemsJson           Json                 @default("[]")
+  subtotal            Float                @default(0)
+  discountAmount      Float                @default(0)
+  taxAmount           Float                @default(0)
+  totalAmount         Float                @default(0)
+  paymentScheduleJson Json?                @default("[]")
+  termsHtml           String?              @db.Text
+  lateFeesJson        Json?                @default("{}")
+  tippingJson         Json?                @default("{}")
+  attachmentsJson     Json                 @default("[]")
+  publicToken         String               @unique
+  paidAt              DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  transactions        PaymentTransaction[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, contactId])
+  @@index([organizationId, type])
+}
+
+model CustomerSubscription {
+  id              String              @id @default(cuid())
+  organizationId  String
+  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contactId       String
+  contact         Contact             @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  productId       String
+  product         CatalogProduct      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  priceId         String
+  price           CatalogProductPrice @relation(fields: [priceId], references: [id], onDelete: Restrict)
+  provider        String              @default("BICTORYS")
+  status          String              @default("ACTIVE") // ACTIVE | SCHEDULED | PAST_DUE | CANCELLED
+  startDate       DateTime            @default(now())
+  nextBillingDate DateTime?
+  cancelledAt     DateTime?
+  amount          Float               @default(0)
+  currency        String              @default("XOF")
+  couponCode      String?
+  metadataJson    Json?               @default("{}")
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([organizationId, status])
+  @@index([organizationId, contactId])
+}
+
+model PaymentLink {
+  id             String               @id @default(cuid())
+  organizationId String
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  slug           String               @unique
+  productId      String?
+  product        CatalogProduct?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  priceId        String?
+  price          CatalogProductPrice? @relation(fields: [priceId], references: [id], onDelete: SetNull)
+  amount         Float?
+  currency       String               @default("XOF")
+  active         Boolean              @default(true)
+  successUrl     String?
+  cancelUrl      String?
+  settingsJson   Json?                @default("{}")
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  @@index([organizationId, active])
+}
+
+model PaymentCoupon {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  code           String
+  discountType   String       @default("PERCENTAGE") // PERCENTAGE | FIXED_AMOUNT
+  discountValue  Float        @default(0)
+  currency       String       @default("XOF")
+  maxRedemptions Int?
+  redeemedCount  Int          @default(0)
+  expiresAt      DateTime?
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, code])
+  @@index([organizationId, active])
+}
+
+model PaymentTransaction {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contactId      String?
+  contact        Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  invoiceId      String?
+  invoice        Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  amount         Float         @default(0)
+  currency       String        @default("XOF")
+  status         String        @default("PENDING") // PENDING | SUCCEEDED | FAILED | REFUNDED
+  provider       String        // BICTORYS | SASPAY | STRIPE | PAYPAL | MANUAL
+  method         String?       // WAVE, ORANGE_MONEY, MTN_MOMO, FREE_MONEY, CARD, PAYPAL, CASH
+  providerTxId   String?
+  customerPhone  String?
+  customerEmail  String?
+  metadataJson   Json?         @default("{}")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([organizationId, status])
+  @@index([organizationId, provider])
+  @@index([contactId])
+  @@index([invoiceId])
 }

@@ -292,7 +292,7 @@ export function CreatePaymentLinkModal({ open, onClose }: CreatePaymentLinkModal
                     : 'border-ink-200 hover:border-ink-300 text-ink-700'
                 }`}
               >
-                <CreditCard className="h-5 w-5 text-indigo-600 shrink-0" />
+                <CreditCard className="h-5 w-5 text-teal-600 shrink-0" />
                 <div>
                   <div className="font-semibold text-xs text-ink-900">Stripe</div>
                   <div className="text-[11px] text-ink-500">Cartes Visa & Mastercard</div>
