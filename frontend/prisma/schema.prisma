@@ -52,6 +52,10 @@ model User {
   calendarConnections  CalendarConnection[]
   availabilitySchedules AvailabilitySchedule[]
   assignedAppointments Appointment[]        @relation("AssignedAppointments")
+  assignedConversationThreads ConversationThread[]
+  sentConversationMessages ConversationMessage[]
+  assignedManualActionItems ManualActionItem[]
+  ownedOpportunities   Opportunity[]        @relation("OpportunityOwner")
 
   @@index([email])
   @@index([role])
@@ -212,6 +216,12 @@ model Organization {
   contactDocuments       ContactDocument[]
   launchpadRewardClaims  LaunchpadRewardClaim[]
   teamInvitations        TeamInvitation[]
+  conversationThreads    ConversationThread[]
+  conversationMessages   ConversationMessage[]
+  manualActionItems      ManualActionItem[]
+  opportunities          Opportunity[]
+  opportunitySavedViews  OpportunitySavedView[]
+  opportunityImportJobs  OpportunityBulkImportJob[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -588,6 +598,10 @@ model Contact {
   automationEnrollments   AutomationEnrollment[]
   automationExecutionLogs AutomationExecutionLog[]
   documents               ContactDocument[]
+  conversationThreads     ConversationThread[]
+  conversationMessages    ConversationMessage[]
+  manualActionItems       ManualActionItem[]
+  opportunities           Opportunity[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -747,6 +761,8 @@ model Pipeline {
   isDefault      Boolean         @default(false)
   stages         PipelineStage[]
   deals          Deal[]
+  opportunities  Opportunity[]
+  savedViews     OpportunitySavedView[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
@@ -762,7 +778,10 @@ model PipelineStage {
   color      String   @default("#06b6d4")
   isWon      Boolean  @default(false)
   isLost     Boolean  @default(false)
+  includeInFunnelChart Boolean @default(true)
+  includeInStageDistribution Boolean @default(true)
   deals      Deal[]
+  opportunities Opportunity[]
   createdAt  DateTime @default(now())
 
   @@unique([pipelineId, position])
@@ -788,6 +807,15 @@ model Deal {
   closedAt        DateTime?
 
   assignedToUserId String?
+
+  status          String    @default("OPEN") // OPEN | WON | LOST | ABANDONED
+  lostReason      String?
+  ownerId         String?
+  followerIds     Json      @default("[]")
+  businessName    String?
+  source          String?
+  tags            Json      @default("[]")
+  position        Int       @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1329,6 +1357,7 @@ model Snippet {
   @@unique([organizationId, slug])
   @@index([organizationId])
 }
+
 
 // =============================================================================
 // SocialPost - scheduled or draft social media post.
@@ -2534,6 +2563,7 @@ model CalendarGroup {
   @@index([organizationId])
 }
 
+
 model Calendar {
   id                     String         @id @default(uuid())
   organizationId         String         @map("organization_id")
@@ -2793,6 +2823,7 @@ model ServiceMenu {
   @@index([organizationId])
 }
 
+
 model ServiceMenuItem {
   id            String      @id @default(uuid())
   serviceMenuId String      @map("service_menu_id")
@@ -3020,4 +3051,174 @@ model EmailMarketingSettings {
   utmDefaultsJson       Json         @default("{}") // { source, medium, campaign, custom: [] }
   createdAt             DateTime     @default(now())
   updatedAt             DateTime     @updatedAt
+}
+
+
+
+
+// =============================================================================
+// Module Opportunités & Pipelines (GoHighLevel-grade CRM)
+// =============================================================================
+
+model Opportunity {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  pipelineId     String
+  pipeline       Pipeline      @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  stageId        String
+  stage          PipelineStage @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  contactId      String?
+  contact        Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  name            String
+  value           Float         @default(0)
+  currency        String        @default("XOF")
+  status          String        @default("OPEN") // OPEN | WON | LOST | ABANDONED
+  lostReason      String?
+  ownerId         String?
+  owner           User?         @relation("OpportunityOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  followerIds     Json          @default("[]")
+  businessName    String?
+  source          String?
+  tags            Json          @default("[]")
+  position        Int           @default(0)
+  expectedCloseAt DateTime?
+  closedAt        DateTime?
+  notes           String?
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([organizationId, pipelineId, stageId])
+  @@index([organizationId, status])
+  @@index([organizationId, ownerId])
+  @@index([contactId])
+}
+
+model OpportunitySavedView {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  pipelineId     String?
+  pipeline       Pipeline?    @relation(fields: [pipelineId], references: [id], onDelete: SetNull)
+  filtersJson    Json         @default("{}")
+  sortJson       Json         @default("{}")
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, pipelineId])
+}
+
+model OpportunityBulkImportJob {
+  id             String                     @id @default(cuid())
+  organizationId String
+  organization   Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actionLabel    String
+  operation      String                     @default("IMPORT") // IMPORT | BULK_UPDATE
+  status         String                     @default("QUEUED") // QUEUED | PROCESSING | COMPLETE | FAILED
+  totalRows      Int                        @default(0)
+  successRows    Int                        @default(0)
+  errorRows      Int                        @default(0)
+  warningRows    Int                        @default(0)
+  createdById    String?
+  createdAt      DateTime                   @default(now())
+  completedAt    DateTime?
+  rows           OpportunityBulkImportRow[]
+
+  @@index([organizationId, createdAt])
+}
+
+model OpportunityBulkImportRow {
+  id          String                   @id @default(cuid())
+  jobId       String
+  job         OpportunityBulkImportJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  lineNumber  Int
+  identifier  String
+  objectType  String                   @default("Opportunity")
+  resultType  String                   // CREATED | UPDATED | ERROR | WARNING
+  message     String?
+  steps       String?
+  createdAt   DateTime                 @default(now())
+
+  @@index([jobId, resultType])
+}
+
+// =============================================================================
+// Conversations Omnicanales (GoHighLevel-grade Inbox)
+// =============================================================================
+
+model ConversationThread {
+  id                 String                @id @default(cuid())
+  organizationId     String
+  organization       Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contactId          String
+  contact            Contact               @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  assignedToId       String?
+  assignedTo         User?                 @relation(fields: [assignedToId], references: [id], onDelete: SetNull)
+  status             String                @default("OPEN") // OPEN | CLOSED | ARCHIVED
+  isStarred          Boolean               @default(false)
+  unreadCount        Int                   @default(0)
+  lastMessageAt      DateTime?
+  lastMessagePreview String?
+  lastChannel        String                @default("SMS") // SMS | WHATSAPP | EMAIL | INTERNAL
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  messages           ConversationMessage[]
+
+  @@unique([organizationId, contactId])
+  @@index([organizationId, lastMessageAt])
+  @@index([organizationId, status])
+  @@index([organizationId, isStarred])
+  @@index([contactId])
+}
+
+model ConversationMessage {
+  id              String             @id @default(cuid())
+  organizationId  String
+  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  threadId        String
+  thread          ConversationThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  contactId       String
+  contact         Contact            @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  channel         String             // SMS | WHATSAPP | EMAIL | INTERNAL
+  direction       String             // INBOUND | OUTBOUND | INTERNAL
+  fromAddress     String?
+  toAddress       String?
+  cc              String?
+  bcc             String?
+  subject         String?
+  body            String             @db.Text
+  attachmentsJson Json               @default("[]")
+  status          String             @default("SENT") // SENT | DELIVERED | FAILED | SCHEDULED | RECEIVED
+  scheduledAt     DateTime?
+  sentById        String?
+  sentBy          User?              @relation(fields: [sentById], references: [id], onDelete: SetNull)
+  createdAt       DateTime           @default(now())
+
+  @@index([organizationId, threadId, createdAt])
+  @@index([organizationId, contactId])
+  @@index([threadId])
+}
+
+model ManualActionItem {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contactId      String
+  contact        Contact       @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  workflowId     String?
+  type           String        // CALL | SMS | WHATSAPP | EMAIL
+  title          String
+  notes          String?
+  status         String        @default("PENDING") // PENDING | COMPLETED | SKIPPED
+  assignedToId   String?
+  assignedTo     User?         @relation(fields: [assignedToId], references: [id], onDelete: SetNull)
+  dueAt          DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime      @default(now())
+
+  @@index([organizationId, status])
+  @@index([organizationId, assignedToId])
+  @@index([contactId])
 }

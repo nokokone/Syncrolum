@@ -326,3 +326,27 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
 
   throw lastError;
 }
+
+api.get = <T = unknown>(path: string, options?: Omit<ApiOptions, 'method'>) =>
+  api<T>(path, { ...options, method: 'GET' });
+
+api.post = <T = unknown>(
+  path: string,
+  body?: unknown,
+  options?: Omit<ApiOptions, 'method' | 'body'>,
+) => api<T>(path, { ...options, method: 'POST', body });
+
+api.patch = <T = unknown>(
+  path: string,
+  body?: unknown,
+  options?: Omit<ApiOptions, 'method' | 'body'>,
+) => api<T>(path, { ...options, method: 'PATCH', body });
+
+api.put = <T = unknown>(
+  path: string,
+  body?: unknown,
+  options?: Omit<ApiOptions, 'method' | 'body'>,
+) => api<T>(path, { ...options, method: 'PUT', body });
+
+api.delete = <T = unknown>(path: string, options?: Omit<ApiOptions, 'method'>) =>
+  api<T>(path, { ...options, method: 'DELETE' });

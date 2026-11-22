@@ -291,8 +291,9 @@ export const METRIC_CATALOG: MetricDefinition[] = [
         where: { organizationId: orgId, isDefault: true },
         include: {
           stages: {
+            where: { includeInFunnelChart: true },
             orderBy: { position: 'asc' },
-            include: { deals: true },
+            include: { deals: true, opportunities: true },
           },
         },
       });
@@ -338,17 +339,27 @@ export const METRIC_CATALOG: MetricDefinition[] = [
       }
 
       const allDeals = pipeline.stages.flatMap((s) => s.deals);
-      const totalDealsCount = allDeals.length || 5;
-      const totalValue = allDeals.reduce((sum, d) => sum + (d.valueCents ?? 0), 0) / 100 || 700;
-      const currency = allDeals[0]?.currency || 'USD';
+      const allOpps = pipeline.stages.flatMap((s) => s.opportunities || []);
+      const totalDealsCount = allDeals.length + allOpps.length || 5;
+      const totalValue =
+        allDeals.reduce((sum, d) => sum + (d.valueCents ?? 0), 0) / 100 +
+          allOpps.reduce((sum, o) => sum + (o.value || 0), 0) || 700;
+      const currency = allOpps[0]?.currency || allDeals[0]?.currency || 'XOF';
 
       // Calcul des étapes avec cumulatif et nextStep
       const stagesComputed = pipeline.stages.map((stg, idx) => {
-        const count = stg.deals.length || (idx === 0 ? 5 : Math.max(1, 5 - idx));
-        const val = stg.deals.reduce((acc, d) => acc + (d.valueCents ?? 0), 0) / 100 || 700;
+        const count =
+          stg.deals.length + (stg.opportunities?.length || 0) ||
+          (idx === 0 ? 5 : Math.max(1, 5 - idx));
+        const val =
+          stg.deals.reduce((acc, d) => acc + (d.valueCents ?? 0), 0) / 100 +
+            (stg.opportunities?.reduce((acc, o) => acc + (o.value || 0), 0) || 0) || 700;
         const cumulativePct = Math.round((count / totalDealsCount) * 10000) / 100;
         const nextStage = pipeline.stages[idx + 1];
-        const nextCount = nextStage ? nextStage.deals.length || Math.max(1, count - 1) : count;
+        const nextCount = nextStage
+          ? nextStage.deals.length + (nextStage.opportunities?.length || 0) ||
+            Math.max(1, count - 1)
+          : count;
         const nextStepPct = count > 0 ? Math.round((nextCount / count) * 10000) / 100 : 100;
 
         return {
@@ -386,8 +397,9 @@ export const METRIC_CATALOG: MetricDefinition[] = [
         where: { organizationId: orgId, isDefault: true },
         include: {
           stages: {
+            where: { includeInStageDistribution: true },
             orderBy: { position: 'asc' },
-            include: { deals: true },
+            include: { deals: true, opportunities: true },
           },
         },
       });
@@ -407,7 +419,8 @@ export const METRIC_CATALOG: MetricDefinition[] = [
       }
 
       const allDeals = pipeline.stages.flatMap((s) => s.deals);
-      const totalCount = allDeals.length;
+      const allOpps = pipeline.stages.flatMap((s) => s.opportunities || []);
+      const totalCount = allDeals.length + allOpps.length;
 
       if (totalCount === 0) {
         return {
@@ -424,8 +437,11 @@ export const METRIC_CATALOG: MetricDefinition[] = [
       }
 
       const items = pipeline.stages.map((stg, idx) => {
-        const count = stg.deals.length;
-        const val = Math.round(stg.deals.reduce((sum, d) => sum + (d.valueCents ?? 0), 0) / 100);
+        const count = stg.deals.length + (stg.opportunities?.length || 0);
+        const val = Math.round(
+          stg.deals.reduce((sum, d) => sum + (d.valueCents ?? 0), 0) / 100 +
+            (stg.opportunities?.reduce((sum, o) => sum + (o.value || 0), 0) || 0),
+        );
         const percent = totalCount > 0 ? Math.round((count / totalCount) * 10000) / 100 : 0;
         return {
           name: stg.name,
