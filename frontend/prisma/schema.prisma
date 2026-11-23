@@ -31,9 +31,12 @@ model User {
   // refused with 403 ACCOUNT_SUSPENDED. Mutated via /api/admin/users/[id]/status
   // (ADMIN can suspend; only SUPERADMIN can restore).
   status            String    @default("ACTIVE") // ACTIVE | SUSPENDED
+  onboardingCompleted Boolean  @default(false)
+  onboardingStep      Int      @default(1)
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
+  onboardingProfile OnboardingProfile?
   verificationCodes VerificationCode[]
   uploads           FileUpload[]
   notifications     Notification[]
@@ -56,6 +59,11 @@ model User {
   sentConversationMessages ConversationMessage[]
   assignedManualActionItems ManualActionItem[]
   ownedOpportunities   Opportunity[]        @relation("OpportunityOwner")
+  ownedAgencies        Agency[]             @relation("AgencyOwner")
+  subAccountTasks      SubAccountTask[]
+  subAccountNotes      SubAccountNote[]
+  featureIdeas         FeatureIdea[]
+  featureVotes         FeatureVote[]
 
   @@index([email])
   @@index([role])
@@ -248,6 +256,80 @@ model Organization {
   aiStudioProjects       AIStudioProject[]
   aiStudioTemplates      AIStudioTemplate[]
   aiStudioUsages         AIStudioUsage[]
+  aiStudioTenantOverride AIStudioTenantOverride?
+  mediaFolders           MediaFolder[]
+  mediaAssets            MediaAsset[]
+  mediaConnections       MediaExternalConnection[]
+  reputationSettings     ReputationSettings?
+  reputationTemplates    ReputationTemplate[]
+  reviewRequests         ReviewRequest[]
+  reviewWidgets          ReviewWidget[]
+  reputationCompetitors  ReputationCompetitor[]
+  reputationListings     ReputationListing[]
+  adAccountConnections  AdAccountConnection[]
+  adCampaignMetrics     AdCampaignMetric[]
+
+  // Agency mode & SaaS extensions
+  agencyId              String?
+  agency                Agency?                  @relation(fields: [agencyId], references: [id], onDelete: SetNull)
+  accountType           String                   @default("CLIENT") // CLIENT | AGENCY_OWN
+  billingMode           String                   @default("REGULAR") // REGULAR | SAAS
+  status                String                   @default("ACTIVE") // ACTIVE | PAUSED | ARCHIVED
+  saasPlanId            String?
+  businessNiche         String?
+  friendlyName          String?
+  legalName             String?
+  logoUrl               String?
+  businessEmail         String?
+  businessPhone         String?
+  brandedDomain         String?
+  website               String?
+  phone                 String?
+  address               String?
+  city                  String?
+  state                 String?
+  zip                   String?
+  country               String?
+  timeZone              String                   @default("Africa/Abidjan")
+  currency              String                   @default("XOF")
+  platformLanguage      String                   @default("fr")
+  outboundLanguage      String                   @default("fr")
+  socialLinks           Json?
+  userLimit             Int?
+  contactLimit          Int?
+  enabledFeatures       Json?
+  rebillingEnabled      Boolean                  @default(false)
+  calendarSettings      Json?
+  callSettings          Json?
+  dedupSettings         Json?
+  complianceSettings    Json?
+  generalSettings       Json?
+  registrationNumber    String?
+  isNotRegistered       Boolean                  @default(false)
+  operatingRegions      String[]                 @default([])
+  aiFeatureFlags        Json?
+  allowMultipleOpportunitiesPerContact Boolean   @default(false)
+  lastLoginAt           DateTime?
+
+  subAccountTasks       SubAccountTask[]
+  subAccountNotes       SubAccountNote[]
+  resellingConfigs      ResellingConfig[]
+  snapshotDeployments   SnapshotDeployment[]
+  installedApps         InstalledApp[]
+  sourceSnapshots       AccountSnapshot[]        @relation("SourceOrganizationSnapshots")
+  customFieldFolders    CustomFieldFolder[]
+  customValueFolders    CustomValueFolder[]
+  customValues          CustomValue[]
+  urlRedirects          UrlRedirect[]
+  scoringRules          ScoringRule[]
+  orgIntegrations       OrgIntegration[]
+  phoneNumbers          PhoneNumber[]
+  numberPools           NumberPool[]
+  verifiedCallerIds     VerifiedCallerId[]
+  regulatoryBundles     RegulatoryBundle[]
+  phoneAdvancedSettings PhoneAdvancedSettings?
+  mobileSettings        SubAccountMobileSettings?
+  mobileInvitations     MobileAppInvitation[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -275,7 +357,17 @@ model OrganizationMember {
   // of that sub or they aren't).
   allowedSubAccountIds String[] @default([])
 
+  phone                String?
+  extension            String?
+  avatarUrl            String?
+  restrictToAssignedOnly Boolean @default(false)
+  permissions          Json?
+  callVoicemailConfig  Json?
+  availabilityConfig   Json?
+  calendarConfig       Json?
+
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@unique([organizationId, userId])
   @@index([userId])
@@ -318,6 +410,47 @@ model VerificationCode {
 
   @@index([userId, type])
   @@index([code, type])
+}
+
+model OnboardingProfile {
+  id                    String    @id @default(cuid())
+  userId                String    @unique
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agencyId              String?
+  companyName           String
+  fullName              String
+  phone                 String?
+  selectedPlan          String    @default("STARTER") // STARTER | UNLIMITED | PRO
+  billingAddress        String?
+  billingCountry        String?
+  billingState          String?
+  billingCity           String?
+  billingZip            String?
+  usageType             String?   // SAAS_ENTREPRENEUR | MARKETING_AGENCY | BUSINESS_OWNER | OTHER
+  plansToResell         Boolean   @default(false)
+  industryCategory      String?
+  industrySubcategory   String?
+  customerCountRange    String?   // 1-3 | 4-9 | 10-49 | 50+ | NONE
+  primaryFocus          String[]  @default([])
+  existingPlatforms     String[]  @default([])
+  completedAt           DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model EmailVerificationOtp {
+  id        String    @id @default(cuid())
+  email     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int       @default(0)
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email])
+  @@index([expiresAt])
 }
 
 // ───────────────────────────────────────────────────────────────────────
@@ -633,6 +766,7 @@ model Contact {
   paymentTransactions     PaymentTransaction[]
   portalMembers           PortalMember[]
   issuedCredentials       IssuedCredential[]
+  reviewRequests          ReviewRequest[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1382,6 +1516,8 @@ model Testimonial {
   status         String       @default("PENDING") // PENDING | APPROVED | HIDDEN
   source         String       @default("public") // public | owner
   ipAddress      String?
+  responseBody   String?      @db.Text
+  respondedAt    DateTime?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
@@ -1405,21 +1541,47 @@ model Testimonial {
 //                    flag on an existing field.
 // =============================================================================
 
-model CustomField {
-  id             String       @id @default(cuid())
+model CustomFieldFolder {
+  id             String        @id @default(cuid())
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  slug           String
-  label          String
-  type           String       @default("text")
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  objectType     String        @default("CONTACT") // CONTACT | OPPORTUNITY | COMPANY
+  name           String
+  sortOrder      Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  fields         CustomField[]
+
+  @@index([organizationId, objectType])
+}
+
+model CustomField {
+  id             String             @id @default(cuid())
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  folderId       String?
+  folder         CustomFieldFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  objectType     String             @default("CONTACT") // CONTACT | OPPORTUNITY | COMPANY
+  name           String             @default("")
+  fieldKey       String             @default("")
+  slug           String             @default("")
+  label          String             @default("")
+  dataType       String             @default("SINGLE_LINE") // SINGLE_LINE | MULTI_LINE | TEXT_BOX_LIST | NUMBER | PHONE | MONETARY | DROPDOWN_SINGLE | DROPDOWN_MULTIPLE | RADIO | CHECKBOX | DATE_PICKER | FILE_UPLOAD | SIGNATURE
+  type           String             @default("text")
+  placeholder    String?
+  prefillValue   String?
   options        Json?
-  requiredField  Boolean      @default(false)
-  position       Int          @default(0)
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  requiredField  Boolean            @default(false)
+  position       Int                @default(0)
+  sortOrder      Int                @default(0)
+  deletedAt      DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
 
   @@unique([organizationId, slug])
   @@index([organizationId, position])
+  @@index([organizationId, objectType, deletedAt])
+  @@index([organizationId, folderId])
 }
 
 // =============================================================================
@@ -1831,21 +1993,41 @@ model AffiliateCommission {
 // =============================================================================
 
 model CustomDomain {
-  id                String       @id @default(cuid())
+  id                String        @id @default(cuid())
   organizationId    String
-  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  hostname          String       @unique
-  // State: PENDING_DNS | VERIFIED | FAILED
-  status            String       @default("PENDING_DNS")
-  verificationToken String // DNS TXT value the user must set at _syncrolum.<hostname>
+  organization      Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  hostname          String        @unique
+  domain            String?
+  type              String        @default("WEBSITE") // FUNNEL | WEBSITE | BRANDED | EMAIL
+  dnsRecords        Json?
+  // State: PENDING | VERIFIED | ERROR
+  status            String        @default("PENDING")
+  verificationToken String? // DNS TXT value the user must set at _syncrolum.<hostname>
   verifiedAt        DateTime?
   lastCheckedAt     DateTime?
   errorMessage      String?
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime     @updatedAt
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  redirects         UrlRedirect[]
 
   @@index([organizationId])
   @@index([status])
+}
+
+model UrlRedirect {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  domainId       String?
+  domain         CustomDomain? @relation(fields: [domainId], references: [id], onDelete: SetNull)
+  sourcePath     String
+  targetUrl      String
+  statusCode     Int           @default(301)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([organizationId])
+  @@index([domainId])
 }
 
 // =============================================================================
@@ -3989,8 +4171,10 @@ model AIStudioProject {
   conversations    AIStudioConversation[]
   versions         AIStudioVersion[]
   deployments      AIStudioDeployment[]
+  domains          AIStudioDomain[]
   integrations     AIStudioIntegration[]
   tasks            AIStudioTask[]
+  analyticsEvents  AIStudioAnalyticsEvent[]
   createdAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
 
@@ -4079,39 +4263,82 @@ model AIStudioVersion {
   snapshotJson  Json
   commitMessage String?
   createdBy     String?
+  deployments   AIStudioDeployment[]
   createdAt     DateTime        @default(now())
 
   @@index([projectId, versionNumber])
 }
 
 model AIStudioDeployment {
-  id             String          @id @default(cuid())
-  projectId      String
-  project        AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  environment    String          @default("PRODUCTION") // PREVIEW | STAGING | PRODUCTION
-  url            String
-  versionId      String?
-  status         String          @default("ACTIVE") // ACTIVE | SUPERSEDED | FAILED
-  deployedAt     DateTime        @default(now())
-  deploymentLogs String?         @db.Text
-  metricsJson    Json?           @default("{\"views\":0,\"uniqueVisitors\":0,\"submissions\":0,\"conversions\":0}")
+  id                 String          @id @default(cuid())
+  projectId          String
+  project            AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  organizationId     String?
+  versionId          String?
+  version            AIStudioVersion? @relation(fields: [versionId], references: [id], onDelete: SetNull)
+  versionNumber      Int             @default(1)
+  environment        String          @default("PRODUCTION") // PREVIEW | STAGING | PRODUCTION
+  status             String          @default("LIVE") // BUILDING | LIVE | ROLLED_BACK | UNPUBLISHED | FAILED | ACTIVE | SUPERSEDED
+  publicSlug         String          @unique
+  publicUrl          String
+  url                String?         // Legacy compatibility
+  bundleSnapshotJson Json            @default("{}")
+  publishedByUserId  String?
+  publishedAt        DateTime        @default(now())
+  unpublishedAt      DateTime?
+  deployedAt         DateTime        @default(now())
+  deploymentLogs     String?         @db.Text
+  metricsJson        Json?           @default("{\"views\":0,\"uniqueVisitors\":0,\"submissions\":0,\"conversions\":0}")
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
 
+  @@index([organizationId])
+  @@index([projectId, status])
   @@index([projectId, environment])
+  @@index([publicSlug])
+}
+
+model AIStudioDomain {
+  id                String          @id @default(cuid())
+  projectId         String
+  project           AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  organizationId    String
+  hostname          String          @unique
+  verificationToken String
+  status            String          @default("PENDING_DNS") // PENDING_DNS | VERIFIED | SSL_ACTIVE | ERROR
+  sslEnabled        Boolean         @default(false)
+  lastCheckedAt     DateTime?
+  lastError         String?         @db.Text
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([organizationId])
+  @@index([projectId])
+  @@index([hostname])
 }
 
 model AIStudioIntegration {
   id               String          @id @default(cuid())
   projectId        String
   project          AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  type             String          // CRM_FORM | PAYMENT_GATEWAY | AUTOMATION_WORKFLOW | MLM_AFFILIATION | WEBHOOK | GOOGLE_ANALYTICS | META_PIXEL | WHATSAPP_CHAT
+  organizationId   String?
+  provider         String          @default("SYNCROLUM_CRM") // SYNCROLUM_CRM | SYNCROLUM_PAYMENTS | SYNCROLUM_AUTOMATIONS | SYNCROLUM_SITES | SYNCROLUM_MEMBERSHIPS | SYNCROLUM_MLM | WEBHOOK | REST_API | GOOGLE_ANALYTICS | GTM | META_PIXEL | WHATSAPP
+  type             String?         // Backward compatibility alias
+  category         String          @default("NATIVE") // NATIVE | EXTERNAL
   name             String
-  configJson       Json            @default("{}")
-  secretsEncrypted String?         @db.Text
+  status           String          @default("DISCONNECTED") // CONNECTED | DISCONNECTED | ERROR
   enabled          Boolean         @default(true)
+  configJson       Json            @default("{}")
+  encryptedSecrets String?         @db.Text
+  secretsEncrypted String?         @db.Text // Backward compatibility alias
+  lastTestedAt     DateTime?
+  lastError        String?         @db.Text
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
 
-  @@index([projectId, type])
+  @@unique([projectId, provider])
+  @@index([organizationId])
+  @@index([projectId, status])
 }
 
 model AIStudioTemplate {
@@ -4119,6 +4346,7 @@ model AIStudioTemplate {
   organizationId String?
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   title          String
+  name           String?
   slug           String        @unique
   category       String        // BUSINESS | MARKETING | ECOMMERCE | FORMATION | MLM | WEBAPP
   type           String        @default("WEBSITE") // WEBSITE | LANDING_PAGE | FUNNEL | WEB_APP
@@ -4135,6 +4363,7 @@ model AIStudioTemplate {
   updatedAt      DateTime      @updatedAt
 
   @@index([category, isOfficial])
+  @@index([organizationId])
 }
 
 model AIStudioUsage {
@@ -4170,3 +4399,798 @@ model AIStudioTask {
 
   @@index([projectId, status])
 }
+
+model AIStudioAnalyticsEvent {
+  id             String          @id @default(cuid())
+  projectId      String
+  project        AIStudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  deploymentId   String?
+  organizationId String
+  eventType      String          // PAGE_VIEW | FORM_SUBMIT | CTA_CLICK | CHECKOUT_START | CUSTOM
+  path           String          @default("/")
+  referrer       String?
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  visitorHash    String          // SHA-256 anonymisé
+  metadataJson   Json            @default("{}")
+  createdAt      DateTime        @default(now())
+
+  @@index([projectId, createdAt])
+  @@index([organizationId, eventType, createdAt])
+}
+
+model AIStudioGlobalConfig {
+  id                    String   @id @default(cuid())
+  isEnabled             Boolean  @default(true)
+  defaultProvider       String   @default("OPENROUTER")
+  defaultModel          String   @default("mistralai/mistral-large-2407")
+  providersConfigJson   Json     @default("{\"OPENROUTER\":{\"enabled\":true,\"models\":[\"mistralai/mistral-large-2407\",\"deepseek/deepseek-chat\",\"anthropic/claude-3.5-sonnet\"],\"creditWeights\":{\"PLAN\":1,\"GENERATE\":3,\"EDIT\":1,\"CODE_ASSIST\":1}},\"GEMINI\":{\"enabled\":false,\"models\":[\"gemini-1.5-pro\",\"gemini-1.5-flash\"]},\"ANTHROPIC\":{\"enabled\":false,\"models\":[\"claude-3-5-sonnet-20241022\"]},\"OPENAI\":{\"enabled\":false,\"models\":[\"gpt-4o\",\"gpt-4o-mini\"]}}")
+  encryptedProviderKeys String?  @db.Text
+  resourceLimitsJson    Json     @default("{\"maxFileSizeKb\":5120,\"maxPagesPerProject\":25,\"rateLimitRpm\":60}")
+  updatedByUserId       String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model AIStudioPlanQuota {
+  id                  String   @id @default(cuid())
+  planKey             String   @unique
+  label               String
+  monthlyCredits      Int      @default(100)
+  maxProjects         Int      @default(3)
+  maxPublishedPages   Int      @default(5)
+  maxCustomDomains    Int      @default(1)
+  maxStorageMb        Int      @default(500)
+  maxCollaborators    Int      @default(2)
+  isAiStudioIncluded  Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model AIStudioTenantOverride {
+  id               String       @id @default(cuid())
+  organizationId   String       @unique
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  isEnabled        Boolean      @default(true)
+  bonusCredits     Int          @default(0)
+  customQuotasJson Json?
+  suspendedReason  String?      @db.Text
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model AIStudioIncidentLog {
+  id             String   @id @default(cuid())
+  organizationId String?
+  projectId      String?
+  category       String
+  severity       String   @default("WARNING")
+  message        String   @db.Text
+  metadataJson   Json     @default("{}")
+  createdAt      DateTime @default(now())
+
+  @@index([category, createdAt])
+  @@index([organizationId, createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Module Médiathèque (Media Storage V2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model MediaFolder {
+  id              String         @id @default(cuid())
+  organizationId  String
+  organization    Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  parentId        String?
+  parent          MediaFolder?   @relation("FolderChildren", fields: [parentId], references: [id], onDelete: Cascade)
+  children        MediaFolder[]  @relation("FolderChildren")
+  name            String
+  createdByUserId String?
+  deletedAt       DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  assets          MediaAsset[]
+
+  @@index([organizationId, parentId])
+  @@index([organizationId, deletedAt])
+}
+
+model MediaAsset {
+  id              String        @id @default(cuid())
+  organizationId  String
+  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  folderId        String?
+  folder          MediaFolder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  name            String
+  originalName    String
+  url             String        @db.Text
+  storageKey      String
+  mimeType        String
+  kind            String        @default("IMAGE") // IMAGE | VIDEO | AUDIO | DOCUMENT | OTHER
+  sizeBytes       Int
+  width           Int?
+  height          Int?
+  source          String        @default("UPLOAD") // UPLOAD | URL_IMPORT | AI_GENERATED | CANVA | GOOGLE_DRIVE | STOCK
+  altText         String?
+  tagsJson        Json          @default("[]")
+  createdByUserId String?
+  deletedAt       DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([organizationId, folderId, deletedAt])
+  @@index([organizationId, kind])
+  @@index([organizationId, deletedAt])
+}
+
+model MediaExternalConnection {
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  provider        String       // CANVA | GOOGLE_DRIVE
+  status          String       @default("DISCONNECTED") // CONNECTED | DISCONNECTED
+  accountEmail    String?
+  encryptedTokens String?      @db.Text
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@unique([organizationId, provider])
+  @@index([organizationId])
+}
+
+// =============================================================================
+// Syncrolum Reputation & Review Management (Media / Reputation Storage V2)
+// =============================================================================
+
+model ReputationSettings {
+  id                  String       @id @default(cuid())
+  organizationId      String       @unique
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  onboardingDismissed Boolean      @default(false)
+  invitesMonthlyGoal  Int          @default(20)
+  reviewLinkSlug      String       @unique
+  externalReviewUrl   String?
+  emailEnabled        Boolean      @default(true)
+  smsEnabled          Boolean      @default(false)
+  whatsappEnabled     Boolean      @default(false)
+  sendDelay           String       @default("IMMEDIATELY") // IMMEDIATELY | 1_HOUR | 24_HOURS | 3_DAYS
+  repeatInterval      String       @default("NONE") // NONE | 3_DAYS | 7_DAYS | 14_DAYS
+  maxRetries          Int          @default(1)
+  reviewsAiMode       String       @default("SUGGESTIVE") // OFF | SUGGESTIVE | AUTO_PILOT
+  reviewsAiTone       String       @default("PROFESSIONAL") // PROFESSIONAL | FRIENDLY | CONCISE
+  spamFilterEnabled   Boolean      @default(true)
+  gbpConnected        Boolean      @default(false)
+  gbpConfigJson       Json         @default("{}")
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model ReputationTemplate {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  channel        String          // EMAIL | SMS | WHATSAPP
+  name           String
+  subject        String?
+  bodyHtml       String          @db.Text
+  status         String          @default("LIVE") // LIVE | DRAFT
+  isDefault      Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  reviewRequests ReviewRequest[]
+
+  @@index([organizationId, channel])
+}
+
+model ReviewRequest {
+  id             String              @id @default(cuid())
+  organizationId String
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contactId      String?
+  contact        Contact?            @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  contactName    String
+  contactEmail   String?
+  contactPhone   String?
+  sentByUserId   String
+  channel        String              // EMAIL | SMS | WHATSAPP
+  templateId     String?
+  template       ReputationTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  status         String              @default("SENT") // SENT | DELIVERED | CLICKED | REVIEWED | FAILED
+  retries        Int                 @default(0)
+  sentAt         DateTime            @default(now())
+  clickedAt      DateTime?
+  errorMessage   String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([organizationId, sentAt])
+  @@index([organizationId, status])
+  @@index([contactId])
+}
+
+model ReviewWidget {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  templateKey    String       @default("CLASSIC_BAR") // CLASSIC_BAR | DARK_BAR | GRID_CARDS | CAROUSEL | LIST_FEED
+  isDefault      Boolean      @default(false)
+  configJson     Json         @default("{}")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, templateKey])
+}
+
+model ReputationCompetitor {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  website        String?
+  rating         Float        @default(0.0)
+  reviewCount    Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model ReputationListing {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  platform       String       // GOOGLE | FACEBOOK | TRUSTPILOT | YELP | TRIPADVISOR
+  status         String       @default("DISCONNECTED") // CONNECTED | DISCONNECTED | PENDING_VERIFICATION
+  url            String?
+  rating         Float?
+  reviewCount    Int?
+  lastSyncedAt   DateTime?
+  configJson     Json         @default("{}")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, platform])
+  @@index([organizationId])
+}
+
+// ============================================================================
+// REPORTS V2 / ADVERTISING ANALYTICS
+// ============================================================================
+
+model AdAccountConnection {
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  provider        String       // GOOGLE_ADS | FACEBOOK_ADS
+  accountId       String
+  accountName     String
+  currency        String       @default("XOF")
+  status          String       @default("CONNECTED") // CONNECTED | DISCONNECTED | ERROR
+  encryptedTokens String?      @db.Text
+  lastSyncedAt    DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@unique([organizationId, provider])
+  @@index([organizationId])
+}
+
+model AdCampaignMetric {
+  id                 String       @id @default(cuid())
+  organizationId     String
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  provider           String       // GOOGLE_ADS | FACEBOOK_ADS
+  campaignExternalId String
+  campaignName       String
+  status             String       @default("ACTIVE") // ACTIVE | PAUSED | ENDED
+  date               DateTime
+  impressions        Int          @default(0)
+  clicks             Int          @default(0)
+  conversions        Int          @default(0)
+  sales              Int          @default(0)
+  costCents          Int          @default(0)
+  revenueCents       Int          @default(0)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([organizationId, provider, date])
+  @@index([organizationId, campaignExternalId])
+}
+
+// ============================================================================
+// AGENCY MODE, SUB-ACCOUNTS, SNAPSHOTS, WHITE LABEL & SAAS CONFIGURATOR
+// ============================================================================
+
+model Agency {
+  id                     String            @id @default(cuid())
+  name                   String
+  slug                   String            @unique
+  ownerId                String
+  owner                  User              @relation("AgencyOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  logoUrl                String?
+  whiteLabelDomain       String?
+  apiDomain              String?
+  privacyPolicyUrl       String?
+  termsUrl               String?
+  enhancedSecurity       Boolean           @default(true)
+  sessionTimeoutMinutes  Int?
+  supportAccessEnabled   Boolean           @default(false)
+  supportAccessExpiresAt DateTime?
+  mobileAppMode          String            @default("GENERIC") // CUSTOM | GENERIC | PLATFORM
+  showMobileDownloadLink Boolean           @default(true)
+  mobileIconLightUrl     String?
+  mobileIconDarkUrl      String?
+  stripeConnected        Boolean           @default(false)
+  saspayConnected        Boolean           @default(false)
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+
+  organizations          Organization[]
+  subAccountTasks        SubAccountTask[]
+  subAccountNotes        SubAccountNote[]
+  accountSnapshots       AccountSnapshot[]
+  saasPlans              SaasPlan[]
+  resellingConfigs       ResellingConfig[]
+  prospects              ProspectAccount[]
+  installedApps          InstalledApp[]
+  mobileAppConfig        AgencyMobileAppConfig?
+  whiteLabelDraft        WhiteLabelAppDraft?
+
+  @@index([ownerId])
+  @@index([slug])
+}
+
+model SubAccountTask {
+  id             String       @id @default(cuid())
+  agencyId       String
+  agency         Agency       @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  authorId       String
+  author         User         @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  title          String
+  status         String       @default("PENDING") // PENDING | COMPLETED | CANCELLED
+  dueDate        DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([agencyId, organizationId])
+  @@index([organizationId, status])
+}
+
+model SubAccountNote {
+  id             String       @id @default(cuid())
+  agencyId       String
+  agency         Agency       @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  authorId       String
+  author         User         @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  content        String       @db.Text
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([agencyId, organizationId])
+}
+
+model AccountSnapshot {
+  id                   String               @id @default(cuid())
+  agencyId             String?
+  agency               Agency?              @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  sourceOrganizationId String?
+  sourceOrganization   Organization?        @relation("SourceOrganizationSnapshots", fields: [sourceOrganizationId], references: [id], onDelete: SetNull)
+  name                 String
+  category             String               @default("OWN") // OWN | IMPORTED | SHARED | TEMPLATE
+  industry             String?
+  version              Int                  @default(1)
+  assetsPayload        Json
+  shareToken           String?              @unique
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  deployments          SnapshotDeployment[]
+  saasPlans            SaasPlan[]
+
+  @@index([agencyId, category])
+  @@index([shareToken])
+}
+
+model SnapshotDeployment {
+  id                   String          @id @default(cuid())
+  snapshotId           String
+  snapshot             AccountSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  targetOrganizationId String
+  targetOrganization   Organization    @relation(fields: [targetOrganizationId], references: [id], onDelete: Cascade)
+  selectedAssets       Json
+  conflictStrategy     String          @default("OVERWRITE") // OVERWRITE | SKIP
+  status               String          @default("PENDING") // PENDING | RUNNING | COMPLETED | FAILED
+  summary              Json?
+  createdAt            DateTime        @default(now())
+
+  @@index([snapshotId])
+  @@index([targetOrganizationId])
+}
+
+model SaasPlan {
+  id                        String           @id @default(cuid())
+  agencyId                  String
+  agency                    Agency           @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  name                      String
+  description               String?
+  category                  String           @default("Catégorie 1")
+  monthlyPriceCents         Int
+  annualPriceCents          Int
+  currency                  String           @default("XOF")
+  userLimit                 Int?
+  contactLimit              Int?
+  features                  Json
+  snapshotId                String?
+  snapshot                  AccountSnapshot? @relation(fields: [snapshotId], references: [id], onDelete: SetNull)
+  trialDays                 Int              @default(14)
+  complimentaryCreditsCents Int              @default(0)
+  creditMode                String           @default("ONE_TIME") // ONE_TIME | RECURRING
+  rolloverCredits           Boolean          @default(false)
+  rebillingMarkups          Json?
+  saleLinkSlug              String           @unique
+  isDefault                 Boolean          @default(false)
+  createdAt                 DateTime         @default(now())
+  updatedAt                 DateTime         @updatedAt
+
+  @@index([agencyId])
+  @@index([saleLinkSlug])
+}
+
+model ResellingConfig {
+  id                  String        @id @default(cuid())
+  agencyId            String
+  agency              Agency        @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  organizationId      String?
+  organization        Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  serviceKey          String        // WHATSAPP | PROSPECTING | BRANDED_APP | LISTINGS | WORDPRESS | AI_EMPLOYEE | SEO | WORKFLOW_PRO | DEDICATED_IP | AD_MANAGER | CONVERSATION_AI
+  enabled             Boolean       @default(false)
+  wholesalePriceCents Int
+  resellPriceCents    Int
+  markupMultiplier    Float         @default(1.0)
+  bundleInSaas        Boolean       @default(false)
+  updatedAt           DateTime      @updatedAt
+
+  @@unique([agencyId, organizationId, serviceKey])
+  @@index([agencyId, organizationId])
+}
+
+model ProspectAccount {
+  id                      String                 @id @default(cuid())
+  agencyId                String
+  agency                  Agency                 @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  businessName            String
+  contactFirstName        String?
+  contactLastName         String?
+  email                   String?
+  phone                   String?
+  address                 String?
+  city                    String?
+  country                 String?
+  website                 String?
+  socialLinks             Json?
+  status                  String                 @default("OPEN") // OPEN | CLOSED_WON | ARCHIVED
+  conversionScore         Int                    @default(55)
+  isPremium               Boolean                @default(false)
+  convertedOrganizationId String?
+  notes                   Json?
+  pointsOfContact         Json?
+  createdAt               DateTime               @default(now())
+  updatedAt               DateTime               @updatedAt
+
+  auditReports            MarketingAuditReport[]
+
+  @@index([agencyId, status])
+  @@index([agencyId, isPremium])
+}
+
+model MarketingAuditReport {
+  id                String          @id @default(cuid())
+  prospectId        String
+  prospect          ProspectAccount @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  onlineHealthScore Int             @default(70)
+  checks            Json
+  localSeoGrid      Json?
+  competitors       Json?
+  reviews           Json?
+  onlineListings    Json?
+  pageSpeedMobile   Json?
+  pageSpeedDesktop  Json?
+  coreWebVitals     Json?
+  pageHealth        Json?
+  shareToken        String          @unique
+  generatedAt       DateTime        @default(now())
+
+  @@index([prospectId])
+  @@index([shareToken])
+}
+
+model MarketplaceApp {
+  id                  String         @id @default(cuid())
+  name                String
+  slug                String         @unique
+  description         String         @db.Text
+  iconUrl             String?
+  category            String
+  collection          String
+  developerPriceCents Int            @default(0)
+  whiteLabelVerified  Boolean        @default(true)
+  permissions         Json?
+  rating              Float          @default(5.0)
+  reviewsCount        Int            @default(0)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  installedApps       InstalledApp[]
+
+  @@index([category])
+  @@index([collection])
+}
+
+model InstalledApp {
+  id               String         @id @default(cuid())
+  appId            String
+  app              MarketplaceApp @relation(fields: [appId], references: [id], onDelete: Cascade)
+  agencyId         String
+  agency           Agency         @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  organizationId   String?
+  organization     Organization?  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  installedAt      DateTime       @default(now())
+  status           String         @default("ACTIVE")
+  resellPriceCents Int?
+
+  @@unique([appId, agencyId, organizationId])
+  @@index([agencyId, organizationId])
+}
+
+model FeatureIdea {
+  id         String        @id @default(cuid())
+  board      String
+  title      String
+  details    String        @db.Text
+  status     String        @default("PLANNED") // UNDER_REVIEW | PLANNED | IN_PROGRESS | COMPLETE
+  votesCount Int           @default(0)
+  authorId   String
+  author     User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  votes      FeatureVote[]
+
+  @@index([board, status])
+  @@index([status])
+}
+
+model FeatureVote {
+  id        String      @id @default(cuid())
+  ideaId    String
+  idea      FeatureIdea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@unique([ideaId, userId])
+  @@index([userId])
+}
+
+model CustomValueFolder {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  values         CustomValue[]
+
+  @@index([organizationId])
+}
+
+model CustomValue {
+  id             String             @id @default(cuid())
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  folderId       String?
+  folder         CustomValueFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  name           String
+  key            String
+  value          String             @db.Text
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@unique([organizationId, key])
+  @@index([organizationId, folderId])
+}
+
+model ScoringRule {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  triggerEvent   String
+  points         Int
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, isActive])
+}
+
+model OrgIntegration {
+  id                   String       @id @default(cuid())
+  organizationId       String
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  provider             String       // GOOGLE | META | STRIPE | SASPAY | BICTORYS | RESEND | WASENDER | N8N | ZAPIER
+  status               String       @default("DISCONNECTED") // CONNECTED | DISCONNECTED | ERROR
+  config               Json?
+  encryptedCredentials String?      @db.Text
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@unique([organizationId, provider])
+  @@index([organizationId])
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// MODULE SYSTÈME TÉLÉPHONIQUE (Phone Numbers, Pools, Caller IDs, Regulatory, Advanced)
+// ───────────────────────────────────────────────────────────────────────
+
+model PhoneNumber {
+  id                    String       @id @default(cuid())
+  organizationId        String
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  e164Number            String
+  countryCode           String
+  friendlyName          String?
+  numberType            String       @default("LOCAL") // LOCAL | MOBILE | TOLL_FREE
+  capabilities          String[]     @default(["VOICE", "SMS"]) // VOICE, SMS, MMS
+  isDefault             Boolean      @default(false)
+  verificationStatus    String       @default("VERIFIED") // VERIFIED | VERIFICATION_REQUIRED | PENDING
+  forwardingNumber      String?
+  callTimeoutSec        Int          @default(20)
+  whisperMessage        String?
+  callRecordingEnabled  Boolean      @default(false)
+  monthlyPriceCents     Int          @default(115)
+  currency              String       @default("USD")
+  provider              String       @default("SYNCROLUM_VOICE")
+  status                String       @default("ACTIVE") // ACTIVE | SUSPENDED | RELEASED
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  @@unique([organizationId, e164Number])
+  @@index([organizationId, isDefault])
+  @@index([organizationId, status])
+}
+
+model NumberPool {
+  id               String       @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name             String
+  trackingOption   String       @default("ALL_VISITORS") // ALL_VISITORS | PPC_SEARCH | DIRECT
+  poolSize         Int          @default(4)
+  forwardingNumber String
+  whisperMessage   String?
+  numbers          Json         @default("[]")
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([organizationId])
+}
+
+model VerifiedCallerId {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  phoneNumber    String
+  friendlyName   String?
+  status         String       @default("PENDING") // PENDING | VERIFIED
+  otpCodeHash    String?
+  verifiedAt     DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@unique([organizationId, phoneNumber])
+  @@index([organizationId, status])
+}
+
+model RegulatoryBundle {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  friendlyName   String
+  countryCode    String
+  numberType     String       @default("LOCAL") // LOCAL | MOBILE | TOLL_FREE
+  businessName   String
+  addressLine    String
+  city           String
+  postalCode     String
+  status         String       @default("SUBMITTED") // DRAFT | SUBMITTED | APPROVED | REJECTED
+  documents      Json?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, status])
+}
+
+model PhoneAdvancedSettings {
+  id                          String       @id @default(cuid())
+  organizationId              String       @unique
+  organization                Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  voicemailAudioUrl           String?
+  incomingTimeoutSec          Int          @default(20)
+  missedCallTextBackEnabled   Boolean      @default(false)
+  missedCallTextBackMessage   String?
+  smsComplianceOptOutEnabled  Boolean      @default(true)
+  smsOptOutKeywords          String       @default("STOP, ARRET")
+  smsOptOutReply              String?
+  updatedAt                   DateTime     @updatedAt
+}
+
+// ───────────────────────────────────────────────────────────────────────
+// MODULE APPLICATION MOBILE (Agency Config, White Label Builder, SubAccount)
+// ───────────────────────────────────────────────────────────────────────
+
+model AgencyMobileAppConfig {
+  id                         String    @id @default(cuid())
+  agencyId                   String    @unique
+  agency                     Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  showDownloadLinkToClients  Boolean   @default(true)
+  appType                    String    @default("GENERIC") // CUSTOM_BRAND | GENERIC | PLATFORM
+  customIosUrl               String?
+  customAndroidUrl           String?
+  builderStatus              String    @default("NOT_STARTED") // NOT_STARTED | IN_PROGRESS | SUBMITTED | PUBLISHED
+  builderCurrentStep         Int       @default(1)
+  updatedAt                  DateTime  @updatedAt
+}
+
+model WhiteLabelAppDraft {
+  id               String    @id @default(cuid())
+  agencyId         String    @unique
+  agency           Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  appName          String?
+  primaryColor     String    @default("#0D9488")
+  iconLightUrl     String?
+  iconDarkUrl      String?
+  splashScreenUrl  String?
+  menuOrder        Json?
+  selectedPlan     String    @default("QUARTERLY") // MONTHLY | QUARTERLY
+  paymentStatus    String    @default("PENDING") // PENDING | PAID
+  paymentProvider  String?   // STRIPE | SASPAY
+  storeProfile     Json?     // shortDescription, fullDescription, supportEmail, privacyPolicyUrl, appleDeveloperId, googlePlayDeveloperId
+  submittedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model SubAccountMobileSettings {
+  id                   String       @id @default(cuid())
+  organizationId       String       @unique
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  autoInviteNewUsers   Boolean      @default(false)
+  updatedAt            DateTime     @updatedAt
+}
+
+model MobileAppInvitation {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  memberId       String
+  email          String
+  phone          String?
+  appTypeUsed    String
+  status         String       @default("SENT") // SENT | OPENED | INSTALLED
+  sentAt         DateTime     @default(now())
+
+  @@index([organizationId])
+  @@index([memberId])
+}
+
+
+
+
