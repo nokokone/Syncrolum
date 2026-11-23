@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -26,7 +26,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-export default function SubAccountsListPage() {
+function SubAccountsListContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -604,5 +604,20 @@ export default function SubAccountsListPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function SubAccountsListPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-8 max-w-7xl mx-auto flex flex-col items-center justify-center py-16 text-slate-400">
+          <Loader2 className="h-8 w-8 animate-spin text-teal-600 mb-2" />
+          <p className="text-xs">Chargement...</p>
+        </div>
+      }
+    >
+      <SubAccountsListContent />
+    </Suspense>
   );
 }

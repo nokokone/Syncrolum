@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { getCurrentUser, getCurrentOrg } from '@/lib/syncrolum/current-user';
@@ -41,9 +42,11 @@ export default async function PageBuilderPage({
   if (!page) redirect(`/${locale}/app/sites`);
 
   return (
-    <PageBuilderClient
-      initialPage={JSON.parse(JSON.stringify(page))}
-      locale={locale}
-    />
+    <Suspense fallback={null}>
+      <PageBuilderClient
+        initialPage={JSON.parse(JSON.stringify(page))}
+        locale={locale}
+      />
+    </Suspense>
   );
 }
