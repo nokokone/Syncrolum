@@ -110,7 +110,7 @@ export function ConnectionsTab() {
               onChange={(e) => setSelectedStaff(e.target.value)}
               className="select text-xs py-1.5 pl-3 pr-8 font-medium text-ink-900 border-ink-200 bg-white shadow-2xs"
             >
-              <option value="me">Declan O&apos;Reilly (Me)</option>
+              <option value="me">Kone Noko (Moi)</option>
               <option value="team">Équipe Support Syncrolum</option>
             </select>
           </div>
@@ -170,121 +170,237 @@ export function ConnectionsTab() {
         <div className="space-y-6 max-w-4xl">
           {/* Si affichage de la liste de sélection suite au clic sur "+ Add new" ou s'il y a des connexions actives */}
           {showAddCalendarsList || hasConnectedCalendars ? (
-            <div className="card p-6 sm:p-8 space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setShowAddCalendarsList(false)}
-                    className="text-xs font-semibold text-ink-600 hover:text-ink-900 flex items-center gap-1 mb-2 transition"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" /> Back
-                  </button>
-                  <h3 className="text-base font-bold text-ink-900">Connected calendars</h3>
-                  <p className="text-xs text-ink-500 mt-0.5">
-                    Easily connect your third-party calendar(s) to check availability, update
-                    appointments as they&apos;re scheduled and avoid double bookings.
-                  </p>
+            <div className="space-y-6">
+              <div className="card p-6 sm:p-8 space-y-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setShowAddCalendarsList(false)}
+                      className="text-xs font-semibold text-ink-600 hover:text-ink-900 flex items-center gap-1 mb-2 transition"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" /> Back
+                    </button>
+                    <h3 className="text-base font-bold text-ink-900">Connected calendars</h3>
+                    <p className="text-xs text-ink-500 mt-0.5">
+                      Easily connect your third-party calendar(s) to check availability, update
+                      appointments as they&apos;re scheduled and avoid double bookings.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="divide-y divide-ink-100 pt-1">
+                  {/* Google Calendar */}
+                  <div className="py-4 flex items-center justify-between gap-4">
+                    <div>
+                      <h4 className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
+                        <span className="text-blue-500">📅</span> Google calendar{' '}
+                        <Info className="h-3.5 w-3.5 text-ink-400" />
+                      </h4>
+                      <p className="text-xs text-ink-500">Connect your Google calendar</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isConnected('GOOGLE_CALENDAR')) {
+                          void handleToggleConnection('GOOGLE_CALENDAR', false);
+                        } else {
+                          window.location.href = '/api/syncrolum/oauth/google-calendar/authorize';
+                        }
+                      }}
+                      className={`btn text-xs py-1.5 px-4 ${
+                        isConnected('GOOGLE_CALENDAR')
+                          ? 'btn-secondary text-emerald-600 font-semibold'
+                          : 'btn-primary'
+                      }`}
+                    >
+                      {isConnected('GOOGLE_CALENDAR') ? 'Connected (Disconnect)' : 'Connect'}
+                    </button>
+                  </div>
+
+                  {/* Outlook */}
+                  <div className="py-4 flex items-center justify-between gap-4">
+                    <div>
+                      <h4 className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
+                        <span className="text-blue-600">✉️</span> Outlook calendar{' '}
+                        <Info className="h-3.5 w-3.5 text-ink-400" />
+                      </h4>
+                      <p className="text-xs text-ink-500">
+                        Connect your Office 365, Outlook.com, live.com, or hotmail calendar
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleConnection('OUTLOOK', !isConnected('OUTLOOK'))}
+                      className={`btn text-xs py-1.5 px-4 ${
+                        isConnected('OUTLOOK')
+                          ? 'btn-secondary text-emerald-600 font-semibold'
+                          : 'btn-primary'
+                      }`}
+                    >
+                      {isConnected('OUTLOOK') ? 'Connected' : 'Connect'}
+                    </button>
+                  </div>
+
+                  {/* iCloud */}
+                  <div className="py-4 flex items-center justify-between gap-4">
+                    <div>
+                      <h4 className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
+                        <span className="text-sky-500">☁️</span> iCloud calendar{' '}
+                        <Info className="h-3.5 w-3.5 text-ink-400" />
+                      </h4>
+                      <p className="text-xs text-ink-500">Connect your iCloud calendar</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleConnection('ICLOUD', !isConnected('ICLOUD'))}
+                      className={`btn text-xs py-1.5 px-4 ${
+                        isConnected('ICLOUD')
+                          ? 'btn-secondary text-emerald-600 font-semibold'
+                          : 'btn-primary'
+                      }`}
+                    >
+                      {isConnected('ICLOUD') ? 'Connected' : 'Connect'}
+                    </button>
+                  </div>
+
+                  {/* Calendly */}
+                  <div className="py-4 flex items-center justify-between gap-4">
+                    <div>
+                      <h4 className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
+                        <span className="text-blue-500">🔄</span> Calendly{' '}
+                        <Info className="h-3.5 w-3.5 text-ink-400" />
+                      </h4>
+                      <p className="text-xs text-ink-500">
+                        Connect your Calendly account to sync all calendly events into the system
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleConnection('CALENDLY', !isConnected('CALENDLY'))}
+                      className={`btn text-xs py-1.5 px-4 ${
+                        isConnected('CALENDLY')
+                          ? 'btn-secondary text-emerald-600 font-semibold'
+                          : 'btn-primary'
+                      }`}
+                    >
+                      {isConnected('CALENDLY') ? 'Connected' : 'Connect'}
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <div className="divide-y divide-ink-100 pt-1">
-                {/* Google Calendar */}
-                <div className="py-4 flex items-center justify-between gap-4">
-                  <div>
-                    <h4 className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
-                      <span className="text-blue-500">📅</span> Google calendar{' '}
-                      <Info className="h-3.5 w-3.5 text-ink-400" />
-                    </h4>
-                    <p className="text-xs text-ink-500">Connect your Google calendar</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isConnected('GOOGLE_CALENDAR')) {
-                        void handleToggleConnection('GOOGLE_CALENDAR', false);
-                      } else {
+              {/* Video Conferencing inclus sous Connected calendars conforme Capture 4 */}
+              <div className="card p-6 sm:p-8 space-y-6">
+                <div>
+                  <h3 className="text-base font-bold text-ink-900">Video conferencing</h3>
+                  <p className="text-xs text-ink-500 mt-0.5">
+                    Automatically generate unique meeting links and share them whenever an
+                    appointment is scheduled.
+                  </p>
+                </div>
+
+                {/* Alerte Google Meet if Google Calendar non connecté */}
+                {!isConnected('GOOGLE_CALENDAR') && (
+                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-800">
+                    <div className="flex items-center gap-2">
+                      <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+                      <span>
+                        Google meet requires Google calendar to be connected. Please connect your
+                        Google calendar to proceed.
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
                         window.location.href = '/api/syncrolum/oauth/google-calendar/authorize';
+                      }}
+                      className="btn btn-primary text-xs py-1 px-3 whitespace-nowrap"
+                    >
+                      Connect Google calendar
+                    </button>
+                  </div>
+                )}
+
+                <div className="divide-y divide-ink-100 pt-2">
+                  {/* Google Meet */}
+                  <div className="py-4 flex items-center justify-between gap-4">
+                    <div>
+                      <h4 className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
+                        <span className="text-emerald-500">📹</span> Google meet{' '}
+                        <Info className="h-3.5 w-3.5 text-ink-400" />
+                      </h4>
+                      <p className="text-xs text-ink-500">
+                        Connect Google meet to generate a unique meeting link each time
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!isConnected('GOOGLE_CALENDAR')}
+                      onClick={() =>
+                        handleToggleConnection('GOOGLE_MEET', !isConnected('GOOGLE_MEET'))
                       }
-                    }}
-                    className={`btn text-xs py-1.5 px-4 ${
-                      isConnected('GOOGLE_CALENDAR')
-                        ? 'btn-secondary text-emerald-600 font-semibold'
-                        : 'btn-primary'
-                    }`}
-                  >
-                    {isConnected('GOOGLE_CALENDAR') ? 'Connected (Disconnect)' : 'Connect'}
-                  </button>
-                </div>
-
-                {/* Outlook */}
-                <div className="py-4 flex items-center justify-between gap-4">
-                  <div>
-                    <h4 className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
-                      <span className="text-blue-600">✉️</span> Outlook calendar{' '}
-                      <Info className="h-3.5 w-3.5 text-ink-400" />
-                    </h4>
-                    <p className="text-xs text-ink-500">
-                      Connect your Office 365, Outlook.com, live.com, or hotmail calendar
-                    </p>
+                      className={`btn text-xs py-1.5 px-4 ${
+                        !isConnected('GOOGLE_CALENDAR')
+                          ? 'btn-secondary opacity-50 cursor-not-allowed'
+                          : isConnected('GOOGLE_MEET')
+                            ? 'btn-secondary text-emerald-600 font-semibold'
+                            : 'btn-primary'
+                      }`}
+                    >
+                      {isConnected('GOOGLE_MEET') ? 'Connected' : 'Connect'}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleToggleConnection('OUTLOOK', !isConnected('OUTLOOK'))}
-                    className={`btn text-xs py-1.5 px-4 ${
-                      isConnected('OUTLOOK')
-                        ? 'btn-secondary text-emerald-600 font-semibold'
-                        : 'btn-primary'
-                    }`}
-                  >
-                    {isConnected('OUTLOOK') ? 'Connected' : 'Connect'}
-                  </button>
-                </div>
 
-                {/* iCloud */}
-                <div className="py-4 flex items-center justify-between gap-4">
-                  <div>
-                    <h4 className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
-                      <span className="text-sky-500">☁️</span> iCloud calendar{' '}
-                      <Info className="h-3.5 w-3.5 text-ink-400" />
-                    </h4>
-                    <p className="text-xs text-ink-500">Connect your iCloud calendar</p>
+                  {/* Zoom */}
+                  <div className="py-4 flex items-center justify-between gap-4">
+                    <div>
+                      <h4 className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
+                        <span className="text-blue-500">🎥</span> Zoom{' '}
+                        <Info className="h-3.5 w-3.5 text-ink-400" />
+                      </h4>
+                      <p className="text-xs text-ink-500">
+                        Connect Zoom to generate a unique meeting link each time
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleConnection('ZOOM', !isConnected('ZOOM'))}
+                      className={`btn text-xs py-1.5 px-4 ${
+                        isConnected('ZOOM')
+                          ? 'btn-secondary text-emerald-600 font-semibold'
+                          : 'btn-primary'
+                      }`}
+                    >
+                      {isConnected('ZOOM') ? 'Connected' : 'Connect'}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleToggleConnection('ICLOUD', !isConnected('ICLOUD'))}
-                    className={`btn text-xs py-1.5 px-4 ${
-                      isConnected('ICLOUD')
-                        ? 'btn-secondary text-emerald-600 font-semibold'
-                        : 'btn-primary'
-                    }`}
-                  >
-                    {isConnected('ICLOUD') ? 'Connected' : 'Connect'}
-                  </button>
-                </div>
 
-                {/* Calendly */}
-                <div className="py-4 flex items-center justify-between gap-4">
-                  <div>
-                    <h4 className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
-                      <span className="text-blue-500">🔄</span> Calendly{' '}
-                      <Info className="h-3.5 w-3.5 text-ink-400" />
-                    </h4>
-                    <p className="text-xs text-ink-500">
-                      Connect your Calendly account to sync all calendly events into the system
-                    </p>
+                  {/* Microsoft Teams */}
+                  <div className="py-4 flex items-center justify-between gap-4">
+                    <div>
+                      <h4 className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
+                        <span className="text-teal-600">👥</span> Microsoft teams{' '}
+                        <Info className="h-3.5 w-3.5 text-ink-400" />
+                      </h4>
+                      <p className="text-xs text-ink-500">
+                        Connect Teams to generate a unique meeting link each time
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleToggleConnection('MICROSOFT_TEAMS', !isConnected('MICROSOFT_TEAMS'))
+                      }
+                      className={`btn text-xs py-1.5 px-4 ${
+                        isConnected('MICROSOFT_TEAMS')
+                          ? 'btn-secondary text-emerald-600 font-semibold'
+                          : 'btn-primary'
+                      }`}
+                    >
+                      {isConnected('MICROSOFT_TEAMS') ? 'Connected' : 'Connect'}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleToggleConnection('CALENDLY', !isConnected('CALENDLY'))}
-                    className={`btn text-xs py-1.5 px-4 ${
-                      isConnected('CALENDLY')
-                        ? 'btn-secondary text-emerald-600 font-semibold'
-                        : 'btn-primary'
-                    }`}
-                  >
-                    {isConnected('CALENDLY') ? 'Connected' : 'Connect'}
-                  </button>
                 </div>
               </div>
             </div>
@@ -441,7 +557,7 @@ export function ConnectionsTab() {
             <div className="py-4 flex items-center justify-between gap-4">
               <div>
                 <h4 className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
-                  <span className="text-indigo-600">👥</span> Microsoft teams{' '}
+                  <span className="text-teal-600">👥</span> Microsoft teams{' '}
                   <Info className="h-3.5 w-3.5 text-ink-400" />
                 </h4>
                 <p className="text-xs text-ink-500">

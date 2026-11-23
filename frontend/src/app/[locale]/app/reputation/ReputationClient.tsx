@@ -1,411 +1,392 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
-import { Modal, ConfirmDelete } from '@/components/ui/Modal';
-import {
-  Star,
-  Plus,
-  Trash2,
-  CheckCircle2,
-  EyeOff,
-  Copy,
-  Check,
-  AlertCircle,
-  Loader2,
-} from 'lucide-react';
+import { ReputationHeader, type ReputationTab } from '@/components/reputation/ReputationHeader';
+import { OverviewTab } from '@/components/reputation/OverviewTab';
+import { RequestsTab } from '@/components/reputation/RequestsTab';
+import { ReviewsTab, type TestimonialItem } from '@/components/reputation/ReviewsTab';
+import { WidgetsTab, type WidgetItem } from '@/components/reputation/WidgetsTab';
+import { ListingsTab, type ListingItem } from '@/components/reputation/ListingsTab';
+import { SettingsTab } from '@/components/reputation/SettingsTab';
+import { GbpOptimizationTab } from '@/components/reputation/GbpOptimizationTab';
 
-type Testimonial = {
-  id: string;
-  authorName: string;
-  authorRole: string | null;
-  rating: number;
-  body: string;
-  status: 'PENDING' | 'APPROVED' | 'HIDDEN';
-  source: 'public' | 'owner';
-  createdAt: string;
-};
+import { SendReviewRequestModal } from '@/components/reputation/SendReviewRequestModal';
+import { NewTestimonialModal } from '@/components/reputation/NewTestimonialModal';
+import { AiSummaryModal } from '@/components/reputation/AiSummaryModal';
+import { ReplyReviewModal } from '@/components/reputation/ReplyReviewModal';
+import { WidgetEmbedCodeModal } from '@/components/reputation/WidgetEmbedCodeModal';
+import { CompetitorModal } from '@/components/reputation/CompetitorModal';
 
-type Tab = 'pending' | 'approved' | 'all';
+interface Props {
+  orgSlug: string;
+}
 
-type Toast = { kind: 'success' | 'error'; text: string } | null;
+export function ReputationClient({ orgSlug }: Props) {
+  const [activeTab, setActiveTab] = useState<ReputationTab>('overview');
+  const [overviewRange, setOverviewRange] = useState<string>('6m');
 
-export function ReputationClient({ orgSlug }: { orgSlug: string }) {
-  const [items, setItems] = useState<Testimonial[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<Tab>('pending');
-  const [showNew, setShowNew] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const [deleting, setDeleting] = useState<Testimonial | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [toast, setToast] = useState<Toast>(null);
-  const [draft, setDraft] = useState<{
-    authorName: string;
-    authorRole: string;
-    rating: number;
-    body: string;
-  }>({ authorName: '', authorRole: '', rating: 5, body: '' });
+  // Modals state
+  const [openSendModal, setOpenSendModal] = useState(false);
+  const [openNewTestimonialModal, setOpenNewTestimonialModal] = useState(false);
+  const [openAiSummaryModal, setOpenAiSummaryModal] = useState(false);
+  const [replyReview, setReplyReview] = useState<TestimonialItem | null>(null);
+  const [openCompetitorModal, setOpenCompetitorModal] = useState(false);
+  const [embedModalData, setEmbedModalData] = useState<{ id: string; name: string } | null>(null);
 
-  function flash(t: Toast) {
-    setToast(t);
-    if (t) window.setTimeout(() => setToast(null), 3500);
-  }
+  // Data states
+  const [overviewData, setOverviewData] = useState<any>(null);
+  const [loadingOverview, setLoadingOverview] = useState(true);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  // Requests state
+  const [requestsData, setRequestsData] = useState<{
+    items: any[];
+    total: number;
+    page: number;
+    totalPages: number;
+  }>({ items: [], total: 0, page: 1, totalPages: 1 });
+  const [loadingRequests, setLoadingRequests] = useState(false);
+  const [requestChannel, setRequestChannel] = useState('ALL');
+  const [requestStatus, setRequestStatus] = useState('ALL');
+  const [requestSearch, setRequestSearch] = useState('');
+  const [requestPage, setRequestPage] = useState(1);
+
+  // Reviews state
+  const [reviewsData, setReviewsData] = useState<{
+    items: TestimonialItem[];
+    stats: { total: number; pending: number; approved: number; hidden: number; averageRating: number };
+  }>({
+    items: [],
+    stats: { total: 0, pending: 0, approved: 0, hidden: 0, averageRating: 5.0 },
+  });
+  const [loadingReviews, setLoadingReviews] = useState(false);
+  const [reviewStatusTab, setReviewStatusTab] = useState<'PENDING' | 'APPROVED' | 'ALL'>('ALL');
+  const [reviewRatingFilter, setReviewRatingFilter] = useState('all');
+  const [reviewSearchQuery, setReviewSearchQuery] = useState('');
+
+  // Widgets state
+  const [widgets, setWidgets] = useState<WidgetItem[]>([]);
+  const [previewReviews, setPreviewReviews] = useState<any[]>([]);
+  const [loadingWidgets, setLoadingWidgets] = useState(false);
+
+  // Listings state
+  const [listings, setListings] = useState<ListingItem[]>([]);
+  const [loadingListings, setLoadingListings] = useState(false);
+
+  // Settings state
+  const [settings, setSettings] = useState<any>(null);
+  const [templates, setTemplates] = useState<any[]>([]);
+  const [loadingSettings, setLoadingSettings] = useState(false);
+
+  // GBP state
+  const [gbpData, setGbpData] = useState<any>(null);
+  const [loadingGbp, setLoadingGbp] = useState(false);
+
+  // Load Overview
+  const loadOverview = useCallback(async () => {
+    setLoadingOverview(true);
     try {
-      const data = await api<{ items: Testimonial[] }>('/api/syncrolum/testimonials');
-      setItems(data.items);
+      const data = await api(`/api/syncrolum/reputation/overview?range=${overviewRange}`);
+      setOverviewData(data);
+    } catch {
+      // ignore
     } finally {
-      setLoading(false);
+      setLoadingOverview(false);
+    }
+  }, [overviewRange]);
+
+  // Load Requests
+  const loadRequests = useCallback(async () => {
+    setLoadingRequests(true);
+    try {
+      const params = new URLSearchParams({
+        page: String(requestPage),
+        channel: requestChannel,
+        status: requestStatus,
+        ...(requestSearch ? { q: requestSearch } : {}),
+      });
+      const data = await api(`/api/syncrolum/reputation/requests?${params.toString()}`);
+      if (data && typeof data === 'object') {
+        setRequestsData({
+          items: Array.isArray((data as any).items) ? (data as any).items : [],
+          total: (data as any).total || 0,
+          page: (data as any).page || 1,
+          totalPages: (data as any).totalPages || 1,
+        });
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingRequests(false);
+    }
+  }, [requestPage, requestChannel, requestStatus, requestSearch]);
+
+  // Load Reviews
+  const loadReviews = useCallback(async () => {
+    setLoadingReviews(true);
+    try {
+      const params = new URLSearchParams({
+        status: reviewStatusTab,
+        rating: reviewRatingFilter,
+        ...(reviewSearchQuery ? { q: reviewSearchQuery } : {}),
+      });
+      const data = await api(`/api/syncrolum/reputation/reviews?${params.toString()}`);
+      if (data && typeof data === 'object') {
+        setReviewsData({
+          items: Array.isArray((data as any).items) ? (data as any).items : [],
+          stats: (data as any).stats || { total: 0, pending: 0, approved: 0, hidden: 0, averageRating: 5.0 },
+        });
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingReviews(false);
+    }
+  }, [reviewStatusTab, reviewRatingFilter, reviewSearchQuery]);
+
+  // Load Widgets
+  const loadWidgets = useCallback(async () => {
+    setLoadingWidgets(true);
+    try {
+      const data = await api<{ widgets: WidgetItem[]; previewReviews: any[] }>(
+        '/api/syncrolum/reputation/widgets'
+      );
+      setWidgets(Array.isArray(data?.widgets) ? data.widgets : []);
+      setPreviewReviews(Array.isArray(data?.previewReviews) ? data.previewReviews : []);
+    } catch {
+      // ignore
+    } finally {
+      setLoadingWidgets(false);
     }
   }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
 
-  const filtered = useMemo(() => {
-    if (tab === 'all') return items;
-    return items.filter((t) =>
-      tab === 'pending' ? t.status === 'PENDING' : t.status === 'APPROVED',
-    );
-  }, [items, tab]);
-
-  const counts = useMemo(
-    () => ({
-      pending: items.filter((t) => t.status === 'PENDING').length,
-      approved: items.filter((t) => t.status === 'APPROVED').length,
-      all: items.length,
-    }),
-    [items],
-  );
-
-  async function setStatus(t: Testimonial, status: Testimonial['status']) {
-    setItems((xs) => xs.map((x) => (x.id === t.id ? { ...x, status } : x)));
+  // Load Listings
+  const loadListings = useCallback(async () => {
+    setLoadingListings(true);
     try {
-      await api(`/api/syncrolum/testimonials/${t.id}`, {
-        method: 'PATCH',
-        body: { status },
-      });
+      const data = await api<{ listings: ListingItem[] }>('/api/syncrolum/reputation/listings');
+      setListings(Array.isArray(data?.listings) ? data.listings : []);
     } catch {
-      void load();
-    }
-  }
-
-  async function handleDelete() {
-    if (!deleting) return;
-    try {
-      await api(`/api/syncrolum/testimonials/${deleting.id}`, { method: 'DELETE' });
-      setDeleting(null);
-      flash({ kind: 'success', text: 'Témoignage supprimé.' });
-      void load();
-    } catch {
-      flash({ kind: 'error', text: 'Suppression impossible.' });
-    }
-  }
-
-  async function handleCreate(e: React.FormEvent) {
-    e.preventDefault();
-    setCreating(true);
-    try {
-      await api('/api/syncrolum/testimonials', {
-        method: 'POST',
-        body: {
-          authorName: draft.authorName,
-          ...(draft.authorRole ? { authorRole: draft.authorRole } : {}),
-          rating: draft.rating,
-          body: draft.body,
-        },
-      });
-      setShowNew(false);
-      setDraft({ authorName: '', authorRole: '', rating: 5, body: '' });
-      flash({ kind: 'success', text: 'Témoignage ajouté.' });
-      void load();
-    } catch {
-      flash({ kind: 'error', text: 'Création impossible.' });
+      // ignore
     } finally {
-      setCreating(false);
+      setLoadingListings(false);
     }
-  }
+  }, []);
 
-  const publicUrl =
-    typeof window !== 'undefined' ? `${window.location.origin}/t/${orgSlug}` : `/t/${orgSlug}`;
-
-  async function copyLink() {
+  // Load Settings & Templates
+  const loadSettings = useCallback(async () => {
+    setLoadingSettings(true);
     try {
-      await navigator.clipboard.writeText(publicUrl);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      const [sData, tData] = await Promise.all([
+        api<{ settings: any }>('/api/syncrolum/reputation/settings'),
+        api<{ templates: any[] }>('/api/syncrolum/reputation/templates'),
+      ]);
+      setSettings(sData?.settings || null);
+      setTemplates(Array.isArray(tData?.templates) ? tData.templates : []);
     } catch {
-      /* silent */
+      // ignore
+    } finally {
+      setLoadingSettings(false);
     }
+  }, []);
+
+  // Load GBP
+  const loadGbp = useCallback(async () => {
+    setLoadingGbp(true);
+    try {
+      const data = await api('/api/syncrolum/reputation/gbp');
+      setGbpData(data);
+    } catch {
+      // ignore
+    } finally {
+      setLoadingGbp(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadOverview();
+  }, [loadOverview]);
+
+  useEffect(() => {
+    if (activeTab === 'requests') void loadRequests();
+    else if (activeTab === 'reviews') void loadReviews();
+    else if (activeTab === 'widgets') void loadWidgets();
+    else if (activeTab === 'listings') void loadListings();
+    else if (activeTab === 'settings') void loadSettings();
+    else if (activeTab === 'gbp') void loadGbp();
+  }, [activeTab, loadRequests, loadReviews, loadWidgets, loadListings, loadSettings, loadGbp]);
+
+  function refreshCurrentTab() {
+    void loadOverview();
+    if (activeTab === 'requests') void loadRequests();
+    else if (activeTab === 'reviews') void loadReviews();
+    else if (activeTab === 'widgets') void loadWidgets();
+    else if (activeTab === 'listings') void loadListings();
+    else if (activeTab === 'settings') void loadSettings();
+    else if (activeTab === 'gbp') void loadGbp();
   }
 
   return (
-    <div className="p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ink-200 pb-6">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
-              <Star className="h-5 w-5" />
-            </div>
-            <h1 className="text-2xl font-bold text-ink-900">Réputation</h1>
-          </div>
-          <p className="mt-2 max-w-2xl text-sm text-ink-600">
-            Collectez des témoignages via une page publique, modérez-les, puis affichez-les
-            automatiquement sur vos landing pages (bloc "Témoignages").
-          </p>
-        </div>
-        <button type="button" onClick={() => setShowNew(true)} className="btn btn-primary">
-          <Plus className="h-4 w-4" />
-          Nouveau témoignage
-        </button>
-      </div>
+    <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      {/* En-tête avec les 7 onglets et le bouton principal */}
+      <ReputationHeader
+        activeTab={activeTab}
+        onTabChange={(t) => setActiveTab(t)}
+        onOpenSendModal={() => setOpenSendModal(true)}
+        pendingReviewsCount={reviewsData.stats.pending}
+      />
 
-      <div className="mt-6 rounded-xl border border-brand-200 bg-brand-50/50 p-4">
-        <p className="text-sm font-medium text-ink-900">Votre page de collecte</p>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <code className="flex-1 rounded-md bg-white px-3 py-2 text-xs text-ink-700">
-            {publicUrl}
-          </code>
-          <button type="button" onClick={copyLink} className="btn btn-secondary">
-            {copied ? (
-              <>
-                <Check className="h-4 w-4 text-success" />
-                Copié
-              </>
-            ) : (
-              <>
-                <Copy className="h-4 w-4" />
-                Copier
-              </>
-            )}
-          </button>
-          <a
-            href={publicUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-secondary"
-          >
-            Ouvrir
-          </a>
-        </div>
-      </div>
-
-      {toast && (
-        <div
-          role="status"
-          className={`mt-5 flex items-center gap-2 rounded-md px-3 py-2 text-sm ${
-            toast.kind === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
-          }`}
-        >
-          {toast.kind === 'success' ? (
-            <CheckCircle2 className="h-4 w-4" />
-          ) : (
-            <AlertCircle className="h-4 w-4" />
-          )}
-          {toast.text}
-        </div>
+      {/* Contenu de l'onglet actif */}
+      {activeTab === 'overview' && (
+        <OverviewTab
+          data={overviewData}
+          loading={loadingOverview}
+          range={overviewRange}
+          onRangeChange={(r) => setOverviewRange(r)}
+          onNavigateTab={(t) => setActiveTab(t as ReputationTab)}
+          onOpenSendModal={() => setOpenSendModal(true)}
+          onOpenCompetitorModal={() => setOpenCompetitorModal(true)}
+          onReload={refreshCurrentTab}
+        />
       )}
 
-      <div className="mt-6 flex gap-1 border-b border-ink-200">
-        {(
-          [
-            { id: 'pending', label: 'À modérer' },
-            { id: 'approved', label: 'Publiés' },
-            { id: 'all', label: 'Tous' },
-          ] as const
-        ).map((x) => (
-          <button
-            key={x.id}
-            type="button"
-            onClick={() => setTab(x.id)}
-            className={`relative -mb-px border-b-2 px-4 py-2 text-sm font-medium transition ${
-              tab === x.id
-                ? 'border-brand-500 text-brand-700'
-                : 'border-transparent text-ink-500 hover:text-ink-900'
-            }`}
-          >
-            {x.label}
-            <span className="ml-1.5 rounded-full bg-ink-100 px-1.5 py-0.5 text-[10px] text-ink-700">
-              {counts[x.id]}
-            </span>
-          </button>
-        ))}
-      </div>
-
-      {loading ? (
-        <div className="mt-10 flex items-center justify-center text-ink-500">
-          <Loader2 className="h-5 w-5 animate-spin" />
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-dashed border-ink-300 bg-ink-50 p-10 text-center">
-          <Star className="mx-auto h-10 w-10 text-ink-400" />
-          <p className="mt-4 text-sm font-medium text-ink-900">Rien ici pour le moment</p>
-          <p className="mt-1 text-sm text-ink-600">
-            {tab === 'pending'
-              ? 'Aucun témoignage en attente de modération.'
-              : tab === 'approved'
-                ? 'Aucun témoignage publié. Modérez les témoignages en attente ou ajoutez-en un.'
-                : 'Partagez votre lien de collecte pour recevoir vos premiers témoignages.'}
-          </p>
-        </div>
-      ) : (
-        <ul className="mt-6 space-y-3">
-          {filtered.map((t) => (
-            <li key={t.id} className="card p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <StarRating value={t.rating} />
-                    <span className="text-sm font-semibold text-ink-900">{t.authorName}</span>
-                    {t.authorRole && <span className="text-xs text-ink-500">— {t.authorRole}</span>}
-                  </div>
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-ink-700">{t.body}</p>
-                  <p className="mt-2 text-[11px] text-ink-500">
-                    {t.source === 'public' ? 'Soumis par un visiteur · ' : 'Ajouté manuellement · '}
-                    {new Date(t.createdAt).toLocaleDateString('fr-FR')}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1">
-                  <StatusBadge status={t.status} />
-                  {t.status !== 'APPROVED' && (
-                    <button
-                      type="button"
-                      onClick={() => setStatus(t, 'APPROVED')}
-                      title="Publier"
-                      className="rounded-md p-1.5 text-ink-500 hover:bg-success/10 hover:text-success"
-                    >
-                      <CheckCircle2 className="h-4 w-4" />
-                    </button>
-                  )}
-                  {t.status !== 'HIDDEN' && (
-                    <button
-                      type="button"
-                      onClick={() => setStatus(t, 'HIDDEN')}
-                      title="Masquer"
-                      className="rounded-md p-1.5 text-ink-500 hover:bg-ink-100 hover:text-ink-900"
-                    >
-                      <EyeOff className="h-4 w-4" />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setDeleting(t)}
-                    title="Supprimer"
-                    className="rounded-md p-1.5 text-ink-400 hover:bg-danger/10 hover:text-danger"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+      {activeTab === 'requests' && (
+        <RequestsTab
+          items={requestsData.items}
+          total={requestsData.total}
+          loading={loadingRequests}
+          page={requestsData.page}
+          totalPages={requestsData.totalPages}
+          onPageChange={(p) => setRequestPage(p)}
+          channelFilter={requestChannel}
+          onChannelChange={(c) => {
+            setRequestChannel(c);
+            setRequestPage(1);
+          }}
+          statusFilter={requestStatus}
+          onStatusChange={(s) => {
+            setRequestStatus(s);
+            setRequestPage(1);
+          }}
+          searchQuery={requestSearch}
+          onSearchChange={(q) => {
+            setRequestSearch(q);
+            setRequestPage(1);
+          }}
+          onOpenSendModal={() => setOpenSendModal(true)}
+          onReload={refreshCurrentTab}
+        />
       )}
 
-      <Modal open={showNew} onClose={() => setShowNew(false)} title="Ajouter un témoignage">
-        <form onSubmit={handleCreate} className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-ink-800">Nom</label>
-              <input
-                required
-                type="text"
-                className="input"
-                value={draft.authorName}
-                onChange={(e) => setDraft((d) => ({ ...d, authorName: e.target.value }))}
-                maxLength={120}
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-ink-800">
-                Rôle / Fonction (optionnel)
-              </label>
-              <input
-                type="text"
-                className="input"
-                value={draft.authorRole}
-                onChange={(e) => setDraft((d) => ({ ...d, authorRole: e.target.value }))}
-                maxLength={120}
-                placeholder="CEO, cliente, …"
-              />
-            </div>
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-ink-800">Note</label>
-            <div className="flex gap-1">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setDraft((d) => ({ ...d, rating: n }))}
-                  className={`rounded-md p-1 ${
-                    n <= draft.rating ? 'text-amber-500' : 'text-ink-300 hover:text-amber-400'
-                  }`}
-                  aria-label={`${n} étoile${n > 1 ? 's' : ''}`}
-                >
-                  <Star className="h-6 w-6 fill-current" />
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-ink-800">Témoignage</label>
-            <textarea
-              required
-              className="input"
-              rows={5}
-              value={draft.body}
-              onChange={(e) => setDraft((d) => ({ ...d, body: e.target.value }))}
-              maxLength={2000}
-              minLength={10}
-              placeholder="Ce qu'ils ont pensé de votre service…"
-            />
-          </div>
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => setShowNew(false)}
-              className="btn btn-secondary flex-1"
-            >
-              Annuler
-            </button>
-            <button type="submit" disabled={creating} className="btn btn-primary flex-1">
-              {creating ? 'Ajout…' : 'Ajouter (publié)'}
-            </button>
-          </div>
-        </form>
-      </Modal>
+      {activeTab === 'reviews' && (
+        <ReviewsTab
+          items={reviewsData.items}
+          stats={reviewsData.stats}
+          loading={loadingReviews}
+          activeStatusTab={reviewStatusTab}
+          onStatusTabChange={(s) => setReviewStatusTab(s)}
+          ratingFilter={reviewRatingFilter}
+          onRatingFilterChange={(r) => setReviewRatingFilter(r)}
+          searchQuery={reviewSearchQuery}
+          onSearchQueryChange={(q) => setReviewSearchQuery(q)}
+          onOpenAiSummary={() => setOpenAiSummaryModal(true)}
+          onOpenNewTestimonial={() => setOpenNewTestimonialModal(true)}
+          onOpenSendRequest={() => setOpenSendModal(true)}
+          onOpenReplyModal={(r) => setReplyReview(r)}
+          onReload={refreshCurrentTab}
+        />
+      )}
 
-      <ConfirmDelete
-        open={!!deleting}
-        onClose={() => setDeleting(null)}
-        onConfirm={handleDelete}
-        itemLabel={deleting ? `le témoignage de ${deleting.authorName}` : ''}
+      {activeTab === 'widgets' && (
+        <WidgetsTab
+          widgets={widgets}
+          previewReviews={previewReviews}
+          loading={loadingWidgets}
+          onOpenEmbedModal={(id, name) => setEmbedModalData({ id, name })}
+          onReload={refreshCurrentTab}
+        />
+      )}
+
+      {activeTab === 'listings' && (
+        <ListingsTab
+          listings={listings}
+          loading={loadingListings}
+          onReload={refreshCurrentTab}
+        />
+      )}
+
+      {activeTab === 'settings' && (
+        <SettingsTab
+          settings={
+            settings || {
+              invitesMonthlyGoal: 20,
+              reviewLinkSlug: orgSlug,
+              externalReviewUrl: null,
+              emailEnabled: true,
+              smsEnabled: false,
+              whatsappEnabled: false,
+              sendDelay: 'IMMEDIATELY',
+              repeatInterval: 'NONE',
+              maxRetries: 1,
+              reviewsAiMode: 'SUGGESTIVE',
+              reviewsAiTone: 'PROFESSIONAL',
+              spamFilterEnabled: true,
+              gbpConnected: false,
+            }
+          }
+          templates={templates}
+          organizationName={overviewData?.organizationName || 'Mon Entreprise'}
+          loading={loadingSettings}
+          onReload={refreshCurrentTab}
+        />
+      )}
+
+      {activeTab === 'gbp' && (
+        <GbpOptimizationTab
+          data={gbpData}
+          loading={loadingGbp}
+          onReload={refreshCurrentTab}
+        />
+      )}
+
+      {/* Modales Interactives */}
+      <SendReviewRequestModal
+        open={openSendModal}
+        onClose={() => setOpenSendModal(false)}
+        onSuccess={refreshCurrentTab}
+        reviewLinkSlug={overviewData?.settings?.reviewLinkSlug || orgSlug}
+      />
+
+      <NewTestimonialModal
+        open={openNewTestimonialModal}
+        onClose={() => setOpenNewTestimonialModal(false)}
+        onSuccess={refreshCurrentTab}
+      />
+
+      <AiSummaryModal
+        open={openAiSummaryModal}
+        onClose={() => setOpenAiSummaryModal(false)}
+      />
+
+      <ReplyReviewModal
+        review={replyReview}
+        open={Boolean(replyReview)}
+        onClose={() => setReplyReview(null)}
+        onSuccess={refreshCurrentTab}
+      />
+
+      <CompetitorModal
+        open={openCompetitorModal}
+        onClose={() => setOpenCompetitorModal(false)}
+        onSuccess={refreshCurrentTab}
+      />
+
+      <WidgetEmbedCodeModal
+        widgetId={embedModalData?.id || null}
+        widgetName={embedModalData?.name || 'Widget d’avis'}
+        open={Boolean(embedModalData)}
+        onClose={() => setEmbedModalData(null)}
       />
     </div>
-  );
-}
-
-function StarRating({ value }: { value: number }) {
-  return (
-    <div className="flex gap-0.5 text-amber-500">
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Star key={n} className={`h-4 w-4 ${n <= value ? 'fill-current' : 'text-ink-200'}`} />
-      ))}
-    </div>
-  );
-}
-
-function StatusBadge({ status }: { status: Testimonial['status'] }) {
-  const map: Record<Testimonial['status'], { label: string; className: string }> = {
-    PENDING: { label: 'En attente', className: 'bg-amber-100 text-amber-700' },
-    APPROVED: { label: 'Publié', className: 'bg-success/10 text-success' },
-    HIDDEN: { label: 'Masqué', className: 'bg-ink-100 text-ink-600' },
-  };
-  const { label, className } = map[status];
-  return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>{label}</span>
   );
 }

@@ -75,8 +75,9 @@ export function PageEditorClient({ siteId, pageId }: { siteId: string; pageId: s
       setSlug(p.page.slug);
       setSeoTitle(p.page.seoTitle ?? '');
       setSeoDescription(p.page.seoDescription ?? '');
-      setForms(f.items.filter((x) => x.isPublished));
-      setProducts(prod.items);
+      const formItems = Array.isArray(f?.items) ? f.items : [];
+      setForms(formItems.filter((x) => x.isPublished));
+      setProducts(Array.isArray(prod?.items) ? prod.items : []);
     } finally {
       setLoading(false);
     }

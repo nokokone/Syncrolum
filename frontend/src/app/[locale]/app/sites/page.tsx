@@ -1,8 +1,8 @@
 import { setRequestLocale } from 'next-intl/server';
-import { SitesClient } from './SitesClient';
+import { SitesHubClient } from '@/components/sites/SitesHubClient';
 
 export default async function SitesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <SitesClient />;
+  return <SitesHubClient locale={locale} />;
 }

@@ -493,7 +493,7 @@ function TeamSection({ isOwner, onDone }: { isOwner: boolean; onDone: (t: Toast)
 function RoleBadge({ role }: { role: TeamMember['role'] }) {
   const map = {
     OWNER: 'bg-brand-100 text-brand-800',
-    ADMIN: 'bg-indigo-100 text-indigo-800',
+    ADMIN: 'bg-teal-100 text-teal-800',
     MEMBER: 'bg-ink-100 text-ink-700',
   } as const;
   const label = { OWNER: 'Propriétaire', ADMIN: 'Admin', MEMBER: 'Membre' } as const;

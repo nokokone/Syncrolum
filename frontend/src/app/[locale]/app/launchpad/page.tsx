@@ -2,8 +2,11 @@ import { setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { getCurrentUser, getCurrentOrg } from '@/lib/syncrolum/current-user';
 import { prisma } from '@/lib/server/prisma';
-import { Link } from '@/i18n/navigation';
-import { Rocket, CheckCircle2, Circle, ArrowRight, Sparkles } from 'lucide-react';
+import { LaunchpadClient } from './LaunchpadClient';
+import type {
+  LaunchpadStep,
+  LaunchpadCategoryKey,
+} from '@/app/api/syncrolum/launchpad/status/route';
 
 export default async function LaunchpadPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -13,9 +16,13 @@ export default async function LaunchpadPage({ params }: { params: Promise<{ loca
   const org = await getCurrentOrg(user.id);
   if (!org) redirect(`/${locale}/app/onboarding`);
 
-  // New-feature counts live in a try/catch so a missing migration (e.g.
-  // Testimonial not yet applied on this env) doesn't crash the whole
-  // launchpad — it just reports 0 for that step.
+  const orgRecord = await prisma.organization.findUnique({
+    where: { id: org.id },
+    include: {
+      launchpadRewardClaims: true,
+    },
+  });
+
   const [
     contactsCount,
     dealsCount,
@@ -26,6 +33,11 @@ export default async function LaunchpadPage({ params }: { params: Promise<{ loca
     sitesCount,
     automationsCount,
     testimonialsCount,
+    bulkImportsCount,
+    socialConnections,
+    teamMembersCount,
+    teamInvitationsCount,
+    mlmContactsCount,
   ] = await Promise.all([
     prisma.contact.count({ where: { organizationId: org.id } }),
     prisma.deal.count({ where: { organizationId: org.id } }),
@@ -36,154 +48,255 @@ export default async function LaunchpadPage({ params }: { params: Promise<{ loca
     prisma.site.count({ where: { organizationId: org.id } }).catch(() => 0),
     prisma.automation.count({ where: { organizationId: org.id } }).catch(() => 0),
     prisma.testimonial.count({ where: { organizationId: org.id } }).catch(() => 0),
+    prisma.contactBulkActionJob
+      .count({ where: { organizationId: org.id, type: 'IMPORT_CSV' } })
+      .catch(() => 0),
+    prisma.socialConnection.findMany({ where: { organizationId: org.id } }).catch(() => []),
+    prisma.organizationMember.count({ where: { organizationId: org.id } }).catch(() => 1),
+    prisma.teamInvitation.count({ where: { organizationId: org.id } }).catch(() => 0),
+    prisma.contact
+      .count({ where: { organizationId: org.id, mlmRole: { in: ['ACTIF', 'LEADER'] } } })
+      .catch(() => 0),
   ]);
 
-  const steps = [
+  const steps: LaunchpadStep[] = [
     {
       key: 'org',
+      category: 'FOUNDATIONAL',
       title: 'Créer votre organisation',
-      description: 'Vous avez créé ' + org.name + '.',
-      done: true,
+      description: `Votre organisation « ${org.name} » est configurée et active.`,
+      completed: true,
+      progress: 100,
       href: '/app/settings',
+      videoUrl: 'https://assets.syncrolum.com/videos/onboarding-org.mp4',
+      videoDuration: '2:15',
     },
     {
       key: 'contact',
+      category: 'FOUNDATIONAL',
       title: 'Ajouter votre premier contact',
-      description: 'Importez votre liste ou créez-en un manuellement.',
-      done: contactsCount > 0,
+      description: 'Créez un contact manuellement ou utilisez le formulaire rapide.',
+      completed: contactsCount > 0,
+      progress: contactsCount > 0 ? 100 : 0,
       href: '/app/contacts',
+      videoUrl: 'https://assets.syncrolum.com/videos/onboarding-contacts.mp4',
+      videoDuration: '3:40',
     },
     {
-      key: 'deal',
-      title: 'Créer une opportunité',
-      description: 'Suivez vos ventes dans le pipeline Kanban.',
-      done: dealsCount > 0,
-      href: '/app/pipeline',
+      key: 'contact_import',
+      category: 'FOUNDATIONAL',
+      title: 'Importer votre carnet d’adresses CSV',
+      description: 'Importez en masse vos prospects avec mapping intelligent des colonnes.',
+      completed: bulkImportsCount > 0 || contactsCount >= 5,
+      progress: bulkImportsCount > 0 || contactsCount >= 5 ? 100 : 0,
+      href: '/app/contacts',
+      videoUrl: 'https://assets.syncrolum.com/videos/onboarding-import.mp4',
+      videoDuration: '4:10',
     },
     {
       key: 'task',
-      title: 'Planifier une tâche',
-      description: 'Ne manquez plus une relance.',
-      done: tasksCount > 0,
+      category: 'FOUNDATIONAL',
+      title: 'Planifier votre première tâche',
+      description: 'Organisez vos relances quotidiennes pour ne manquer aucun prospect.',
+      completed: tasksCount > 0,
+      progress: tasksCount > 0 ? 100 : 0,
       href: '/app/tasks',
-    },
-    {
-      key: 'appointment',
-      title: 'Planifier un rendez-vous',
-      description: 'Gardez votre agenda à jour.',
-      done: appointmentsCount > 0,
-      href: '/app/calendar',
+      videoUrl: 'https://assets.syncrolum.com/videos/onboarding-tasks.mp4',
+      videoDuration: '2:30',
     },
     {
       key: 'form',
+      category: 'MARKETING_LEADS',
       title: 'Créer un formulaire de capture',
-      description: 'Collectez des leads depuis votre site.',
-      done: formsCount > 0,
+      description: 'Capturez automatiquement les coordonnées de vos futurs clients.',
+      completed: formsCount > 0,
+      progress: formsCount > 0 ? 100 : 0,
       href: '/app/forms',
+      videoUrl: 'https://assets.syncrolum.com/videos/onboarding-forms.mp4',
+      videoDuration: '3:20',
     },
     {
       key: 'campaign',
-      title: 'Préparer votre première campagne',
-      description: 'Email, SMS ou WhatsApp.',
-      done: campaignsCount > 0,
-      href: '/app/campaigns',
-    },
-    {
-      key: 'site',
-      title: 'Publier votre premier site',
-      description: "Partez d'un modèle (consultant, agence, resto…) et publiez en 2 clics.",
-      done: sitesCount > 0,
-      href: '/app/sites',
+      category: 'MARKETING_LEADS',
+      title: 'Préparer votre première campagne marketing',
+      description: 'Diffusez vos emails, SMS ou messages WhatsApp en quelques clics.',
+      completed: campaignsCount > 0,
+      progress: campaignsCount > 0 ? 100 : 0,
+      href: '/app/marketing/emails',
+      videoUrl: 'https://assets.syncrolum.com/videos/onboarding-campaigns.mp4',
+      videoDuration: '5:00',
     },
     {
       key: 'automation',
-      title: 'Créer une automatisation',
-      description: "Ex. envoyer un email dès qu'un contact est créé.",
-      done: automationsCount > 0,
+      category: 'MARKETING_LEADS',
+      title: 'Activer une automatisation intelligente',
+      description: 'Automatisez vos séquences de bienvenue et notifications de prospects.',
+      completed: automationsCount > 0,
+      progress: automationsCount > 0 ? 100 : 0,
       href: '/app/automations',
+      videoUrl: 'https://assets.syncrolum.com/videos/onboarding-automations.mp4',
+      videoDuration: '4:45',
+    },
+    {
+      key: 'deal',
+      category: 'SALES_CONVERSATIONS',
+      title: 'Créer une opportunité dans le pipeline',
+      description: 'Suivez le parcours de vos prospects dans votre pipeline Kanban.',
+      completed: dealsCount > 0,
+      progress: dealsCount > 0 ? 100 : 0,
+      href: '/app/opportunities',
+      videoUrl: 'https://assets.syncrolum.com/videos/onboarding-deals.mp4',
+      videoDuration: '3:15',
+    },
+    {
+      key: 'appointment',
+      category: 'SALES_CONVERSATIONS',
+      title: 'Planifier un rendez-vous sur votre agenda',
+      description: 'Synchronisez vos créneaux et laissez vos prospects réserver directement.',
+      completed: appointmentsCount > 0,
+      progress: appointmentsCount > 0 ? 100 : 0,
+      href: '/app/calendars',
+      videoUrl: 'https://assets.syncrolum.com/videos/onboarding-calendars.mp4',
+      videoDuration: '3:50',
+    },
+    {
+      key: 'site',
+      category: 'WEBSITE_MONETIZATION',
+      title: 'Publier votre premier site web ou tunnel',
+      description: 'Choisissez un modèle premium et mettez votre offre en ligne.',
+      completed: sitesCount > 0,
+      progress: sitesCount > 0 ? 100 : 0,
+      href: '/app/sites',
+      videoUrl: 'https://assets.syncrolum.com/videos/onboarding-sites.mp4',
+      videoDuration: '6:10',
     },
     {
       key: 'reputation',
-      title: 'Collecter un premier témoignage',
-      description: 'Partagez votre lien public, modérez, affichez-les sur vos sites.',
-      done: testimonialsCount > 0,
+      category: 'WEBSITE_MONETIZATION',
+      title: 'Collecter votre premier témoignage client',
+      description: 'Renforcez votre preuve sociale en recueillant des avis authentiques.',
+      completed: testimonialsCount > 0,
+      progress: testimonialsCount > 0 ? 100 : 0,
       href: '/app/reputation',
+      videoUrl: 'https://assets.syncrolum.com/videos/onboarding-reputation.mp4',
+      videoDuration: '2:50',
+    },
+    {
+      key: 'mlm_network',
+      category: 'NETWORK_TEAM',
+      title: 'Structurer votre réseau & Plan 48h',
+      description: 'Activez vos filleuls et suivez vos paliers de duplication d’équipe.',
+      completed: mlmContactsCount > 0,
+      progress: mlmContactsCount > 0 ? 100 : 0,
+      href: '/app/network-marketing',
+      videoUrl: 'https://assets.syncrolum.com/videos/onboarding-network.mp4',
+      videoDuration: '4:30',
+    },
+    {
+      key: 'team_invite',
+      category: 'NETWORK_TEAM',
+      title: 'Inviter vos collaborateurs et équipiers',
+      description: 'Ajoutez les membres de votre équipe pour collaborer en temps réel.',
+      completed: teamMembersCount > 1 || teamInvitationsCount > 0,
+      progress: teamMembersCount > 1 || teamInvitationsCount > 0 ? 100 : 0,
+      href: '/app/settings/team',
+      videoUrl: 'https://assets.syncrolum.com/videos/onboarding-team.mp4',
+      videoDuration: '2:40',
     },
   ];
 
-  const doneCount = steps.filter((s) => s.done).length;
-  const pct = Math.round((doneCount / steps.length) * 100);
+  const totalSteps = steps.length;
+  const completedSteps = steps.filter((s) => s.completed).length;
+  const overallPercentage = Math.round((completedSteps / totalSteps) * 100);
 
-  return (
-    <div className="p-8">
-      <div className="flex items-start gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-700 text-white shadow-lg">
-          <Rocket className="h-7 w-7" />
-        </div>
-        <div className="flex-1">
-          <h1 className="text-2xl font-bold text-ink-900">
-            Bienvenue dans Syncrolum, {user.name?.split(' ')[0] || 'ami'} 👋
-          </h1>
-          <p className="mt-1 text-sm text-ink-600">
-            Suivez cette liste pour configurer votre espace et exploiter la plateforme à 100%.
-          </p>
-        </div>
-      </div>
+  const categories: LaunchpadCategoryKey[] = [
+    'FOUNDATIONAL',
+    'MARKETING_LEADS',
+    'SALES_CONVERSATIONS',
+    'WEBSITE_MONETIZATION',
+    'NETWORK_TEAM',
+  ];
 
-      <div className="mt-7 flex items-center gap-4 rounded-xl border border-brand-200 bg-brand-50 p-5">
-        <div className="flex-1">
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold text-brand-900">
-              Progression : {doneCount} / {steps.length} étapes
-            </span>
-            <span className="font-bold text-brand-900">{pct}%</span>
-          </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-white">
-            <div
-              className="h-full bg-gradient-to-r from-brand-400 to-brand-700 transition-all"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-        </div>
-        {pct === 100 && (
-          <div className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-800 shadow-sm">
-            <Sparkles className="h-3 w-3" />
-            Prêt à décoller !
-          </div>
-        )}
-      </div>
-
-      <ul className="mt-7 space-y-2">
-        {steps.map((step) => (
-          <li key={step.key}>
-            <Link
-              href={step.href}
-              className={`flex items-center gap-4 rounded-xl border p-4 transition-all hover:shadow-sm ${
-                step.done
-                  ? 'border-success/40 bg-success/5 hover:border-success'
-                  : 'border-ink-200 bg-white hover:border-brand-300'
-              }`}
-            >
-              {step.done ? (
-                <CheckCircle2 className="h-6 w-6 shrink-0 text-success" />
-              ) : (
-                <Circle className="h-6 w-6 shrink-0 text-ink-300" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p
-                  className={`text-sm font-semibold ${
-                    step.done ? 'text-ink-500 line-through' : 'text-ink-900'
-                  }`}
-                >
-                  {step.title}
-                </p>
-                <p className="mt-0.5 text-xs text-ink-500">{step.description}</p>
-              </div>
-              {!step.done && <ArrowRight className="h-4 w-4 shrink-0 text-ink-400" />}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+  const categoryProgress = categories.reduce<
+    Record<LaunchpadCategoryKey, { total: number; completed: number; percentage: number }>
+  >(
+    (acc, cat) => {
+      const catSteps = steps.filter((s) => s.category === cat);
+      const catDone = catSteps.filter((s) => s.completed).length;
+      acc[cat] = {
+        total: catSteps.length,
+        completed: catDone,
+        percentage: catSteps.length > 0 ? Math.round((catDone / catSteps.length) * 100) : 0,
+      };
+      return acc;
+    },
+    {} as Record<LaunchpadCategoryKey, { total: number; completed: number; percentage: number }>,
   );
+
+  const fbConnected = socialConnections.some((c) => c.platform === 'FACEBOOK');
+  const googleConnected = socialConnections.some((c) => c.platform === 'GOOGLE');
+
+  const quickConnections = {
+    mobileApp: true,
+    whatsapp: Boolean(process.env.WA_SENDER_API_KEY || campaignsCount > 0),
+    paymentsBictorysStripe: Boolean(process.env.BICTORYS_API_KEY || process.env.STRIPE_SECRET_KEY),
+    webchat: sitesCount > 0,
+    facebookMessenger: fbConnected,
+    googleBusiness: googleConnected,
+    teamInvited: teamMembersCount > 1 || teamInvitationsCount > 0,
+  };
+
+  const claims = orgRecord?.launchpadRewardClaims || [];
+  const getRewardStatus = (
+    key: 'KICKOFF_CALL' | 'FIRST_TASK' | 'PAID_PLAN',
+    unlockedCondition: boolean,
+  ): 'CLAIMED' | 'UNLOCKED' | 'LOCKED' => {
+    const claim = claims.find((c) => c.rewardKey === key);
+    if (claim && claim.status === 'CLAIMED') return 'CLAIMED';
+    if (unlockedCondition) return 'UNLOCKED';
+    return 'LOCKED';
+  };
+
+  const rewards = {
+    KICKOFF_CALL: {
+      key: 'KICKOFF_CALL',
+      title: 'Session Stratégique 1-on-1 (30 min)',
+      description: 'Un onboarding personnalisé avec un expert produit Syncrolum.',
+      status: getRewardStatus('KICKOFF_CALL', completedSteps >= 3),
+      unlockedAtThreshold: '3 étapes complétées',
+    },
+    FIRST_TASK: {
+      key: 'FIRST_TASK',
+      title: '50 Crédits SMS & IA offerts',
+      description: 'Booster immédiat pour vos premières campagnes d’envoi.',
+      status: getRewardStatus('FIRST_TASK', completedSteps >= 6),
+      unlockedAtThreshold: '6 étapes complétées',
+    },
+    PAID_PLAN: {
+      key: 'PAID_PLAN',
+      title: 'Accès VIP Templates MLM & Funnels',
+      description: 'Débloquez toute la bibliothèque de tunnels pré-configurés.',
+      status: getRewardStatus('PAID_PLAN', completedSteps >= 9),
+      unlockedAtThreshold: '9 étapes complétées',
+    },
+  };
+
+  const initialData = {
+    organization: {
+      id: org.id,
+      name: org.name,
+    },
+    userName: user.name?.split(' ')[0] || 'Champion',
+    overallProgress: {
+      totalSteps,
+      completedSteps,
+      percentage: overallPercentage,
+    },
+    categoryProgress,
+    steps,
+    quickConnections,
+    rewards,
+  };
+
+  return <LaunchpadClient initialData={initialData} />;
 }

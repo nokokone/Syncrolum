@@ -30,7 +30,7 @@ async function assertOwnedPage(
   authOrgId: string,
   siteId: string,
   pageId: string,
-): Promise<{ id: string; isPublished: boolean; siteId: string } | null> {
+): Promise<{ id: string; isPublished: boolean; siteId: string | null } | null> {
   // One query: page row with its site's organizationId joined inline.
   const page = await prisma.sitePage.findFirst({
     where: { id: pageId, siteId, site: { organizationId: authOrgId } },

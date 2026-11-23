@@ -8,5 +8,5 @@ export default async function SocialPlannerPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  redirect(`/${locale}/app/social`);
+  redirect(`/${locale}/app/marketing/social-planner`);
 }

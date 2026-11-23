@@ -41,7 +41,9 @@ interface MembershipsClientProps {
 }
 
 export function MembershipsClient({ initialCourses, orgSlug }: MembershipsClientProps) {
-  const [courses, setCourses] = useState<CourseListItem[]>(initialCourses);
+  const [courses, setCourses] = useState<CourseListItem[]>(
+    Array.isArray(initialCourses) ? initialCourses : []
+  );
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [selectedCourseDetail, setSelectedCourseDetail] = useState<CourseDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
@@ -119,14 +121,16 @@ export function MembershipsClient({ initialCourses, orgSlug }: MembershipsClient
     );
   }
 
-  const filteredCourses = courses.filter(
+  const courseList = Array.isArray(courses) ? courses : [];
+  const filteredCourses = courseList.filter(
     (c) =>
-      c.title.toLowerCase().includes(search.toLowerCase()) ||
-      (c.description || '').toLowerCase().includes(search.toLowerCase()),
+      c &&
+      ((c.title || '').toLowerCase().includes(search.toLowerCase()) ||
+        (c.description || '').toLowerCase().includes(search.toLowerCase())),
   );
 
-  const totalEnrollments = courses.reduce((acc, c) => acc + c.enrollmentCount, 0);
-  const totalLessons = courses.reduce((acc, c) => acc + c.lessonCount, 0);
+  const totalEnrollments = courseList.reduce((acc, c) => acc + (c.enrollmentCount || 0), 0);
+  const totalLessons = courseList.reduce((acc, c) => acc + (c.lessonCount || 0), 0);
 
   return (
     <div className="p-8">
@@ -254,11 +258,10 @@ export function MembershipsClient({ initialCourses, orgSlug }: MembershipsClient
                       </div>
                     )}
                     <span
-                      className={`absolute top-2 right-2 rounded-full px-2 py-0.5 text-[11px] font-semibold backdrop-blur-md ${
-                        course.isPublished
-                          ? 'bg-success/90 text-white'
-                          : 'bg-ink-800/80 text-ink-100'
-                      }`}
+                      className={`absolute top-2 right-2 rounded-full px-2 py-0.5 text-[11px] font-semibold backdrop-blur-md ${course.isPublished
+                        ? 'bg-success/90 text-white'
+                        : 'bg-ink-800/80 text-ink-100'
+                        }`}
                     >
                       {course.isPublished ? 'Publié' : 'Brouillon'}
                     </span>

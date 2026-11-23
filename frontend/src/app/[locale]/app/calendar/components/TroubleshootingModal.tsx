@@ -150,8 +150,8 @@ export function TroubleshootingModal({ open, onClose, calendar }: Troubleshootin
         );
       case 'HIDDEN_LOOK_BUSY':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800">
-            <EyeOff className="h-3.5 w-3.5 text-indigo-600" /> Masqué Look Busy
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">
+            <EyeOff className="h-3.5 w-3.5 text-teal-600" /> Masqué Look Busy
           </span>
         );
     }
@@ -241,9 +241,9 @@ export function TroubleshootingModal({ open, onClose, calendar }: Troubleshootin
                 {diagnostics.summary.blockedCount}
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-100">
-              <span className="text-[11px] font-semibold text-indigo-700 block">Look Busy</span>
-              <span className="text-lg font-bold text-indigo-800">
+            <div className="p-3 rounded-xl bg-teal-50 border border-teal-100">
+              <span className="text-[11px] font-semibold text-teal-700 block">Look Busy</span>
+              <span className="text-lg font-bold text-teal-800">
                 {diagnostics.summary.hiddenLookBusyCount}
               </span>
             </div>

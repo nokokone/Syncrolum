@@ -27,8 +27,9 @@ export async function POST(req: NextRequest) {
 
     const { testToEmail } = parsed.data;
 
-    const config = await prisma.emailSmtpConfig.findUnique({
+    const config = await prisma.emailSmtpConfig.findFirst({
       where: { organizationId: ctx.organizationId },
+      orderBy: { priority: 'asc' },
     });
 
     if (!config) {

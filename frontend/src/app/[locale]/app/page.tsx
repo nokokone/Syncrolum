@@ -12,5 +12,5 @@ export default async function AppRoot({
   const user = await getCurrentUser();
   if (!user) redirect(`/${locale}/login`);
   const org = await getCurrentOrg(user.id);
-  redirect(org ? `/${locale}/app/dashboard` : `/${locale}/app/onboarding`);
+  redirect(org ? `/${locale}/app/dashboard` : `/${locale}/onboarding`);
 }

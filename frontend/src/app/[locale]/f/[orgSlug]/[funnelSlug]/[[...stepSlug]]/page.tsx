@@ -3,6 +3,7 @@
 
 export const runtime = 'nodejs';
 
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
@@ -219,15 +220,17 @@ export default async function PublicFunnelPage({
   }
 
   return (
-    <FunnelRuntimeClient
-      funnel={result.funnel}
-      step={result.step}
-      variant={assignedVariant}
-      nextStepSlug={result.nextStepSlug}
-      altStepSlug={result.altStepSlug}
-      brand={{
-        name: result.funnel.organization.name,
-      }}
-    />
+    <Suspense fallback={null}>
+      <FunnelRuntimeClient
+        funnel={result.funnel}
+        step={result.step}
+        variant={assignedVariant}
+        nextStepSlug={result.nextStepSlug}
+        altStepSlug={result.altStepSlug}
+        brand={{
+          name: result.funnel.organization.name,
+        }}
+      />
+    </Suspense>
   );
 }

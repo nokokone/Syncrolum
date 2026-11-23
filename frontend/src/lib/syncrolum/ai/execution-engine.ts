@@ -187,9 +187,24 @@ export class AgentExecutionEngine {
           ragThreshold: 0.35,
           allowedTools: ['book_appointment', 'apply_tag', 'handover_to_human'],
           isActive: true,
+          creationMode: 'GUIDED_FORM',
+          executionMode: 'AUTO_PILOT',
+          isPrimary: true,
+          channels: ['WHATSAPP', 'SMS'],
+          waitTimeSeconds: 3,
+          initialMessage: null,
+          collectFieldsJson: null,
+          customGoalsJson: null,
+          fallbackNotifyJson: null,
+          brandVoiceId: null,
           createdAt: new Date(),
           updatedAt: new Date(),
         };
+      }
+
+      if (!agent) {
+        log.info('[ExecutionEngine] Aucun agent disponible', { organizationId });
+        return { processed: false, reason: 'AGENT_NOT_FOUND' };
       }
 
       if (!agent.isActive) {

@@ -100,14 +100,14 @@ export interface SocialTopicItem {
   lastSyncedAt?: string | null;
   alerts?: SocialListeningAlertItem[];
   alertConfig?:
-    | {
-        name?: string;
-        watchedMetrics?: string[];
-        sensitivity?: 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL';
-        frequency?: 'DAILY' | 'WEEKLY';
-        recipientEmails?: string[];
-      }
-    | undefined;
+  | {
+    name?: string;
+    watchedMetrics?: string[];
+    sensitivity?: 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL';
+    frequency?: 'DAILY' | 'WEEKLY';
+    recipientEmails?: string[];
+  }
+  | undefined;
   createdAt: string;
 }
 
@@ -292,8 +292,8 @@ export function SocialHubClient({
     setAlertName(existingAlert?.name || topic.alertConfig?.name || `Alerte ${topic.title}`);
     setAlertSensitivity(
       (existingAlert?.sensitivity as 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL') ||
-        (topic.alertConfig?.sensitivity as 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL') ||
-        'BALANCED',
+      (topic.alertConfig?.sensitivity as 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL') ||
+      'BALANCED',
     );
     setAlertFrequency(existingAlert?.frequency || topic.alertConfig?.frequency || 'DAILY');
     const existingEmail =
@@ -322,22 +322,22 @@ export function SocialHubClient({
         prev.map((t) =>
           t.id === editingAlertTopic.id
             ? {
-                ...t,
-                alertConfig: updatedConfig,
-                alerts: [
-                  {
-                    id: t.alerts?.[0]?.id || `alert-${Date.now()}`,
-                    name: updatedConfig.name,
-                    watchedMetrics: updatedConfig.watchedMetrics,
-                    sensitivity: updatedConfig.sensitivity,
-                    frequency: updatedConfig.frequency,
-                    recipientEmails: updatedConfig.recipientEmails,
-                    isActive: true,
-                    lastTriggeredAt: null,
-                    createdAt: new Date().toISOString(),
-                  },
-                ],
-              }
+              ...t,
+              alertConfig: updatedConfig,
+              alerts: [
+                {
+                  id: t.alerts?.[0]?.id || `alert-${Date.now()}`,
+                  name: updatedConfig.name,
+                  watchedMetrics: updatedConfig.watchedMetrics,
+                  sensitivity: updatedConfig.sensitivity,
+                  frequency: updatedConfig.frequency,
+                  recipientEmails: updatedConfig.recipientEmails,
+                  isActive: true,
+                  lastTriggeredAt: null,
+                  createdAt: new Date().toISOString(),
+                },
+              ],
+            }
             : t,
         ),
       );
@@ -411,11 +411,11 @@ export function SocialHubClient({
         prev.map((t) =>
           t.id === topicId
             ? {
-                ...t,
-                lastMentions: res.result.mentions,
-                sentimentScore: res.result.sentimentScore,
-                lastSyncedAt: new Date().toISOString(),
-              }
+              ...t,
+              lastMentions: res.result.mentions,
+              sentimentScore: res.result.sentimentScore,
+              lastSyncedAt: new Date().toISOString(),
+            }
             : t,
         ),
       );
@@ -564,12 +564,12 @@ export function SocialHubClient({
   };
 
   // Filtered Topics
-  const filteredTopics = topics.filter((t) =>
-    t.title.toLowerCase().includes(topicFilter.toLowerCase()),
+  const filteredTopics = (Array.isArray(topics) ? topics : []).filter((t) =>
+    (t.title || '').toLowerCase().includes(topicFilter.toLowerCase()),
   );
 
   // Filtered Content Posts
-  const filteredPosts = posts.filter((p) => {
+  const filteredPosts = (Array.isArray(posts) ? posts : []).filter((p) => {
     if (contentFilter === 'ALL') return true;
     return p.status === contentFilter;
   });
@@ -644,11 +644,10 @@ export function SocialHubClient({
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative px-4 py-3 text-xs font-bold whitespace-nowrap transition-all border-b-2 cursor-pointer ${
-                  isActive
-                    ? 'border-blue-600 text-blue-600 font-black'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
+                className={`relative px-4 py-3 text-xs font-bold whitespace-nowrap transition-all border-b-2 cursor-pointer ${isActive
+                  ? 'border-blue-600 text-blue-600 font-black'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  }`}
               >
                 <span>{tab.label}</span>
                 {tab.isBeta && (
@@ -701,7 +700,7 @@ export function SocialHubClient({
               {Array.from({ length: 35 }).map((_, idx) => {
                 const dayNum = (idx % 30) + 1;
                 const isToday = dayNum === 20;
-                const dayPosts = posts.filter((p) => {
+                const dayPosts = (Array.isArray(posts) ? posts : []).filter((p) => {
                   if (!p.scheduledAt) return false;
                   return new Date(p.scheduledAt).getDate() === dayNum;
                 });
@@ -713,17 +712,15 @@ export function SocialHubClient({
                       setPostScheduleDate(`2026-11-${String(dayNum).padStart(2, '0')}T10:00`);
                       setIsNewPostOpen(true);
                     }}
-                    className={`min-h-[90px] p-2 bg-white hover:bg-blue-50/40 transition-colors cursor-pointer flex flex-col justify-between ${
-                      isToday ? 'ring-2 ring-blue-600 ring-inset' : ''
-                    }`}
+                    className={`min-h-[90px] p-2 bg-white hover:bg-blue-50/40 transition-colors cursor-pointer flex flex-col justify-between ${isToday ? 'ring-2 ring-blue-600 ring-inset' : ''
+                      }`}
                   >
                     <div className="flex items-center justify-between">
                       <span
-                        className={`text-[11px] font-bold ${
-                          isToday
-                            ? 'w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center'
-                            : 'text-slate-600'
-                        }`}
+                        className={`text-[11px] font-bold ${isToday
+                          ? 'w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center'
+                          : 'text-slate-600'
+                          }`}
                       >
                         {dayNum}
                       </span>
@@ -770,11 +767,10 @@ export function SocialHubClient({
                 <button
                   key={f.id}
                   onClick={() => setContentFilter(f.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    contentFilter === f.id
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${contentFilter === f.id
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
                 >
                   {f.label}
                 </button>
@@ -824,13 +820,12 @@ export function SocialHubClient({
                           <span>{pConfig.label}</span>
                         </span>
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            post.status === 'PUBLISHED'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : post.status === 'SCHEDULED'
-                                ? 'bg-blue-100 text-blue-800'
-                                : 'bg-slate-100 text-slate-600'
-                          }`}
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${post.status === 'PUBLISHED'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : post.status === 'SCHEDULED'
+                              ? 'bg-blue-100 text-blue-800'
+                              : 'bg-slate-100 text-slate-600'
+                            }`}
                         >
                           {post.status}
                         </span>
@@ -933,13 +928,12 @@ export function SocialHubClient({
                     </div>
 
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                        comment.sentiment === 'POSITIVE'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : comment.sentiment === 'NEGATIVE'
-                            ? 'bg-rose-100 text-rose-800'
-                            : 'bg-slate-100 text-slate-600'
-                      }`}
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${comment.sentiment === 'POSITIVE'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : comment.sentiment === 'NEGATIVE'
+                          ? 'bg-rose-100 text-rose-800'
+                          : 'bg-slate-100 text-slate-600'
+                        }`}
                     >
                       {comment.sentiment}
                     </span>
@@ -1109,21 +1103,19 @@ export function SocialHubClient({
               <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/60">
                 <button
                   onClick={() => setIntelligenceSubTab('EXPLORE')}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    intelligenceSubTab === 'EXPLORE'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${intelligenceSubTab === 'EXPLORE'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                    }`}
                 >
                   Explore
                 </button>
                 <button
                   onClick={() => setIntelligenceSubTab('TRENDS')}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    intelligenceSubTab === 'TRENDS'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${intelligenceSubTab === 'TRENDS'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                    }`}
                 >
                   Social trends
                 </button>
@@ -1766,22 +1758,20 @@ export function SocialHubClient({
                     <button
                       type="button"
                       onClick={() => setAlertFrequency('DAILY')}
-                      className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        alertFrequency === 'DAILY'
-                          ? 'border-2 border-blue-600 text-blue-600 bg-blue-50/40 shadow-xs'
-                          : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
-                      }`}
+                      className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${alertFrequency === 'DAILY'
+                        ? 'border-2 border-blue-600 text-blue-600 bg-blue-50/40 shadow-xs'
+                        : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
+                        }`}
                     >
                       Daily
                     </button>
                     <button
                       type="button"
                       onClick={() => setAlertFrequency('WEEKLY')}
-                      className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        alertFrequency === 'WEEKLY'
-                          ? 'border-2 border-blue-600 text-blue-600 bg-blue-50/40 shadow-xs'
-                          : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
-                      }`}
+                      className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${alertFrequency === 'WEEKLY'
+                        ? 'border-2 border-blue-600 text-blue-600 bg-blue-50/40 shadow-xs'
+                        : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
+                        }`}
                     >
                       Weekly
                     </button>
@@ -2038,11 +2028,10 @@ export function SocialHubClient({
                             setSelectedPlatforms([...selectedPlatforms, plat]);
                           }
                         }}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          isSel
-                            ? 'bg-blue-600 text-white shadow-xs'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                        }`}
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${isSel
+                          ? 'bg-blue-600 text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                          }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
                         <span>{cfg.label}</span>

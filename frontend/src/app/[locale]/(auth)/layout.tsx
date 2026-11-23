@@ -22,7 +22,7 @@ export default async function AuthLayout({
         <LocaleSwitcher />
       </header>
       <main className="flex flex-1 items-center justify-center px-4 pb-16">
-        <div className="w-full max-w-md">{children}</div>
+        <div className="w-full max-w-xl">{children}</div>
       </main>
     </div>
   );

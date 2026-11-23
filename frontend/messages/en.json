@@ -285,7 +285,10 @@
           "title": "Accessibility",
           "description": "An affordable starting price, a translated interface, a responsive support team."
         },
-        { "title": "Reliability", "description": "Cloud infrastructure, backups, 24/7 monitoring." }
+        {
+          "title": "Reliability",
+          "description": "Cloud infrastructure, backups, 24/7 monitoring."
+        }
       ]
     }
   },
@@ -386,6 +389,14 @@
       "reports": "Reports",
       "snapshots": "Snapshots",
       "duplication": "MLM Duplication",
+      "networkMarketing": "Network Marketing",
+      "calendars": "Calendars",
+      "opportunities": "Opportunities",
+      "conversations": "Conversations",
+      "mediaStorage": "Media Storage",
+      "reporting": "Reporting",
+      "mobileApp": "Mobile App",
+      "supportLibrary": "Support Library",
       "settings": "Settings",
       "team": "Team",
       "properties": "Properties",
@@ -491,6 +502,28 @@
         "subtitle": "Choose the default language for your workspace.",
         "save": "Save"
       }
+    },
+    "aiStudio": {
+      "title": "Syncrolum AI Studio",
+      "subtitle": "Imagine. Describe. Create. Deploy.",
+      "promptPlaceholder": "Describe the website, sales funnel or web app you want to generate...",
+      "generateButton": "Generate with AI",
+      "generating": "Creating in progress…",
+      "myProjects": "My Projects & Experiences",
+      "templatesCatalog": "Ready-to-use Templates",
+      "newProject": "New Project",
+      "publish": "1-Click Publish",
+      "preview": "Live Preview",
+      "desktop": "Desktop",
+      "tablet": "Tablet",
+      "mobile": "Mobile",
+      "codeEditor": "Source Code",
+      "integrations": "Integrations Hub",
+      "undo": "Undo",
+      "redo": "Redo",
+      "creditsUsed": "Credits used",
+      "emptyProjects": "No projects yet. Describe your idea above to launch your first creation.",
+      "deploySuccess": "Your project is now live and globally accessible!"
     }
   },
   "footer": {
@@ -637,6 +670,30 @@
       "timezone": "Timezone",
       "selectDate": "Select a date",
       "selectTime": "Select a time"
+    }
+  },
+  "automationsModule": {
+    "title": "Automations & Workflows",
+    "subtitle": "Design, automate and orchestrate your CRM, marketing and MLM funnels.",
+    "tabs": {
+      "workflows": "Workflows",
+      "settings": "Global Settings",
+      "builder": "Builder",
+      "enrollments": "Enrollments",
+      "logs": "Execution Logs"
+    },
+    "quickCreate": {
+      "title": "If this happens → Do that",
+      "badge": "Quick Express Creation",
+      "continue": "Continue"
+    },
+    "aiModal": {
+      "title": "Create a full Workflow with AI",
+      "generate": "Generate Workflow"
+    },
+    "pauseWorkflow": {
+      "title": "Pause Workflows",
+      "schedule": "Schedule Pause"
     }
   }
 }

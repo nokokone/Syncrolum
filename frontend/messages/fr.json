@@ -389,6 +389,14 @@
       "reports": "Rapports",
       "snapshots": "Snapshots",
       "duplication": "Duplication MLM",
+      "networkMarketing": "Marketing Relationnel",
+      "calendars": "Calendriers",
+      "opportunities": "Opportunités",
+      "conversations": "Conversations",
+      "mediaStorage": "Médiathèque",
+      "reporting": "Rapports",
+      "mobileApp": "App Mobile",
+      "supportLibrary": "Bibliothèque Support",
       "settings": "Paramètres",
       "team": "Équipe",
       "properties": "Propriétés",
@@ -494,6 +502,28 @@
         "subtitle": "Choisissez la langue par défaut de votre espace.",
         "save": "Enregistrer"
       }
+    },
+    "aiStudio": {
+      "title": "Syncrolum AI Studio",
+      "subtitle": "Imaginez. Décrivez. Créez. Déployez.",
+      "promptPlaceholder": "Décrivez le site web, tunnel de vente ou application métier que vous souhaitez générer...",
+      "generateButton": "Générer avec l’IA",
+      "generating": "Conception en cours…",
+      "myProjects": "Mes Projets & Expériences",
+      "templatesCatalog": "Modèles Prêts à l’Emploi",
+      "newProject": "Nouveau Projet",
+      "publish": "Publier en 1 Clic",
+      "preview": "Aperçu Direct",
+      "desktop": "Ordinateur",
+      "tablet": "Tablette",
+      "mobile": "Mobile",
+      "codeEditor": "Code Source",
+      "integrations": "Hub Intégrations",
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "creditsUsed": "Crédits consommés",
+      "emptyProjects": "Aucun projet pour le moment. Décrivez votre idée ci-dessus pour lancer votre première création.",
+      "deploySuccess": "Votre projet est désormais en ligne et accessible mondialement !"
     }
   },
   "footer": {
@@ -640,6 +670,30 @@
       "timezone": "Fuseau horaire",
       "selectDate": "Sélectionnez une date",
       "selectTime": "Sélectionnez une heure"
+    }
+  },
+  "automationsModule": {
+    "title": "Automatisations & Workflows",
+    "subtitle": "Concevez, automatisez et orchestrez vos tunnels CRM, marketing et MLM.",
+    "tabs": {
+      "workflows": "Workflows",
+      "settings": "Paramètres Globaux",
+      "builder": "Constructeur",
+      "enrollments": "Inscriptions",
+      "logs": "Logs d'exécution"
+    },
+    "quickCreate": {
+      "title": "Si ceci se produit → Faire cela",
+      "badge": "Création Rapide Express",
+      "continue": "Continuer"
+    },
+    "aiModal": {
+      "title": "Créer un Workflow complet avec l'IA",
+      "generate": "Générer le Workflow"
+    },
+    "pauseWorkflow": {
+      "title": "Mettre en pause les Workflows",
+      "schedule": "Programmer la pause"
     }
   }
 }
