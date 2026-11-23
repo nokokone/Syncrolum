@@ -161,7 +161,6 @@ describe('API Routes : /api/syncrolum/onboarding/*', () => {
   it('POST /resend-otp déclenche le renvoi de code', async () => {
     mockResendOtp.mockResolvedValueOnce({
       success: true,
-      email: 'test@syncrolum.com',
     });
 
     const req = new NextRequest('http://localhost:3003/api/syncrolum/onboarding/resend-otp', {

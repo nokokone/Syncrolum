@@ -33,9 +33,9 @@ describe('Phone System Service — Business Logic', () => {
     it('renvoie des numéros pour la Côte d’Ivoire par défaut', () => {
       const results = searchAvailableNumbers({ countryCode: 'CI' });
       expect(results.length).toBeGreaterThan(0);
-      expect(results[0].countryCode).toBe('CI');
-      expect(results[0].e164Number.startsWith('+225')).toBe(true);
-      expect(results[0].capabilities).toContain('VOICE');
+      expect(results[0]?.countryCode).toBe('CI');
+      expect(results[0]?.e164Number.startsWith('+225')).toBe(true);
+      expect(results[0]?.capabilities).toContain('VOICE');
     });
 
     it('filtre par type de numéro (TOLL_FREE)', () => {

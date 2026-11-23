@@ -322,7 +322,7 @@ export async function updateUserPassword(userId: string, currentPass: string, ne
   });
   if (!user) throw new Error('Utilisateur introuvable');
 
-  const matches = await bcrypt.compare(currentPass, user.passwordHash);
+  const matches = await bcrypt.compare(currentPass, user.passwordHash || '');
   if (!matches) throw new Error('Mot de passe actuel incorrect');
 
   const hashed = await bcrypt.hash(newPass, 12);
@@ -474,14 +474,14 @@ export async function createStaffMember(organizationId: string, data: CreateStaf
       organizationId,
       userId: user.id,
       role: data.role || 'ACCOUNT_USER',
-      phone: data.phone ?? undefined,
-      extension: data.extension ?? undefined,
-      avatarUrl: data.avatarUrl ?? undefined,
+      phone: data.phone || null,
+      extension: data.extension || null,
+      avatarUrl: data.avatarUrl || null,
       restrictToAssignedOnly: data.restrictToAssignedOnly ?? false,
-      permissions: data.permissions ?? undefined,
-      callVoicemailConfig: data.callVoicemailConfig ?? undefined,
-      availabilityConfig: data.availabilityConfig ?? undefined,
-      calendarConfig: data.calendarConfig ?? undefined,
+      permissions: data.permissions || null,
+      callVoicemailConfig: data.callVoicemailConfig || null,
+      availabilityConfig: data.availabilityConfig || null,
+      calendarConfig: data.calendarConfig || null,
     },
   });
 }
@@ -515,7 +515,9 @@ export async function copyStaffPermissions(organizationId: string, targetMemberI
   return prisma.organizationMember.update({
     where: { id: targetMemberId },
     data: {
-      permissions: source.permissions ?? undefined,
+      ...(source.permissions !== null && source.permissions !== undefined
+        ? { permissions: source.permissions as any }
+        : {}),
       restrictToAssignedOnly: source.restrictToAssignedOnly,
     },
   });
@@ -618,6 +620,7 @@ export async function updatePipeline(organizationId: string, pipelineId: string,
     // Upsert or re-create stages
     for (let i = 0; i < data.stages.length; i++) {
       const s = data.stages[i];
+      if (!s) continue;
       if (s.id) {
         await prisma.pipelineStage.updateMany({
           where: { id: s.id, pipelineId },
@@ -749,12 +752,12 @@ export async function createCustomField(organizationId: string, data: CreateCust
       fieldKey: key,
       slug,
       objectType: data.objectType || 'CONTACT',
-      folderId: data.folderId ?? undefined,
+      folderId: data.folderId || null,
       dataType: data.dataType || 'SINGLE_LINE',
       type: 'text',
-      placeholder: data.placeholder ?? undefined,
-      prefillValue: data.prefillValue ?? undefined,
-      options: data.options ?? undefined,
+      placeholder: data.placeholder || null,
+      prefillValue: data.prefillValue || null,
+      options: data.options || null,
       requiredField: data.requiredField ?? false,
       sortOrder: data.sortOrder ?? 0,
       position: data.sortOrder ?? 0,
@@ -924,7 +927,7 @@ export async function createCustomValue(organizationId: string, data: CreateCust
       name: data.name.trim(),
       key: finalKey,
       value: data.value,
-      folderId: data.folderId ?? undefined,
+      folderId: data.folderId || null,
     },
     include: {
       folder: { select: { id: true, name: true } },
@@ -1083,7 +1086,7 @@ export async function createUrlRedirect(organizationId: string, data: CreateUrlR
   return prisma.urlRedirect.create({
     data: {
       organizationId,
-      domainId: data.domainId ?? undefined,
+      domainId: data.domainId || null,
       sourcePath: source,
       targetUrl: data.targetUrl.trim(),
       statusCode: data.statusCode || 301,
@@ -1161,8 +1164,8 @@ export async function upsertIntegration(
       organizationId,
       provider,
       status: data.status || 'CONNECTED',
-      config: data.config ?? undefined,
-      encryptedCredentials: data.credentials ?? undefined,
+      config: data.config || {},
+      encryptedCredentials: data.credentials || null,
     },
   });
 }
@@ -1178,6 +1181,13 @@ export interface CreateScoringRuleInput {
   name: string;
   triggerEvent: string;
   points: number;
+  isActive?: boolean | undefined;
+}
+
+export interface UpdateScoringRuleInput {
+  name?: string | undefined;
+  triggerEvent?: string | undefined;
+  points?: number | undefined;
   isActive?: boolean | undefined;
 }
 
@@ -1203,7 +1213,7 @@ export async function createScoringRule(organizationId: string, data: CreateScor
 export async function updateScoringRule(
   organizationId: string,
   ruleId: string,
-  data: Partial<CreateScoringRuleInput>,
+  data: UpdateScoringRuleInput,
 ) {
   const updateData: Record<string, any> = {};
   if (data.name !== undefined) updateData.name = data.name.trim();

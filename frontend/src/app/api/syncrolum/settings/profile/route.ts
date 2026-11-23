@@ -49,7 +49,7 @@ export async function PATCH(req: NextRequest) {
       extension: parsed.data.extension ?? undefined,
       avatarUrl: parsed.data.avatarUrl ?? undefined,
     });
-    return NextResponse.json({ success: true, ...res });
+    return NextResponse.json({ ...res });
   } catch (err: any) {
     return jsonError(500, err?.message || 'Impossible de mettre à jour le profil');
   }

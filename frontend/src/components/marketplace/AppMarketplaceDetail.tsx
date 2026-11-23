@@ -94,11 +94,14 @@ export function AppMarketplaceDetail({
       setErrorMessage(null);
 
       const isInstalling = !app.isInstalled;
-      const res = await fetch(`/api/syncrolum/marketplace/apps/${slug}/install`, {
+      const init: RequestInit = {
         method: isInstalling ? 'POST' : 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: isInstalling ? JSON.stringify({}) : undefined,
-      });
+      };
+      if (isInstalling) {
+        init.body = JSON.stringify({});
+      }
+      const res = await fetch(`/api/syncrolum/marketplace/apps/${slug}/install`, init);
 
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));

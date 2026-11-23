@@ -21,9 +21,9 @@ export interface SignupInput {
   companyName: string;
   fullName: string;
   email: string;
-  phone?: string;
+  phone?: string | undefined;
   plan: 'STARTER' | 'UNLIMITED' | 'PRO';
-  paymentMethod?: 'STRIPE' | 'SASPAY' | 'MOBILE_MONEY' | 'TRIAL';
+  paymentMethod?: 'STRIPE' | 'SASPAY' | 'MOBILE_MONEY' | 'TRIAL' | undefined;
   acceptedTerms: boolean;
 }
 
@@ -417,7 +417,7 @@ export async function updateOnboardingStepData(userId: string, step: number, dat
 
 export async function completeOnboarding(
   userId: string,
-  data: { existingPlatforms?: string[]; skip?: boolean } = {},
+  data: { existingPlatforms?: string[] | undefined; skip?: boolean | undefined } = {},
 ) {
   const user = await prisma.user.findUnique({
     where: { id: userId },

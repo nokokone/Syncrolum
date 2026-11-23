@@ -96,8 +96,8 @@ export function BuyNumberModal({ isOpen, onClose, onSuccess }: BuyNumberModalPro
         `/api/syncrolum/settings/phone/numbers/search-available?${params.toString()}`,
       );
       setNumbers(res.numbers || []);
-      if (res.numbers?.length > 0) {
-        setSelectedNumber(res.numbers[0]);
+      if (res.numbers && res.numbers.length > 0) {
+        setSelectedNumber(res.numbers[0] || null);
       } else {
         setSelectedNumber(null);
       }

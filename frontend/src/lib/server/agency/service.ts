@@ -167,10 +167,10 @@ export async function getAgencyDashboardData(agencyId: string) {
 export async function listAgencySubAccounts(
   agencyId: string,
   options: {
-    search?: string;
-    showAgencyOwn?: boolean;
-    status?: string;
-    sortBy?: 'name' | 'createdAt' | 'lastLoginAt';
+    search?: string | undefined;
+    showAgencyOwn?: boolean | undefined;
+    status?: string | undefined;
+    sortBy?: 'name' | 'createdAt' | 'lastLoginAt' | undefined;
   } = {},
 ) {
   const { search, showAgencyOwn = true, status, sortBy = 'createdAt' } = options;
@@ -250,21 +250,21 @@ export async function createAgencySubAccount(
   userId: string,
   payload: {
     name: string;
-    businessNiche?: string;
-    accountType?: 'CLIENT' | 'AGENCY_OWN';
-    billingMode?: 'REGULAR' | 'SAAS';
-    saasPlanId?: string;
-    phone?: string;
-    website?: string;
-    address?: string;
-    city?: string;
-    country?: string;
-    timeZone?: string;
-    currency?: string;
-    userLimit?: number;
-    contactLimit?: number;
-    includeSampleData?: boolean;
-    snapshotId?: string;
+    businessNiche?: string | undefined;
+    accountType?: 'CLIENT' | 'AGENCY_OWN' | undefined;
+    billingMode?: 'REGULAR' | 'SAAS' | undefined;
+    saasPlanId?: string | undefined;
+    phone?: string | undefined;
+    website?: string | undefined;
+    address?: string | undefined;
+    city?: string | undefined;
+    country?: string | undefined;
+    timeZone?: string | undefined;
+    currency?: string | undefined;
+    userLimit?: number | undefined;
+    contactLimit?: number | undefined;
+    includeSampleData?: boolean | undefined;
+    snapshotId?: string | undefined;
   },
 ) {
   const baseSlug = payload.name
@@ -320,11 +320,11 @@ export async function createAgencySubAccount(
       isDefault: true,
       stages: {
         create: [
-          { name: 'Nouveau Lead', order: 0 },
-          { name: 'Contact Établi', order: 1 },
-          { name: 'Rendez-vous Fixé', order: 2 },
-          { name: 'Proposition Envoyée', order: 3 },
-          { name: 'Gagné', order: 4 },
+          { name: 'Nouveau Lead', position: 0 },
+          { name: 'Contact Établi', position: 1 },
+          { name: 'Rendez-vous Fixé', position: 2 },
+          { name: 'Proposition Envoyée', position: 3 },
+          { name: 'Gagné', position: 4 },
         ],
       },
     },
@@ -340,7 +340,6 @@ export async function createAgencySubAccount(
           lastName: 'Koné',
           email: 'amadou.kone@example.com',
           phone: '+22507000001',
-          city: 'Abidjan',
         },
         {
           organizationId: organization.id,
@@ -348,7 +347,6 @@ export async function createAgencySubAccount(
           lastName: 'Diallo',
           email: 'fatou.diallo@example.com',
           phone: '+22177000002',
-          city: 'Dakar',
         },
       ],
     });
@@ -477,7 +475,7 @@ export async function createSubAccountTask(
   agencyId: string,
   subAccountId: string,
   authorId: string,
-  payload: { title: string; dueDate?: Date },
+  payload: { title: string; dueDate?: Date | undefined },
 ) {
   return prisma.subAccountTask.create({
     data: {
@@ -548,9 +546,9 @@ export async function captureAccountSnapshot(
   sourceOrganizationId: string,
   payload: {
     name: string;
-    category?: 'OWN' | 'IMPORTED' | 'SHARED' | 'TEMPLATE';
-    industry?: string;
-    selectedAssets?: string[];
+    category?: 'OWN' | 'IMPORTED' | 'SHARED' | 'TEMPLATE' | undefined;
+    industry?: string | undefined;
+    selectedAssets?: string[] | undefined;
   },
 ) {
   // Capture real assets from source organization
@@ -687,7 +685,6 @@ export async function listSaasPlans(agencyId: string) {
     orderBy: { createdAt: 'asc' },
     include: {
       snapshot: { select: { name: true } },
-      _count: { select: {} },
     },
   });
 }
@@ -696,21 +693,21 @@ export async function createSaasPlan(
   agencyId: string,
   payload: {
     name: string;
-    description?: string;
-    category?: string;
+    description?: string | undefined;
+    category?: string | undefined;
     monthlyPriceCents: number;
     annualPriceCents: number;
-    currency?: string;
-    userLimit?: number;
-    contactLimit?: number;
+    currency?: string | undefined;
+    userLimit?: number | undefined;
+    contactLimit?: number | undefined;
     features: any;
-    snapshotId?: string;
-    trialDays?: number;
-    complimentaryCreditsCents?: number;
-    creditMode?: 'ONE_TIME' | 'RECURRING';
-    rolloverCredits?: boolean;
+    snapshotId?: string | undefined;
+    trialDays?: number | undefined;
+    complimentaryCreditsCents?: number | undefined;
+    creditMode?: 'ONE_TIME' | 'RECURRING' | undefined;
+    rolloverCredits?: boolean | undefined;
     rebillingMarkups?: any;
-    isDefault?: boolean;
+    isDefault?: boolean | undefined;
   },
 ) {
   const slugBase = payload.name
@@ -876,28 +873,28 @@ export async function createProspectAccount(
   agencyId: string,
   payload: {
     businessName: string;
-    contactFirstName?: string;
-    contactLastName?: string;
-    email?: string;
-    phone?: string;
-    address?: string;
-    city?: string;
-    country?: string;
-    website?: string;
+    contactFirstName?: string | undefined;
+    contactLastName?: string | undefined;
+    email?: string | undefined;
+    phone?: string | undefined;
+    address?: string | undefined;
+    city?: string | undefined;
+    country?: string | undefined;
+    website?: string | undefined;
   },
 ) {
   const prospect = await prisma.prospectAccount.create({
     data: {
       agencyId,
       businessName: payload.businessName,
-      contactFirstName: payload.contactFirstName,
-      contactLastName: payload.contactLastName,
-      email: payload.email,
-      phone: payload.phone,
-      address: payload.address,
+      contactFirstName: payload.contactFirstName || null,
+      contactLastName: payload.contactLastName || null,
+      email: payload.email || null,
+      phone: payload.phone || null,
+      address: payload.address || null,
       city: payload.city || 'Abidjan',
       country: payload.country || 'Côte d’Ivoire',
-      website: payload.website,
+      website: payload.website || null,
       status: 'OPEN',
       conversionScore: Math.floor(Math.random() * 30) + 55, // 55 - 85%
       isPremium: true,

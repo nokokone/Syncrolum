@@ -4,11 +4,11 @@ import crypto from 'crypto';
 import { prisma } from '@/lib/server/prisma';
 
 export interface SearchAvailableNumbersParams {
-  countryCode?: string;
-  query?: string;
-  matchTo?: 'ANY' | 'START' | 'END';
-  capabilities?: string[]; // VOICE, SMS, MMS
-  types?: string[]; // LOCAL, MOBILE, TOLL_FREE
+  countryCode?: string | undefined;
+  query?: string | undefined;
+  matchTo?: 'ANY' | 'START' | 'END' | undefined;
+  capabilities?: string[] | undefined; // VOICE, SMS, MMS
+  types?: string[] | undefined; // LOCAL, MOBILE, TOLL_FREE
 }
 
 export interface AvailableNumberItem {
@@ -27,38 +27,38 @@ export interface AvailableNumberItem {
 export interface BuyNumberInput {
   e164Number: string;
   countryCode: string;
-  friendlyName?: string;
-  numberType?: 'LOCAL' | 'MOBILE' | 'TOLL_FREE';
-  capabilities?: ('VOICE' | 'SMS' | 'MMS')[];
-  forwardingNumber?: string;
-  callTimeoutSec?: number;
-  whisperMessage?: string;
-  callRecordingEnabled?: boolean;
-  isDefault?: boolean;
+  friendlyName?: string | undefined;
+  numberType?: 'LOCAL' | 'MOBILE' | 'TOLL_FREE' | undefined;
+  capabilities?: ('VOICE' | 'SMS' | 'MMS')[] | undefined;
+  forwardingNumber?: string | undefined;
+  callTimeoutSec?: number | undefined;
+  whisperMessage?: string | undefined;
+  callRecordingEnabled?: boolean | undefined;
+  isDefault?: boolean | undefined;
 }
 
 export interface UpdateNumberInput {
-  friendlyName?: string;
-  forwardingNumber?: string;
-  callTimeoutSec?: number;
-  whisperMessage?: string;
-  callRecordingEnabled?: boolean;
-  isDefault?: boolean;
-  status?: string;
+  friendlyName?: string | undefined;
+  forwardingNumber?: string | null | undefined;
+  callTimeoutSec?: number | undefined;
+  whisperMessage?: string | null | undefined;
+  callRecordingEnabled?: boolean | undefined;
+  isDefault?: boolean | undefined;
+  status?: string | undefined;
 }
 
 export interface CreatePoolInput {
   name: string;
   trackingOption: 'ALL_VISITORS' | 'PPC_SEARCH' | 'DIRECT';
-  poolSize?: number;
+  poolSize?: number | undefined;
   forwardingNumber: string;
-  whisperMessage?: string;
+  whisperMessage?: string | undefined;
 }
 
 export interface CreateRegulatoryBundleInput {
   friendlyName: string;
   countryCode: string;
-  numberType?: 'LOCAL' | 'MOBILE' | 'TOLL_FREE';
+  numberType?: 'LOCAL' | 'MOBILE' | 'TOLL_FREE' | undefined;
   businessName: string;
   addressLine: string;
   city: string;
@@ -67,13 +67,13 @@ export interface CreateRegulatoryBundleInput {
 }
 
 export interface UpdateAdvancedSettingsInput {
-  voicemailAudioUrl?: string | null;
-  incomingTimeoutSec?: number;
-  missedCallTextBackEnabled?: boolean;
-  missedCallTextBackMessage?: string | null;
-  smsComplianceOptOutEnabled?: boolean;
-  smsOptOutKeywords?: string;
-  smsOptOutReply?: string | null;
+  voicemailAudioUrl?: string | null | undefined;
+  incomingTimeoutSec?: number | undefined;
+  missedCallTextBackEnabled?: boolean | undefined;
+  missedCallTextBackMessage?: string | null | undefined;
+  smsComplianceOptOutEnabled?: boolean | undefined;
+  smsOptOutKeywords?: string | undefined;
+  smsOptOutReply?: string | null | undefined;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -82,7 +82,7 @@ export interface UpdateAdvancedSettingsInput {
 
 export async function listPhoneNumbers(
   organizationId: string,
-  filter?: { query?: string; type?: string; status?: string },
+  filter?: { query?: string | undefined; type?: string | undefined; status?: string | undefined } | undefined,
 ) {
   const where: any = { organizationId };
 
@@ -254,7 +254,7 @@ const COUNTRY_PRESETS: Record<string, { prefix: string; name: string; cities: st
 
 export function searchAvailableNumbers(params: SearchAvailableNumbersParams): AvailableNumberItem[] {
   const country = (params.countryCode || 'CI').toUpperCase();
-  const preset = COUNTRY_PRESETS[country] || COUNTRY_PRESETS.CI;
+  const preset = (COUNTRY_PRESETS[country] || COUNTRY_PRESETS.CI)!;
 
   const rawQuery = params.query ? params.query.trim().replace(/\D/g, '') : '';
   const matchTo = params.matchTo || 'ANY';
@@ -301,14 +301,14 @@ export function searchAvailableNumbers(params: SearchAvailableNumbersParams): Av
       if (matchTo === 'ANY' && !item.suffix.includes(rawQuery)) continue;
     }
 
-    const city = preset.cities[item.cityIndex % preset.cities.length];
+    const city = preset.cities[item.cityIndex % preset.cities.length] || 'Abidjan';
     const price = item.type === 'TOLL_FREE' ? preset.defaultPrice + 150 : preset.defaultPrice;
 
     results.push({
       e164Number: fullNumber,
       nationalNumber,
       countryCode: country,
-      region: city,
+      region: city || 'Abidjan',
       capabilities: item.caps,
       numberType: item.type,
       addressRequirement: item.req,

@@ -289,8 +289,11 @@ export function PipelinesSettingsClient() {
                       value={stage.name}
                       onChange={(e) => {
                         const copy = [...stages];
-                        copy[idx].name = e.target.value;
-                        setStages(copy);
+                        const targetStage = copy[idx];
+                        if (targetStage) {
+                          copy[idx] = { ...targetStage, name: e.target.value };
+                          setStages(copy);
+                        }
                       }}
                       className="flex-1 text-xs px-2.5 py-1.5 border border-slate-200 rounded-md bg-white focus:outline-none focus:border-teal-600"
                     />
@@ -303,8 +306,11 @@ export function PipelinesSettingsClient() {
                         value={stage.probability ?? 50}
                         onChange={(e) => {
                           const copy = [...stages];
-                          copy[idx].probability = parseInt(e.target.value) || 0;
-                          setStages(copy);
+                          const targetStage = copy[idx];
+                          if (targetStage) {
+                            copy[idx] = { ...targetStage, probability: parseInt(e.target.value) || 0 };
+                            setStages(copy);
+                          }
                         }}
                         className="w-14 text-xs px-2 py-1.5 border border-slate-200 rounded-md bg-white text-right focus:outline-none focus:border-teal-600"
                       />

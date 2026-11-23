@@ -28,7 +28,7 @@ import type { OrgRole } from './require-org-role';
 import { ORG_ROLE_RANK } from './require-org-role';
 
 export interface AuthContext {
-  user: { sub: string; id: string; email: string };
+  user: { sub: string; id?: string; email: string };
 }
 
 export interface AdminContext extends AuthContext {

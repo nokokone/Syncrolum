@@ -137,11 +137,11 @@ export async function getMarketplaceAppBySlug(
 export async function installMarketplaceApp(
   slug: string,
   caller: {
-    agencyId?: string | null;
-    organizationId?: string | null;
+    agencyId?: string | null | undefined;
+    organizationId?: string | null | undefined;
     userId: string;
     config?: any;
-    resellPriceCents?: number | null;
+    resellPriceCents?: number | null | undefined;
   },
 ) {
   const app = await prisma.marketplaceApp.findUnique({

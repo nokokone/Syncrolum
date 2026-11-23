@@ -44,7 +44,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       user = await prisma.user.create({
         data: {
           email: parsed.data.email,
-          name: parsed.data.name || parsed.data.email.split('@')[0],
+          name: parsed.data.name || parsed.data.email.split('@')[0] || 'Member',
           status: 'ACTIVE',
         },
       });

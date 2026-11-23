@@ -43,7 +43,7 @@ describe('Marketplace Ecosystem Service — Business Logic', () => {
       ]);
       prismaMock.marketplaceApp.count.mockResolvedValueOnce(1); // total for query
       prismaMock.marketplaceApp.count.mockResolvedValueOnce(8); // total active
-      prismaMock.marketplaceApp.groupBy.mockResolvedValueOnce([
+      (prismaMock.marketplaceApp.groupBy as any).mockResolvedValueOnce([
         { category: 'MARKETING_AUTOMATION', _count: { id: 1 } } as any,
       ]);
 
@@ -54,8 +54,8 @@ describe('Marketplace Ecosystem Service — Business Logic', () => {
       });
 
       expect(result.apps).toHaveLength(1);
-      expect(result.apps[0].slug).toBe('walletpush');
-      expect(result.apps[0].isInstalled).toBe(true);
+      expect(result.apps[0]?.slug).toBe('walletpush');
+      expect(result.apps[0]?.isInstalled).toBe(true);
       expect(result.counts.total).toBe(8);
       expect(result.counts.installed).toBe(1);
     });
@@ -193,8 +193,8 @@ describe('Marketplace Ecosystem Service — Business Logic', () => {
       });
 
       expect(res.templates).toHaveLength(1);
-      expect(res.templates[0].assetType).toBe('FUNNEL');
-      expect(res.templates[0].category).toBe('Coaching');
+      expect(res.templates[0]?.assetType).toBe('FUNNEL');
+      expect(res.templates[0]?.category).toBe('Coaching');
     });
 
     it('crée un modèle propre à l’agence (scope MINE)', async () => {
@@ -227,7 +227,7 @@ describe('Marketplace Ecosystem Service — Business Logic', () => {
 
       const res = await getPartnerProfiles({ tier: 'CERTIFIED' });
       expect(res.partners).toHaveLength(1);
-      expect(res.partners[0].tier).toBe('CERTIFIED');
+      expect(res.partners[0]?.tier).toBe('CERTIFIED');
     });
 
     it('enregistre une mission pour les partenaires', async () => {

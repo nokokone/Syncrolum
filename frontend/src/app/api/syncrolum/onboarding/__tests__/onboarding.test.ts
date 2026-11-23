@@ -368,7 +368,7 @@ describe('Syncrolum Onboarding Service', () => {
       });
 
       const res = await completeOnboarding('usr_agent_1', {
-        platforms: ['Calendly', 'ActiveCampaign', 'HubSpot'],
+        existingPlatforms: ['Calendly', 'ActiveCampaign', 'HubSpot'],
       });
 
       expect(res.success).toBe(true);
