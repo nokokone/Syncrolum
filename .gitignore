@@ -23,3 +23,10 @@ node-compile-cache/
 
 .vercel
 .env*
+
+# Temporary dumps & test cookies
+res.txt
+cookies.txt
+frontend/res.txt
+frontend/cookies.txt
+

@@ -23,6 +23,8 @@ export async function getCurrentUser() {
         name: true,
         avatarUrl: true,
         role: true,
+        onboardingCompleted: true,
+        onboardingStep: true,
       },
     });
 
@@ -52,6 +54,8 @@ export async function getCurrentUserOrRedirect(redirectUrl: string = '/login') {
       name: true,
       avatarUrl: true,
       role: true,
+      onboardingCompleted: true,
+      onboardingStep: true,
     },
   });
 

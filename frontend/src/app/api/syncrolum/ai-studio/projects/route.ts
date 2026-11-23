@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../_helpers';
+import { checkTenantQuota } from '@/lib/ai-studio/governance/quota-enforcer';
 import { analyzePrompt } from '@/lib/syncrolum/ai-studio/engine/analyzer';
 import { generateProjectBundle } from '@/lib/syncrolum/ai-studio/engine/generator';
 
@@ -118,6 +119,20 @@ export async function POST(req: NextRequest): Promise<Response> {
     const { prompt: rawPrompt, type, projectType, name } = parsed.data;
     const chosenType = (type || projectType || 'WEBSITE') as any;
     const prompt = rawPrompt || `Nouveau projet ${chosenType} créé dans Syncrolum AI Studio`;
+
+    // 0. Vérification stricte des quotas & gouvernance AI Studio
+    const quotaCheck = await checkTenantQuota({
+      organizationId: auth.organizationId,
+      action: 'PROJECT_CREATE',
+      estimatedCredits: 5,
+    });
+    if (!quotaCheck.allowed) {
+      return jsonError(
+        quotaCheck.errorCode || 'QUOTA_EXCEEDED',
+        quotaCheck.errorCode === 'TENANT_SUSPENDED' ? 403 : 402,
+        quotaCheck.reason || 'Quota de projets ou de crédits AI Studio dépassé.'
+      );
+    }
 
     // 1. Analyse IA du prompt
     const analysis = await analyzePrompt(prompt, chosenType);

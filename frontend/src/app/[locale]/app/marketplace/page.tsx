@@ -143,9 +143,8 @@ export default async function MarketplacePage({ params }: { params: Promise<{ lo
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-                    i.configured ? 'bg-success/10 text-success' : 'bg-ink-100 text-ink-500'
-                  }`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${i.configured ? 'bg-success/10 text-success' : 'bg-ink-100 text-ink-500'
+                    }`}
                 >
                   <i.icon className="h-5 w-5" />
                 </div>
@@ -182,9 +181,8 @@ export default async function MarketplacePage({ params }: { params: Promise<{ lo
                   return (
                     <li
                       key={v}
-                      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-mono ${
-                        present ? 'bg-success/10 text-success' : 'bg-amber-100 text-amber-800'
-                      }`}
+                      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-mono ${present ? 'bg-success/10 text-success' : 'bg-amber-100 text-amber-800'
+                        }`}
                       title={present ? 'Présent' : 'Manquant'}
                     >
                       {present ? (

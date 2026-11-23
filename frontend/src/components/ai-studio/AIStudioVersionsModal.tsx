@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   History,
   RotateCcw,
@@ -10,35 +10,65 @@ import {
   FileCode,
   Loader2,
   X,
+  Clock,
+  Sparkles,
 } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import { api } from '@/lib/api';
 
-type ProjectVersion = {
+export type ProjectVersion = {
   id: string;
   versionNumber: number;
   name: string | null;
-  changelog: string | null;
+  label?: string | null;
+  commitMessage?: string | null;
+  changelog?: string | null;
   createdAt: string;
+  createdBy?: string | null;
 };
 
 export function AIStudioVersionsModal({
   open,
   onClose,
   projectId,
-  versions,
+  versions: initialVersions = [],
   currentVersionNumber,
   onRollbackComplete,
 }: {
   open: boolean;
   onClose: () => void;
   projectId: string;
-  versions: ProjectVersion[];
-  currentVersionNumber: number;
+  versions?: ProjectVersion[];
+  currentVersionNumber?: number;
   onRollbackComplete: (restoredProject: any) => void;
 }) {
   const { toast } = useToast();
+  const [versions, setVersions] = useState<ProjectVersion[]>(initialVersions);
   const [restoringId, setRestoringId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      loadVersions();
+    }
+  }, [open, projectId]);
+
+  async function loadVersions() {
+    setIsLoading(true);
+    try {
+      const res = await api<{ versions: ProjectVersion[] }>(
+        `/api/syncrolum/ai-studio/projects/${projectId}/versions`
+      );
+      if (res?.versions && Array.isArray(res.versions)) {
+        setVersions(res.versions);
+      }
+    } catch {
+      // Fallback sur initialVersions
+      setVersions(initialVersions);
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   if (!open) return null;
 
@@ -46,18 +76,35 @@ export function AIStudioVersionsModal({
     setRestoringId(version.id);
     try {
       const res = await api<{ success: boolean; message: string; project: any }>(
-        `/api/syncrolum/ai-studio/projects/${projectId}/rollback`,
+        `/api/syncrolum/ai-studio/projects/${projectId}/versions/${version.id}/restore`,
         {
           method: 'POST',
-          body: { versionId: version.id },
         }
       );
 
-      toast(res?.message || 'Version restaurée avec succès !', 'success');
-      onRollbackComplete(res.project);
+      toast(res?.message || `Version v${version.versionNumber} restaurée avec succès !`, 'success');
+      if (res?.project) {
+        onRollbackComplete(res.project);
+      }
       onClose();
     } catch {
-      toast('Erreur lors de la restauration de la version.', 'error');
+      // Fallback route de compatibilité
+      try {
+        const fallbackRes = await api<{ success: boolean; message: string; project: any }>(
+          `/api/syncrolum/ai-studio/projects/${projectId}/rollback`,
+          {
+            method: 'POST',
+            body: { versionId: version.id },
+          }
+        );
+        toast(fallbackRes?.message || 'Version restaurée avec succès !', 'success');
+        if (fallbackRes?.project) {
+          onRollbackComplete(fallbackRes.project);
+        }
+        onClose();
+      } catch {
+        toast('Erreur lors de la restauration de la version.', 'error');
+      }
     } finally {
       setRestoringId(null);
     }
@@ -89,9 +136,14 @@ export function AIStudioVersionsModal({
 
         {/* Versions List */}
         <div className="flex-1 overflow-y-auto p-6 space-y-3.5 scrollbar-thin">
-          {versions.length === 0 ? (
+          {isLoading ? (
+            <div className="flex items-center justify-center py-10 gap-2 text-xs text-slate-500">
+              <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
+              Chargement des versions...
+            </div>
+          ) : versions.length === 0 ? (
             <div className="p-8 text-center text-xs text-slate-500">
-              Aucune version antérieure enregistrée.
+              Aucune version antérieure enregistrée pour le moment.
             </div>
           ) : (
             versions.map((v) => {
@@ -113,7 +165,7 @@ export function AIStudioVersionsModal({
                         v{v.versionNumber}
                       </span>
                       <h4 className="text-xs font-bold text-slate-900">
-                        {v.name || `Snapshot Version ${v.versionNumber}`}
+                        {v.name || `Version ${v.versionNumber}`}
                       </h4>
                       {isCurrent && (
                         <span className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[9px] font-bold">
@@ -121,35 +173,45 @@ export function AIStudioVersionsModal({
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-600">
-                      {v.changelog || 'Sauvegarde automatique lors de la génération ou publication.'}
+                    <p className="text-xs text-slate-600 line-clamp-2">
+                      {v.commitMessage || v.changelog || 'Génération automatique Syncrolum'}
                     </p>
-                    <div className="flex items-center gap-1.5 text-[10px] text-slate-400 pt-0.5">
-                      <Calendar className="h-3 w-3" />
-                      <span>{new Date(v.createdAt).toLocaleString('fr-FR')}</span>
+                    <div className="flex items-center gap-3 pt-1 text-[10px] text-slate-400">
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        {new Date(v.createdAt).toLocaleDateString('fr-FR', {
+                          day: '2-digit',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                      {v.createdBy && <span>• {v.createdBy}</span>}
                     </div>
                   </div>
 
-                  {!isCurrent && (
-                    <button
-                      type="button"
-                      disabled={isRestoring}
-                      onClick={() => handleRollback(v)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-white px-3 py-1.5 text-xs font-bold text-teal-700 hover:bg-teal-50 hover:border-teal-300 transition shadow-2xs disabled:opacity-50"
-                    >
-                      {isRestoring ? (
-                        <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          <span>Restauration...</span>
-                        </>
-                      ) : (
-                        <>
-                          <RotateCcw className="h-3.5 w-3.5" />
-                          <span>Restaurer</span>
-                        </>
-                      )}
-                    </button>
-                  )}
+                  <div className="ml-4 shrink-0">
+                    {isCurrent ? (
+                      <span className="flex items-center gap-1 text-xs font-semibold text-emerald-600">
+                        <CheckCircle2 className="h-4 w-4" />
+                        Active
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleRollback(v)}
+                        disabled={isRestoring || restoringId !== null}
+                        className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-teal-50 hover:border-teal-300 hover:text-teal-700 transition disabled:opacity-50"
+                      >
+                        {isRestoring ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-600" />
+                        ) : (
+                          <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
+                        )}
+                        Restaurer
+                      </button>
+                    )}
+                  </div>
                 </div>
               );
             })
@@ -157,11 +219,14 @@ export function AIStudioVersionsModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="border-t border-slate-200 bg-slate-50 px-6 py-3 flex justify-end">
+        <div className="border-t border-slate-200 bg-slate-50 px-6 py-3.5 flex items-center justify-between">
+          <p className="text-[11px] text-slate-500">
+            Chaque restauration crée un nouveau snapshot traçable sans écraser votre historique.
+          </p>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
+            className="rounded-lg bg-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-300 transition"
           >
             Fermer
           </button>

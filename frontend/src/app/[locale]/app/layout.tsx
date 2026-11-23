@@ -1,9 +1,12 @@
 import { setRequestLocale } from 'next-intl/server';
+import { redirect } from 'next/navigation';
 import { Sidebar } from '@/components/app/Sidebar';
 import { TopBar } from '@/components/app/TopBar';
-import { getCurrentUser } from '@/lib/syncrolum/current-user';
+import { getCurrentUser, getCurrentOrg } from '@/lib/syncrolum/current-user';
+import { prisma } from '@/lib/server/prisma';
 import { AskAiProvider } from '@/contexts/AskAiContext';
 import { AskAiDrawer } from '@/components/ai/AskAiDrawer';
+import { WelcomeBubble } from '@/components/onboarding/WelcomeBubble';
 
 export default async function AppLayout({
   children,
@@ -16,11 +19,22 @@ export default async function AppLayout({
   setRequestLocale(locale);
 
   // The middleware already enforces that an authenticated cookie is present;
-  // if the DB row is somehow missing, user is null and the inner page falls
-  // back to a default greeting. Each page that needs the Organization uses
-  // `getCurrentOrg(user.id)` directly and redirects to /onboarding when none
-  // exists — that keeps the layout stable regardless of onboarding state.
+  // If user onboarding is not completed, redirect immediately to the onboarding flow.
   const user = await getCurrentUser().catch(() => null);
+
+  if (user && !user.onboardingCompleted) {
+    const org = await getCurrentOrg(user.id);
+    if (org) {
+      await prisma.user
+        .update({
+          where: { id: user.id },
+          data: { onboardingCompleted: true, onboardingStep: 10 },
+        })
+        .catch(() => null);
+    } else {
+      redirect(`/${locale}/onboarding`);
+    }
+  }
 
   return (
     <AskAiProvider>
@@ -31,6 +45,7 @@ export default async function AppLayout({
           <main className="flex-1 overflow-y-auto">{children}</main>
         </div>
         <AskAiDrawer />
+        <WelcomeBubble userName={user?.name ?? null} />
       </div>
     </AskAiProvider>
   );

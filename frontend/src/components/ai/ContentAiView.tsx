@@ -223,22 +223,20 @@ export default function ContentAiView({ onDeployTemplate }: ContentAiViewProps) 
           <button
             type="button"
             onClick={() => setActiveSubTab('generations')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
-              activeSubTab === 'generations'
-                ? 'bg-white text-teal-800 shadow-sm border border-gray-200/50'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${activeSubTab === 'generations'
+              ? 'bg-white text-teal-800 shadow-sm border border-gray-200/50'
+              : 'text-gray-600 hover:text-gray-900'
+              }`}
           >
             Suivi des Générations
           </button>
           <button
             type="button"
             onClick={() => setActiveSubTab('templates')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
-              activeSubTab === 'templates'
-                ? 'bg-white text-teal-800 shadow-sm border border-gray-200/50'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${activeSubTab === 'templates'
+              ? 'bg-white text-teal-800 shadow-sm border border-gray-200/50'
+              : 'text-gray-600 hover:text-gray-900'
+              }`}
           >
             Catalogue de Modèles ({templates.length})
           </button>
@@ -426,11 +424,10 @@ export default function ContentAiView({ onDeployTemplate }: ContentAiViewProps) 
                     key={k}
                     type="button"
                     onClick={() => setGenerationType(k)}
-                    className={`px-2.5 py-1 rounded font-medium transition ${
-                      generationType === k
-                        ? 'bg-teal-600 text-white'
-                        : 'text-gray-600 hover:text-gray-900'
-                    }`}
+                    className={`px-2.5 py-1 rounded font-medium transition ${generationType === k
+                      ? 'bg-teal-600 text-white'
+                      : 'text-gray-600 hover:text-gray-900'
+                      }`}
                   >
                     {k === 'ALL' ? 'Tous' : k === 'TEXT' ? 'Textes' : 'Images'}
                   </button>
@@ -497,11 +494,10 @@ export default function ContentAiView({ onDeployTemplate }: ContentAiViewProps) 
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold text-[10px] ${
-                            item.kind === 'IMAGE'
-                              ? 'bg-purple-50 text-purple-700 border border-purple-200'
-                              : 'bg-teal-50 text-teal-700 border border-teal-200'
-                          }`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold text-[10px] ${item.kind === 'IMAGE'
+                            ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                            : 'bg-teal-50 text-teal-700 border border-teal-200'
+                            }`}
                         >
                           {item.kind === 'IMAGE' ? (
                             <>
@@ -555,11 +551,10 @@ export default function ContentAiView({ onDeployTemplate }: ContentAiViewProps) 
                     key={t}
                     type="button"
                     onClick={() => setSelectedChannelType(t)}
-                    className={`px-3 py-1.5 rounded font-semibold transition flex items-center gap-1.5 ${
-                      selectedChannelType === t
-                        ? 'bg-teal-600 text-white shadow-xs'
-                        : 'text-gray-600 hover:text-gray-900'
-                    }`}
+                    className={`px-3 py-1.5 rounded font-semibold transition flex items-center gap-1.5 ${selectedChannelType === t
+                      ? 'bg-teal-600 text-white shadow-xs'
+                      : 'text-gray-600 hover:text-gray-900'
+                      }`}
                   >
                     {t === 'ALL' && <Layers className="w-3.5 h-3.5" />}
                     {t === 'CONVERSATION' && <Bot className="w-3.5 h-3.5" />}
@@ -567,8 +562,8 @@ export default function ContentAiView({ onDeployTemplate }: ContentAiViewProps) 
                     {t === 'ALL'
                       ? 'Tous les modèles'
                       : t === 'CONVERSATION'
-                      ? 'Conversation AI'
-                      : 'Agents Vocaux'}
+                        ? 'Conversation AI'
+                        : 'Agents Vocaux'}
                   </button>
                 ))}
               </div>
@@ -612,11 +607,10 @@ export default function ContentAiView({ onDeployTemplate }: ContentAiViewProps) 
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                            tpl.type === 'VOICE'
-                              ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                              : 'bg-teal-50 text-teal-800 border border-teal-200'
-                          }`}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold ${tpl.type === 'VOICE'
+                            ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                            : 'bg-teal-50 text-teal-800 border border-teal-200'
+                            }`}
                         >
                           {tpl.type === 'VOICE' ? (
                             <>

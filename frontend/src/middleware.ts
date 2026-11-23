@@ -23,8 +23,8 @@ const COOKIE_PREFIX = process.env.COOKIE_PREFIX || 'syncrolum';
 const ACCESS_COOKIE = `${COOKIE_PREFIX}-token`;
 const REFRESH_COOKIE = `${COOKIE_PREFIX}-refresh`;
 
-// Default-protected app prefix. Overridable via env for flexibility.
-const AUTHED_PREFIXES = (process.env.AUTH_PROTECTED_PREFIXES || '/app')
+// Default-protected app prefixes. Overridable via env for flexibility.
+const AUTHED_PREFIXES = (process.env.AUTH_PROTECTED_PREFIXES || '/app,/agency')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
@@ -44,10 +44,12 @@ function isAuthedPath(rest: string): boolean {
 export default function middleware(req: NextRequest): NextResponse {
   const { pathname, search } = req.nextUrl;
 
-  // Skip API, static, Next internals, and public AI Studio sites.
+  // Skip API, static, Next internals, public embeds, and public AI Studio sites.
   if (
     pathname.startsWith('/api/') ||
     pathname.startsWith('/ai/') ||
+    pathname.startsWith('/p/') ||
+    pathname.startsWith('/embed/') ||
     pathname.startsWith('/_next/') ||
     pathname.includes('.')
   ) {

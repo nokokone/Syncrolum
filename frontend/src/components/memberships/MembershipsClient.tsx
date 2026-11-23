@@ -258,11 +258,10 @@ export function MembershipsClient({ initialCourses, orgSlug }: MembershipsClient
                       </div>
                     )}
                     <span
-                      className={`absolute top-2 right-2 rounded-full px-2 py-0.5 text-[11px] font-semibold backdrop-blur-md ${
-                        course.isPublished
-                          ? 'bg-success/90 text-white'
-                          : 'bg-ink-800/80 text-ink-100'
-                      }`}
+                      className={`absolute top-2 right-2 rounded-full px-2 py-0.5 text-[11px] font-semibold backdrop-blur-md ${course.isPublished
+                        ? 'bg-success/90 text-white'
+                        : 'bg-ink-800/80 text-ink-100'
+                        }`}
                     >
                       {course.isPublished ? 'Publié' : 'Brouillon'}
                     </span>

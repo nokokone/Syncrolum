@@ -366,11 +366,10 @@ export function AIStudioHomeClient({ locale }: { locale: string }) {
                   key={t.id}
                   type="button"
                   onClick={() => setSelectedType(t.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
-                    isSel
-                      ? 'bg-teal-600 text-white shadow-xs'
-                      : 'bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50/50'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${isSel
+                    ? 'bg-teal-600 text-white shadow-xs'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50/50'
+                    }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
                   <span>{t.label}</span>
@@ -618,11 +617,10 @@ export function AIStudioHomeClient({ locale }: { locale: string }) {
               key={cat.id}
               type="button"
               onClick={() => setFilterType(cat.id)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${
-                filterType === cat.id
-                  ? 'bg-teal-600 text-white shadow-2xs'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${filterType === cat.id
+                ? 'bg-teal-600 text-white shadow-2xs'
+                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}
             >
               {cat.label}
             </button>
@@ -688,11 +686,10 @@ export function AIStudioHomeClient({ locale }: { locale: string }) {
                       <div className="flex items-center gap-1.5">
                         {/* Status Badge */}
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                            isPublished
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-slate-100 text-slate-600 border border-slate-200'
-                          }`}
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${isPublished
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-slate-100 text-slate-600 border border-slate-200'
+                            }`}
                         >
                           {isPublished ? (
                             <>

@@ -316,6 +316,7 @@ model Organization {
   resellingConfigs      ResellingConfig[]
   snapshotDeployments   SnapshotDeployment[]
   installedApps         InstalledApp[]
+  installedMarketplaceApps InstalledMarketplaceApp[]
   sourceSnapshots       AccountSnapshot[]        @relation("SourceOrganizationSnapshots")
   customFieldFolders    CustomFieldFolder[]
   customValueFolders    CustomValueFolder[]
@@ -4737,6 +4738,10 @@ model Agency {
   resellingConfigs       ResellingConfig[]
   prospects              ProspectAccount[]
   installedApps          InstalledApp[]
+  installedMarketplaceApps InstalledMarketplaceApp[]
+  serviceOrders          ServiceOrderRequest[]
+  templateItems          TemplateLibraryItem[]
+  partnerJobs            PartnerJobRequest[]
   mobileAppConfig        AgencyMobileAppConfig?
   whiteLabelDraft        WhiteLabelAppDraft?
 
@@ -4916,19 +4921,28 @@ model MarketplaceApp {
   id                  String         @id @default(cuid())
   name                String
   slug                String         @unique
+  tagline             String         @default("")
   description         String         @db.Text
   iconUrl             String?
+  logoUrl             String?
   category            String
-  collection          String
+  collection          String         @default("ALL")
+  developerName       String         @default("Syncrolum Verified")
+  distributionType    String         @default("AGENCY_AND_SUBACCOUNT") // AGENCY_AND_SUBACCOUNT | AGENCY_ONLY | SUBACCOUNT_ONLY
+  pricingType         String         @default("FREE") // FREE | PAID | FREEMIUM
+  priceCents          Int            @default(0)
   developerPriceCents Int            @default(0)
   whiteLabelVerified  Boolean        @default(true)
+  screenshots         Json?
   permissions         Json?
   rating              Float          @default(5.0)
   reviewsCount        Int            @default(0)
+  isActive            Boolean        @default(true)
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
 
-  installedApps       InstalledApp[]
+  installedApps            InstalledApp[]
+  installedMarketplaceApps InstalledMarketplaceApp[]
 
   @@index([category])
   @@index([collection])
@@ -5190,6 +5204,159 @@ model MobileAppInvitation {
   @@index([organizationId])
   @@index([memberId])
 }
+
+// ───────────────────────────────────────────────────────────────────────
+// MODULE ÉCOSYSTÈME MARKETPLACE, SERVICES, TEMPLATES, PARTENAIRES & IDÉES
+// ───────────────────────────────────────────────────────────────────────
+
+model InstalledMarketplaceApp {
+  id               String         @id @default(cuid())
+  appId            String
+  app              MarketplaceApp @relation(fields: [appId], references: [id], onDelete: Cascade)
+  agencyId         String?
+  agency           Agency?        @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  organizationId   String?
+  organization     Organization?  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  installedByUserId String?
+  status           String         @default("ACTIVE") // ACTIVE | DISCONNECTED
+  config           Json?
+  resellPriceCents Int?
+  installedAt      DateTime       @default(now())
+
+  @@index([appId])
+  @@index([agencyId])
+  @@index([organizationId])
+}
+
+model AgencyServiceOffer {
+  id            String                @id @default(cuid())
+  category      String                // SETUP_SERVICES | WHITELABEL_MOBILE | AI_AGENTS_PLATFORM
+  title         String
+  slug          String                @unique
+  badge         String?
+  tagline       String
+  description   String                @db.Text
+  priceCents    Int
+  billingPeriod String                @default("ONCE") // ONCE | MONTHLY | QUARTERLY
+  features      Json?
+  isActive      Boolean               @default(true)
+  createdAt     DateTime              @default(now())
+  orders        ServiceOrderRequest[]
+
+  @@index([category])
+}
+
+model ServiceOrderRequest {
+  id           String              @id @default(cuid())
+  offerId      String?
+  offer        AgencyServiceOffer? @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  agencyId     String
+  agency       Agency              @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  contactName  String
+  contactEmail String
+  contactPhone String?
+  notes        String?             @db.Text
+  status       String              @default("PENDING") // PENDING | IN_DISCUSSION | APPROVED | COMPLETED | CANCELLED
+  createdAt    DateTime            @default(now())
+
+  @@index([agencyId])
+  @@index([offerId])
+}
+
+model TemplateLibraryItem {
+  id           String    @id @default(cuid())
+  agencyId     String?   // null = modèle système global
+  agency       Agency?   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  assetType    String    // FUNNEL | WEBSITE | EMAIL | SOCIAL_PLANNER | FORM | SURVEY
+  title        String
+  category     String
+  subType      String?
+  thumbnailUrl String?
+  status       String    @default("PUBLISHED") // PUBLISHED | DRAFT
+  payload      Json?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([assetType, category])
+  @@index([agencyId])
+}
+
+model PartnerProfile {
+  id                 String              @id @default(cuid())
+  name               String
+  tier               String              @default("AFFILIATE") // AFFILIATE | PARTNER | CERTIFIED
+  industries         String[]            @default([])
+  services           String[]            @default([])
+  bio                String              @db.Text
+  website            String?
+  avatarUrl          String?
+  email              String?
+  rating             Float               @default(5.0)
+  completedJobsCount Int                 @default(0)
+  isActive           Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  jobs               PartnerJobRequest[]
+
+  @@index([tier])
+}
+
+model PartnerJobRequest {
+  id          String          @id @default(cuid())
+  partnerId   String?
+  partner     PartnerProfile? @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  agencyId    String
+  agency      Agency          @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  title       String
+  description String          @db.Text
+  budget      String?
+  timeline    String?
+  status      String          @default("OPEN") // OPEN | IN_PROGRESS | COMPLETED | CANCELLED
+  createdAt   DateTime        @default(now())
+
+  @@index([agencyId])
+  @@index([partnerId])
+}
+
+model IdeaBoard {
+  id          String     @id @default(cuid())
+  key         String     @unique
+  name        String
+  description String?
+  icon        String?
+  postsCount  Int        @default(0)
+  createdAt   DateTime   @default(now())
+  posts       IdeaPost[]
+}
+
+model IdeaPost {
+  id            String     @id @default(cuid())
+  boardKey      String
+  board         IdeaBoard  @relation(fields: [boardKey], references: [key], onDelete: Cascade)
+  title         String
+  details       String     @db.Text
+  status        String     @default("UNDER_REVIEW") // UNDER_REVIEW | PLANNED | IN_PROGRESS | COMPLETE
+  votesCount    Int        @default(1)
+  commentsCount Int        @default(0)
+  authorId      String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  votes         IdeaVote[]
+
+  @@index([boardKey, status])
+  @@index([status])
+}
+
+model IdeaVote {
+  id        String   @id @default(cuid())
+  postId    String
+  post      IdeaPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+  @@index([userId])
+}
+
 
 
 
