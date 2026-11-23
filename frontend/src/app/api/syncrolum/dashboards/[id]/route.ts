@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError, pickDefined } from '../../_helpers';
-import { resolveMetric } from '@/lib/syncrolum/metrics';
+import { resolveMetric, ensureDefaultDashboard } from '@/lib/syncrolum/metrics';
 
 const PatchBody = z.object({
   name: z.string().trim().min(1).max(120).optional(),
@@ -26,7 +26,7 @@ export async function GET(
     if (auth instanceof NextResponse) return auth;
     const { id } = await params;
 
-    const dashboard = await prisma.dashboard.findFirst({
+    let dashboard = await prisma.dashboard.findFirst({
       where: {
         id,
         organizationId: auth.organizationId,
@@ -37,6 +37,11 @@ export async function GET(
       },
     });
     if (!dashboard) return jsonError('NOT_FOUND', 404);
+
+    // If dashboard has no widgets, auto-populate with the 5 default analytical widgets
+    if (dashboard.widgets.length === 0) {
+      dashboard = await ensureDefaultDashboard(auth.organizationId, auth.userId);
+    }
 
     // Resolve metrics in parallel.
     const widgets = await Promise.all(

@@ -45,15 +45,16 @@ function formatOrderAmount(amount: number, currency: string): string {
   return `${val.toLocaleString('fr-FR').replace(/\s/g, ' ')} ${currency}`;
 }
 
-export function PaymentsClient({ orders }: PaymentsClientProps) {
+export function PaymentsClient({ orders = [] }: PaymentsClientProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
 
-  const totalPaid = orders
+  const orderList = Array.isArray(orders) ? orders : [];
+  const totalPaid = orderList
     .filter((o) => o.status === 'PAID')
     .reduce((sum, o) => sum + (o.currency === 'XOF' ? o.amount : o.amount / 100), 0);
 
-  const totalPending = orders
+  const totalPending = orderList
     .filter((o) => o.status === 'PENDING')
     .reduce((sum, o) => sum + (o.currency === 'XOF' ? o.amount : o.amount / 100), 0);
 
@@ -204,9 +205,8 @@ export function PaymentsClient({ orders }: PaymentsClientProps) {
                   </td>
                   <td className="px-5 py-3">
                     <span
-                      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
-                        STATUS_COLORS[o.status] || STATUS_COLORS.PENDING
-                      }`}
+                      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[o.status] || STATUS_COLORS.PENDING
+                        }`}
                     >
                       {o.status}
                     </span>
@@ -225,9 +225,8 @@ export function PaymentsClient({ orders }: PaymentsClientProps) {
                           type="button"
                           onClick={() => handleCopyLink(o.id, o.paymentUrl!)}
                           title="Copier le lien de paiement"
-                          className={`btn ${
-                            copiedOrderId === o.id ? 'btn-success' : 'btn-secondary'
-                          } h-8 px-2 py-1 text-xs`}
+                          className={`btn ${copiedOrderId === o.id ? 'btn-success' : 'btn-secondary'
+                            } h-8 px-2 py-1 text-xs`}
                         >
                           {copiedOrderId === o.id ? (
                             <>

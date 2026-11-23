@@ -61,7 +61,7 @@ export function FunnelsClient({
   templates,
 }: FunnelsClientProps) {
   const router = useRouter();
-  const [funnels, setFunnels] = useState<FunnelListItem[]>(initialFunnels);
+  const [funnels, setFunnels] = useState<FunnelListItem[]>(Array.isArray(initialFunnels) ? initialFunnels : []);
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
@@ -94,20 +94,20 @@ export function FunnelsClient({
       const payload =
         createMode === 'TEMPLATE'
           ? {
-              templateKey: selectedTemplateKey,
-              name: templates[selectedTemplateKey]?.name || 'Nouveau Tunnel de Vente',
-              type: selectedTemplateKey,
-              useTemplate: true,
-            }
+            templateKey: selectedTemplateKey,
+            name: templates[selectedTemplateKey]?.name || 'Nouveau Tunnel de Vente',
+            type: selectedTemplateKey,
+            useTemplate: true,
+          }
           : {
-              name: blankName.trim(),
-              slug: blankSlug
-                .trim()
-                .toLowerCase()
-                .replace(/[^a-z0-9-]/g, '-'),
-              type: blankType,
-              useTemplate: false,
-            };
+            name: blankName.trim(),
+            slug: blankSlug
+              .trim()
+              .toLowerCase()
+              .replace(/[^a-z0-9-]/g, '-'),
+            type: blankType,
+            useTemplate: false,
+          };
 
       const data = await api<{ ok: boolean; funnel: { id: string } }>('/api/syncrolum/funnels', {
         method: 'POST',
@@ -137,10 +137,11 @@ export function FunnelsClient({
   };
 
   // Filtered funnels
-  const filteredFunnels = funnels.filter((f) => {
+  const filteredFunnels = (Array.isArray(funnels) ? funnels : []).filter((f) => {
+    if (!f) return false;
     const matchesSearch =
-      f.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      f.slug.toLowerCase().includes(searchQuery.toLowerCase());
+      (f.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (f.slug || '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = typeFilter === 'ALL' || f.type === typeFilter;
     const matchesStatus = statusFilter === 'ALL' || f.status === statusFilter;
     return matchesSearch && matchesType && matchesStatus;
@@ -152,7 +153,7 @@ export function FunnelsClient({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+            <span className="p-2 rounded-xl bg-teal-50 text-teal-700">
               <GitBranch className="w-5 h-5" />
             </span>
             <h1 className="text-2xl font-black text-slate-900 tracking-tight">Tunnels de vente</h1>
@@ -165,7 +166,7 @@ export function FunnelsClient({
 
         <button
           onClick={() => setIsCreateModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition-all cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-lg shadow-teal-600/25 transition-all cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Nouveau tunnel</span>
@@ -177,7 +178,7 @@ export function FunnelsClient({
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-bold uppercase tracking-wider">Tunnels Actifs</span>
-            <Layers className="w-4 h-4 text-indigo-600" />
+            <Layers className="w-4 h-4 text-teal-600" />
           </div>
           <div className="text-2xl font-black text-slate-900">{kpis.totalFunnels}</div>
           <span className="text-xs text-slate-500 mt-1 block">Séquences déployées</span>
@@ -231,7 +232,7 @@ export function FunnelsClient({
             placeholder="Rechercher par nom ou slug..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900"
           />
         </div>
 
@@ -239,7 +240,7 @@ export function FunnelsClient({
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
           >
             <option value="ALL">Tous les types de tunnels</option>
             <option value="UPSELL_DOWNSELL">Upsell / Downsell (Mobile Money)</option>
@@ -257,7 +258,7 @@ export function FunnelsClient({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
           >
             <option value="ALL">Tous les statuts</option>
             <option value="PUBLISHED">Publiés</option>
@@ -269,7 +270,7 @@ export function FunnelsClient({
       {/* Funnels Grid */}
       {filteredFunnels.length === 0 ? (
         <div className="bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center max-w-lg mx-auto">
-          <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4">
+          <div className="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto mb-4">
             <GitBranch className="w-7 h-7" />
           </div>
           <h3 className="text-lg font-bold text-slate-900">Aucun tunnel de vente trouvé</h3>
@@ -279,7 +280,7 @@ export function FunnelsClient({
           </p>
           <button
             onClick={() => setIsCreateModalOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition-all cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
             <span>Choisir un template (1 clic)</span>
@@ -293,16 +294,15 @@ export function FunnelsClient({
               <div
                 key={funnel.id}
                 onClick={() => router.push(`/app/funnels/${funnel.id}`)}
-                className="group bg-white rounded-2xl border border-slate-200/90 hover:border-indigo-400 p-5 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
+                className="group bg-white rounded-2xl border border-slate-200/90 hover:border-teal-400 p-5 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span
-                      className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                        funnel.status === 'PUBLISHED'
+                      className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${funnel.status === 'PUBLISHED'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           : 'bg-amber-50 text-amber-700 border border-amber-200'
-                      }`}
+                        }`}
                     >
                       {funnel.status === 'PUBLISHED' ? 'Publié' : 'Brouillon'}
                     </span>
@@ -312,7 +312,7 @@ export function FunnelsClient({
                     </span>
                   </div>
 
-                  <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1">
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-teal-600 transition-colors line-clamp-1">
                     {funnel.name}
                   </h3>
                   <p className="text-xs text-slate-500 font-mono mt-0.5">/{funnel.slug}</p>
@@ -359,7 +359,7 @@ export function FunnelsClient({
                           handleCopyLink(funnel.slug, funnel.id);
                         }}
                         title="Copier le lien public"
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 transition-colors"
                       >
                         {copiedId === funnel.id ? (
                           <Check className="w-4 h-4 text-emerald-600" />
@@ -374,7 +374,7 @@ export function FunnelsClient({
                         rel="noreferrer"
                         onClick={(e) => e.stopPropagation()}
                         title="Voir la page publique"
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-teal-600 hover:bg-teal-50 transition-colors"
                       >
                         <ExternalLink className="w-4 h-4" />
                       </a>
@@ -425,22 +425,20 @@ export function FunnelsClient({
               <button
                 type="button"
                 onClick={() => setCreateMode('TEMPLATE')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  createMode === 'TEMPLATE'
-                    ? 'bg-indigo-600 text-white shadow'
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${createMode === 'TEMPLATE'
+                    ? 'bg-teal-600 text-white shadow'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
+                  }`}
               >
                 10 Templates Pré-Câblés (1 Clic)
               </button>
               <button
                 type="button"
                 onClick={() => setCreateMode('BLANK')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  createMode === 'BLANK'
-                    ? 'bg-indigo-600 text-white shadow'
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${createMode === 'BLANK'
+                    ? 'bg-teal-600 text-white shadow'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
+                  }`}
               >
                 Tunnel Personnalisé
               </button>
@@ -463,11 +461,10 @@ export function FunnelsClient({
                       <div
                         key={key}
                         onClick={() => setSelectedTemplateKey(key)}
-                        className={`p-4 rounded-2xl border-2 text-left cursor-pointer transition-all ${
-                          isSelected
-                            ? 'border-indigo-600 bg-indigo-50/50 shadow-sm'
+                        className={`p-4 rounded-2xl border-2 text-left cursor-pointer transition-all ${isSelected
+                            ? 'border-teal-600 bg-teal-50/50 shadow-sm'
                             : 'border-slate-200 hover:border-slate-300 bg-white'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center justify-between gap-2 mb-1">
                           <h4 className="font-bold text-slate-900 text-sm">{tmpl.name}</h4>
@@ -514,7 +511,7 @@ export function FunnelsClient({
                           );
                         }
                       }}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm"
                     />
                   </div>
 
@@ -527,7 +524,7 @@ export function FunnelsClient({
                       placeholder="recrutement-diamant"
                       value={blankSlug}
                       onChange={(e) => setBlankSlug(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-mono"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm font-mono"
                     />
                   </div>
 
@@ -538,7 +535,7 @@ export function FunnelsClient({
                     <select
                       value={blankType}
                       onChange={(e) => setBlankType(e.target.value as FunnelType)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm"
                     >
                       <option value="UPSELL_DOWNSELL">Upsell / Downsell avec Order Bump</option>
                       <option value="SALES">Vente Directe</option>
@@ -570,7 +567,7 @@ export function FunnelsClient({
                 type="button"
                 onClick={handleCreateFunnel}
                 disabled={creating || (createMode === 'BLANK' && !blankName)}
-                className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 {creating ? (
                   <>

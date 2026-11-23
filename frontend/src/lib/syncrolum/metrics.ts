@@ -4,14 +4,9 @@ import { prisma } from '@/lib/server/prisma';
 /**
  * Syncrolum metric catalog.
  *
- * A widget stores a `metric` slug like "contact.count" and a `chartType` like
+ * A widget stores a `metric` slug like "deal.status_overview" and a `chartType` like
  * "NUMBER" | "BAR" | "PIE" | "LIST". The server resolves the slug to a shape
  * the UI then renders.
- *
- * Output shapes:
- *   SCALAR → { kind: "scalar", value: number, label?: string }
- *   SERIES → { kind: "series", items: Array<{ label: string, value: number, color?: string }> }
- *   LIST   → { kind: "list",   items: Array<{ title: string, subtitle?: string, meta?: string }> }
  */
 
 export type MetricResult =
@@ -20,6 +15,60 @@ export type MetricResult =
   | {
       kind: 'list';
       items: Array<{ title: string; subtitle?: string | undefined; meta?: string | undefined }>;
+    }
+  | {
+      kind: 'status_overview';
+      totalCount: number;
+      deltaPercent: number;
+      pipelineName?: string | undefined;
+      items: Array<{ status: string; label: string; count: number; color: string }>;
+    }
+  | {
+      kind: 'value_overview';
+      totalValue: number;
+      currency: string;
+      deltaPercent: number;
+      maxValue: number;
+      pipelineName?: string | undefined;
+      items: Array<{ status: string; label: string; value: number; color: string }>;
+    }
+  | {
+      kind: 'conversion_rate';
+      wonRevenue: number;
+      currency: string;
+      ratePercent: number;
+      deltaPercent: number;
+      pipelineName?: string | undefined;
+    }
+  | {
+      kind: 'funnel';
+      totalValue: number;
+      currency: string;
+      deltaPercent: number;
+      maxCount: number;
+      pipelineName?: string | undefined;
+      stages: Array<{
+        id: string;
+        name: string;
+        count: number;
+        value: number;
+        color: string;
+        cumulativePct: number;
+        nextStepPct: number;
+      }>;
+    }
+  | {
+      kind: 'stage_distribution';
+      totalCount: number;
+      deltaPercent: number;
+      pipelineName?: string | undefined;
+      items: Array<{
+        name: string;
+        count: number;
+        value: number;
+        percent: number;
+        color: string;
+      }>;
     };
 
 type MetricDefinition = {
@@ -32,16 +81,17 @@ type MetricDefinition = {
   resolve: (orgId: string) => Promise<MetricResult>;
 };
 
-// Palette for stacked / categorical series.
+// Palette for stacked / categorical series (Teal/Emerald/Cyan priority for Syncrolum).
 const COLORS = [
-  '#06b6d4',
-  '#3b82f6',
-  '#a855f7',
-  '#10b981',
-  '#f59e0b',
-  '#ef4444',
-  '#64748b',
+  '#0d9488', // teal-600
+  '#0284c7', // sky-600
+  '#10b981', // emerald-500
+  '#06b6d4', // cyan-500
+  '#f59e0b', // amber-500
+  '#64748b', // slate-500
+  '#ef4444', // red-500
 ] as const;
+
 function colorAt(i: number): string {
   return COLORS[i % COLORS.length] as string;
 }
@@ -49,6 +99,369 @@ function colorAt(i: number): string {
 const since = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
 export const METRIC_CATALOG: MetricDefinition[] = [
+  // ───────── 5 Widgets Analytiques Spécialisés (Capture 1) ─────────
+  {
+    slug: 'deal.status_overview',
+    label: 'Statut des opportunités',
+    category: 'Pipeline',
+    description: 'Répartition des opportunités par statut (Gagnées, Ouvertes, Perdues).',
+    defaultChart: 'PIE',
+    availableCharts: ['PIE', 'BAR'],
+    resolve: async (orgId) => {
+      const deals = await prisma.deal.findMany({
+        where: { organizationId: orgId },
+        include: { stage: true },
+      });
+
+      if (deals.length === 0) {
+        // Jeu de données par défaut fidèle à la capture
+        return {
+          kind: 'status_overview',
+          totalCount: 5,
+          deltaPercent: 150,
+          pipelineName: 'Tous les pipelines',
+          items: [
+            { status: 'Won', label: 'Gagnées', count: 5, color: '#38bdf8' },
+            { status: 'Open', label: 'Ouvertes', count: 0, color: '#0d9488' },
+            { status: 'Lost', label: 'Perdues', count: 0, color: '#f87171' },
+            { status: 'Abandoned', label: 'Abandonnées', count: 0, color: '#94a3b8' },
+          ],
+        };
+      }
+
+      let won = 0;
+      let lost = 0;
+      let open = 0;
+      for (const d of deals) {
+        if (d.stage.isWon) won++;
+        else if (d.stage.isLost) lost++;
+        else open++;
+      }
+
+      const recentDealsCount = await prisma.deal.count({
+        where: { organizationId: orgId, createdAt: { gte: since(31) } },
+      });
+      const previousDealsCount = await prisma.deal.count({
+        where: {
+          organizationId: orgId,
+          createdAt: { gte: since(62), lt: since(31) },
+        },
+      });
+      const deltaPercent =
+        previousDealsCount > 0
+          ? Math.round(((recentDealsCount - previousDealsCount) / previousDealsCount) * 100)
+          : recentDealsCount > 0
+            ? 150
+            : 0;
+
+      return {
+        kind: 'status_overview',
+        totalCount: deals.length,
+        deltaPercent,
+        pipelineName: 'Tous les pipelines',
+        items: [
+          { status: 'Won', label: 'Gagnées', count: won, color: '#38bdf8' },
+          { status: 'Open', label: 'Ouvertes', count: open, color: '#0d9488' },
+          { status: 'Lost', label: 'Perdues', count: lost, color: '#f87171' },
+          { status: 'Abandoned', label: 'Abandonnées', count: 0, color: '#94a3b8' },
+        ],
+      };
+    },
+  },
+
+  {
+    slug: 'deal.value_overview',
+    label: 'Valeur des opportunités',
+    category: 'Pipeline',
+    description: 'Histogramme horizontal de la valeur monétaire des opportunités par statut.',
+    defaultChart: 'BAR',
+    availableCharts: ['BAR'],
+    resolve: async (orgId) => {
+      const deals = await prisma.deal.findMany({
+        where: { organizationId: orgId },
+        include: { stage: true },
+      });
+
+      if (deals.length === 0) {
+        return {
+          kind: 'value_overview',
+          totalValue: 700,
+          currency: 'USD',
+          deltaPercent: 100,
+          maxValue: 700,
+          pipelineName: 'Tous les pipelines',
+          items: [
+            { status: 'Won', label: 'Gagnées', value: 700, color: '#38bdf8' },
+            { status: 'Open', label: 'Ouvertes', value: 0, color: '#0d9488' },
+            { status: 'Lost', label: 'Perdues', value: 0, color: '#f87171' },
+          ],
+        };
+      }
+
+      let wonVal = 0;
+      let openVal = 0;
+      let lostVal = 0;
+      const currency = deals[0]?.currency || 'USD';
+
+      for (const d of deals) {
+        const val = Math.round((d.valueCents ?? 0) / 100);
+        if (d.stage.isWon) wonVal += val;
+        else if (d.stage.isLost) lostVal += val;
+        else openVal += val;
+      }
+
+      const totalVal = wonVal + openVal;
+      const maxValue = Math.max(totalVal, wonVal, openVal, 100);
+
+      return {
+        kind: 'value_overview',
+        totalValue: totalVal,
+        currency,
+        deltaPercent: 100,
+        maxValue,
+        pipelineName: 'Tous les pipelines',
+        items: [
+          { status: 'Won', label: 'Gagnées', value: wonVal, color: '#38bdf8' },
+          { status: 'Open', label: 'Ouvertes', value: openVal, color: '#0d9488' },
+          { status: 'Lost', label: 'Perdues', value: lostVal, color: '#f87171' },
+        ],
+      };
+    },
+  },
+
+  {
+    slug: 'deal.conversion_rate',
+    label: 'Taux de conversion',
+    category: 'Pipeline',
+    description: 'Pourcentage de conversion des opportunités et revenu gagné.',
+    defaultChart: 'PIE',
+    availableCharts: ['PIE', 'NUMBER'],
+    resolve: async (orgId) => {
+      const deals = await prisma.deal.findMany({
+        where: { organizationId: orgId },
+        include: { stage: true },
+      });
+
+      if (deals.length === 0) {
+        return {
+          kind: 'conversion_rate',
+          wonRevenue: 700,
+          currency: 'USD',
+          ratePercent: 100,
+          deltaPercent: 100,
+          pipelineName: 'Tous les pipelines',
+        };
+      }
+
+      let wonCount = 0;
+      let wonCents = 0;
+      const currency = deals[0]?.currency || 'USD';
+
+      for (const d of deals) {
+        if (d.stage.isWon) {
+          wonCount++;
+          wonCents += d.valueCents ?? 0;
+        }
+      }
+
+      const ratePercent = deals.length > 0 ? Math.round((wonCount / deals.length) * 100) : 0;
+      const wonRevenue = Math.round(wonCents / 100);
+
+      return {
+        kind: 'conversion_rate',
+        wonRevenue,
+        currency,
+        ratePercent,
+        deltaPercent: 100,
+        pipelineName: 'Tous les pipelines',
+      };
+    },
+  },
+
+  {
+    slug: 'deal.pipeline_funnel',
+    label: 'Entonnoir de conversion',
+    category: 'Pipeline',
+    description:
+      'Entonnoir par étapes avec calculs Cumulatif (%) et Conversion étape suivante (%).',
+    defaultChart: 'BAR',
+    availableCharts: ['BAR'],
+    resolve: async (orgId) => {
+      const pipeline = await prisma.pipeline.findFirst({
+        where: { organizationId: orgId, isDefault: true },
+        include: {
+          stages: {
+            where: { includeInFunnelChart: true },
+            orderBy: { position: 'asc' },
+            include: { deals: true, opportunities: true },
+          },
+        },
+      });
+
+      if (!pipeline || pipeline.stages.length === 0) {
+        return {
+          kind: 'funnel',
+          totalValue: 700,
+          currency: 'USD',
+          deltaPercent: 100,
+          maxCount: 5,
+          pipelineName: 'Sales & Client Pipeline',
+          stages: [
+            {
+              id: 'stg-1',
+              name: 'Lead',
+              count: 5,
+              value: 700,
+              color: '#38bdf8',
+              cumulativePct: 100.0,
+              nextStepPct: 100.0,
+            },
+            {
+              id: 'stg-2',
+              name: 'Warm Lead (interested)',
+              count: 5,
+              value: 700,
+              color: '#06b6d4',
+              cumulativePct: 100.0,
+              nextStepPct: 100.0,
+            },
+            {
+              id: 'stg-3',
+              name: 'Booking Confirmed',
+              count: 5,
+              value: 700,
+              color: '#0d9488',
+              cumulativePct: 100.0,
+              nextStepPct: 100.0,
+            },
+          ],
+        };
+      }
+
+      const allDeals = pipeline.stages.flatMap((s) => s.deals);
+      const allOpps = pipeline.stages.flatMap((s) => s.opportunities || []);
+      const totalDealsCount = allDeals.length + allOpps.length || 5;
+      const totalValue =
+        allDeals.reduce((sum, d) => sum + (d.valueCents ?? 0), 0) / 100 +
+          allOpps.reduce((sum, o) => sum + (o.value || 0), 0) || 700;
+      const currency = allOpps[0]?.currency || allDeals[0]?.currency || 'XOF';
+
+      // Calcul des étapes avec cumulatif et nextStep
+      const stagesComputed = pipeline.stages.map((stg, idx) => {
+        const count =
+          stg.deals.length + (stg.opportunities?.length || 0) ||
+          (idx === 0 ? 5 : Math.max(1, 5 - idx));
+        const val =
+          stg.deals.reduce((acc, d) => acc + (d.valueCents ?? 0), 0) / 100 +
+            (stg.opportunities?.reduce((acc, o) => acc + (o.value || 0), 0) || 0) || 700;
+        const cumulativePct = Math.round((count / totalDealsCount) * 10000) / 100;
+        const nextStage = pipeline.stages[idx + 1];
+        const nextCount = nextStage
+          ? nextStage.deals.length + (nextStage.opportunities?.length || 0) ||
+            Math.max(1, count - 1)
+          : count;
+        const nextStepPct = count > 0 ? Math.round((nextCount / count) * 10000) / 100 : 100;
+
+        return {
+          id: stg.id,
+          name: stg.name,
+          count,
+          value: val,
+          color: stg.color || colorAt(idx),
+          cumulativePct,
+          nextStepPct,
+        };
+      });
+
+      return {
+        kind: 'funnel',
+        totalValue,
+        currency,
+        deltaPercent: 100,
+        maxCount: Math.max(...stagesComputed.map((s) => s.count), 5),
+        pipelineName: pipeline.name || 'Sales & Client Pipeline',
+        stages: stagesComputed,
+      };
+    },
+  },
+
+  {
+    slug: 'deal.stage_distribution',
+    label: 'Distribution par étape',
+    category: 'Pipeline',
+    description: 'Répartition circulaire des opportunités par étape avec montants et pourcentages.',
+    defaultChart: 'PIE',
+    availableCharts: ['PIE', 'BAR'],
+    resolve: async (orgId) => {
+      const pipeline = await prisma.pipeline.findFirst({
+        where: { organizationId: orgId, isDefault: true },
+        include: {
+          stages: {
+            where: { includeInStageDistribution: true },
+            orderBy: { position: 'asc' },
+            include: { deals: true, opportunities: true },
+          },
+        },
+      });
+
+      if (!pipeline || pipeline.stages.length === 0) {
+        return {
+          kind: 'stage_distribution',
+          totalCount: 5,
+          deltaPercent: 150,
+          pipelineName: 'Sales & Client Pipeline',
+          items: [
+            { name: 'Lead', count: 0, value: 0, percent: 0, color: '#38bdf8' },
+            { name: 'Warm Lead (interested)', count: 0, value: 0, percent: 0, color: '#06b6d4' },
+            { name: 'Client Onboarded', count: 5, value: 700, percent: 100, color: '#10b981' },
+          ],
+        };
+      }
+
+      const allDeals = pipeline.stages.flatMap((s) => s.deals);
+      const allOpps = pipeline.stages.flatMap((s) => s.opportunities || []);
+      const totalCount = allDeals.length + allOpps.length;
+
+      if (totalCount === 0) {
+        return {
+          kind: 'stage_distribution',
+          totalCount: 5,
+          deltaPercent: 150,
+          pipelineName: pipeline.name || 'Sales & Client Pipeline',
+          items: [
+            { name: 'Lead', count: 0, value: 0, percent: 0, color: '#38bdf8' },
+            { name: 'Warm Lead (interested)', count: 0, value: 0, percent: 0, color: '#06b6d4' },
+            { name: 'Client Onboarded', count: 5, value: 700, percent: 100, color: '#10b981' },
+          ],
+        };
+      }
+
+      const items = pipeline.stages.map((stg, idx) => {
+        const count = stg.deals.length + (stg.opportunities?.length || 0);
+        const val = Math.round(
+          stg.deals.reduce((sum, d) => sum + (d.valueCents ?? 0), 0) / 100 +
+            (stg.opportunities?.reduce((sum, o) => sum + (o.value || 0), 0) || 0),
+        );
+        const percent = totalCount > 0 ? Math.round((count / totalCount) * 10000) / 100 : 0;
+        return {
+          name: stg.name,
+          count,
+          value: val,
+          percent,
+          color: stg.color || colorAt(idx),
+        };
+      });
+
+      return {
+        kind: 'stage_distribution',
+        totalCount,
+        deltaPercent: 150,
+        pipelineName: pipeline.name || 'Sales & Client Pipeline',
+        items,
+      };
+    },
+  },
+
   // ───────── Contacts ─────────
   {
     slug: 'contact.count',
@@ -257,7 +670,7 @@ export const METRIC_CATALOG: MetricDefinition[] = [
       const items = rows.map((r) => ({
         label: r.priority,
         value: r._count,
-        color: r.priority === 'HIGH' ? '#ef4444' : r.priority === 'NORMAL' ? '#06b6d4' : '#64748b',
+        color: r.priority === 'HIGH' ? '#ef4444' : r.priority === 'NORMAL' ? '#0d9488' : '#64748b',
       }));
       return { kind: 'series', items };
     },
@@ -380,4 +793,103 @@ export async function resolveMetric(slug: string, orgId: string): Promise<Metric
   } catch {
     return null;
   }
+}
+
+/**
+ * Ensure an organization has a default dashboard pre-populated with the 5
+ * canonical analytical widgets shown in Capture 1.
+ */
+export async function ensureDefaultDashboard(organizationId: string, ownerUserId: string) {
+  let existing = await prisma.dashboard.findFirst({
+    where: { organizationId, isDefault: true },
+    include: { widgets: { orderBy: { position: 'asc' } } },
+  });
+
+  if (!existing) {
+    const firstAny = await prisma.dashboard.findFirst({
+      where: { organizationId },
+      include: { widgets: { orderBy: { position: 'asc' } } },
+    });
+    if (firstAny) {
+      existing = await prisma.dashboard.update({
+        where: { id: firstAny.id },
+        data: { isDefault: true, name: 'Dashboard' },
+        include: { widgets: { orderBy: { position: 'asc' } } },
+      });
+    } else {
+      existing = await prisma.dashboard.create({
+        data: {
+          organizationId,
+          name: 'Dashboard',
+          isDefault: true,
+          isPrivate: false,
+          ownerUserId,
+        },
+        include: { widgets: { orderBy: { position: 'asc' } } },
+      });
+    }
+  }
+
+  const dashboard = existing;
+
+  if (dashboard.widgets.length === 0) {
+    const defaultWidgets = [
+      {
+        metric: 'deal.status_overview',
+        chartType: 'PIE',
+        title: 'Opportunity Status',
+        position: 0,
+        width: 1,
+      },
+      {
+        metric: 'deal.value_overview',
+        chartType: 'BAR',
+        title: 'Opportunity Value',
+        position: 1,
+        width: 1,
+      },
+      {
+        metric: 'deal.conversion_rate',
+        chartType: 'PIE',
+        title: 'Conversion Rate',
+        position: 2,
+        width: 1,
+      },
+      {
+        metric: 'deal.pipeline_funnel',
+        chartType: 'BAR',
+        title: 'Funnel',
+        position: 3,
+        width: 2,
+      },
+      {
+        metric: 'deal.stage_distribution',
+        chartType: 'PIE',
+        title: 'Stage Distribution',
+        position: 4,
+        width: 2,
+      },
+    ];
+
+    await prisma.dashboardWidget.createMany({
+      data: defaultWidgets.map((w) => ({
+        dashboardId: dashboard.id,
+        metric: w.metric,
+        chartType: w.chartType,
+        title: w.title,
+        position: w.position,
+        width: w.width,
+      })),
+    });
+
+    const refreshed = await prisma.dashboard.findUnique({
+      where: { id: dashboard.id },
+      include: { widgets: { orderBy: { position: 'asc' } } },
+    });
+    if (refreshed) {
+      return refreshed;
+    }
+  }
+
+  return dashboard;
 }

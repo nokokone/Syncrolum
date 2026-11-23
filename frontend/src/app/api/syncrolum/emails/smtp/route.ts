@@ -24,8 +24,9 @@ export async function GET(req: NextRequest) {
     const ctx = await requireUserAndOrg(req, { needCsrf: false });
     if (ctx instanceof NextResponse) return ctx;
 
-    const config = await prisma.emailSmtpConfig.findUnique({
+    const config = await prisma.emailSmtpConfig.findFirst({
       where: { organizationId: ctx.organizationId },
+      orderBy: { priority: 'asc' },
     });
 
     if (!config) {
@@ -65,8 +66,9 @@ export async function PUT(req: NextRequest) {
     const { providerLabel, host, port, secure, username, password, fromName, fromEmail } =
       parsed.data;
 
-    const existing = await prisma.emailSmtpConfig.findUnique({
+    const existing = await prisma.emailSmtpConfig.findFirst({
       where: { organizationId: ctx.organizationId },
+      orderBy: { priority: 'asc' },
     });
 
     let effectiveEncryptedPass = existing?.encryptedPass || '';
@@ -95,32 +97,35 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const saved = await prisma.emailSmtpConfig.upsert({
-      where: { organizationId: ctx.organizationId },
-      create: {
-        organizationId: ctx.organizationId,
-        providerLabel,
-        host,
-        port,
-        secure,
-        username,
-        encryptedPass: effectiveEncryptedPass,
-        fromName,
-        fromEmail,
-        isVerified: false,
-      },
-      update: {
-        providerLabel,
-        host,
-        port,
-        secure,
-        username,
-        encryptedPass: effectiveEncryptedPass,
-        fromName,
-        fromEmail,
-        isVerified,
-      },
-    });
+    const saved = existing
+      ? await prisma.emailSmtpConfig.update({
+          where: { id: existing.id },
+          data: {
+            providerLabel,
+            host,
+            port,
+            secure,
+            username,
+            encryptedPass: effectiveEncryptedPass,
+            fromName,
+            fromEmail,
+            isVerified,
+          },
+        })
+      : await prisma.emailSmtpConfig.create({
+          data: {
+            organizationId: ctx.organizationId,
+            providerLabel,
+            host,
+            port,
+            secure,
+            username,
+            encryptedPass: effectiveEncryptedPass,
+            fromName,
+            fromEmail,
+            isVerified: false,
+          },
+        });
 
     return NextResponse.json({
       ok: true,

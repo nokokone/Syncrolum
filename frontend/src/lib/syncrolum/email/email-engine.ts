@@ -96,8 +96,9 @@ export async function sendTransactionalEmail(
   }
 
   // 2. Recherche de la configuration SMTP personnalisée du sous-compte
-  const smtpConfig = await prisma.emailSmtpConfig.findUnique({
+  const smtpConfig = await prisma.emailSmtpConfig.findFirst({
     where: { organizationId },
+    orderBy: { priority: 'asc' },
   });
 
   const fromAddress =

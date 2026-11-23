@@ -20,6 +20,7 @@ vi.mock('@/lib/server/prisma', () => ({
   prisma: {
     emailSmtpConfig: {
       findUnique: (...args: unknown[]) => mockSmtpFindUnique(...args),
+      findFirst: (...args: unknown[]) => mockSmtpFindUnique(...args),
     },
     emailSuppression: {
       findUnique: (...args: unknown[]) => mockSuppressionFindUnique(...args),

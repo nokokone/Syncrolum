@@ -31,8 +31,11 @@ export function OrgSwitcher() {
     setLoading(true);
     try {
       const data = await api<Response>('/api/syncrolum/my-orgs');
-      setItems(data.items);
-      setActive(data.activeOrgId ?? data.items[0]?.id ?? null);
+      const orgItems = Array.isArray(data?.items) ? data.items : [];
+      setItems(orgItems);
+      setActive(data?.activeOrgId ?? orgItems[0]?.id ?? null);
+    } catch {
+      setItems([]);
     } finally {
       setLoading(false);
     }
@@ -78,11 +81,12 @@ export function OrgSwitcher() {
     );
   }
 
-  const current = items.find((o) => o.id === active) ?? items[0];
+  const list = Array.isArray(items) ? items : [];
+  const current = list.find((o) => o.id === active) ?? list[0];
   if (!current) return null;
 
-  const primaries = items.filter((o) => o.kind === 'PRIMARY');
-  const subs = items.filter((o) => o.kind === 'SUB_ACCOUNT');
+  const primaries = list.filter((o) => o.kind === 'PRIMARY');
+  const subs = list.filter((o) => o.kind === 'SUB_ACCOUNT');
 
   return (
     <div ref={rootRef} className="relative">
@@ -92,9 +96,8 @@ export function OrgSwitcher() {
         className="flex w-full items-center gap-2 rounded-lg border border-ink-200 bg-white p-2 text-left transition hover:border-brand-300"
       >
         <div
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white ${
-            current.kind === 'SUB_ACCOUNT' ? 'bg-indigo-600' : 'bg-brand-600'
-          }`}
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white ${current.kind === 'SUB_ACCOUNT' ? 'bg-teal-700' : 'bg-teal-600'
+            }`}
         >
           {current.kind === 'SUB_ACCOUNT' ? (
             <Users className="h-4 w-4" />
@@ -180,14 +183,12 @@ function OrgRow({
       type="button"
       onClick={onSelect}
       disabled={isSwitching}
-      className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-left transition ${
-        isActive ? 'bg-brand-50' : 'hover:bg-ink-50'
-      }`}
+      className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-left transition ${isActive ? 'bg-brand-50' : 'hover:bg-ink-50'
+        }`}
     >
       <div
-        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white ${
-          org.kind === 'SUB_ACCOUNT' ? 'bg-indigo-500' : 'bg-brand-500'
-        }`}
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white ${org.kind === 'SUB_ACCOUNT' ? 'bg-teal-700' : 'bg-teal-600'
+          }`}
       >
         {org.kind === 'SUB_ACCOUNT' ? (
           <Users className="h-3.5 w-3.5" />

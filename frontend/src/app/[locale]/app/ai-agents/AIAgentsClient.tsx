@@ -6,11 +6,12 @@
 // of their choice (ChatGPT, Claude, Gemini, etc.). This keeps the feature
 // usable even on the free tier and avoids billing surprises.
 
-import { useMemo, useState } from 'react';
-import AIAgentSettings from '@/components/ai/AIAgentSettings';
+import React, { useMemo, useState } from 'react';
 import KnowledgeBase from '@/components/ai/KnowledgeBase';
 import AgentStudio from '@/components/ai/AgentStudio';
 import AgentPlayground from '@/components/ai/AgentPlayground';
+import VoiceAgentsView from '@/components/ai/VoiceAgentsView';
+import ContentAiView, { type AgentTemplateItem } from '@/components/ai/ContentAiView';
 import {
   Sparkles,
   Bot,
@@ -27,6 +28,8 @@ import {
   BookOpen,
   Target,
   FileText,
+  Mic,
+  Layers,
 } from 'lucide-react';
 
 type PromptCategory = 'sales' | 'marketing' | 'support' | 'content' | 'crm' | 'strategy';
@@ -45,12 +48,12 @@ const CATEGORY_META: Record<
   PromptCategory,
   { label: string; icon: React.ComponentType<{ className?: string }>; color: string }
 > = {
-  sales: { label: 'Ventes', icon: TrendingUp, color: 'bg-emerald-100 text-emerald-700' },
-  marketing: { label: 'Marketing', icon: Megaphone, color: 'bg-purple-100 text-purple-700' },
-  support: { label: 'Support', icon: MessageSquare, color: 'bg-sky-100 text-sky-700' },
-  content: { label: 'Contenu', icon: FileText, color: 'bg-amber-100 text-amber-700' },
-  crm: { label: 'CRM', icon: Users, color: 'bg-indigo-100 text-indigo-700' },
-  strategy: { label: 'Stratégie', icon: Target, color: 'bg-rose-100 text-rose-700' },
+  sales: { label: 'Ventes', icon: TrendingUp, color: 'bg-emerald-50 text-emerald-800 border border-emerald-200' },
+  marketing: { label: 'Marketing', icon: Megaphone, color: 'bg-teal-50 text-teal-800 border border-teal-200' },
+  support: { label: 'Support', icon: MessageSquare, color: 'bg-sky-50 text-sky-800 border border-sky-200' },
+  content: { label: 'Contenu', icon: FileText, color: 'bg-amber-50 text-amber-800 border border-amber-200' },
+  crm: { label: 'CRM', icon: Users, color: 'bg-teal-50 text-teal-900 border border-teal-300' },
+  strategy: { label: 'Stratégie', icon: Target, color: 'bg-rose-50 text-rose-800 border border-rose-200' },
 };
 
 const PROMPTS: PromptTemplate[] = [
@@ -176,11 +179,16 @@ const PROMPTS: PromptTemplate[] = [
   },
 ];
 
+type MainTab = 'knowledge' | 'studio' | 'playground' | 'library' | 'voice' | 'content';
+
 export function AIAgentsClient() {
-  const [activeTab, setActiveTab] = useState<'knowledge' | 'studio' | 'playground' | 'library'>('knowledge');
+  const [activeTab, setActiveTab] = useState<MainTab>('knowledge');
   const [category, setCategory] = useState<PromptCategory | 'all'>('all');
   const [search, setSearch] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // Template sélectionné depuis Content AI pour être déployé dans le Studio
+  const [templateToDeploy, setTemplateToDeploy] = useState<AgentTemplateItem | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -205,6 +213,11 @@ export function AIAgentsClient() {
     }
   }
 
+  const handleDeployTemplate = (template: AgentTemplateItem) => {
+    setTemplateToDeploy(template);
+    setActiveTab('studio');
+  };
+
   const categories: Array<PromptCategory | 'all'> = [
     'all',
     ...(Object.keys(CATEGORY_META) as PromptCategory[]),
@@ -212,180 +225,223 @@ export function AIAgentsClient() {
 
   return (
     <div className="p-4 sm:p-8 space-y-6">
-      {/* Navigation Onglets : 3 Espaces V2 + Bibliothèque de Prompts */}
-      <div className="flex border-b border-gray-200 gap-2 overflow-x-auto">
+      {/* Navigation Onglets : 6 Espaces Hub IA Syncrolum */}
+      <div className="flex border-b border-gray-200 gap-1 overflow-x-auto">
         <button
           type="button"
           onClick={() => setActiveTab('knowledge')}
           className={`flex items-center gap-2 px-4 py-3 font-bold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
             activeTab === 'knowledge'
-              ? 'border-purple-600 text-purple-600'
+              ? 'border-teal-600 text-teal-700'
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
-          <BrainCircuit size={18} /> 1. Base de Connaissances (RAG Multi-Sources)
+          <BrainCircuit size={17} /> 1. Base de Connaissances (RAG)
         </button>
+
         <button
           type="button"
           onClick={() => setActiveTab('studio')}
           className={`flex items-center gap-2 px-4 py-3 font-bold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
             activeTab === 'studio'
-              ? 'border-blue-600 text-blue-600'
+              ? 'border-teal-600 text-teal-700'
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
-          <Bot size={18} /> 2. Studio d'Agents IA
+          <Bot size={17} /> 2. Studio d&apos;Agents IA
         </button>
+
         <button
           type="button"
           onClick={() => setActiveTab('playground')}
           className={`flex items-center gap-2 px-4 py-3 font-bold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
             activeTab === 'playground'
-              ? 'border-emerald-600 text-emerald-600'
+              ? 'border-teal-600 text-teal-700'
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
-          <FlaskConical size={18} /> 3. Laboratoire &amp; Supervision (Playground)
+          <FlaskConical size={17} /> 3. Laboratoire &amp; Supervision
         </button>
+
         <button
           type="button"
           onClick={() => setActiveTab('library')}
           className={`flex items-center gap-2 px-4 py-3 font-bold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
             activeTab === 'library'
-              ? 'border-amber-600 text-amber-600'
+              ? 'border-teal-600 text-teal-700'
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
-          <Sparkles size={18} /> 4. Bibliothèque de Prompts ({PROMPTS.length})
+          <Sparkles size={17} /> 4. Bibliothèque de Prompts ({PROMPTS.length})
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('voice')}
+          className={`flex items-center gap-2 px-4 py-3 font-bold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            activeTab === 'voice'
+              ? 'border-teal-600 text-teal-700'
+              : 'border-transparent text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          <Mic size={17} /> 5. Agents Vocaux (Voice AI)
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('content')}
+          className={`flex items-center gap-2 px-4 py-3 font-bold text-sm border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            activeTab === 'content'
+              ? 'border-teal-600 text-teal-700'
+              : 'border-transparent text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          <Layers size={17} /> 6. Content AI &amp; Modèles
         </button>
       </div>
 
       {activeTab === 'knowledge' && <KnowledgeBase embedded />}
 
-      {activeTab === 'studio' && <AgentStudio embedded />}
+      {activeTab === 'studio' && (
+        <AgentStudio embedded preloadedTemplate={templateToDeploy} />
+      )}
 
       {activeTab === 'playground' && <AgentPlayground embedded />}
 
-      {activeTab === 'library' && (
-        <div className="space-y-6">
-      <div className="flex items-start gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-500 to-purple-700 text-white shadow-lg">
-          <Sparkles className="h-6 w-6" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-ink-900">Agents IA — Bibliothèque de prompts</h1>
-          <p className="mt-1 max-w-2xl text-sm text-ink-600">
-            15 prompts prêts à l'emploi pour vos tâches commerciales, marketing et support.
-            Remplacez les{' '}
-            <code className="rounded bg-ink-100 px-1 py-0.5 text-xs">{'{{placeholders}}'}</code>,
-            copiez, et collez dans ChatGPT, Claude ou l'IA de votre choix.
-          </p>
-        </div>
-      </div>
+      {activeTab === 'voice' && <VoiceAgentsView />}
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[220px]">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-          <input
-            type="text"
-            className="w-full rounded-xl border border-ink-200 bg-white py-2 pl-10 pr-4 text-sm text-ink-900 placeholder:text-ink-400 placeholder:opacity-100 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
-            placeholder="Rechercher un prompt..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {categories.map((c) => {
-          const meta = c === 'all' ? null : CATEGORY_META[c];
-          const label = c === 'all' ? `Tout (${PROMPTS.length})` : meta?.label;
-          const Icon = meta?.icon ?? BookOpen;
-          const sel = category === c;
-          return (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setCategory(c)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition ${
-                sel
-                  ? 'bg-ink-900 text-white'
-                  : 'bg-white text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {label}
-            </button>
-          );
-        })}
-      </div>
-
-      {filtered.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-dashed border-ink-300 bg-ink-50 p-10 text-center">
-          <Sparkles className="mx-auto h-10 w-10 text-ink-400" />
-          <p className="mt-4 text-sm font-medium text-ink-900">Aucun prompt trouvé</p>
-          <p className="mt-1 text-sm text-ink-600">
-            Essayez un autre mot-clé ou changez de catégorie.
-          </p>
-        </div>
-      ) : (
-        <ul className="mt-6 grid gap-4 lg:grid-cols-2">
-          {filtered.map((p) => {
-            const meta = CATEGORY_META[p.category];
-            const CatIcon = meta.icon;
-            return (
-              <li key={p.id} className="card flex flex-col p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${meta.color}`}
-                      >
-                        <CatIcon className="h-3 w-3" />
-                        {meta.label}
-                      </span>
-                    </div>
-                    <h3 className="mt-2 text-base font-semibold text-ink-900">{p.title}</h3>
-                    <p className="mt-1 text-sm text-ink-600">{p.description}</p>
-                  </div>
-                </div>
-                <pre className="mt-4 max-h-56 flex-1 overflow-y-auto rounded-lg bg-ink-50 p-3 text-xs text-ink-800 whitespace-pre-wrap font-mono">
-                  {highlightPlaceholders(p.prompt)}
-                </pre>
-                <button
-                  type="button"
-                  onClick={() => copyPrompt(p)}
-                  className="btn btn-secondary mt-3 self-start"
-                >
-                  {copiedId === p.id ? (
-                    <>
-                      <Check className="h-4 w-4 text-success" />
-                      Copié
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-4 w-4" />
-                      Copier le prompt
-                    </>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+      {activeTab === 'content' && (
+        <ContentAiView onDeployTemplate={handleDeployTemplate} />
       )}
 
-      <div className="mt-10 rounded-xl border border-brand-200 bg-brand-50/60 p-5 text-sm text-ink-700">
-        <p className="font-semibold text-ink-900">
-          <Mail className="mr-1 inline h-4 w-4 align-text-bottom text-brand-700" />
-          Astuce pour utiliser ces prompts
-        </p>
-        <p className="mt-2">
-          Collez le prompt dans l'IA de votre choix (ChatGPT, Claude, Gemini…), remplacez les{' '}
-          <code className="rounded bg-white px-1 py-0.5 text-xs">{'{{...}}'}</code> par vos infos,
-          et affinez par itérations : "fais plus court", "ton plus direct", "ajoute une
-          statistique"…
-        </p>
+      {activeTab === 'library' && (
+        <div className="space-y-6">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white shadow-md">
+              <Sparkles className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">
+                Agents IA — Bibliothèque de prompts
+              </h1>
+              <p className="mt-1 max-w-2xl text-sm text-gray-600">
+                15 prompts prêts à l&apos;emploi pour vos tâches commerciales, marketing et support.
+                Remplacez les{' '}
+                <code className="rounded bg-gray-100 px-1 py-0.5 text-xs text-teal-800">
+                  {'{{placeholders}}'}
+                </code>
+                , copiez, et collez dans ChatGPT, Claude ou l&apos;IA de votre choix.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-10 pr-4 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/15"
+                placeholder="Rechercher un prompt..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {categories.map((c) => {
+              const meta = c === 'all' ? null : CATEGORY_META[c];
+              const label = c === 'all' ? `Tout (${PROMPTS.length})` : meta?.label;
+              const Icon = meta?.icon ?? BookOpen;
+              const sel = category === c;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setCategory(c)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    sel
+                      ? 'bg-teal-700 text-white shadow-xs'
+                      : 'bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          {filtered.length === 0 ? (
+            <div className="mt-10 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-10 text-center">
+              <Sparkles className="mx-auto h-10 w-10 text-gray-400" />
+              <p className="mt-4 text-sm font-medium text-gray-900">Aucun prompt trouvé</p>
+              <p className="mt-1 text-sm text-gray-500">
+                Essayez un autre mot-clé ou changez de catégorie.
+              </p>
+            </div>
+          ) : (
+            <ul className="mt-6 grid gap-4 lg:grid-cols-2">
+              {filtered.map((p) => {
+                const meta = CATEGORY_META[p.category];
+                const CatIcon = meta.icon;
+                return (
+                  <li key={p.id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${meta.color}`}
+                            >
+                              <CatIcon className="h-3 w-3" />
+                              {meta.label}
+                            </span>
+                          </div>
+                          <h3 className="mt-2 text-base font-semibold text-gray-900">{p.title}</h3>
+                          <p className="mt-1 text-sm text-gray-500">{p.description}</p>
+                        </div>
+                      </div>
+                      <pre className="mt-4 max-h-56 flex-1 overflow-y-auto rounded-lg bg-gray-50 p-3 text-xs text-gray-800 whitespace-pre-wrap font-mono border border-gray-100">
+                        {highlightPlaceholders(p.prompt)}
+                      </pre>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => copyPrompt(p)}
+                      className="mt-4 self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition cursor-pointer"
+                    >
+                      {copiedId === p.id ? (
+                        <>
+                          <Check className="h-4 w-4 text-emerald-600" />
+                          <span>Copié dans le presse-papier</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-4 w-4" />
+                          <span>Copier le prompt</span>
+                        </>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          <div className="mt-8 rounded-xl border border-teal-200 bg-teal-50/50 p-5 text-sm text-gray-700">
+            <p className="font-semibold text-teal-900">
+              <Mail className="mr-1.5 inline h-4 w-4 align-text-bottom text-teal-700" />
+              Astuce pour utiliser ces prompts
+            </p>
+            <p className="mt-2 text-xs text-teal-800 leading-relaxed">
+              Collez le prompt dans l&apos;IA de votre choix (ChatGPT, Claude, Gemini…), remplacez les{' '}
+              <code className="rounded bg-white px-1 py-0.5 text-xs text-teal-900 font-mono">
+                {'{{...}}'}
+              </code>{' '}
+              par vos infos, et affinez par itérations : &ldquo;fais plus court&rdquo;, &ldquo;ton plus direct&rdquo;, &ldquo;ajoute une statistique&rdquo;…
+            </p>
           </div>
         </div>
       )}
@@ -400,11 +456,11 @@ function highlightPlaceholders(prompt: string): React.ReactNode {
   const parts = prompt.split(/(\{\{[^}]+\}\})/g);
   return parts.map((part, i) =>
     /^\{\{[^}]+\}\}$/.test(part) ? (
-      <span key={i} className="rounded bg-brand-100 px-1 py-0.5 text-brand-800">
+      <span key={i} className="rounded bg-teal-100 px-1 py-0.5 text-teal-800 font-bold">
         {part}
       </span>
     ) : (
       <span key={i}>{part}</span>
-    ),
+    )
   );
 }
