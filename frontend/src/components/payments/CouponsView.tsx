@@ -181,9 +181,8 @@ export function CouponsView({ initialCoupons = [], onRefresh }: CouponsViewProps
                   <td className="py-3 px-4 text-center">
                     <button
                       onClick={() => handleToggleActive(c.id, c.active)}
-                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer ${
-                        c.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
-                      }`}
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer ${c.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
+                        }`}
                     >
                       {c.active ? 'Actif' : 'Désactivé'}
                     </button>

@@ -6,7 +6,8 @@
     "node": "26.x"
   },
   "scripts": {
-    "dev": "next dev --port 3003 --turbopack",
+    "dev": "next dev --port 3003 --webpack",
+    "dev:turbo": "next dev --port 3003 --turbopack",
     "build": "next build",
     "start": "next start",
     "test": "vitest run",

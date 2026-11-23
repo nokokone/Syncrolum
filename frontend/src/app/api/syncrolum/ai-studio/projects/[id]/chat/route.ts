@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../../../_helpers';
+import { checkTenantQuota } from '@/lib/ai-studio/governance/quota-enforcer';
 import { generateAiCompletion } from '@/lib/syncrolum/ai-studio/engine/provider';
 import { compileLayoutTreeToHtml } from '@/lib/syncrolum/ai-studio/engine/generator';
 import { healAndSanitizeBundle } from '@/lib/syncrolum/ai-studio/engine/code-healing';
@@ -33,6 +34,20 @@ export async function POST(
     }
 
     const { message, pageId } = parsed.data;
+
+    // 0. Vérification stricte des quotas & gouvernance AI Studio
+    const quotaCheck = await checkTenantQuota({
+      organizationId: auth.organizationId,
+      action: 'AI_GENERATION',
+      estimatedCredits: 1,
+    });
+    if (!quotaCheck.allowed) {
+      return jsonError(
+        quotaCheck.errorCode || 'QUOTA_EXCEEDED',
+        quotaCheck.errorCode === 'TENANT_SUSPENDED' ? 403 : 402,
+        quotaCheck.reason || 'Quota de crédits AI Studio dépassé.'
+      );
+    }
 
     // Récupérer le projet avec ses pages
     const project = await prisma.aIStudioProject.findFirst({

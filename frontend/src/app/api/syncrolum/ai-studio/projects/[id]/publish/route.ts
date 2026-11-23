@@ -63,10 +63,16 @@ export async function POST(
       prisma.aIStudioDeployment.create({
         data: {
           projectId: project.id,
+          organizationId: auth.organizationId,
+          versionNumber,
+          publicSlug: `${project.slug}-${Date.now().toString(36)}`,
+          publicUrl: publishedUrl,
+          bundleSnapshotJson: snapshotJson as any,
           environment: 'PRODUCTION',
           url: publishedUrl,
-          status: 'ACTIVE',
+          status: 'LIVE',
           deployedAt: new Date(),
+          publishedAt: new Date(),
           deploymentLogs: `Déploiement réussi. ${project.pages.length} pages et ${project.files.length} fichiers compilés.`,
           metricsJson: { views: 0, uniqueVisitors: 0, submissions: 0, conversions: 0 },
         },

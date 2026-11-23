@@ -22,7 +22,7 @@ const securityHeaders = [
 
 const config: NextConfig = {
   reactStrictMode: true,
-  output: 'standalone',
+  output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   async headers() {
     return [
       {

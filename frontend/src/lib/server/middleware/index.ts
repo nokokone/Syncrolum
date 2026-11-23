@@ -28,7 +28,7 @@ import type { OrgRole } from './require-org-role';
 import { ORG_ROLE_RANK } from './require-org-role';
 
 export interface AuthContext {
-  user: { sub: string; email: string };
+  user: { sub: string; id: string; email: string };
 }
 
 export interface AdminContext extends AuthContext {
@@ -48,7 +48,10 @@ export interface OrgContext extends AuthContext {
  */
 export async function requireAuth(authHeader?: string | null): Promise<AuthContext | NextResponse> {
   const store = await cookies();
-  let token = store.get(COOKIE_NAME)?.value;
+  let token =
+    store.get(COOKIE_NAME)?.value ||
+    store.get('syncrolum-token')?.value ||
+    store.get('app-token')?.value;
 
   if (!token && authHeader && authHeader.startsWith('Bearer ')) {
     token = authHeader.slice('Bearer '.length);
@@ -73,7 +76,7 @@ export async function requireAuth(authHeader?: string | null): Promise<AuthConte
   if (user.tokenVersion !== payloadVersion) {
     return NextResponse.json({ error: 'Session expired' }, { status: 401 });
   }
-  return { user: { sub: user.id, email: user.email } };
+  return { user: { sub: user.id, id: user.id, email: user.email } };
 }
 
 /**
@@ -83,7 +86,10 @@ export async function requireAuth(authHeader?: string | null): Promise<AuthConte
  */
 export async function optionalAuth(authHeader?: string | null): Promise<AuthContext | null> {
   const store = await cookies();
-  let token = store.get(COOKIE_NAME)?.value;
+  let token =
+    store.get(COOKIE_NAME)?.value ||
+    store.get('syncrolum-token')?.value ||
+    store.get('app-token')?.value;
   if (!token && authHeader && authHeader.startsWith('Bearer ')) {
     token = authHeader.slice('Bearer '.length);
   }
@@ -100,7 +106,7 @@ export async function optionalAuth(authHeader?: string | null): Promise<AuthCont
     })
     .catch(() => null);
   if (!user || user.tokenVersion !== payloadVersion) return null;
-  return { user: { sub: user.id, email: user.email } };
+  return { user: { sub: user.id, id: user.id, email: user.email } };
 }
 
 /**

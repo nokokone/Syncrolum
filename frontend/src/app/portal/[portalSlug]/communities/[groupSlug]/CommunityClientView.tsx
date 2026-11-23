@@ -224,11 +224,10 @@ export function CommunityClientView({
                   key={ch.id}
                   type="button"
                   onClick={() => setSelectedChannelId(ch.id)}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition ${
-                    isSelected
-                      ? 'bg-teal-50 text-teal-800 font-bold border border-teal-200'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                  }`}
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition ${isSelected
+                    ? 'bg-teal-50 text-teal-800 font-bold border border-teal-200'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    }`}
                 >
                   <Hash className={`w-3.5 h-3.5 ${isSelected ? 'text-teal-600' : 'text-slate-400'}`} />
                   <span className="truncate">{ch.name}</span>
@@ -341,11 +340,10 @@ export function CommunityClientView({
                       <button
                         type="button"
                         onClick={() => handleLike(p.id)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition ${
-                          isLiked
-                            ? 'text-red-600 bg-red-50 font-bold'
-                            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
-                        }`}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition ${isLiked
+                          ? 'text-red-600 bg-red-50 font-bold'
+                          : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
+                          }`}
                       >
                         <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-red-600 text-red-600' : ''}`} />
                         <span>{p.likesCount}</span>
@@ -380,15 +378,14 @@ export function CommunityClientView({
               >
                 <div className="flex items-center gap-2.5">
                   <span
-                    className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${
-                      idx === 0
-                        ? 'bg-amber-100 text-amber-800'
-                        : idx === 1
+                    className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${idx === 0
+                      ? 'bg-amber-100 text-amber-800'
+                      : idx === 1
                         ? 'bg-slate-200 text-slate-700'
                         : idx === 2
-                        ? 'bg-orange-100 text-orange-800'
-                        : 'bg-slate-100 text-slate-500'
-                    }`}
+                          ? 'bg-orange-100 text-orange-800'
+                          : 'bg-slate-100 text-slate-500'
+                      }`}
                   >
                     {idx + 1}
                   </span>

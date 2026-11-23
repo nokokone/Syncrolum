@@ -344,8 +344,8 @@ export function ProjectsListView({
                 <div
                   key={idx}
                   className={`p-3 rounded-xl border flex items-center justify-between transition ${step.done
-                      ? 'bg-white border-teal-200 text-teal-900'
-                      : 'bg-white/80 border-slate-200 text-slate-700 hover:border-teal-300'
+                    ? 'bg-white border-teal-200 text-teal-900'
+                    : 'bg-white/80 border-slate-200 text-slate-700 hover:border-teal-300'
                     }`}
                 >
                   <div className="flex items-center gap-2">
@@ -358,8 +358,8 @@ export function ProjectsListView({
                   </div>
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${step.done
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : 'bg-teal-50 text-teal-700 border border-teal-200'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-teal-50 text-teal-700 border border-teal-200'
                       }`}
                   >
                     {step.actionText}
@@ -378,8 +378,8 @@ export function ProjectsListView({
             type="button"
             onClick={() => setSelectedFolder('ALL')}
             className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${selectedFolder === 'ALL'
-                ? 'bg-teal-50 text-teal-800 border border-teal-200'
-                : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-teal-50 text-teal-800 border border-teal-200'
+              : 'text-slate-600 hover:text-slate-900'
               }`}
           >
             Tous les projets ({list.length})
@@ -390,8 +390,8 @@ export function ProjectsListView({
               type="button"
               onClick={() => setSelectedFolder(f.id)}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${selectedFolder === f.id
-                  ? 'bg-teal-50 text-teal-800 border border-teal-200'
-                  : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                : 'text-slate-600 hover:text-slate-900'
                 }`}
             >
               📁 {f.name} ({f._count?.projects ?? 0})
@@ -449,8 +449,8 @@ export function ProjectsListView({
                   <div className="flex items-center gap-1 shrink-0">
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${p.status === 'PUBLISHED'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-slate-100 text-slate-600'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-slate-100 text-slate-600'
                         }`}
                     >
                       {p.status === 'PUBLISHED' ? 'En ligne' : 'Brouillon'}
@@ -712,8 +712,8 @@ export function ProjectsListView({
                   type="button"
                   onClick={() => setSelectedTemplateCategory(c.id)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${selectedTemplateCategory === c.id
-                      ? 'bg-teal-50 text-teal-800 border border-teal-200'
-                      : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                    : 'text-slate-500 hover:text-slate-800'
                     }`}
                 >
                   {c.label}

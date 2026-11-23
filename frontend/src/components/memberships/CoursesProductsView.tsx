@@ -315,11 +315,10 @@ export function CoursesProductsView({
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-slate-900">{selectedProduct.title}</h3>
                 <span
-                  className={`text-xs px-2 py-0.5 rounded font-medium ${
-                    selectedProduct.published
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : 'bg-amber-50 text-amber-700'
-                  }`}
+                  className={`text-xs px-2 py-0.5 rounded font-medium ${selectedProduct.published
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : 'bg-amber-50 text-amber-700'
+                    }`}
                 >
                   {selectedProduct.published ? 'Publié' : 'Brouillon'}
                 </span>
@@ -335,11 +334,10 @@ export function CoursesProductsView({
               onClick={() =>
                 setSelectedProduct({ ...selectedProduct, published: !selectedProduct.published })
               }
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
-                selectedProduct.published
-                  ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  : 'bg-emerald-600 text-white hover:bg-emerald-700'
-              }`}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${selectedProduct.published
+                ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                }`}
             >
               {selectedProduct.published ? 'Passer en Brouillon' : 'Publier le cours'}
             </button>
@@ -384,11 +382,10 @@ export function CoursesProductsView({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as 'plan' | 'details' | 'customize' | 'offers' | 'comments' | 'credentials' | 'community')}
-              className={`px-3 py-2 rounded-t-lg transition whitespace-nowrap ${
-                activeTab === tab.id
-                  ? 'border-b-2 border-teal-600 text-teal-700 font-semibold bg-teal-50/50'
-                  : 'hover:text-slate-900 hover:bg-slate-50'
-              }`}
+              className={`px-3 py-2 rounded-t-lg transition whitespace-nowrap ${activeTab === tab.id
+                ? 'border-b-2 border-teal-600 text-teal-700 font-semibold bg-teal-50/50'
+                : 'hover:text-slate-900 hover:bg-slate-50'
+                }`}
             >
               {tab.label}
             </button>
@@ -566,11 +563,10 @@ export function CoursesProductsView({
                 <div
                   key={theme.id}
                   onClick={() => setSelectedProduct({ ...selectedProduct, themeLayout: theme.id as 'CLASSIC' | 'NEW_YORK' | 'NEUE' | 'NEO_CLASSIC' })}
-                  className={`p-4 rounded-xl border-2 cursor-pointer transition ${
-                    selectedProduct.themeLayout === theme.id
-                      ? 'border-teal-600 bg-teal-50/40 shadow-sm'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
-                  }`}
+                  className={`p-4 rounded-xl border-2 cursor-pointer transition ${selectedProduct.themeLayout === theme.id
+                    ? 'border-teal-600 bg-teal-50/40 shadow-sm'
+                    : 'border-slate-200 bg-white hover:border-slate-300'
+                    }`}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-bold text-slate-900">{theme.name}</span>
@@ -869,11 +865,10 @@ export function CoursesProductsView({
                   </div>
                 )}
                 <span
-                  className={`absolute top-2.5 right-2.5 text-[11px] px-2 py-0.5 rounded font-semibold ${
-                    course.published
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-900/60 text-white backdrop-blur-sm'
-                  }`}
+                  className={`absolute top-2.5 right-2.5 text-[11px] px-2 py-0.5 rounded font-semibold ${course.published
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-slate-900/60 text-white backdrop-blur-sm'
+                    }`}
                 >
                   {course.published ? 'Publié' : 'Brouillon'}
                 </span>
@@ -954,11 +949,10 @@ export function CoursesProductsView({
                     <div
                       key={bp.id}
                       onClick={() => setCreateBlueprint(bp.id as 'blank' | 'sprint' | 'marathon' | 'membership' | 'kajabi')}
-                      className={`p-2.5 rounded-lg border cursor-pointer transition ${
-                        createBlueprint === bp.id
-                          ? 'border-teal-600 bg-teal-50 font-semibold text-teal-900'
-                          : 'border-slate-200 hover:border-slate-300 text-slate-700'
-                      }`}
+                      className={`p-2.5 rounded-lg border cursor-pointer transition ${createBlueprint === bp.id
+                        ? 'border-teal-600 bg-teal-50 font-semibold text-teal-900'
+                        : 'border-slate-200 hover:border-slate-300 text-slate-700'
+                        }`}
                     >
                       <div>{bp.label}</div>
                       <div className="text-[10px] text-slate-500 font-normal mt-0.5">{bp.desc}</div>

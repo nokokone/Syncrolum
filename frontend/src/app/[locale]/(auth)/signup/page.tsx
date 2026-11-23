@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server';
-import { SignupForm } from './SignupForm';
+import { SignupWizardClient } from '@/components/onboarding/SignupWizardClient';
 
 export default async function SignupPage({
   params,
@@ -8,5 +8,5 @@ export default async function SignupPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <SignupForm />;
+  return <SignupWizardClient />;
 }

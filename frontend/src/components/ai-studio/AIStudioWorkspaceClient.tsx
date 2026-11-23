@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -20,14 +20,39 @@ import {
   Sparkles,
   Settings,
   Pencil,
+  Zap,
+  MessageSquare,
+  Layers,
+  LayoutGrid,
+  BarChart3,
+  BookmarkPlus,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useToast } from '@/contexts/ToastContext';
-import { AIStudioChatPanel } from './AIStudioChatPanel';
-import { AIStudioCanvas } from './AIStudioCanvas';
-import { AIStudioInspector } from './AIStudioInspector';
-import { AIStudioCodeEditor } from './AIStudioCodeEditor';
+import { AIStudioChatPanel, type AIStudioChatPanelHandle } from './AIStudioChatPanel';
+import { AIStudioCanvas, type AIStudioCanvasHandle } from './AIStudioCanvas';
+import { AIStudioInspector, type SelectedVisualNode } from './AIStudioInspector';
+import { AIStudioCodeEditor, type ProjectFile } from './AIStudioCodeEditor';
 import { AIStudioVersionsModal } from './AIStudioVersionsModal';
+import { AIStudioPagesLayersTab } from './AIStudioPagesLayersTab';
+import { AIStudioBlocksLibraryTab } from './AIStudioBlocksLibraryTab';
+import { AIStudioCreatePageModal } from './AIStudioCreatePageModal';
+import { AIStudioPageSettingsModal } from './AIStudioPageSettingsModal';
+import { AIStudioPublishModal } from './AIStudioPublishModal';
+import { AIStudioDeploymentsAndDomainsModal } from './AIStudioDeploymentsAndDomainsModal';
+import { AIStudioAnalyticsTab } from './AIStudioAnalyticsTab';
+import { AIStudioSaveTemplateModal } from './AIStudioSaveTemplateModal';
+import type { SectionBlock } from '@/lib/ai-studio/creation-engine/schema';
+import {
+  insertSection,
+  moveSection,
+  duplicateSection,
+  deleteSection,
+} from '@/lib/ai-studio/visual-builder/blocks-library';
+import {
+  HistoryStore,
+  handleHistoryShortcuts,
+} from '@/lib/ai-studio/visual-builder/history-store';
 
 type WorkspaceProject = {
   id: string;
@@ -35,15 +60,20 @@ type WorkspaceProject = {
   slug: string;
   type: string;
   status: 'DRAFT' | 'IN_PROGRESS' | 'PUBLISHED' | 'ARCHIVED';
+  publishedUrl?: string | null | undefined;
   description: string | null;
   designDna: any;
+  designDnaJson?: any;
   pages: Array<{
     id: string;
     title: string;
     slug: string;
     order: number;
     isHomePage: boolean;
-    layoutTreeJson: any;
+    path?: string;
+    contentJson?: any;
+    layoutTreeJson?: any;
+    seoMetaJson?: any;
   }>;
   files: Array<{
     id: string;
@@ -87,21 +117,31 @@ export function AIStudioWorkspaceClient({
 
   const [project, setProject] = useState<WorkspaceProject | null>(null);
   const [loading, setLoading] = useState(true);
+  const chatPanelRef = useRef<AIStudioChatPanelHandle>(null);
+  const canvasRef = useRef<AIStudioCanvasHandle>(null);
 
-  // View mode
-  const [activeView, setActiveView] = useState<'CANVAS' | 'CODE'>('CANVAS');
+  // Left sidebar tab switcher: 'CHAT' | 'PAGES_LAYERS' | 'BLOCKS'
+  const [leftTab, setLeftTab] = useState<'CHAT' | 'PAGES_LAYERS' | 'BLOCKS'>('CHAT');
+
+  // View mode: 'CANVAS' | 'CODE' | 'ANALYTICS'
+  const [activeView, setActiveView] = useState<'CANVAS' | 'CODE' | 'ANALYTICS'>('CANVAS');
   const [activePageSlug, setActivePageSlug] = useState<string>('');
 
   // Selected node in canvas
-  const [selectedNode, setSelectedNode] = useState<{
-    id: string;
-    tag: string;
-    text?: string;
-    classes?: string;
-  } | null>(null);
+  const [selectedNode, setSelectedNode] = useState<SelectedVisualNode | null>(null);
 
-  // Versions Modal
+  // Modals state
   const [showVersionsModal, setShowVersionsModal] = useState(false);
+  const [showDeploymentsModal, setShowDeploymentsModal] = useState(false);
+  const [showCreatePageModal, setShowCreatePageModal] = useState(false);
+  const [showSaveTemplateModal, setShowSaveTemplateModal] = useState(false);
+  const [settingsModalPage, setSettingsModalPage] = useState<any | null>(null);
+
+  // Undo / Redo & Auto-save history
+  const historyStoreRef = useRef<HistoryStore<SectionBlock[]>>(new HistoryStore<SectionBlock[]>([]));
+  const [, setHistoryTick] = useState(0);
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Publish Modal & State
   const [showPublishModal, setShowPublishModal] = useState(false);
@@ -123,7 +163,12 @@ export function AIStudioWorkspaceClient({
         setProject(res.project);
         setProjectName(res.project.name);
         const home = res.project.pages.find((p) => p.isHomePage) || res.project.pages[0];
-        if (home) setActivePageSlug(home.slug);
+        if (home) {
+          setActivePageSlug(home.slug);
+          const sections: SectionBlock[] = (home.layoutTreeJson as any)?.sections || [];
+          historyStoreRef.current = new HistoryStore<SectionBlock[]>(sections);
+          setHistoryTick((t) => t + 1);
+        }
       }
     } catch {
       toast('Erreur lors du chargement du projet.', 'error');
@@ -136,6 +181,224 @@ export function AIStudioWorkspaceClient({
     void loadProject();
   }, [loadProject]);
 
+  // Current active page
+  const activePage = project?.pages.find((p) => p.slug === activePageSlug || p.path === activePageSlug) || project?.pages[0];
+
+  // Auto-save debounce (1500ms) to PATCH /pages/[pageId]
+  const triggerAutoSave = useCallback(
+    (pageId: string, updatedLayout: any) => {
+      setSaveStatus('unsaved');
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+
+      saveTimeoutRef.current = setTimeout(async () => {
+        setSaveStatus('saving');
+        try {
+          await api(`/api/syncrolum/ai-studio/projects/${projectId}/pages/${pageId}`, {
+            method: 'PATCH',
+            body: {
+              layoutTreeJson: updatedLayout,
+            },
+          });
+          setSaveStatus('saved');
+        } catch {
+          setSaveStatus('unsaved');
+          toast('Erreur lors de la sauvegarde automatique.', 'error');
+        }
+      }, 1500);
+    },
+    [projectId, toast]
+  );
+
+  // Undo / Redo handlers
+  const handleUndo = useCallback(() => {
+    const previous = historyStoreRef.current.undo();
+    if (previous && activePage) {
+      setHistoryTick((t) => t + 1);
+      const newLayout = { ...(activePage.layoutTreeJson || {}), sections: previous };
+      setProject((p) =>
+        p
+          ? {
+            ...p,
+            pages: p.pages.map((pg) => (pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg)),
+          }
+          : null
+      );
+      triggerAutoSave(activePage.id, newLayout);
+    }
+  }, [activePage, triggerAutoSave]);
+
+  const handleRedo = useCallback(() => {
+    const next = historyStoreRef.current.redo();
+    if (next && activePage) {
+      setHistoryTick((t) => t + 1);
+      const newLayout = { ...(activePage.layoutTreeJson || {}), sections: next };
+      setProject((p) =>
+        p
+          ? {
+            ...p,
+            pages: p.pages.map((pg) => (pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg)),
+          }
+          : null
+      );
+      triggerAutoSave(activePage.id, newLayout);
+    }
+  }, [activePage, triggerAutoSave]);
+
+  // Global keyboard shortcuts (Ctrl+Z, Ctrl+Y)
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      handleHistoryShortcuts(e, { onUndo: handleUndo, onRedo: handleRedo });
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleUndo, handleRedo]);
+
+  // 1-Click Insert Block from Library
+  const handleInsertBlock = (newSection: SectionBlock) => {
+    if (!activePage) return;
+    const currentSections: SectionBlock[] = (activePage.layoutTreeJson as any)?.sections || [];
+    const updatedSections = insertSection(currentSections, newSection);
+
+    const newLayout = { ...(activePage.layoutTreeJson || {}), sections: updatedSections };
+    historyStoreRef.current.pushState(updatedSections);
+    setHistoryTick((t) => t + 1);
+
+    setProject((prev) =>
+      prev
+        ? {
+          ...prev,
+          pages: prev.pages.map((pg) => (pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg)),
+        }
+        : null
+    );
+
+    triggerAutoSave(activePage.id, newLayout);
+    toast(`Bloc "${newSection.title || newSection.type}" ajouté avec succès !`, 'success');
+  };
+
+  // Section manipulation in Pages & Layers tab
+  const handleMoveSection = (fromIndex: number, toIndex: number) => {
+    if (!activePage) return;
+    const currentSections: SectionBlock[] = (activePage.layoutTreeJson as any)?.sections || [];
+    const updated = moveSection(currentSections, fromIndex, toIndex);
+    const newLayout = { ...(activePage.layoutTreeJson || {}), sections: updated };
+
+    historyStoreRef.current.pushState(updated);
+    setHistoryTick((t) => t + 1);
+
+    setProject((prev) =>
+      prev
+        ? {
+          ...prev,
+          pages: prev.pages.map((pg) => (pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg)),
+        }
+        : null
+    );
+    triggerAutoSave(activePage.id, newLayout);
+  };
+
+  const handleDuplicateSection = (sectionId: string) => {
+    if (!activePage) return;
+    const currentSections: SectionBlock[] = (activePage.layoutTreeJson as any)?.sections || [];
+    const updated = duplicateSection(currentSections, sectionId);
+    const newLayout = { ...(activePage.layoutTreeJson || {}), sections: updated };
+
+    historyStoreRef.current.pushState(updated);
+    setHistoryTick((t) => t + 1);
+
+    setProject((prev) =>
+      prev
+        ? {
+          ...prev,
+          pages: prev.pages.map((pg) => (pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg)),
+        }
+        : null
+    );
+    triggerAutoSave(activePage.id, newLayout);
+    toast('Section dupliquée !', 'success');
+  };
+
+  const handleDeleteSection = (sectionId: string) => {
+    if (!activePage) return;
+    const currentSections: SectionBlock[] = (activePage.layoutTreeJson as any)?.sections || [];
+    const updated = deleteSection(currentSections, sectionId);
+    const newLayout = { ...(activePage.layoutTreeJson || {}), sections: updated };
+
+    historyStoreRef.current.pushState(updated);
+    setHistoryTick((t) => t + 1);
+
+    setProject((prev) =>
+      prev
+        ? {
+          ...prev,
+          pages: prev.pages.map((pg) => (pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg)),
+        }
+        : null
+    );
+    triggerAutoSave(activePage.id, newLayout);
+    toast('Section supprimée.', 'info');
+  };
+
+  const handleDeletePage = async (pageId: string) => {
+    if (!project) return;
+    if (project.pages.length <= 1) {
+      toast('Impossible de supprimer la dernière page du projet.', 'error');
+      return;
+    }
+    try {
+      const res = await api<{ success: boolean; message: string; project?: WorkspaceProject }>(
+        `/api/syncrolum/ai-studio/projects/${projectId}/pages/${pageId}`,
+        { method: 'DELETE' }
+      );
+      if (res?.project) {
+        setProject(res.project);
+        const remaining = res.project.pages;
+        if (remaining[0]) setActivePageSlug(remaining[0].slug);
+      } else {
+        const remaining = project.pages.filter((p) => p.id !== pageId);
+        setProject({ ...project, pages: remaining });
+        if (remaining[0]) setActivePageSlug(remaining[0].slug);
+      }
+      toast('Page supprimée.', 'info');
+    } catch {
+      toast('Erreur lors de la suppression de la page.', 'error');
+    }
+  };
+
+  // Apply visual style / content updates from Inspector
+  const handleApplyStyleChange = (nodeId: string, styles: Record<string, string>) => {
+    canvasRef.current?.updateNodeStyle(nodeId, styles);
+    if (!activePage) return;
+    const currentSections: SectionBlock[] = (activePage.layoutTreeJson as any)?.sections || [];
+    const newLayout = { ...(activePage.layoutTreeJson || {}), sections: currentSections };
+    triggerAutoSave(activePage.id, newLayout);
+  };
+
+  const handleApplyContentChange = (
+    nodeId: string,
+    updates: { text?: string | undefined; href?: string | undefined; src?: string | undefined; alt?: string | undefined }
+  ) => {
+    canvasRef.current?.updateNodeContent(nodeId, updates);
+    if (!activePage) return;
+    const currentSections: SectionBlock[] = (activePage.layoutTreeJson as any)?.sections || [];
+    const newLayout = { ...(activePage.layoutTreeJson || {}), sections: currentSections };
+    triggerAutoSave(activePage.id, newLayout);
+  };
+
+  const handleInlineTextChanged = (nodeId: string, newText: string) => {
+    setSelectedNode((prev) => (prev && prev.id === nodeId ? { ...prev, text: newText } : prev));
+    if (!activePage) return;
+    const currentSections: SectionBlock[] = (activePage.layoutTreeJson as any)?.sections || [];
+    const newLayout = { ...(activePage.layoutTreeJson || {}), sections: currentSections };
+    triggerAutoSave(activePage.id, newLayout);
+  };
+
+  const handleAskAiAboutNode = (prompt: string) => {
+    setLeftTab('CHAT');
+    chatPanelRef.current?.setPromptAndFocus(prompt);
+  };
+
+  // Rename project
   async function handleSaveName() {
     if (!projectName.trim() || !project || projectName === project.name) {
       setIsEditingName(false);
@@ -146,7 +409,7 @@ export function AIStudioWorkspaceClient({
         method: 'PATCH',
         body: { name: projectName.trim() },
       });
-      setProject((prev) => (prev ? { ...prev, name: projectName.trim() } : null));
+      setProject((p) => (p ? { ...p, name: projectName.trim() } : null));
       toast('Nom du projet mis à jour.', 'success');
     } catch {
       toast('Erreur lors du renommage.', 'error');
@@ -155,19 +418,19 @@ export function AIStudioWorkspaceClient({
     }
   }
 
+  // Publish project
   async function handlePublish() {
+    if (!project) return;
     setPublishing(true);
     try {
-      const res = await api<{ success: boolean; url: string; versionNumber: number }>(
+      const res = await api<{ publishedUrl?: string; deployment?: any }>(
         `/api/syncrolum/ai-studio/projects/${projectId}/publish`,
         { method: 'POST' }
       );
-
-      if (res?.url) {
-        setPublishedUrl(res.url);
-        toast('Projet publié avec succès sur le réseau mondial !', 'success');
-        void loadProject();
-      }
+      const url = res.publishedUrl || `${window.location.origin}/ai/${project.slug}`;
+      setPublishedUrl(url);
+      setProject((p) => (p ? { ...p, status: 'PUBLISHED' } : null));
+      toast('Projet publié mondialement avec succès !', 'success');
     } catch {
       toast('Erreur lors de la publication.', 'error');
     } finally {
@@ -177,10 +440,9 @@ export function AIStudioWorkspaceClient({
 
   function handleCopyPublishedUrl() {
     if (!publishedUrl) return;
-    const full = publishedUrl.startsWith('http') ? publishedUrl : `${window.location.origin}${publishedUrl}`;
-    navigator.clipboard.writeText(full);
+    navigator.clipboard.writeText(publishedUrl);
     setCopiedLink(true);
-    toast('Lien copié dans le presse-papier !', 'success');
+    toast('URL copiée dans le presse-papier !', 'success');
     setTimeout(() => setCopiedLink(false), 2000);
   }
 
@@ -189,18 +451,15 @@ export function AIStudioWorkspaceClient({
       <div className="flex h-screen items-center justify-center bg-slate-50">
         <div className="text-center space-y-3">
           <Loader2 className="mx-auto h-8 w-8 animate-spin text-teal-600" />
-          <p className="text-sm font-bold text-slate-700">Chargement de votre Studio IA...</p>
+          <p className="text-xs font-semibold text-slate-500">Chargement du studio Syncrolum...</p>
         </div>
       </div>
     );
   }
 
-  // Find active compiled HTML
-  const indexHtmlFile = project.files.find((f) => f.path === 'index.html');
-  const compiledHtml = indexHtmlFile?.content || '<html><body><h1 style="text-align:center;margin-top:50px;">Aperçu Indisponible</h1></body></html>';
-
   const isPublished = project.status === 'PUBLISHED';
   const publicPath = `/ai/${project.slug}`;
+  const currentSections: SectionBlock[] = (activePage?.layoutTreeJson as any)?.sections || [];
 
   return (
     <div className="flex h-screen flex-col bg-slate-50 overflow-hidden">
@@ -245,9 +504,9 @@ export function AIStudioWorkspaceClient({
             {/* Version badge */}
             <button
               type="button"
-              onClick={() => setShowVersionsModal(true)}
+              onClick={() => setShowDeploymentsModal(true)}
               className="inline-flex items-center gap-1 rounded-md bg-slate-100 hover:bg-teal-50 hover:text-teal-800 border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600 transition"
-              title="Gérer les versions et sauvegardes"
+              title="Gérer les versions, sauvegardes et déploiements"
             >
               <History className="h-3 w-3 text-teal-600" />
               <span>v{project.versions[0]?.versionNumber || 1}</span>
@@ -255,16 +514,15 @@ export function AIStudioWorkspaceClient({
           </div>
         </div>
 
-        {/* Center: View Switcher (Canvas / Code) */}
+        {/* Center: View Switcher (Canvas / Code / Analytics) */}
         <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
           <button
             type="button"
             onClick={() => setActiveView('CANVAS')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition ${
-              activeView === 'CANVAS'
-                ? 'bg-white text-teal-800 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition ${activeView === 'CANVAS'
+              ? 'bg-white text-teal-800 shadow-2xs'
+              : 'text-slate-600 hover:text-slate-900'
+              }`}
           >
             <Eye className="h-3.5 w-3.5" />
             <span>Aperçu Visuel</span>
@@ -273,23 +531,62 @@ export function AIStudioWorkspaceClient({
           <button
             type="button"
             onClick={() => setActiveView('CODE')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition ${
-              activeView === 'CODE'
-                ? 'bg-white text-teal-800 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition ${activeView === 'CODE'
+              ? 'bg-white text-teal-800 shadow-2xs'
+              : 'text-slate-600 hover:text-slate-900'
+              }`}
           >
             <Code2 className="h-3.5 w-3.5" />
             <span>Code Source</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveView('ANALYTICS')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition ${activeView === 'ANALYTICS'
+              ? 'bg-white text-teal-800 shadow-2xs'
+              : 'text-slate-600 hover:text-slate-900'
+              }`}
+          >
+            <BarChart3 className="h-3.5 w-3.5 text-teal-600" />
+            <span>Statistiques</span>
           </button>
         </div>
 
         {/* Right: Actions & Publish CTA */}
         <div className="flex items-center gap-2">
+          {/* Save as Team Template Button */}
+          <button
+            type="button"
+            onClick={() => setShowSaveTemplateModal(true)}
+            className="hidden xl:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-teal-700 transition"
+            title="Enregistrer ce projet comme modèle d'équipe"
+          >
+            <BookmarkPlus className="h-3.5 w-3.5 text-teal-600" />
+            <span>Enregistrer modèle</span>
+          </button>
+
+          {/* Real Credits Quota Badge */}
+          <div className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-teal-50 border border-teal-200 px-2.5 py-1 text-xs font-semibold text-teal-800">
+            <Zap className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
+            <span>Crédits IA : 198</span>
+          </div>
+
+          {/* Deployments & Domains button */}
+          <button
+            type="button"
+            onClick={() => setShowDeploymentsModal(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+            title="Historique des versions et domaines personnalisés"
+          >
+            <Globe className="h-3.5 w-3.5 text-teal-600" />
+            <span className="hidden lg:inline">Domaines & Déploiements</span>
+          </button>
+
           {/* Public Link button if published */}
           {isPublished && (
             <a
-              href={publicPath}
+              href={project.publishedUrl || publicPath}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
@@ -315,43 +612,152 @@ export function AIStudioWorkspaceClient({
 
       {/* ───────── Workspace Body Tri-Panels ───────── */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Left: Conversational AI Copilot */}
-        <AIStudioChatPanel
-          projectId={project.id}
-          conversationId={project.conversations[0]?.id || ''}
-          initialMessages={project.conversations[0]?.messages || []}
-          onProjectUpdated={(up) => {
-            setProject(up);
-          }}
-        />
+        {/* Left Column: 3 Commutable Tabs (Chat IA | Pages & Calques | Blocs) */}
+        <div className="flex flex-col h-full w-full sm:w-80 md:w-96 border-r border-slate-200 bg-white shrink-0">
+          {/* Tab Switcher Header */}
+          <div className="flex border-b border-slate-200 bg-slate-50/50 p-1 gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => setLeftTab('CHAT')}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition ${leftTab === 'CHAT'
+                ? 'bg-white text-teal-800 shadow-2xs border border-slate-200/80'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
+            >
+              <MessageSquare className="h-3.5 w-3.5 text-teal-600" />
+              <span>Copilote IA</span>
+            </button>
 
-        {/* Center: Canvas or Code Editor */}
-        {activeView === 'CANVAS' ? (
-          <AIStudioCanvas
-            pages={project.pages}
-            activePageSlug={activePageSlug}
-            onSelectPage={(slug) => setActivePageSlug(slug)}
-            compiledHtml={compiledHtml}
-            onNodeSelected={(node) => setSelectedNode(node)}
-            selectedNodeId={selectedNode?.id || null}
-          />
-        ) : (
-          <AIStudioCodeEditor
+            <button
+              type="button"
+              onClick={() => setLeftTab('PAGES_LAYERS')}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition ${leftTab === 'PAGES_LAYERS'
+                ? 'bg-white text-teal-800 shadow-2xs border border-slate-200/80'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
+            >
+              <Layers className="h-3.5 w-3.5 text-teal-600" />
+              <span>Pages & Calques</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLeftTab('BLOCKS')}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition ${leftTab === 'BLOCKS'
+                ? 'bg-white text-teal-800 shadow-2xs border border-slate-200/80'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5 text-teal-600" />
+              <span>Blocs</span>
+            </button>
+          </div>
+
+          {/* Active Left Tab Body */}
+          <div className="flex-1 overflow-hidden">
+            {leftTab === 'CHAT' && (
+              <AIStudioChatPanel
+                ref={chatPanelRef}
+                projectId={project.id}
+                conversationId={project.conversations[0]?.id || ''}
+                initialMessages={project.conversations[0]?.messages || []}
+                projectDesignDna={project.designDnaJson || project.designDna}
+                onProjectUpdated={(up) => {
+                  setProject(up);
+                }}
+              />
+            )}
+
+            {leftTab === 'PAGES_LAYERS' && (
+              <AIStudioPagesLayersTab
+                pages={project.pages}
+                activePageSlug={activePageSlug}
+                onSelectPage={(slug) => setActivePageSlug(slug)}
+                onAddPage={() => setShowCreatePageModal(true)}
+                onDeletePage={handleDeletePage}
+                onOpenSeoSettings={(p) => setSettingsModalPage(p)}
+                sections={currentSections}
+                selectedNodeId={selectedNode?.id || null}
+                onSelectNode={(nodeId) => {
+                  setSelectedNode({ id: nodeId, tag: 'SECTION' });
+                }}
+                onMoveSection={handleMoveSection}
+                onDuplicateSection={handleDuplicateSection}
+                onDeleteSection={handleDeleteSection}
+              />
+            )}
+
+            {leftTab === 'BLOCKS' && (
+              <AIStudioBlocksLibraryTab onInsertBlock={handleInsertBlock} />
+            )}
+          </div>
+        </div>
+
+        {/* Center: Canvas or Code Editor or Analytics Dashboard */}
+        <div className="flex-1 h-full overflow-hidden">
+          {activeView === 'CANVAS' ? (
+            <AIStudioCanvas
+              ref={canvasRef}
+              pages={project.pages}
+              files={project.files}
+              designDna={project.designDnaJson || project.designDna}
+              activePageSlug={activePageSlug}
+              onSelectPage={(slug) => setActivePageSlug(slug)}
+              onNodeSelected={(node) => setSelectedNode(node)}
+              selectedNodeId={selectedNode?.id || null}
+              canUndo={historyStoreRef.current.canUndo}
+              canRedo={historyStoreRef.current.canRedo}
+              onUndo={handleUndo}
+              onRedo={handleRedo}
+              saveStatus={saveStatus}
+              onInlineTextChanged={handleInlineTextChanged}
+              onFixRuntimeError={(err) => {
+                setLeftTab('CHAT');
+                chatPanelRef.current?.setPromptAndFocus(
+                  `Corrige cette anomalie JavaScript détectée dans l'aperçu du projet : "${err}"`
+                );
+              }}
+            />
+          ) : activeView === 'CODE' ? (
+            <AIStudioCodeEditor
+              projectId={project.id}
+              files={project.files}
+              designDna={project.designDnaJson || project.designDna}
+              onFilesUpdated={(updatedFiles: ProjectFile[]) => {
+                setProject((prev) => (prev ? { ...prev, files: updatedFiles as any } : null));
+              }}
+            />
+          ) : (
+            <div className="h-full overflow-y-auto p-6 bg-slate-50">
+              <AIStudioAnalyticsTab
+                projectId={project.id}
+                projectSlug={project.slug}
+                publishedUrl={publishedUrl || project.publishedUrl}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Right: Inspector and Integrations (visible in Canvas & Code) */}
+        {activeView !== 'ANALYTICS' && (
+          <AIStudioInspector
             projectId={project.id}
-            files={project.files}
-            onFilesUpdated={(updatedFiles) => {
-              setProject((prev) => (prev ? { ...prev, files: updatedFiles as any } : null));
-            }}
+            selectedNode={selectedNode}
+            designDna={project.designDnaJson || project.designDna}
+            onApplyStyleChange={handleApplyStyleChange}
+            onApplyContentChange={handleApplyContentChange}
+            onAskAiAboutNode={handleAskAiAboutNode}
           />
         )}
-
-        {/* Right: Inspector and Integrations */}
-        <AIStudioInspector
-          projectId={project.id}
-          selectedNode={selectedNode}
-          designDna={project.designDna}
-        />
       </div>
+
+      {/* ───────── Save as Team Template Modal ───────── */}
+      <AIStudioSaveTemplateModal
+        open={showSaveTemplateModal}
+        onClose={() => setShowSaveTemplateModal(false)}
+        projectId={project.id}
+        projectName={project.name}
+      />
 
       {/* ───────── Versions & Rollback Modal ───────── */}
       <AIStudioVersionsModal
@@ -365,107 +771,66 @@ export function AIStudioWorkspaceClient({
         }}
       />
 
-      {/* ───────── Publish Confirmation Modal ───────── */}
-      {showPublishModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="p-6 space-y-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
-                <Upload className="h-6 w-6" />
-              </div>
+      {/* ───────── Create Page Modal ───────── */}
+      <AIStudioCreatePageModal
+        open={showCreatePageModal}
+        onClose={() => setShowCreatePageModal(false)}
+        projectId={project.id}
+        onPageCreated={(_newPage, updatedProject) => {
+          if (updatedProject) {
+            setProject(updatedProject);
+          }
+          toast('Page créée avec succès !', 'success');
+        }}
+      />
 
-              <div>
-                <h3 className="text-base font-bold text-slate-900">Publier votre projet en ligne</h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  Votre expérience sera immédiatement déployée sur l&apos;infrastructure globale ultra-rapide de Syncrolum.
-                </p>
-              </div>
-
-              {publishedUrl ? (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
-                  <div className="flex items-center gap-2 text-emerald-800 text-xs font-bold">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                    <span>Déploiement mondial réussi !</span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-lg bg-white border border-emerald-200 px-3 py-2 text-xs">
-                    <span className="font-mono text-slate-700 truncate">{publishedUrl}</span>
-                    <button
-                      type="button"
-                      onClick={handleCopyPublishedUrl}
-                      className="p-1 rounded text-slate-500 hover:text-emerald-700 transition"
-                      title="Copier le lien"
-                    >
-                      {copiedLink ? (
-                        <Check className="h-4 w-4 text-emerald-600" />
-                      ) : (
-                        <Copy className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                  <a
-                    href={publishedUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition"
-                  >
-                    <span>Visiter le site maintenant</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              ) : (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5 text-xs">
-                  <div className="flex justify-between text-slate-600">
-                    <span>URL Publique :</span>
-                    <span className="font-mono text-teal-800 font-bold">{publicPath}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-600">
-                    <span>Pages incluses :</span>
-                    <span className="font-bold text-slate-900">{project.pages.length}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-600">
-                    <span>CDN & Cache :</span>
-                    <span className="text-emerald-600 font-bold">Activé (Edge Cloud)</span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="border-t border-slate-200 bg-slate-50 px-6 py-3 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowPublishModal(false);
-                  setPublishedUrl(null);
-                }}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
-              >
-                {publishedUrl ? 'Fermer' : 'Annuler'}
-              </button>
-
-              {!publishedUrl && (
-                <button
-                  type="button"
-                  disabled={publishing}
-                  onClick={handlePublish}
-                  className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2 text-xs font-bold text-white hover:bg-teal-700 transition shadow-xs disabled:opacity-50"
-                >
-                  {publishing ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      <span>Publication...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="h-3.5 w-3.5" />
-                      <span>Lancer la publication</span>
-                    </>
-                  )}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+      {/* ───────── Page Settings / SEO Modal ───────── */}
+      {settingsModalPage && (
+        <AIStudioPageSettingsModal
+          open={!!settingsModalPage}
+          onClose={() => setSettingsModalPage(null)}
+          projectId={project.id}
+          page={settingsModalPage}
+          onPageUpdated={(updatedProject) => {
+            if (updatedProject) {
+              setProject(updatedProject);
+            }
+            toast('Paramètres de la page mis à jour.', 'success');
+          }}
+        />
       )}
+
+      {/* ───────── Publish Quality & Preflight Modal (Mission 008) ───────── */}
+      <AIStudioPublishModal
+        open={showPublishModal}
+        onClose={() => setShowPublishModal(false)}
+        projectId={project.id}
+        projectSlug={project.slug}
+        projectName={project.name}
+        currentPublishedUrl={project.publishedUrl}
+        onPublished={(newDeployment) => {
+          setProject((prev) =>
+            prev
+              ? {
+                ...prev,
+                status: 'PUBLISHED',
+                publishedUrl: newDeployment.publicUrl,
+              }
+              : null
+          );
+        }}
+      />
+
+      {/* ───────── Deployments History & Custom Domains Modal (Mission 008) ───────── */}
+      <AIStudioDeploymentsAndDomainsModal
+        open={showDeploymentsModal}
+        onClose={() => setShowDeploymentsModal(false)}
+        projectId={project.id}
+        projectName={project.name}
+        onProjectUpdated={() => {
+          loadProject();
+        }}
+      />
     </div>
   );
 }

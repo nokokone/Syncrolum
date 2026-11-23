@@ -98,7 +98,7 @@ export function InvoiceEditorModal({
   const [tippingEnabled, setTippingEnabled] = useState(initialInvoice?.tipping?.enabled || false);
   const [termsHtml, setTermsHtml] = useState(
     initialInvoice?.termsHtml ||
-      'Règlement sous 15 jours par Wave, Orange Money, Carte Bancaire ou Virement.',
+    'Règlement sous 15 jours par Wave, Orange Money, Carte Bancaire ou Virement.',
   );
 
   const [saving, setSaving] = useState(false);
@@ -259,11 +259,10 @@ export function InvoiceEditorModal({
                     key={t.id}
                     type="button"
                     onClick={() => setType(t.id as 'INVOICE' | 'ESTIMATE' | 'RECURRING_TEMPLATE')}
-                    className={`py-2 px-3 text-xs font-semibold rounded-xl border transition-colors ${
-                      type === t.id
-                        ? 'border-teal-600 bg-teal-50 text-teal-800'
-                        : 'border-slate-200 hover:border-slate-300 text-slate-600'
-                    }`}
+                    className={`py-2 px-3 text-xs font-semibold rounded-xl border transition-colors ${type === t.id
+                      ? 'border-teal-600 bg-teal-50 text-teal-800'
+                      : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                      }`}
                   >
                     {t.label}
                   </button>
@@ -543,7 +542,7 @@ export function InvoiceEditorModal({
                   <p className="font-bold text-slate-800 mt-0.5">
                     {selectedContact
                       ? `${selectedContact.firstName || ''} ${selectedContact.lastName || ''}`.trim() ||
-                        'Client'
+                      'Client'
                       : 'Sélectionner un contact'}
                   </p>
                   {selectedContact?.company && (

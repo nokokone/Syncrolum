@@ -326,6 +326,14 @@ export function TopBar({ userName }: { userName?: string | null }) {
               </div>
               <div className="mt-1 space-y-0.5">
                 <Link
+                  href="/superadmin/ai-studio"
+                  onClick={() => setShowUserMenu(false)}
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-teal-700 hover:bg-teal-50 transition"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-teal-600" />
+                  SuperAdmin AI Studio
+                </Link>
+                <Link
                   href="/app/settings"
                   onClick={() => setShowUserMenu(false)}
                   className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"

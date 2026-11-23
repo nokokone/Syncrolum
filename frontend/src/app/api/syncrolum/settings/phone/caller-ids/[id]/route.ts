@@ -1,0 +1,22 @@
+export const runtime = 'nodejs';
+
+import { NextResponse, type NextRequest } from 'next/server';
+import { requireUserAndOrg, jsonError } from '@/app/api/syncrolum/_helpers';
+import { deleteVerifiedCallerId } from '@/lib/server/phone/service';
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const auth = await requireUserAndOrg(req, { needCsrf: false });
+  if (auth instanceof NextResponse) return auth;
+
+  const { id } = await params;
+
+  try {
+    const result = await deleteVerifiedCallerId(auth.organizationId, id);
+    return NextResponse.json(result);
+  } catch (err: any) {
+    return jsonError(err?.message || 'Erreur lors de la suppression du Caller ID', 500);
+  }
+}

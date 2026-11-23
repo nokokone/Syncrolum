@@ -98,8 +98,31 @@ export async function requireUserAndOrg(
 
 export { userHasOrgAccess, ACTIVE_ORG_COOKIE };
 
-export function jsonError(code: string, status: number, message?: string): NextResponse {
-  return NextResponse.json({ error: code, message: message ?? code }, { status });
+export function jsonError(
+  codeOrStatus: string | number,
+  statusOrMessage?: number | string,
+  messageOrDetails?: any,
+): NextResponse {
+  if (typeof codeOrStatus === 'number') {
+    const status = codeOrStatus;
+    const msg = typeof statusOrMessage === 'string' ? statusOrMessage : 'Error';
+    const code =
+      status === 404
+        ? 'NOT_FOUND'
+        : status === 403
+          ? 'FORBIDDEN'
+          : status === 401
+            ? 'UNAUTHORIZED'
+            : status === 400
+              ? 'BAD_REQUEST'
+              : status === 409
+                ? 'CONFLICT'
+                : 'INTERNAL_ERROR';
+    return NextResponse.json({ error: code, message: msg, details: messageOrDetails }, { status });
+  }
+  const code = codeOrStatus;
+  const status = typeof statusOrMessage === 'number' ? statusOrMessage : 400;
+  return NextResponse.json({ error: code, message: (typeof messageOrDetails === 'string' ? messageOrDetails : undefined) ?? code }, { status });
 }
 
 // Build a Prisma `data` object with ONLY the keys explicitly present in the
