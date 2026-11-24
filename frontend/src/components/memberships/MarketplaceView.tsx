@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useToast } from '@/contexts/ToastContext';
-import { MEMBERSHIPS_TEMPLATES_CATALOG, type CourseTemplateItem } from '@/lib/memberships/templates-catalog';
+import { MEMBERSHIPS_TEMPLATES_CATALOG, type CourseTemplateItem } from '@/lib/syncrolum/memberships/templates-catalog';
 
 interface MarketplaceViewProps {
   onOpenCourse?: (courseId: string) => void;

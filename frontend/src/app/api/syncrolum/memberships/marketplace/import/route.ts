@@ -11,7 +11,7 @@ import {
   getCourseTemplateById,
   getAllCourseTemplates,
   getAllCertificateTemplates,
-} from '@/lib/memberships/templates-catalog';
+} from '@/lib/syncrolum/memberships/templates-catalog';
 
 function slugify(text: string): string {
   return text

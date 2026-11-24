@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { SITES_TEMPLATES_CATALOG } from '@/lib/sites/templates-catalog';
+import { SITES_TEMPLATES_CATALOG } from '@/lib/syncrolum/sites/templates-catalog';
 import { POST as applyTemplate } from '../templates/route';
 
 // Mock auth helper

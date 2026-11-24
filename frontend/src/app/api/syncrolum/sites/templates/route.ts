@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../_helpers';
-import { SITES_TEMPLATES_CATALOG } from '@/lib/sites/templates-catalog';
+import { SITES_TEMPLATES_CATALOG } from '@/lib/syncrolum/sites/templates-catalog';
 
 function slugify(s: string): string {
   return s

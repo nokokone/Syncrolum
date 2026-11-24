@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../../_helpers';
-import { CERTIFICATES_TEMPLATES_CATALOG } from '@/lib/memberships/templates-catalog';
+import { CERTIFICATES_TEMPLATES_CATALOG } from '@/lib/syncrolum/memberships/templates-catalog';
 
 const CreateTemplateSchema = z.object({
   seedDefaults: z.boolean().optional(),

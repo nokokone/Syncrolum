@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import { Modal, ConfirmDelete } from '@/components/ui/Modal';
 import { useToast } from '@/contexts/ToastContext';
-import { SITES_TEMPLATES_CATALOG } from '@/lib/sites/templates-catalog';
+import { SITES_TEMPLATES_CATALOG } from '@/lib/syncrolum/sites/templates-catalog';
 
 type ProjectItem = {
   id: string;
