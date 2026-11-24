@@ -2,13 +2,11 @@ export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import { requireAuth } from '@/lib/server/middleware';
 import {
   installMarketplaceApp,
   uninstallMarketplaceApp,
 } from '@/lib/server/marketplace/service';
-import { cookies } from 'next/headers';
-import { prisma } from '@/lib/server/prisma';
+import { resolveMarketplaceCallerContext } from '@/lib/server/marketplace/auth';
 
 const InstallPayloadSchema = z.object({
   config: z.any().optional(),
@@ -19,9 +17,11 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ slug: string }> },
 ) {
-  const auth = await requireAuth();
-  if (auth instanceof NextResponse) return auth;
-  const userId = auth.user.sub;
+  const context = await resolveMarketplaceCallerContext(req, {
+    requireManagePermission: true,
+  });
+  if (context instanceof NextResponse) return context;
+  const { userId, agencyId, organizationId } = context;
   const { slug } = await params;
 
   let body: unknown = {};
@@ -39,24 +39,6 @@ export async function POST(
     );
   }
 
-  // Resolve caller context
-  const cookieStore = await cookies();
-  const activeOrgId = cookieStore.get('syncrolum-active-org')?.value;
-  const agencyMode = cookieStore.get('syncrolum-agency-mode')?.value === 'true';
-
-  let agencyId: string | null = null;
-  let organizationId: string | null = null;
-
-  if (agencyMode) {
-    const agency = await prisma.agency.findFirst({
-      where: { ownerId: userId },
-      select: { id: true },
-    });
-    if (agency) agencyId = agency.id;
-  } else if (activeOrgId) {
-    organizationId = activeOrgId;
-  }
-
   try {
     const installation = await installMarketplaceApp(slug, {
       agencyId,
@@ -67,9 +49,10 @@ export async function POST(
     });
     return NextResponse.json({ success: true, installation });
   } catch (err: any) {
+    const status = err?.message?.startsWith('ACCES_INTERDIT') ? 403 : 400;
     return NextResponse.json(
       { error: err?.message || 'Erreur lors de l’installation.' },
-      { status: 400 },
+      { status },
     );
   }
 }
@@ -78,36 +61,21 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ slug: string }> },
 ) {
-  const auth = await requireAuth();
-  if (auth instanceof NextResponse) return auth;
-  const userId = auth.user.sub;
+  const context = await resolveMarketplaceCallerContext(req, {
+    requireManagePermission: true,
+  });
+  if (context instanceof NextResponse) return context;
+  const { userId, agencyId, organizationId } = context;
   const { slug } = await params;
 
-  // Resolve caller context
-  const cookieStore = await cookies();
-  const activeOrgId = cookieStore.get('syncrolum-active-org')?.value;
-  const agencyMode = cookieStore.get('syncrolum-agency-mode')?.value === 'true';
-
-  let agencyId: string | null = null;
-  let organizationId: string | null = null;
-
-  if (agencyMode) {
-    const agency = await prisma.agency.findFirst({
-      where: { ownerId: userId },
-      select: { id: true },
-    });
-    if (agency) agencyId = agency.id;
-  } else if (activeOrgId) {
-    organizationId = activeOrgId;
-  }
-
   try {
-    const result = await uninstallMarketplaceApp(slug, { agencyId, organizationId });
+    const result = await uninstallMarketplaceApp(slug, { agencyId, organizationId, userId });
     return NextResponse.json(result);
   } catch (err: any) {
+    const status = err?.message?.startsWith('ACCES_INTERDIT') ? 403 : 400;
     return NextResponse.json(
       { error: err?.message || 'Erreur lors de la désinstallation.' },
-      { status: 400 },
+      { status },
     );
   }
 }

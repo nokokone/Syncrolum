@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { prisma } from '@/lib/server/prisma';
+import { userHasOrgAccess } from './auth';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. APP MARKETPLACE SERVICE
@@ -142,6 +143,7 @@ export async function installMarketplaceApp(
     userId: string;
     config?: any;
     resellPriceCents?: number | null | undefined;
+    validateOrgAccess?: boolean;
   },
 ) {
   const app = await prisma.marketplaceApp.findUnique({
@@ -155,6 +157,14 @@ export async function installMarketplaceApp(
   // Check distribution type permissions
   if (app.distributionType === 'AGENCY_ONLY' && !caller.agencyId) {
     throw new Error('Cette application est exclusivement réservée aux comptes Agence.');
+  }
+
+  // Defense-in-depth: validation stricte de l'accès à l'organisation si activée
+  if (caller.validateOrgAccess && caller.organizationId && caller.userId) {
+    const hasAccess = await userHasOrgAccess(caller.userId, caller.organizationId);
+    if (!hasAccess) {
+      throw new Error('ACCES_INTERDIT: Vous ne disposez pas des droits nécessaires sur cette organisation.');
+    }
   }
 
   const existing = await prisma.installedMarketplaceApp.findFirst({
@@ -192,7 +202,12 @@ export async function installMarketplaceApp(
 
 export async function uninstallMarketplaceApp(
   slug: string,
-  caller: { agencyId?: string | null; organizationId?: string | null },
+  caller: {
+    agencyId?: string | null;
+    organizationId?: string | null;
+    userId?: string | null;
+    validateOrgAccess?: boolean;
+  },
 ) {
   const app = await prisma.marketplaceApp.findUnique({
     where: { slug },
@@ -200,6 +215,14 @@ export async function uninstallMarketplaceApp(
 
   if (!app) {
     throw new Error('Application introuvable.');
+  }
+
+  // Defense-in-depth: validation stricte de l'accès à l'organisation si activée
+  if (caller.validateOrgAccess && caller.organizationId && caller.userId) {
+    const hasAccess = await userHasOrgAccess(caller.userId, caller.organizationId);
+    if (!hasAccess) {
+      throw new Error('ACCES_INTERDIT: Vous ne disposez pas des droits nécessaires sur cette organisation.');
+    }
   }
 
   const existing = await prisma.installedMarketplaceApp.findFirst({
