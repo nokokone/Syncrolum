@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../_helpers';
+import { enforceOrgRateLimit } from '@/lib/server/middleware/rate-limit-by-orgid';
 import { processAskAiPrompt } from '@/lib/syncrolum/ai/ask-ai-engine';
 import { executeAskAiTool } from '@/lib/syncrolum/ai/ask-ai-tools';
 import { recordAiUsageAndDebitWallet } from '@/lib/syncrolum/ai/ai-billing';
@@ -31,6 +32,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     // Garde-Fou 2 : Sécurité Multi-Tenant Stricte (auth.organizationId et auth.userId serveur)
     const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
+
+    // Fix E-06 : rate-limit per org sur les invocations AI (coût externalisé).
+    const limited = await enforceOrgRateLimit(auth.organizationId, 'ai');
+    if (limited) return limited;
 
     let body: unknown;
     try {

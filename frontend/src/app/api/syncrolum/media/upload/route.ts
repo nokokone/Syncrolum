@@ -1,9 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- pre-existing Prisma casts + FormData entry unknowns. */
 export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import path from 'node:path';
 import { prisma } from '@/lib/server/prisma';
 import { requireUserAndOrg, jsonError } from '@/app/api/syncrolum/_helpers';
+import { enforceOrgRateLimit } from '@/lib/server/middleware/rate-limit-by-orgid';
 import { storeMediaBuffer } from '@/lib/server/media/storage';
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB max
@@ -54,6 +56,10 @@ async function resolveFolderChain(
 export async function POST(req: NextRequest) {
   const auth = await requireUserAndOrg(req);
   if (auth instanceof NextResponse) return auth;
+
+  // Fix E-06 : rate-limit per org sur les uploads (coût stockage + bande passante).
+  const limited = await enforceOrgRateLimit(auth.organizationId, 'upload');
+  if (limited) return limited;
 
   let formData: FormData;
   try {
