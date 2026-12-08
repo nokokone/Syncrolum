@@ -27,6 +27,8 @@
     "seed:alpha": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed-alpha-leaders.ts",
     "seed:clinical": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed-clinical-lot5.ts",
     "smoke:auth": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/smoke-auth.ts",
+    "e2e": "playwright test",
+    "e2e:ci": "playwright test --reporter=github,list",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -59,6 +61,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.0",
     "@types/bcryptjs": "^3.0.0",
     "@types/heic-convert": "^2.1.0",

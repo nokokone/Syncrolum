@@ -30,3 +30,9 @@ cookies.txt
 frontend/res.txt
 frontend/cookies.txt
 
+# Playwright E2E
+frontend/playwright-report/
+frontend/test-results/
+frontend/blob-report/
+frontend/.playwright/
+

@@ -24,6 +24,8 @@
     "db:make-superadmin": "pnpm --filter ./frontend run db:make-superadmin",
     "seed:dev": "pnpm --filter ./frontend run seed:dev",
     "smoke:auth": "pnpm --filter ./frontend run smoke:auth",
+    "e2e": "pnpm --filter ./frontend run e2e",
+    "e2e:ci": "pnpm --filter ./frontend run e2e:ci",
     "prepare": "husky"
   },
   "lint-staged": {
