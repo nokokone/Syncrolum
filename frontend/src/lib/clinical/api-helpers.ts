@@ -1,32 +1,56 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
+import { verifyToken } from '@/lib/server/auth';
 
 export const DEFAULT_LOCATION_ID = 'loc_abj_med_01';
 
 /**
  * Guard d'authentification pour les routes /api/clinical/*.
- * Vérifie la présence d'un cookie de session via `req.cookies`. Protège
- * contre les accès non-authentifiés à des endpoints qui exposeraient
- * autrement des données médicales sensibles (IDOR via header
- * `x-location-id`).
  *
- * Retourne `null` si l'authentification est présente, ou une `NextResponse`
+ * Valide un cookie de session via :
+ *   1. présence d'un cookie `<prefix>-token`
+ *   2. signature JWT valide (verifyToken)
+ *   3. relecture utilisateur en base + concordance tokenVersion
+ * Protège les endpoints médicaux contre l'IDOR et le spoofing par cookie
+ * arbitraire (constat C-01 de .planning/AUDIT_SECURITE.md).
+ *
+ * Retourne `null` si l'authentification est valide, ou une `NextResponse`
  * d'erreur à renvoyer immédiatement. Lit `req.cookies` (et non `cookies()`
  * de `next/headers`) pour rester compatible avec les tests unitaires qui
  * instancient `NextRequest` hors contexte Next.js.
+ *
+ * Async : les callers doivent `await`.
  */
-export function requireClinicalAuth(req: NextRequest): NextResponse | null {
+export async function requireClinicalAuth(req: NextRequest): Promise<NextResponse | null> {
   const cookiePrefix = process.env.COOKIE_PREFIX || 'syncrolum';
   const access =
     req.cookies.get(`${cookiePrefix}-token`)?.value ||
     req.cookies.get('syncrolum-token')?.value ||
     req.cookies.get('app-token')?.value;
-  if (!access) {
-    return NextResponse.json(
+  const unauthenticated = () =>
+    NextResponse.json(
       { success: false, error: { code: 'UNAUTHENTICATED', message: 'Authentification requise.' } },
       { status: 401 },
     );
+  if (!access) return unauthenticated();
+
+  const payload = await verifyToken(access);
+  if (!payload) return unauthenticated();
+
+  // Re-vérification DB : bloque les JWT valides mais révoqués (compte
+  // supprimé, tokenVersion incrémenté sur logout global).
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: { id: true, tokenVersion: true },
+    });
+    if (!user) return unauthenticated();
+    const payloadVersion = payload.tokenVersion ?? 0;
+    if (user.tokenVersion !== payloadVersion) return unauthenticated();
+  } catch {
+    // Prisma indisponible (test unitaire sans DB) : on refuse par défaut.
+    return unauthenticated();
   }
   return null;
 }

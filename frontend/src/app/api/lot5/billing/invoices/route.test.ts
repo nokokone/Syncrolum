@@ -1,5 +1,20 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { NextRequest } from 'next/server';
+
+// Depuis C-01 (voir .planning/AUDIT_SECURITE.md), requireClinicalAuth
+// vérifie réellement le JWT + relecture DB. Pour ces tests unitaires qui
+// instancient NextRequest hors contexte Next.js, on mocke le guard pour
+// se concentrer sur le comportement métier du handler.
+vi.mock('@/lib/clinical/api-helpers', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/clinical/api-helpers')>(
+    '@/lib/clinical/api-helpers',
+  );
+  return {
+    ...actual,
+    requireClinicalAuth: vi.fn().mockResolvedValue(null),
+  };
+});
+
 import { GET as getInvoices } from './route';
 import { POST as postPayment } from '@/app/api/webhooks/lot5/payments/route';
 import { PaymentChannel, TransactionStatus } from '@/types/clinical-lot5';

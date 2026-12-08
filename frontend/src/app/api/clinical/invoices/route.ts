@@ -97,7 +97,7 @@ export const MEMORY_INVOICES: any[] = [
 ];
 
 export async function GET(req: NextRequest) {
-  const authError = requireClinicalAuth(req);
+  const authError = await requireClinicalAuth(req);
   if (authError) return authError;
   const location = await resolveLocation(req);
   if (!location) {
@@ -125,7 +125,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const authError = requireClinicalAuth(req);
+  const authError = await requireClinicalAuth(req);
   if (authError) return authError;
   const location = await resolveLocation(req);
   if (!location) {

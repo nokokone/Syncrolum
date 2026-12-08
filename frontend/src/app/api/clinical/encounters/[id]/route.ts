@@ -26,7 +26,7 @@ const patchEncounterSchema = z.object({
 });
 
 export async function GET(req: NextRequest, context: { params: Promise<{ id: string }> }) {
-  const authError = requireClinicalAuth(req);
+  const authError = await requireClinicalAuth(req);
   if (authError) return authError;
   const location = await resolveLocation(req);
   if (!location) {
@@ -113,7 +113,7 @@ export async function GET(req: NextRequest, context: { params: Promise<{ id: str
 }
 
 export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string }> }) {
-  const authError = requireClinicalAuth(req);
+  const authError = await requireClinicalAuth(req);
   if (authError) return authError;
   const location = await resolveLocation(req);
   if (!location) {

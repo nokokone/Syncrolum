@@ -51,7 +51,7 @@ const FORBIDDEN_BETA_LACTAM_KEYWORDS = [
 ];
 
 export async function POST(req: NextRequest) {
-  const authError = requireClinicalAuth(req);
+  const authError = await requireClinicalAuth(req);
   if (authError) return authError;
   const location = await resolveLocation(req);
   if (!location) {
