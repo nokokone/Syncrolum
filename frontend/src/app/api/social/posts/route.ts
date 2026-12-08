@@ -10,8 +10,39 @@ import {
   writeCache,
 } from '@/lib/upstashCache';
 import { INITIAL_SOCIAL_POSTS } from '@/data/socialPlannerMockData';
+import { requireUserAndOrg, userHasOrgAccess } from '@/app/api/syncrolum/_helpers';
 
 export const runtime = 'nodejs';
+
+/**
+ * Fix E-02 (voir .planning/AUDIT_SECURITE.md) : avant correction, l'ancien
+ * `workspaceId` lu depuis la query/body ouvrait un IDOR complet (toute requête
+ * anonyme pouvait lister / créer / modifier / supprimer les publications
+ * d'une autre organisation). Désormais toutes les méthodes passent par
+ * requireUserAndOrg + userHasOrgAccess.
+ */
+async function resolveWorkspaceId(
+  req: NextRequest,
+  {
+    needCsrf,
+    workspaceIdCandidate,
+  }: { needCsrf: boolean; workspaceIdCandidate?: string | undefined },
+): Promise<{ userId: string; workspaceId: string } | NextResponse> {
+  const auth = await requireUserAndOrg(req, { needCsrf });
+  if (auth instanceof NextResponse) return auth;
+  const explicit =
+    workspaceIdCandidate && workspaceIdCandidate.trim() ? workspaceIdCandidate.trim() : undefined;
+  if (explicit && explicit !== auth.organizationId) {
+    if (!(await userHasOrgAccess(auth.userId, explicit))) {
+      return NextResponse.json(
+        { error: 'FORBIDDEN', message: 'Accès non autorisé à cette organisation.' },
+        { status: 403 },
+      );
+    }
+    return { userId: auth.userId, workspaceId: explicit };
+  }
+  return { userId: auth.userId, workspaceId: auth.organizationId };
+}
 
 const prisma = basePrisma as any;
 
@@ -44,8 +75,13 @@ let inMemoryPosts: any[] = INITIAL_SOCIAL_POSTS.map((p, idx) => ({
 }));
 
 export async function GET(req: NextRequest) {
+  const resolved = await resolveWorkspaceId(req, {
+    needCsrf: false,
+    workspaceIdCandidate: req.nextUrl.searchParams.get('workspaceId') ?? undefined,
+  });
+  if (resolved instanceof NextResponse) return resolved;
+  const { workspaceId } = resolved;
   try {
-    const workspaceId = req.nextUrl.searchParams.get('workspaceId') || undefined;
     const cacheKey = CACHE_KEYS.socialPosts(workspaceId);
 
     const cached = await readCache<unknown[]>(cacheKey);
@@ -84,14 +120,26 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const workspaceId = String(body.workspaceId ?? '').trim();
-    const excerpt = String(body.excerpt ?? '').trim();
-    const channels: string[] = Array.isArray(body.channels) ? body.channels : [];
+    const body = await req.json().catch(() => ({}));
+    const bodyWorkspaceId =
+      typeof (body as { workspaceId?: unknown }).workspaceId === 'string'
+        ? (body as { workspaceId: string }).workspaceId.trim() || undefined
+        : undefined;
+    const excerpt = String((body as { excerpt?: unknown }).excerpt ?? '').trim();
+    const channels: string[] = Array.isArray((body as { channels?: unknown }).channels)
+      ? (body as { channels: string[] }).channels
+      : [];
 
-    if (!workspaceId || !excerpt || channels.length === 0) {
+    const resolved = await resolveWorkspaceId(req, {
+      needCsrf: true,
+      workspaceIdCandidate: bodyWorkspaceId,
+    });
+    if (resolved instanceof NextResponse) return resolved;
+    const { workspaceId } = resolved;
+
+    if (!excerpt || channels.length === 0) {
       return NextResponse.json(
-        { error: 'workspaceId, contenu et au moins un canal sont requis.' },
+        { error: 'Contenu et au moins un canal sont requis.' },
         { status: 400 },
       );
     }
@@ -166,11 +214,37 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const body = await req.json();
-    const id = String(body.id ?? '').trim();
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
+    if (auth instanceof NextResponse) return auth;
+
+    const body = await req.json().catch(() => ({}));
+    const id = String((body as { id?: unknown }).id ?? '').trim();
 
     if (!id) {
       return NextResponse.json({ error: 'ID de publication requis.' }, { status: 400 });
+    }
+
+    let existing: any = null;
+    if (prisma.socialPost?.findFirst) {
+      try {
+        existing = await prisma.socialPost.findFirst({
+          where: { OR: [{ id }, { externalCode: id }] },
+        });
+      } catch (dbErr) {
+        console.warn('SocialPost DB findFirst fallback:', dbErr);
+      }
+    }
+    if (!existing) {
+      existing = inMemoryPosts.find((p) => p.id === id || p.externalCode === id) ?? null;
+    }
+    if (!existing) {
+      return NextResponse.json({ error: 'Publication introuvable.' }, { status: 404 });
+    }
+    const postWorkspaceId = String(existing.workspaceId ?? '');
+    if (postWorkspaceId && postWorkspaceId !== auth.organizationId) {
+      if (!(await userHasOrgAccess(auth.userId, postWorkspaceId))) {
+        return NextResponse.json({ error: 'Publication introuvable.' }, { status: 404 });
+      }
     }
 
     let updated: any = null;
@@ -234,9 +308,35 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
+    if (auth instanceof NextResponse) return auth;
+
     const id = req.nextUrl.searchParams.get('id')?.trim();
     if (!id) {
       return NextResponse.json({ error: 'ID manquant.' }, { status: 400 });
+    }
+
+    let existing: any = null;
+    if (prisma.socialPost?.findFirst) {
+      try {
+        existing = await prisma.socialPost.findFirst({
+          where: { OR: [{ id }, { externalCode: id }] },
+        });
+      } catch (dbErr) {
+        console.warn('SocialPost DB findFirst fallback:', dbErr);
+      }
+    }
+    if (!existing) {
+      existing = inMemoryPosts.find((p) => p.id === id || p.externalCode === id) ?? null;
+    }
+    if (!existing) {
+      return NextResponse.json({ error: 'Publication introuvable.' }, { status: 404 });
+    }
+    const postWorkspaceId = String(existing.workspaceId ?? '');
+    if (postWorkspaceId && postWorkspaceId !== auth.organizationId) {
+      if (!(await userHasOrgAccess(auth.userId, postWorkspaceId))) {
+        return NextResponse.json({ error: 'Publication introuvable.' }, { status: 404 });
+      }
     }
 
     let deleted: any = null;
@@ -249,11 +349,11 @@ export async function DELETE(req: NextRequest) {
     }
 
     if (!deleted) {
-      deleted = inMemoryPosts.find((p) => p.id === id || p.externalCode === id);
+      deleted = existing;
       inMemoryPosts = inMemoryPosts.filter((p) => p.id !== id && p.externalCode !== id);
     }
 
-    const workspaceId = deleted?.workspaceId ?? 'SUB-8821';
+    const workspaceId = deleted?.workspaceId ?? postWorkspaceId;
     await invalidateCacheKeys([
       CACHE_KEYS.socialPosts(workspaceId),
       CACHE_KEYS.socialPosts(undefined),

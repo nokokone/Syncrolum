@@ -5,8 +5,38 @@ import { prisma as basePrisma } from '@/lib/prisma';
 import { invalidateCacheKeys, readCache, writeCache } from '@/lib/upstashCache';
 import { INTELLIGENCE_CACHE_KEYS, INTELLIGENCE_CACHE_TTL_SECONDS } from '@/lib/upstashCache';
 import { INITIAL_ALERT_RULES, INITIAL_TRACKED_TOPICS } from '@/data/socialPlannerMockData';
+import { requireUserAndOrg, userHasOrgAccess } from '@/app/api/syncrolum/_helpers';
 
 export const runtime = 'nodejs';
+
+/**
+ * Fix E-02 (voir .planning/AUDIT_SECURITE.md) : avant correction, l'ancien
+ * `workspaceId` lu depuis la query string ouvrait un IDOR complet (tout
+ * visiteur pouvait énumérer / modifier le social-listening d'une autre
+ * organisation). Désormais :
+ *   - GET passe par requireUserAndOrg (needCsrf:false)
+ *   - POST/PATCH ajoutent la vérification CSRF
+ *   - si un workspaceId explicite est fourni, userHasOrgAccess le valide
+ *   - sinon on retombe sur l'organisation active de l'utilisateur
+ */
+async function resolveWorkspaceId(
+  req: NextRequest,
+  { needCsrf }: { needCsrf: boolean },
+): Promise<{ userId: string; workspaceId: string } | NextResponse> {
+  const auth = await requireUserAndOrg(req, { needCsrf });
+  if (auth instanceof NextResponse) return auth;
+  const explicit = req.nextUrl.searchParams.get('workspaceId')?.trim() || undefined;
+  if (explicit && explicit !== auth.organizationId) {
+    if (!(await userHasOrgAccess(auth.userId, explicit))) {
+      return NextResponse.json(
+        { error: 'FORBIDDEN', message: 'Accès non autorisé à cette organisation.' },
+        { status: 403 },
+      );
+    }
+    return { userId: auth.userId, workspaceId: explicit };
+  }
+  return { userId: auth.userId, workspaceId: auth.organizationId };
+}
 
 const prisma = basePrisma as any;
 
@@ -44,8 +74,10 @@ let inMemoryAlerts: any[] = INITIAL_ALERT_RULES.map((a, idx) => ({
 }));
 
 export async function GET(req: NextRequest) {
+  const resolved = await resolveWorkspaceId(req, { needCsrf: false });
+  if (resolved instanceof NextResponse) return resolved;
+  const { workspaceId } = resolved;
   try {
-    const workspaceId = req.nextUrl.searchParams.get('workspaceId') || undefined;
     const cacheKey = INTELLIGENCE_CACHE_KEYS.intelligenceAndAlerts(workspaceId);
 
     const cached = await readCache<IntelligencePayload>(cacheKey);
@@ -106,12 +138,29 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const workspaceId = String(body.workspaceId ?? '').trim();
-    const keyword = String(body.keyword ?? '').trim();
+    const body = await req.json().catch(() => ({}));
+    const bodyWorkspaceId =
+      typeof (body as { workspaceId?: unknown }).workspaceId === 'string'
+        ? (body as { workspaceId: string }).workspaceId.trim() || undefined
+        : undefined;
+    const keyword = String((body as { keyword?: unknown }).keyword ?? '').trim();
 
-    if (!workspaceId || !keyword) {
-      return NextResponse.json({ error: 'workspaceId et mot-clé requis.' }, { status: 400 });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
+    if (auth instanceof NextResponse) return auth;
+
+    let workspaceId = auth.organizationId;
+    if (bodyWorkspaceId && bodyWorkspaceId !== auth.organizationId) {
+      if (!(await userHasOrgAccess(auth.userId, bodyWorkspaceId))) {
+        return NextResponse.json(
+          { error: 'FORBIDDEN', message: 'Accès non autorisé à cette organisation.' },
+          { status: 403 },
+        );
+      }
+      workspaceId = bodyWorkspaceId;
+    }
+
+    if (!keyword) {
+      return NextResponse.json({ error: 'Mot-clé requis.' }, { status: 400 });
     }
 
     let topic: any = null;
@@ -160,11 +209,35 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const body = await req.json();
-    const id = String(body.id ?? '').trim();
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
+    if (auth instanceof NextResponse) return auth;
+
+    const body = await req.json().catch(() => ({}));
+    const id = String((body as { id?: unknown }).id ?? '').trim();
 
     if (!id) {
       return NextResponse.json({ error: 'ID d’alerte requis.' }, { status: 400 });
+    }
+
+    let existing: any = null;
+    if (prisma.alertRule?.findUnique) {
+      try {
+        existing = await prisma.alertRule.findUnique({ where: { id } });
+      } catch (dbErr) {
+        console.warn('AlertRule DB findUnique fallback:', dbErr);
+      }
+    }
+    if (!existing) {
+      existing = inMemoryAlerts.find((a) => a.id === id) ?? null;
+    }
+    if (!existing) {
+      return NextResponse.json({ error: 'Alerte introuvable.' }, { status: 404 });
+    }
+    const alertWorkspaceId = String(existing.workspaceId ?? '');
+    if (alertWorkspaceId && alertWorkspaceId !== auth.organizationId) {
+      if (!(await userHasOrgAccess(auth.userId, alertWorkspaceId))) {
+        return NextResponse.json({ error: 'Alerte introuvable.' }, { status: 404 });
+      }
     }
 
     let alert: any = null;
