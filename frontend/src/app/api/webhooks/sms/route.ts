@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic';
 // 1. DÉFENSE INFRASTRUCTURE : Autorise Vercel à maintenir le CPU 60 secondes au lieu de 15s
 export const maxDuration = 60;
 
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { waitUntil } from '@vercel/functions';
 import { prisma } from '@/lib/server/prisma';
@@ -10,34 +11,104 @@ import { log } from '@/lib/server/observability/log';
 import { normalizeE164, detectCountry } from '@/lib/syncrolum/sms/country';
 import { ConversationalAIAgent } from '@/lib/syncrolum/ai/agent-service';
 
+const SIGNATURE_HEADER = process.env.SMS_WEBHOOK_SIG_HEADER || 'x-webhook-signature';
+
+/**
+ * Verify the HMAC-SHA256 signature of an inbound SMS webhook against the
+ * raw request body. Expected format: `sha256=<hex>` in the configured
+ * header (default `x-webhook-signature`).
+ *
+ * - If `SMS_WEBHOOK_SECRET` is NOT set, the webhook runs in permissive
+ *   mode (compat with dev / early-stage providers): a warning is logged
+ *   and the request proceeds. Set the env var in production.
+ * - If `SMS_WEBHOOK_SECRET` is set, requests without a valid signature
+ *   are rejected with 401 UNAUTHORIZED_SIGNATURE before any DB work.
+ */
+function verifySmsSignature(
+  rawBody: Buffer,
+  signatureHeader: string | null,
+): { ok: true } | { ok: false; reason: string } {
+  const secret = process.env.SMS_WEBHOOK_SECRET;
+  if (!secret) {
+    log.warn('SMS webhook received without SMS_WEBHOOK_SECRET configured — permissive mode', {
+      route: '/api/webhooks/sms',
+    });
+    return { ok: true };
+  }
+
+  if (!signatureHeader) {
+    return { ok: false, reason: 'MISSING_SIGNATURE' };
+  }
+
+  // Accept `sha256=<hex>` or bare hex.
+  const provided = signatureHeader.startsWith('sha256=')
+    ? signatureHeader.slice('sha256='.length)
+    : signatureHeader;
+
+  const expected = createHmac('sha256', secret).update(rawBody).digest('hex');
+  if (provided.length !== expected.length) {
+    return { ok: false, reason: 'INVALID_SIGNATURE' };
+  }
+  try {
+    const a = Buffer.from(provided, 'hex');
+    const b = Buffer.from(expected, 'hex');
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      return { ok: false, reason: 'INVALID_SIGNATURE' };
+    }
+  } catch {
+    return { ok: false, reason: 'INVALID_SIGNATURE' };
+  }
+  return { ok: true };
+}
+
 /**
  * Inbound SMS Webhook handler (Twilio, Vonage, Orange SMS, generic providers).
  * Receives an incoming SMS, links it to an organization & contact, records
  * the message in SmsMessageLog (status: 'RECEIVED'), and triggers any
  * matching automations.
+ *
+ * Signature verification runs BEFORE parsing to preserve byte-identical
+ * HMAC input.
  */
 export async function POST(req: NextRequest) {
+  // 1. Read the raw body ONCE for HMAC + parsing.
+  let rawBody: Buffer;
+  try {
+    const ab = await req.arrayBuffer();
+    rawBody = Buffer.from(ab);
+  } catch (err) {
+    log.error('Failed to read inbound SMS webhook raw body', { error: String(err) });
+    return NextResponse.json({ error: 'INVALID_PAYLOAD' }, { status: 400 });
+  }
+
+  // 2. HMAC verification (permissive when SMS_WEBHOOK_SECRET is absent).
+  const sigCheck = verifySmsSignature(rawBody, req.headers.get(SIGNATURE_HEADER));
+  if (!sigCheck.ok) {
+    log.warn('SMS webhook signature rejected', {
+      reason: sigCheck.reason,
+      route: '/api/webhooks/sms',
+    });
+    return NextResponse.json({ error: sigCheck.reason }, { status: 401 });
+  }
+
+  // 3. Parse the body (same raw bytes already hashed).
   let from = '';
   let to = '';
   let body = '';
   let providerMessageId = '';
 
   const contentType = req.headers.get('content-type') || '';
+  const rawText = rawBody.toString('utf8');
 
   try {
     if (contentType.includes('application/x-www-form-urlencoded')) {
-      const formData = await req.formData();
-      from = (formData.get('From') as string) || (formData.get('from') as string) || '';
-      to = (formData.get('To') as string) || (formData.get('to') as string) || '';
-      body =
-        (formData.get('Body') as string) ||
-        (formData.get('body') as string) ||
-        (formData.get('text') as string) ||
-        '';
-      providerMessageId =
-        (formData.get('MessageSid') as string) || (formData.get('messageId') as string) || '';
+      const params = new URLSearchParams(rawText);
+      from = params.get('From') || params.get('from') || '';
+      to = params.get('To') || params.get('to') || '';
+      body = params.get('Body') || params.get('body') || params.get('text') || '';
+      providerMessageId = params.get('MessageSid') || params.get('messageId') || '';
     } else {
-      const json = await req.json();
+      const json = JSON.parse(rawText);
       from = json.From || json.from || json.sender || '';
       to = json.To || json.to || json.recipient || '';
       body = json.Body || json.body || json.text || json.message || '';
@@ -82,10 +153,13 @@ export async function POST(req: NextRequest) {
       from: normalizedFrom,
       toPhone: normalizedTo,
     });
-    log.warn('[Security] SMS entrant orphelin rejeté (protection RGPD et étanchéité multi-tenant)', {
-      from: normalizedFrom,
-      to: normalizedTo,
-    });
+    log.warn(
+      '[Security] SMS entrant orphelin rejeté (protection RGPD et étanchéité multi-tenant)',
+      {
+        from: normalizedFrom,
+        to: normalizedTo,
+      },
+    );
     return NextResponse.json({ error: 'UNRESOLVED_TENANT_ORPHAN_SMS' }, { status: 422 });
   }
 
@@ -135,12 +209,14 @@ export async function POST(req: NextRequest) {
   // avoir renvoyé la réponse HTTP pour que DeepSeek/Gemini réfléchisse et facture sans bloquer
   // la passerelle télécom ni risquer un freeze serverless
   waitUntil(
-    ConversationalAIAgent.processInboundMessage(contact.id, organizationId, body, 'SMS').catch((err) => {
-      log.error(`[Webhook] Échec du traitement IA en arrière-plan pour org ${organizationId}:`, {
-        err: err instanceof Error ? err.message : String(err),
-        contactId: contact.id,
-      });
-    }),
+    ConversationalAIAgent.processInboundMessage(contact.id, organizationId, body, 'SMS').catch(
+      (err) => {
+        log.error(`[Webhook] Échec du traitement IA en arrière-plan pour org ${organizationId}:`, {
+          err: err instanceof Error ? err.message : String(err),
+          contactId: contact.id,
+        });
+      },
+    ),
   );
 
   // TwiML response for Twilio compatibility, or standard JSON

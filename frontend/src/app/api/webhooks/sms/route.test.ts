@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NextRequest } from 'next/server';
+import { createHmac } from 'node:crypto';
 
 const mockFindUnique = vi.fn();
 const mockFindFirst = vi.fn();
@@ -133,5 +134,98 @@ describe('POST /api/webhooks/sms', () => {
       'SMS',
     );
     expect(mockWaitUntil).toHaveBeenCalledTimes(1);
+  });
+
+  describe('HMAC signature verification (strict mode)', () => {
+    const SECRET = 'test-webhook-secret-strict';
+
+    beforeEach(() => {
+      process.env.SMS_WEBHOOK_SECRET = SECRET;
+    });
+
+    afterEach(() => {
+      delete process.env.SMS_WEBHOOK_SECRET;
+    });
+
+    it('rejects a request without x-webhook-signature when SMS_WEBHOOK_SECRET is set', async () => {
+      const { POST } = await import('./route');
+      const payload = JSON.stringify({
+        From: '+221771234567',
+        To: '+12025550199',
+        Body: 'Attempted bypass',
+      });
+      const req = new NextRequest('http://localhost/api/webhooks/sms', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: payload,
+      });
+      const res = await POST(req);
+      expect(res.status).toBe(401);
+      const body = await res.json();
+      expect(body.error).toBe('MISSING_SIGNATURE');
+      expect(mockFindFirst).not.toHaveBeenCalled();
+      expect(mockCreate).not.toHaveBeenCalled();
+    });
+
+    it('rejects a request with an invalid signature', async () => {
+      const { POST } = await import('./route');
+      const payload = JSON.stringify({
+        From: '+221771234567',
+        To: '+12025550199',
+        Body: 'Tampered',
+      });
+      const req = new NextRequest('http://localhost/api/webhooks/sms', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-webhook-signature': 'sha256=' + 'a'.repeat(64),
+        },
+        body: payload,
+      });
+      const res = await POST(req);
+      expect(res.status).toBe(401);
+      const body = await res.json();
+      expect(body.error).toBe('INVALID_SIGNATURE');
+      expect(mockCreate).not.toHaveBeenCalled();
+    });
+
+    it('accepts a request with a valid HMAC-SHA256 signature', async () => {
+      mockFindFirst.mockImplementation((model: string) => {
+        if (model === 'smsProviderConfig') {
+          return Promise.resolve({ id: 'cfg_1', organizationId: 'org_1' });
+        }
+        if (model === 'contact') {
+          return Promise.resolve(null);
+        }
+        return Promise.resolve(null);
+      });
+
+      mockCreate.mockImplementation((model: string, args: { data: Record<string, unknown> }) => {
+        if (model === 'contact') return Promise.resolve({ id: 'contact_new', ...args.data });
+        if (model === 'smsMessageLog') return Promise.resolve({ id: 'log_new', ...args.data });
+        return Promise.resolve({ id: 'id_1' });
+      });
+
+      const { POST } = await import('./route');
+      const payload = JSON.stringify({
+        From: '+221771234567',
+        To: '+12025550199',
+        Body: 'Authenticated inbound',
+        MessageSid: 'SM_valid',
+      });
+      const sig = createHmac('sha256', SECRET).update(payload).digest('hex');
+      const req = new NextRequest('http://localhost/api/webhooks/sms', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-webhook-signature': `sha256=${sig}`,
+        },
+        body: payload,
+      });
+      const res = await POST(req);
+      expect(res.status).toBe(200);
+      const json = await res.json();
+      expect(json.ok).toBe(true);
+    });
   });
 });
