@@ -47,6 +47,18 @@ beforeEach(() => {
   mockFindMany.mockReset();
   mockCreate.mockReset();
   mockUpdate.mockReset();
+  mockProcessInboundMessage.mockReset();
+  mockProcessInboundMessage.mockResolvedValue({ processed: true });
+  mockWaitUntil.mockReset();
+  // Fix E-05 : le webhook SMS est désormais fail-closed en production
+  // (refuse 401 si SMS_WEBHOOK_SECRET n'est pas fourni). En test on garde
+  // le mode permissif explicite pour ne vérifier que la logique applicative,
+  // sauf dans le describe « HMAC signature verification » qui pose le secret.
+  process.env.SMS_WEBHOOK_PERMISSIVE = '1';
+});
+
+afterEach(() => {
+  delete process.env.SMS_WEBHOOK_PERMISSIVE;
 });
 
 describe('POST /api/webhooks/sms', () => {
@@ -134,6 +146,47 @@ describe('POST /api/webhooks/sms', () => {
       'SMS',
     );
     expect(mockWaitUntil).toHaveBeenCalledTimes(1);
+  });
+
+  describe('Fail-closed in production (fix E-05)', () => {
+    const ORIGINAL_ENV = process.env.NODE_ENV;
+
+    beforeEach(() => {
+      // Simule un déploiement production sans SMS_WEBHOOK_SECRET configuré.
+      // Le webhook doit refuser toute requête, sans rattacher de contact
+      // ni déclencher l'IA.
+      delete process.env.SMS_WEBHOOK_SECRET;
+      delete process.env.SMS_WEBHOOK_PERMISSIVE;
+      vi.stubEnv('NODE_ENV', 'production');
+    });
+
+    afterEach(() => {
+      if (ORIGINAL_ENV === undefined) {
+        vi.unstubAllEnvs();
+      } else {
+        vi.stubEnv('NODE_ENV', ORIGINAL_ENV);
+      }
+    });
+
+    it('rejects every inbound SMS with 401 WEBHOOK_SECRET_NOT_CONFIGURED when SMS_WEBHOOK_SECRET is missing in production', async () => {
+      const { POST } = await import('./route');
+      const req = new NextRequest('http://localhost/api/webhooks/sms', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          From: '+221771234567',
+          To: '+12025550199',
+          Body: 'Abuse attempt without secret',
+        }),
+      });
+      const res = await POST(req);
+      expect(res.status).toBe(401);
+      const body = await res.json();
+      expect(body.error).toBe('WEBHOOK_SECRET_NOT_CONFIGURED');
+      expect(mockFindFirst).not.toHaveBeenCalled();
+      expect(mockCreate).not.toHaveBeenCalled();
+      expect(mockWaitUntil).not.toHaveBeenCalled();
+    });
   });
 
   describe('HMAC signature verification (strict mode)', () => {

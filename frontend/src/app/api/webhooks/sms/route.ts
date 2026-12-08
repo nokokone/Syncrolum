@@ -18,11 +18,15 @@ const SIGNATURE_HEADER = process.env.SMS_WEBHOOK_SIG_HEADER || 'x-webhook-signat
  * raw request body. Expected format: `sha256=<hex>` in the configured
  * header (default `x-webhook-signature`).
  *
- * - If `SMS_WEBHOOK_SECRET` is NOT set, the webhook runs in permissive
- *   mode (compat with dev / early-stage providers): a warning is logged
- *   and the request proceeds. Set the env var in production.
- * - If `SMS_WEBHOOK_SECRET` is set, requests without a valid signature
- *   are rejected with 401 UNAUTHORIZED_SIGNATURE before any DB work.
+ * Fail-closed in production (fix E-05, voir .planning/AUDIT_SECURITE.md) :
+ * - En production (NODE_ENV === 'production'), si `SMS_WEBHOOK_SECRET`
+ *   n'est pas configuré, le webhook refuse toute requête (401
+ *   WEBHOOK_SECRET_NOT_CONFIGURED). Un attaquant pouvait sinon poster
+ *   des SMS arbitraires et déclencher l'IA conversationnelle (coût +
+ *   abus RGPD).
+ * - Hors production, un mode permissif explicite reste disponible via
+ *   `SMS_WEBHOOK_PERMISSIVE=1` pour les tests locaux et les providers
+ *   non encore configurés en dev. Sinon le webhook refuse également.
  */
 function verifySmsSignature(
   rawBody: Buffer,
@@ -30,10 +34,22 @@ function verifySmsSignature(
 ): { ok: true } | { ok: false; reason: string } {
   const secret = process.env.SMS_WEBHOOK_SECRET;
   if (!secret) {
-    log.warn('SMS webhook received without SMS_WEBHOOK_SECRET configured — permissive mode', {
+    if (process.env.NODE_ENV === 'production') {
+      log.warn('SMS webhook refused: SMS_WEBHOOK_SECRET missing in production', {
+        route: '/api/webhooks/sms',
+      });
+      return { ok: false, reason: 'WEBHOOK_SECRET_NOT_CONFIGURED' };
+    }
+    if (process.env.SMS_WEBHOOK_PERMISSIVE === '1') {
+      log.warn('SMS webhook permissive mode (dev only — SMS_WEBHOOK_PERMISSIVE=1)', {
+        route: '/api/webhooks/sms',
+      });
+      return { ok: true };
+    }
+    log.warn('SMS webhook refused: SMS_WEBHOOK_SECRET missing (and not explicitly permissive)', {
       route: '/api/webhooks/sms',
     });
-    return { ok: true };
+    return { ok: false, reason: 'WEBHOOK_SECRET_NOT_CONFIGURED' };
   }
 
   if (!signatureHeader) {
