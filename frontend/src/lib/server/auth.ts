@@ -267,12 +267,20 @@ export function verifyCsrf(req: NextRequest): NextResponse | null {
     req.cookies.get('app-csrf')?.value ||
     req.cookies.get('csrf_token')?.value;
 
-  if (cookieToken) {
-    const cookieBuf = Buffer.from(cookieToken);
-    const headerBuf = Buffer.from(headerToken);
-    if (cookieBuf.length !== headerBuf.length || !crypto.timingSafeEqual(cookieBuf, headerBuf)) {
-      return NextResponse.json({ error: 'Invalid CSRF token' }, { status: 403 });
-    }
+  // Fix E-04 (voir .planning/AUDIT_SECURITE.md) : avant correction, un
+  // cookieToken absent (entête CSRF présent, cookie côté client vide)
+  // retombait sur `return null` — soit un « double-submit » validé sans
+  // double. Désormais, parvenus à ce niveau, les 3 premiers remparts
+  // (sec-fetch-site, Origin/Host, Referer/Host) n'ont pas tranché : on
+  // exige donc explicitement les deux brins du double-submit.
+  if (!cookieToken) {
+    return NextResponse.json({ error: 'Invalid CSRF token' }, { status: 403 });
+  }
+
+  const cookieBuf = Buffer.from(cookieToken);
+  const headerBuf = Buffer.from(headerToken);
+  if (cookieBuf.length !== headerBuf.length || !crypto.timingSafeEqual(cookieBuf, headerBuf)) {
+    return NextResponse.json({ error: 'Invalid CSRF token' }, { status: 403 });
   }
 
   return null;
