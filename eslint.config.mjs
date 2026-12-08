@@ -55,4 +55,16 @@ export default tseslint.config(
       '@typescript-eslint/no-require-imports': 'off',
     },
   },
+  {
+    // Ad-hoc scripts (manual test harnesses, seeds, maintenance one-shots).
+    // Not shipped runtime code — don't block WIP commits on their style.
+    files: ['**/scripts/**/*.{js,ts,mjs,cjs}'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-require-imports': 'off',
+      'no-unused-vars': 'off',
+      'no-empty': 'off',
+    },
+  },
 );

@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WorkspaceSector {
+  standard
+  healthcare
+  ecommerce
+  livestock_agri
+  hardware_retail
+  music_creative
+  architecture
+}
+
+enum SocialPostStatus {
+  Programme
+  Publie
+  En_attente
+  Brouillon
+}
+
+enum AlertFrequency {
+  Daily
+  Weekly
+}
+
+enum AlertSensitivity {
+  major
+  balanced
+  all
+}
+
+model WorkspaceAccount {
+  id           String          @id @default(cuid())
+  code         String          @unique
+  name         String
+  level        String          @default("sub_account")
+  sector       WorkspaceSector @default(standard)
+  mlmEnabled   Boolean         @default(false)
+  timezone     String          @default("GMT+0")
+  isFavorite   Boolean         @default(false)
+  lastUsedAt   DateTime        @default(now())
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  socialPosts    SocialPost[]
+  trackedTopics  TrackedTopic[]
+  alertRules     AlertRule[]
+
+  @@index([sector])
+  @@index([isFavorite, lastUsedAt])
+}
+
+model SocialPost {
+  id             String           @id @default(cuid())
+  externalCode   String           @unique
+  workspaceId    String
+  workspace      WorkspaceAccount @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  slotLabel      String
+  dateText       String
+  isoDate        String?
+  timeText       String
+  timezone       String           @default("GMT+0")
+  channels       String[]
+  status         SocialPostStatus @default(Programme)
+  ownerName      String
+  ownerRole      String
+  title          String
+  excerpt        String
+  mediaSummary   String
+  linkedCampaign String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([workspaceId, isoDate])
+  @@index([workspaceId, status])
+}
+
+model TrackedTopic {
+  id           String           @id @default(cuid())
+  workspaceId  String
+  workspace    WorkspaceAccount @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  keyword      String
+  networks     String[]
+  createdBy    String
+  createdDate  String
+  trendScore   String           @default("Nouveau suivi")
+  createdAt    DateTime         @default(now())
+
+  @@index([workspaceId])
+}
+
+model AlertRule {
+  id                  String           @id @default(cuid())
+  workspaceId         String
+  workspace           WorkspaceAccount @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name                String
+  watchedMetricsLabel String
+  sensitivity         AlertSensitivity @default(balanced)
+  frequency           AlertFrequency   @default(Daily)
+  recipients          String
+  previewHeadline     String
+  previewMetricValue  String
+  previewDelta        String
+  previewDriver       String
+  previewQuote        String
+  active              Boolean          @default(true)
+  updatedAt           DateTime         @updatedAt
+
+  @@index([workspaceId])
+}

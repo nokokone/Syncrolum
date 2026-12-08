@@ -1,0 +1,507 @@
+// ============================================================================
+// SYNCROLUM™ V1 — SPÉCIFICATION SCHÉMA PRISMA LOT 5
+// SANTÉ, PARCOURS PATIENT, CRM, PAIEMENTS, TRÉSORERIE & FHIR R4
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS MÉTIERS — SANTÉ, CRM, PAIEMENTS, TRÉSORERIE & FHIR
+// ============================================================================
+
+enum SupportedLocale {
+  FR
+  EN
+  ES
+  DE
+  AR
+}
+
+enum TriageLevel {
+  LEVEL_1_VITAL
+  LEVEL_2_ABSOLUTE
+  LEVEL_3_RELATIVE
+  LEVEL_4_STANDARD
+  LEVEL_5_NON_URGENT
+}
+
+enum CarePipelineStage {
+  TRIAGE_ENTRY
+  WAITING_ROOM
+  IN_CONSULTATION
+  BILLING_DESK
+  CLOSED_INVOICED
+}
+
+enum CommercialStage {
+  NEW_LEAD
+  QUALIFIED
+  PROPOSAL_SENT
+  NEGOTIATION_CLOSING
+}
+
+enum PrescriptionStatus {
+  DRAFT
+  SIGNED_EIDAS
+  TRANSMITTED
+  ARCHIVED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PENDING_PAYMENT
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+enum PaymentChannel {
+  WAVE_MOBILE_MONEY
+  ORANGE_MONEY
+  MTN_MOMO
+  STRIPE_CARD
+  CASH
+  TPE_CARD
+  BANK_TRANSFER
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum PayoutFrequency {
+  DAILY_AUTO
+  WEEKLY_MONDAY
+  MONTHLY_END
+  BALANCE_THRESHOLD
+}
+
+enum PayoutStatus {
+  PENDING
+  PROCESSING
+  SETTLED_RTGS
+  FAILED
+}
+
+enum FhirResourceKind {
+  BUNDLE
+  PATIENT
+  OBSERVATION
+  QUESTIONNAIRE_RESPONSE
+  MEDICATION_REQUEST
+  COMMUNICATION_REQUEST
+  PROVENANCE
+}
+
+// ============================================================================
+// 1. LOCATAIRE / SOUS-COMPTE & CONTACTS / PATIENTS
+// ============================================================================
+
+model LocationAccount {
+  id                  String          @id @default(cuid())
+  externalLocationId  String          @unique // ex: "loc_abj_med_01"
+  name                String          // ex: "Clinique Médicale Abidjan Nord"
+  sectorLabel         String          @default("SANTÉ • PRO")
+  defaultLocale       SupportedLocale @default(FR)
+  redisPrefix         String          @default("clinique_abj:")
+  taxId               String?         // NIF / NCC
+  rccm                String?
+  minSafetyReserveXof BigInt          @default(500000)
+  minTriggerAmountXof BigInt          @default(200000)
+  isActive            Boolean         @default(true)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  contacts            Contact[]
+  smartLists          SmartList[]
+  opportunities       Opportunity[]
+  encounters          ClinicalEncounter[]
+  prescriptions       Prescription[]
+  invoices            Invoice[]
+  transactions        PaymentTransaction[]
+  cashClosures        DailyCashClosure[]
+  payoutSchedule      PayoutSchedule?
+  payouts             PayoutTransfer[]
+  fhirEvents          FhirAuditEvent[]
+
+  @@index([externalLocationId])
+}
+
+model Contact {
+  id                  String   @id @default(cuid())
+  locationId          String
+  location            LocationAccount @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  // Identité & Coordonnées
+  fullName            String
+  firstName           String?
+  lastName            String?
+  companyName         String?
+  jobTitle            String?
+  gender              String?  // "M" | "F" | "Autre"
+  birthDate           DateTime?
+  ageYears            Int?
+  phoneE164           String?  // ex: "+22507489211"
+  whatsappVerified    Boolean  @default(false)
+  email               String?
+  residence           String?
+
+  // CRM & Scoring
+  leadScore           Int      @default(0)
+  tags                String[] @default([])
+  assignedTo          String?
+  smartListSlugs      String[] @default([])
+  customAttributes    Json?    // ex: { "contact.groupe_sanguin": "O+" }
+
+  // Profil Patient / Santé (si applicable)
+  isPatient           Boolean  @default(false)
+  ippCode             String?  // ex: "IPP-CI-2024-4412"
+  cnamOrCmuNumber     String?  // ex: "1 82 05 92 481 023"
+  bloodGroup          String?  // ex: "O+"
+  criticalAllergies   String[] @default([]) // ex: ["Pénicillines", "Bêta-Lactamines"]
+  allergyNotes        String?
+  insuranceProvider   String?  // ex: "Ascoma Santé CI"
+  insurancePolicyNo   String?  // ex: "#ASC-8821-C"
+  insuranceCoveragePct Int?    // ex: 80
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  opportunities       Opportunity[]
+  encounters          ClinicalEncounter[]
+  prescriptions       Prescription[]
+  invoices            Invoice[]
+  transactions        PaymentTransaction[]
+  fhirEvents          FhirAuditEvent[]
+
+  @@index([locationId, isPatient])
+  @@index([locationId, phoneE164])
+  @@index([locationId, ippCode])
+}
+
+model SmartList {
+  id          String          @id @default(cuid())
+  locationId  String
+  location    LocationAccount @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  name        String          // ex: "Leads Chauds", "Leaders MLM Côte d'Ivoire"
+  slug        String
+  filterRules Json
+  sortOrder   Int             @default(0)
+  createdAt   DateTime        @default(now())
+
+  @@unique([locationId, slug])
+}
+
+model Opportunity {
+  id          String          @id @default(cuid())
+  locationId  String
+  location    LocationAccount @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  contactId   String?
+  contact     Contact?        @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  pipelineId  String          @default("pipe_abj_crm_01")
+  title       String
+  amountXof   BigInt
+  stage       CommercialStage @default(NEW_LEAD)
+  status      String          @default("OPEN") // "OPEN" | "WON" | "LOST"
+  tags        String[]        @default([])
+  ownerName   String?
+  lastActivityLabel String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([locationId, pipelineId, stage])
+}
+
+// ============================================================================
+// 2. PARCOURS CLINIQUE, TRIAGE, CONSULTATION & ORDONNANCES eIDAS
+// ============================================================================
+
+model ClinicalEncounter {
+  id                  String            @id @default(cuid())
+  locationId          String
+  location            LocationAccount   @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  contactId           String
+  contact             Contact           @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  dossierRef          String            // ex: "#RDV-2024-8841" ou "#ADM-2024-9109"
+  ticketNumber        String?           // ex: "#A-024"
+  pipelineCode        String            @default("pipe_soins_live")
+  stage               CarePipelineStage @default(TRIAGE_ENTRY)
+  triageLevel         TriageLevel       @default(LEVEL_3_RELATIVE)
+
+  specialty           String            // ex: "Cardiologie", "Médecine Générale"
+  practitionerName    String            // ex: "Dr. Amadou Kouassi"
+  boxCode             String?           // ex: "Box 04", "Box 01"
+  chiefComplaint      String?           // Motif de consultation
+  clinicalNotes       Json?             // Auscultations, vasculaire, tolérance, tags
+  feeTotalXof         BigInt            @default(0)
+  insurerShareXof     BigInt            @default(0)
+  patientCopayXof     BigInt            @default(0)
+
+  startedAt           DateTime?
+  elapsedSeconds      Int               @default(0)
+  closedAt            DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  vitals              TriageVital[]
+  prescriptions       Prescription[]
+  invoices            Invoice[]
+
+  @@unique([locationId, dossierRef])
+  @@index([locationId, stage])
+}
+
+model TriageVital {
+  id              String            @id @default(cuid())
+  encounterId     String
+  encounter       ClinicalEncounter @relation(fields: [encounterId], references: [id], onDelete: Cascade)
+  measuredBy      String?           // ex: "Inf. Bakayoko Salimata"
+  measuredAt      DateTime          @default(now())
+
+  bloodPressure   String?           // ex: "135/85"
+  heartRateBpm    Int?              // ex: 74
+  spo2Pct         Int?              // ex: 98
+  temperatureC    Float?            // ex: 38.9
+  glycemiaGL      Float?            // ex: 0.98
+  weightKg        Float?            // ex: 78.0
+  heightCm        Float?            // ex: 179
+  bmi             Float?            // ex: 24.3
+  ecgSnapshotJson Json?             // Tracé D2, PR, QRS, QTc
+
+  @@index([encounterId])
+}
+
+model Prescription {
+  id                  String             @id @default(cuid())
+  locationId          String
+  location            LocationAccount    @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  encounterId         String?
+  encounter           ClinicalEncounter? @relation(fields: [encounterId], references: [id], onDelete: SetNull)
+  contactId           String
+  contact             Contact            @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  prescriptionRef     String             // ex: "#ORD-2024-10492"
+  practitionerName    String             // ex: "Dr. Amadou Kouassi"
+  rppsOrOrderCode     String?
+  status              PrescriptionStatus @default(DRAFT)
+  allergyCheckPassed  Boolean            @default(true)
+  blockedClasses      String[]           @default([])
+  generalInstructions String?
+  labFollowupNotes    String?
+  sickLeaveDays       Int?
+  eidasStandard       String             @default("PAdES-B-LTV / RFC 3161")
+  sha256Hash          String?
+  signedAt            DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  items               PrescriptionItem[]
+
+  @@unique([locationId, prescriptionRef])
+}
+
+model PrescriptionItem {
+  id              String       @id @default(cuid())
+  prescriptionId  String
+  prescription    Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  drugName        String       // ex: "Amlodipine Besilate 5 mg"
+  dci             String?
+  cipCode         String?
+  dosageSchedule  String       // Posologie & fréquence
+  durationLabel   String?      // ex: "90 Jours (3 mois)"
+  isNonSubstitutable Boolean   @default(false)
+  sortOrder       Int          @default(0)
+
+  @@index([prescriptionId])
+}
+
+// ============================================================================
+// 3. FACTURATION, CAISSE, CLÔTURE JOURNALIÈRE & VIREMENTS RTGS
+// ============================================================================
+
+model Invoice {
+  id                  String            @id @default(cuid())
+  locationId          String
+  location            LocationAccount   @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  contactId           String?
+  contact             Contact?          @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  encounterId         String?
+  encounter           ClinicalEncounter? @relation(fields: [encounterId], references: [id], onDelete: SetNull)
+
+  invoiceNumber       String            // ex: "INV-2024-00892" ou "FAC-2024-10518"
+  receiptNumber       String?           // ex: "REC-2024-00892"
+  paymentSlug         String?           // ex: "inv-89412"
+  status              InvoiceStatus     @default(PENDING_PAYMENT)
+  currency            String            @default("XOF")
+
+  subtotalXof         BigInt
+  insurerCoveragePct  Int               @default(0)
+  insurerCoverageXof  BigInt            @default(0)
+  patientCopayXof     BigInt
+  paidAmountXof       BigInt            @default(0)
+  remainingBalanceXof BigInt
+
+  issuedAt            DateTime          @default(now())
+  dueAt               DateTime?
+  paidAt              DateTime?
+  sha256Hash          String?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  lineItems           InvoiceLineItem[]
+  transactions        PaymentTransaction[]
+
+  @@unique([locationId, invoiceNumber])
+  @@index([locationId, status])
+}
+
+model InvoiceLineItem {
+  id              String  @id @default(cuid())
+  invoiceId       String
+  invoice         Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  code            String?
+  description     String
+  quantity        Int     @default(1)
+  unitPriceXof    BigInt
+  totalXof        BigInt
+  coveragePct     Int     @default(0)
+  insurerShareXof BigInt  @default(0)
+  patientShareXof BigInt  @default(0)
+
+  @@index([invoiceId])
+}
+
+model PaymentTransaction {
+  id                  String            @id @default(cuid())
+  locationId          String
+  location            LocationAccount   @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  invoiceId           String?
+  invoice             Invoice?          @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  contactId           String?
+  contact             Contact?          @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  transactionRef      String            // ex: "TX-89412"
+  providerTxRef       String?           // ex: "WAVE-CI-904128472"
+  channel             PaymentChannel
+  status              TransactionStatus @default(PENDING)
+  amountXof           BigInt
+  feeXof              BigInt            @default(0)
+  payerPhone          String?
+  payerEmail          String?
+  webhookStatusCode   Int?              // ex: 200
+  webhookLatencyMs    Int?              // ex: 142
+  occurredAt          DateTime          @default(now())
+
+  @@unique([locationId, transactionRef])
+  @@index([locationId, status, occurredAt])
+}
+
+model DailyCashClosure {
+  id                  String          @id @default(cuid())
+  locationId          String
+  location            LocationAccount @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  closureRef          String          // ex: "PV-CLOT-2024-1024-01"
+  sessionCode         String          // ex: "CS-2024-1024"
+  cashierName         String          // ex: "Mme Aminata Bamba"
+  supervisorName      String?         // ex: "Dr. Amadou Kouassi"
+
+  totalGrossXof       BigInt
+  thirdPartyTotalXof  BigInt
+  directCashTotalXof  BigInt
+  openingFloatXof     BigInt          @default(50000)
+  countedCashXof      BigInt          @default(0)
+  cashDiscrepancyXof  BigInt          @default(0)
+  denominationJson    Json?           // Billetage 10000, 5000, 2000, 1000, pièces
+  sealedBagRef        String?         // ex: "#BAG-CI-884920"
+  sha256Hash          String?
+  isLocked            Boolean         @default(true)
+  closedAt            DateTime        @default(now())
+
+  @@unique([locationId, closureRef])
+}
+
+model PayoutSchedule {
+  id                      String          @id @default(cuid())
+  locationId              String          @unique
+  location                LocationAccount @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  bankName                String          // ex: "Société Générale Côte d'Ivoire (SGCI)"
+  accountHolder           String
+  ibanOrRib               String          // ex: "CI93 CI00 8011 1200 4892 1004 55"
+  bicSwift                String          // ex: "SGCICIAB"
+  frequency               PayoutFrequency @default(DAILY_AUTO)
+  executionTimeUtc        String          @default("18:00")
+  safetyReserveXof        BigInt          @default(500000)
+  minTriggerXof           BigInt          @default(200000)
+  sweepSurplusOnly        Boolean         @default(true)
+  includeMobileMoneyDaily Boolean         @default(true)
+  notifyWhatsappEmail     Boolean         @default(true)
+  updatedAt               DateTime        @updatedAt
+}
+
+model PayoutTransfer {
+  id              String          @id @default(cuid())
+  locationId      String
+  location        LocationAccount @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  payoutRef       String          // ex: "PAYOUT-2024-0105"
+  bordereauRef    String          // ex: "BOR-91049-SGCI"
+  bceaoAckRef     String?         // ex: "ACK-CI-20241018-91049"
+  destinationBank String          // ex: "SGCI Entreprise"
+  destinationRib  String
+  grossAmountXof  BigInt
+  feeXof          BigInt          @default(0)
+  netAmountXof    BigInt
+  status          PayoutStatus    @default(PENDING)
+  memo            String?
+  sha256Hash      String?
+  rfc3161Token    String?
+  executedAt      DateTime        @default(now())
+
+  @@unique([locationId, payoutRef])
+  @@index([locationId, executedAt])
+}
+
+// ============================================================================
+// 4. AUDIT & INTEROPÉRABILITÉ HL7 FHIR R4
+// ============================================================================
+
+model FhirAuditEvent {
+  id                  String           @id @default(cuid())
+  locationId          String
+  location            LocationAccount  @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  contactId           String?
+  contact             Contact?         @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  eventId             String           // ex: "evt_9941a8"
+  resourceType        FhirResourceKind
+  targetServer        String           @default("https://fhir.hds-ci.gouv.ci/r4")
+  httpStatus          Int              // ex: 201
+  latencyMs           Int              // ex: 142
+  summaryLabel        String?
+  mappedAttributeKey  String?          // ex: "contact.groupe_sanguin"
+  mappedAttributeVal  String?          // ex: "O+"
+  sha256Hash          String?
+  rfc3161Sealed       Boolean          @default(true)
+  payloadJson         Json
+  occurredAt          DateTime         @default(now())
+
+  @@unique([locationId, eventId])
+  @@index([locationId, occurredAt])
+}
