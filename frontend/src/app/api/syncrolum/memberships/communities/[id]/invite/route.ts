@@ -14,11 +14,11 @@ const InviteToCommunitySchema = z.object({
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;

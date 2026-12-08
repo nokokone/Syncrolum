@@ -9,7 +9,13 @@ import { requireUserAndOrg, jsonError } from '../../../../../_helpers';
 
 const UpdateLessonSchema = z.object({
   title: z.string().trim().min(1).max(120).optional(),
-  slug: z.string().trim().min(1).max(64).regex(/^[a-z0-9-]+$/).optional(),
+  slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
   contentType: z.enum(['VIDEO', 'AUDIO', 'ARTICLE', 'ASSESSMENT']).optional(),
   videoUrl: z.string().trim().nullable().optional(),
   audioUrl: z.string().trim().nullable().optional(),
@@ -24,7 +30,7 @@ const UpdateLessonSchema = z.object({
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string; lessonId: string }> }
+  { params }: { params: Promise<{ id: string; lessonId: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
@@ -62,11 +68,11 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string; lessonId: string }> }
+  { params }: { params: Promise<{ id: string; lessonId: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id, lessonId } = await params;
@@ -91,10 +97,16 @@ export async function PATCH(
         ...(parsed.data.contentType ? { contentType: parsed.data.contentType } : {}),
         ...(parsed.data.videoUrl !== undefined ? { videoUrl: parsed.data.videoUrl } : {}),
         ...(parsed.data.audioUrl !== undefined ? { audioUrl: parsed.data.audioUrl } : {}),
-        ...(parsed.data.thumbnailUrl !== undefined ? { thumbnailUrl: parsed.data.thumbnailUrl } : {}),
+        ...(parsed.data.thumbnailUrl !== undefined
+          ? { thumbnailUrl: parsed.data.thumbnailUrl }
+          : {}),
         ...(parsed.data.bodyHtml !== undefined ? { bodyHtml: parsed.data.bodyHtml } : {}),
-        ...(parsed.data.attachmentsJson !== undefined ? { attachmentsJson: parsed.data.attachmentsJson } : {}),
-        ...(parsed.data.assessmentJson !== undefined ? { assessmentJson: parsed.data.assessmentJson } : {}),
+        ...(parsed.data.attachmentsJson !== undefined
+          ? { attachmentsJson: parsed.data.attachmentsJson }
+          : {}),
+        ...(parsed.data.assessmentJson !== undefined
+          ? { assessmentJson: parsed.data.assessmentJson }
+          : {}),
         ...(parsed.data.published !== undefined ? { published: parsed.data.published } : {}),
         ...(parsed.data.order !== undefined ? { order: parsed.data.order } : {}),
         ...(parsed.data.categoryId ? { categoryId: parsed.data.categoryId } : {}),
@@ -107,11 +119,11 @@ export async function PATCH(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string; lessonId: string }> }
+  { params }: { params: Promise<{ id: string; lessonId: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id, lessonId } = await params;

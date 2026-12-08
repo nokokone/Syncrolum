@@ -17,7 +17,7 @@ const InviteMemberSchema = z.object({
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const body = await req.json().catch(() => null);
@@ -53,7 +53,9 @@ export async function POST(req: NextRequest): Promise<Response> {
       create: {
         organizationId: auth.organizationId,
         email: email.toLowerCase(),
-        fullName: fullName || (contact ? `${contact.firstName || ''} ${contact.lastName || ''}`.trim() : null),
+        fullName:
+          fullName ||
+          (contact ? `${contact.firstName || ''} ${contact.lastName || ''}`.trim() : null),
         contactId: contact?.id ?? null,
         magicToken: token,
         magicTokenExpiry: tokenExpiry,

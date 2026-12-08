@@ -15,11 +15,11 @@ const UpdateCategorySchema = z.object({
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string; categoryId: string }> }
+  { params }: { params: Promise<{ id: string; categoryId: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id, categoryId } = await params;
@@ -47,11 +47,11 @@ export async function PATCH(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string; categoryId: string }> }
+  { params }: { params: Promise<{ id: string; categoryId: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id, categoryId } = await params;

@@ -9,7 +9,13 @@ import { requireUserAndOrg, jsonError } from '../../../_helpers';
 
 const UpdateOfferSchema = z.object({
   title: z.string().trim().min(1).max(120).optional(),
-  slug: z.string().trim().min(1).max(64).regex(/^[a-z0-9-]+$/).optional(),
+  slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
   description: z.string().trim().nullable().optional(),
   pricingType: z.enum(['FREE', 'ONE_TIME', 'RECURRING']).optional(),
   price: z.number().min(0).optional(),
@@ -28,7 +34,7 @@ const UpdateOfferSchema = z.object({
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
@@ -57,11 +63,11 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;
@@ -85,15 +91,23 @@ export async function PATCH(
         ...(fields.pricingType ? { pricingType: fields.pricingType } : {}),
         ...(fields.price !== undefined ? { price: fields.price } : {}),
         ...(fields.currency ? { currency: fields.currency } : {}),
-        ...(fields.customPriceDisplay !== undefined ? { customPriceDisplay: fields.customPriceDisplay } : {}),
+        ...(fields.customPriceDisplay !== undefined
+          ? { customPriceDisplay: fields.customPriceDisplay }
+          : {}),
         ...(fields.isTestMode !== undefined ? { isTestMode: fields.isTestMode } : {}),
         ...(fields.published !== undefined ? { published: fields.published } : {}),
-        ...(fields.checkoutPosterUrl !== undefined ? { checkoutPosterUrl: fields.checkoutPosterUrl } : {}),
-        ...(fields.checkoutLogoUrl !== undefined ? { checkoutLogoUrl: fields.checkoutLogoUrl } : {}),
+        ...(fields.checkoutPosterUrl !== undefined
+          ? { checkoutPosterUrl: fields.checkoutPosterUrl }
+          : {}),
+        ...(fields.checkoutLogoUrl !== undefined
+          ? { checkoutLogoUrl: fields.checkoutLogoUrl }
+          : {}),
         ...(fields.requirePhone !== undefined ? { requirePhone: fields.requirePhone } : {}),
         ...(fields.requireAddress !== undefined ? { requireAddress: fields.requireAddress } : {}),
         ...(fields.termsType ? { termsType: fields.termsType } : {}),
-        ...(fields.customTermsText !== undefined ? { customTermsText: fields.customTermsText } : {}),
+        ...(fields.customTermsText !== undefined
+          ? { customTermsText: fields.customTermsText }
+          : {}),
       },
     });
 
@@ -112,11 +126,11 @@ export async function PATCH(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;

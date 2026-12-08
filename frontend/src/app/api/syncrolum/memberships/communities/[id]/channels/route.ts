@@ -19,7 +19,13 @@ function slugify(s: string): string {
 
 const CreateChannelSchema = z.object({
   name: z.string().trim().min(1).max(64),
-  slug: z.string().trim().min(1).max(64).regex(/^[a-z0-9-]+$/).optional(),
+  slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
   description: z.string().trim().optional(),
   type: z.enum(['DISCUSSION', 'LEARNING', 'EVENTS', 'CHAT']).default('DISCUSSION'),
   order: z.number().int().default(0),
@@ -27,11 +33,11 @@ const CreateChannelSchema = z.object({
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;
@@ -62,11 +68,11 @@ export async function POST(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;

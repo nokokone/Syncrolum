@@ -20,7 +20,13 @@ function slugify(s: string): string {
 const CreateCommunitySchema = z.object({
   name: z.string().trim().min(2).max(100),
   description: z.string().trim().max(150).optional(),
-  slug: z.string().trim().min(2).max(64).regex(/^[a-z0-9-]+$/).optional(),
+  slug: z
+    .string()
+    .trim()
+    .min(2)
+    .max(64)
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
   isPublic: z.boolean().default(true),
   faviconUrl: z.string().trim().nullable().optional(),
   coverImageUrl: z.string().trim().nullable().optional(),
@@ -54,7 +60,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const body = await req.json().catch(() => null);
@@ -85,10 +91,34 @@ export async function POST(req: NextRequest): Promise<Response> {
         ownerEmail: adminUser?.email || null,
         channels: {
           create: [
-            { name: 'Général', slug: 'general', description: 'Échanges et discussions générales', type: 'DISCUSSION', order: 0 },
-            { name: 'Ressources & Cours', slug: 'ressources', description: 'Supports de formation et guides', type: 'LEARNING', order: 1 },
-            { name: 'Événements & Lives', slug: 'evenements', description: 'Webinaires et sessions questions/réponses', type: 'EVENTS', order: 2 },
-            { name: 'Chat Libre', slug: 'chat-libre', description: 'Conversations informelles entre membres', type: 'CHAT', order: 3 },
+            {
+              name: 'Général',
+              slug: 'general',
+              description: 'Échanges et discussions générales',
+              type: 'DISCUSSION',
+              order: 0,
+            },
+            {
+              name: 'Ressources & Cours',
+              slug: 'ressources',
+              description: 'Supports de formation et guides',
+              type: 'LEARNING',
+              order: 1,
+            },
+            {
+              name: 'Événements & Lives',
+              slug: 'evenements',
+              description: 'Webinaires et sessions questions/réponses',
+              type: 'EVENTS',
+              order: 2,
+            },
+            {
+              name: 'Chat Libre',
+              slug: 'chat-libre',
+              description: 'Conversations informelles entre membres',
+              type: 'CHAT',
+              order: 3,
+            },
           ],
         },
       },

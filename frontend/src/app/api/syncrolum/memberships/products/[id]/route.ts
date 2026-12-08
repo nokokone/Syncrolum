@@ -10,7 +10,13 @@ import { requireUserAndOrg, jsonError } from '../../../_helpers';
 const UpdateProductSchema = z.object({
   title: z.string().trim().min(1).max(120).optional(),
   description: z.string().trim().nullable().optional(),
-  slug: z.string().trim().min(1).max(64).regex(/^[a-z0-9-]+$/).optional(),
+  slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
   themeLayout: z.enum(['CLASSIC', 'NEW_YORK', 'NEUE', 'NEO_CLASSIC']).optional(),
   instructorName: z.string().trim().nullable().optional(),
   instructorBio: z.string().trim().nullable().optional(),
@@ -23,7 +29,7 @@ const UpdateProductSchema = z.object({
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
@@ -59,7 +65,14 @@ export async function GET(
         offers: {
           include: {
             offer: {
-              select: { id: true, title: true, slug: true, price: true, currency: true, published: true },
+              select: {
+                id: true,
+                title: true,
+                slug: true,
+                price: true,
+                currency: true,
+                published: true,
+              },
             },
           },
         },
@@ -97,11 +110,11 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;
@@ -125,13 +138,23 @@ export async function PATCH(
         ...(parsed.data.slug ? { slug: parsed.data.slug } : {}),
         ...(parsed.data.description !== undefined ? { description: parsed.data.description } : {}),
         ...(parsed.data.themeLayout ? { themeLayout: parsed.data.themeLayout } : {}),
-        ...(parsed.data.instructorName !== undefined ? { instructorName: parsed.data.instructorName } : {}),
-        ...(parsed.data.instructorBio !== undefined ? { instructorBio: parsed.data.instructorBio } : {}),
-        ...(parsed.data.instructorAvatar !== undefined ? { instructorAvatar: parsed.data.instructorAvatar } : {}),
-        ...(parsed.data.thumbnailUrl !== undefined ? { thumbnailUrl: parsed.data.thumbnailUrl } : {}),
+        ...(parsed.data.instructorName !== undefined
+          ? { instructorName: parsed.data.instructorName }
+          : {}),
+        ...(parsed.data.instructorBio !== undefined
+          ? { instructorBio: parsed.data.instructorBio }
+          : {}),
+        ...(parsed.data.instructorAvatar !== undefined
+          ? { instructorAvatar: parsed.data.instructorAvatar }
+          : {}),
+        ...(parsed.data.thumbnailUrl !== undefined
+          ? { thumbnailUrl: parsed.data.thumbnailUrl }
+          : {}),
         ...(parsed.data.bannerUrl !== undefined ? { bannerUrl: parsed.data.bannerUrl } : {}),
         ...(parsed.data.published !== undefined ? { published: parsed.data.published } : {}),
-        ...(parsed.data.communityGroupId !== undefined ? { communityGroupId: parsed.data.communityGroupId } : {}),
+        ...(parsed.data.communityGroupId !== undefined
+          ? { communityGroupId: parsed.data.communityGroupId }
+          : {}),
       },
     });
 
@@ -141,11 +164,11 @@ export async function PATCH(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;

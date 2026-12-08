@@ -18,7 +18,7 @@ const UpdateTemplateSchema = z.object({
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
@@ -40,11 +40,11 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;
@@ -65,7 +65,9 @@ export async function PATCH(
         ...(parsed.data.courseId !== undefined ? { courseId: parsed.data.courseId } : {}),
         ...(parsed.data.canvasJson !== undefined ? { canvasJson: parsed.data.canvasJson } : {}),
         ...(parsed.data.bgImageUrl !== undefined ? { bgImageUrl: parsed.data.bgImageUrl } : {}),
-        ...(parsed.data.badgeIconUrl !== undefined ? { badgeIconUrl: parsed.data.badgeIconUrl } : {}),
+        ...(parsed.data.badgeIconUrl !== undefined
+          ? { badgeIconUrl: parsed.data.badgeIconUrl }
+          : {}),
       },
     });
 
@@ -75,11 +77,11 @@ export async function PATCH(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;

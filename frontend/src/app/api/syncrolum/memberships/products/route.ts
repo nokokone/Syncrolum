@@ -45,11 +45,11 @@ export async function GET(req: NextRequest): Promise<Response> {
         organizationId: auth.organizationId,
         ...(search
           ? {
-            OR: [
-              { title: { contains: search, mode: 'insensitive' } },
-              { description: { contains: search, mode: 'insensitive' } },
-            ],
-          }
+              OR: [
+                { title: { contains: search, mode: 'insensitive' } },
+                { description: { contains: search, mode: 'insensitive' } },
+              ],
+            }
           : {}),
       },
       include: {
@@ -69,7 +69,9 @@ export async function GET(req: NextRequest): Promise<Response> {
         },
         offers: {
           include: {
-            offer: { select: { id: true, title: true, price: true, currency: true, published: true } },
+            offer: {
+              select: { id: true, title: true, price: true, currency: true, published: true },
+            },
           },
         },
         communityGroup: {
@@ -92,7 +94,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const body = await req.json().catch(() => null);
@@ -101,14 +103,29 @@ export async function POST(req: NextRequest): Promise<Response> {
       return jsonError(parsed.error.message, 400);
     }
 
-    const { title, description, blueprint, themeLayout, instructorName, instructorBio, thumbnailUrl, bannerUrl, communityGroupId, kajabiData } = parsed.data;
+    const {
+      title,
+      description,
+      blueprint,
+      themeLayout,
+      instructorName,
+      instructorBio,
+      thumbnailUrl,
+      bannerUrl,
+      communityGroupId,
+      kajabiData,
+    } = parsed.data;
     let baseSlug = slugify(title);
     if (!baseSlug) baseSlug = 'nouveau-cours';
 
     // Assurer l'unicité du slug pour cette organisation
     let slug = baseSlug;
     let counter = 1;
-    while (await prisma.courseProduct.findUnique({ where: { organizationId_slug: { organizationId: auth.organizationId, slug } } })) {
+    while (
+      await prisma.courseProduct.findUnique({
+        where: { organizationId_slug: { organizationId: auth.organizationId, slug } },
+      })
+    ) {
       slug = `${baseSlug}-${counter++}`;
     }
 
@@ -161,10 +178,22 @@ export async function POST(req: NextRequest): Promise<Response> {
       }
     } else if (blueprint === 'marathon') {
       const modules = [
-        { title: 'Module 1 : Fondations & Principes clés', lessons: ['Bienvenue & Feuille de route', 'Les piliers fondamentaux'] },
-        { title: 'Module 2 : Stratégies Avancées', lessons: ['Techniques de prospection', 'Conversion & Scripts'] },
-        { title: 'Module 3 : Cas Pratiques & Ateliers', lessons: ['Étude de cas complète', 'Plan d’action 30 jours'] },
-        { title: 'Module 4 : Automatisation & Scalabilité', lessons: ['Délégation & Systèmes', 'Examen final de certification'] },
+        {
+          title: 'Module 1 : Fondations & Principes clés',
+          lessons: ['Bienvenue & Feuille de route', 'Les piliers fondamentaux'],
+        },
+        {
+          title: 'Module 2 : Stratégies Avancées',
+          lessons: ['Techniques de prospection', 'Conversion & Scripts'],
+        },
+        {
+          title: 'Module 3 : Cas Pratiques & Ateliers',
+          lessons: ['Étude de cas complète', 'Plan d’action 30 jours'],
+        },
+        {
+          title: 'Module 4 : Automatisation & Scalabilité',
+          lessons: ['Délégation & Systèmes', 'Examen final de certification'],
+        },
       ];
       for (let m = 0; m < modules.length; m++) {
         const mod = modules[m];

@@ -18,7 +18,7 @@ const CreatePostSchema = z.object({
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
@@ -56,11 +56,11 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;
@@ -79,7 +79,10 @@ export async function POST(
     });
 
     let member = await prisma.portalMember.findFirst({
-      where: { organizationId: auth.organizationId, email: adminUser?.email || 'admin@syncrolum.com' },
+      where: {
+        organizationId: auth.organizationId,
+        email: adminUser?.email || 'admin@syncrolum.com',
+      },
     });
     if (!member) {
       member = await prisma.portalMember.create({

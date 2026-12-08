@@ -33,12 +33,12 @@ export async function GET(req: NextRequest): Promise<Response> {
         ...(type ? { template: { type } } : {}),
         ...(search
           ? {
-            OR: [
-              { recipientName: { contains: search, mode: 'insensitive' } },
-              { verificationCode: { contains: search, mode: 'insensitive' } },
-              { courseTitle: { contains: search, mode: 'insensitive' } },
-            ],
-          }
+              OR: [
+                { recipientName: { contains: search, mode: 'insensitive' } },
+                { verificationCode: { contains: search, mode: 'insensitive' } },
+                { courseTitle: { contains: search, mode: 'insensitive' } },
+              ],
+            }
           : {}),
       },
       include: {
@@ -56,7 +56,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const body = await req.json().catch(() => null);
