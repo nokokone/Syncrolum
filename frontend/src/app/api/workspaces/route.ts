@@ -1,0 +1,252 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// Mock/WIP route — `any` typings are intentional until the Prisma model lands.
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma as basePrisma } from '@/lib/prisma';
+import {
+  CACHE_KEYS,
+  CACHE_TTL_SECONDS,
+  invalidateCacheKeys,
+  readCache,
+  writeCache,
+} from '@/lib/upstashCache';
+
+export const runtime = 'nodejs';
+
+const prisma = basePrisma as any;
+
+const DEFAULT_FALLBACK_ACCOUNTS = [
+  {
+    id: 'ORG-MAIN-01',
+    code: 'ORG-MAIN-01',
+    name: 'Organisation Principale',
+    level: 'agency',
+    sector: 'standard',
+    sectorLabel: 'Agence / Multi-comptes',
+    timezone: 'GMT+0',
+    isFavorite: true,
+    lastUsedLabel: 'Actif',
+    lastUsedAt: new Date(),
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
+  {
+    id: 'SUB-8821',
+    code: 'SUB-8821',
+    name: 'Clinique Médicale Abidjan Nord',
+    level: 'sub_account',
+    sector: 'healthcare',
+    sectorLabel: 'Santé & Clinique',
+    timezone: 'GMT+0',
+    isFavorite: true,
+    lastUsedLabel: 'Il y a 10 min',
+    mlmEnabled: false,
+    lastUsedAt: new Date(Date.now() - 600000),
+    createdAt: new Date(Date.now() - 600000),
+    updatedAt: new Date(Date.now() - 600000),
+  },
+  {
+    id: 'SUB-9042',
+    code: 'SUB-9042',
+    name: 'Ferme Avicole & Élevage du Nord',
+    level: 'sub_account',
+    sector: 'livestock_agri',
+    sectorLabel: 'Agriculture & Élevage',
+    timezone: 'GMT+0',
+    isFavorite: true,
+    lastUsedLabel: 'Hier',
+    mlmEnabled: false,
+    lastUsedAt: new Date(Date.now() - 86400000),
+    createdAt: new Date(Date.now() - 86400000),
+    updatedAt: new Date(Date.now() - 86400000),
+  },
+  {
+    id: 'SUB-9118',
+    code: 'SUB-9118',
+    name: 'Quincaillerie Centrale Plateau',
+    level: 'sub_account',
+    sector: 'hardware_retail',
+    sectorLabel: 'Quincaillerie & Matériaux',
+    timezone: 'GMT+0',
+    isFavorite: false,
+    lastUsedLabel: 'Il y a 3j',
+    mlmEnabled: false,
+    lastUsedAt: new Date(Date.now() - 259200000),
+    createdAt: new Date(Date.now() - 259200000),
+    updatedAt: new Date(Date.now() - 259200000),
+  },
+  {
+    id: 'SUB-9205',
+    code: 'SUB-9205',
+    name: 'Studio Son & Label Abidjan',
+    level: 'sub_account',
+    sector: 'music_creative',
+    sectorLabel: 'Musique & Création',
+    timezone: 'GMT+0',
+    isFavorite: false,
+    lastUsedLabel: 'Il y a 5j',
+    mlmEnabled: false,
+    lastUsedAt: new Date(Date.now() - 432000000),
+    createdAt: new Date(Date.now() - 432000000),
+    updatedAt: new Date(Date.now() - 432000000),
+  },
+];
+
+let inMemoryAccounts = [...DEFAULT_FALLBACK_ACCOUNTS];
+
+export async function GET() {
+  try {
+    const cacheKey = CACHE_KEYS.workspacesList();
+    const cached = await readCache<unknown[]>(cacheKey);
+    if (cached) {
+      return NextResponse.json({ accounts: cached, cached: true });
+    }
+
+    let accounts: any[] = [];
+    if (prisma.workspaceAccount?.findMany) {
+      try {
+        accounts = await prisma.workspaceAccount.findMany({
+          orderBy: [{ isFavorite: 'desc' }, { lastUsedAt: 'desc' }],
+        });
+      } catch (dbErr) {
+        console.warn('WorkspaceAccount DB findMany fallback:', dbErr);
+      }
+    }
+
+    if (!accounts || accounts.length === 0) {
+      accounts = inMemoryAccounts;
+    }
+
+    await writeCache(cacheKey, accounts, CACHE_TTL_SECONDS.workspaces);
+    return NextResponse.json({ accounts, cached: false });
+  } catch (error) {
+    console.error('GET /api/workspaces error:', error);
+    return NextResponse.json(
+      { error: 'Impossible de charger les comptes et sous-comptes.' },
+      { status: 500 },
+    );
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const name = String(body.name ?? '').trim();
+    const sector = body.sector ?? 'standard';
+    const timezone = String(body.timezone ?? 'GMT+0').trim();
+    const mlmEnabled = Boolean(body.mlmEnabled ?? false);
+    const isFavorite = Boolean(body.setAsFavorite ?? true);
+
+    if (!name) {
+      return NextResponse.json({ error: 'Le nom du sous-compte est requis.' }, { status: 400 });
+    }
+
+    const code = `SUB-${Math.floor(1000 + Math.random() * 8999)}`;
+    let created: any = null;
+
+    if (prisma.workspaceAccount?.create) {
+      try {
+        created = await prisma.workspaceAccount.create({
+          data: {
+            code,
+            name,
+            level: 'sub_account',
+            sector,
+            timezone,
+            mlmEnabled,
+            isFavorite,
+            lastUsedAt: new Date(),
+          },
+        });
+      } catch (dbErr) {
+        console.warn('WorkspaceAccount DB create fallback:', dbErr);
+      }
+    }
+
+    if (!created) {
+      created = {
+        id: code,
+        code,
+        name,
+        level: 'sub_account',
+        sector,
+        timezone,
+        mlmEnabled,
+        isFavorite,
+        lastUsedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      inMemoryAccounts.unshift(created);
+    }
+
+    await invalidateCacheKeys([CACHE_KEYS.workspacesList()]);
+
+    return NextResponse.json({ account: created }, { status: 201 });
+  } catch (error) {
+    console.error('POST /api/workspaces error:', error);
+    return NextResponse.json(
+      { error: 'Erreur lors de la création du sous-compte.' },
+      { status: 500 },
+    );
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const id = String(body.id ?? '').trim();
+
+    if (!id) {
+      return NextResponse.json({ error: 'ID requis.' }, { status: 400 });
+    }
+
+    let updated: any = null;
+    const now = new Date();
+
+    if (prisma.workspaceAccount?.update) {
+      try {
+        updated = await prisma.workspaceAccount.update({
+          where: { id },
+          data: {
+            ...(typeof body.name === 'string' ? { name: body.name.trim() } : {}),
+            ...(typeof body.sector === 'string' ? { sector: body.sector } : {}),
+            ...(typeof body.timezone === 'string' ? { timezone: body.timezone.trim() } : {}),
+            ...(typeof body.isFavorite === 'boolean' ? { isFavorite: body.isFavorite } : {}),
+            ...(body.touchLastUsed ? { lastUsedAt: now } : {}),
+          },
+        });
+      } catch (dbErr) {
+        console.warn('WorkspaceAccount DB update fallback:', dbErr);
+      }
+    }
+
+    if (!updated) {
+      let found = false;
+      inMemoryAccounts = inMemoryAccounts.map((acc) => {
+        if (acc.id !== id && acc.code !== id) return acc;
+        found = true;
+        return {
+          ...acc,
+          ...(typeof body.name === 'string' ? { name: body.name.trim() } : {}),
+          ...(typeof body.sector === 'string' ? { sector: body.sector } : {}),
+          ...(typeof body.timezone === 'string' ? { timezone: body.timezone.trim() } : {}),
+          ...(typeof body.isFavorite === 'boolean' ? { isFavorite: body.isFavorite } : {}),
+          ...(body.touchLastUsed ? { lastUsedAt: now } : {}),
+          updatedAt: now,
+        };
+      });
+
+      updated = inMemoryAccounts.find((a) => a.id === id || a.code === id);
+      if (!found || !updated) {
+        return NextResponse.json({ error: 'Compte introuvable.' }, { status: 404 });
+      }
+    }
+
+    await invalidateCacheKeys([CACHE_KEYS.workspacesList()]);
+
+    return NextResponse.json({ account: updated });
+  } catch (error) {
+    console.error('PATCH /api/workspaces error:', error);
+    return NextResponse.json({ error: 'Erreur lors de la mise à jour.' }, { status: 500 });
+  }
+}

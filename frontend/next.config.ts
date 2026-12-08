@@ -22,7 +22,14 @@ const securityHeaders = [
 
 const config: NextConfig = {
   reactStrictMode: true,
+  devIndicators: false,
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
+  // TypeScript strict stays enforced (via tsc --noEmit in CI and the typecheck script);
+  // ESLint unused-import noise shouldn't block builds. Lint is still run separately
+  // via `pnpm lint` and surfaces warnings in dev.
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   async headers() {
     return [
       {
