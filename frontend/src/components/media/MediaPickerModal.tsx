@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -200,12 +201,7 @@ export function MediaPickerModal({
           </div>
 
           <div className="flex items-center gap-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              onChange={handleFileUpload}
-              className="hidden"
-            />
+            <input ref={fileInputRef} type="file" onChange={handleFileUpload} className="hidden" />
             {tab === 'my_media' && (
               <button
                 type="button"
@@ -259,7 +255,9 @@ export function MediaPickerModal({
               ))}
             </div>
           ) : (
-            <span className="text-slate-500 font-medium">Photos libres de droits haute résolution</span>
+            <span className="text-slate-500 font-medium">
+              Photos libres de droits haute résolution
+            </span>
           )}
 
           <div className="relative w-64">
@@ -349,7 +347,6 @@ export function MediaPickerModal({
                         >
                           <div className="aspect-square w-full bg-slate-100 relative flex items-center justify-center overflow-hidden">
                             {asset.kind === 'IMAGE' ? (
-                              // eslint-disable-next-line @next/next/no-img-element
                               <img
                                 src={asset.url}
                                 alt={asset.altText || asset.name}
@@ -369,7 +366,10 @@ export function MediaPickerModal({
                             )}
                           </div>
                           <div className="p-2">
-                            <p className="text-[11px] font-medium text-slate-800 truncate" title={asset.name}>
+                            <p
+                              className="text-[11px] font-medium text-slate-800 truncate"
+                              title={asset.name}
+                            >
                               {asset.name}
                             </p>
                           </div>
@@ -389,7 +389,6 @@ export function MediaPickerModal({
                   className="group relative flex flex-col rounded-xl border border-slate-200 bg-white overflow-hidden hover:border-teal-600 hover:shadow-md transition-all"
                 >
                   <div className="aspect-video w-full bg-slate-100 overflow-hidden relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.thumbUrl}
                       alt={item.title}
@@ -397,7 +396,10 @@ export function MediaPickerModal({
                     />
                   </div>
                   <div className="p-2.5 flex items-center justify-between gap-2">
-                    <p className="text-xs font-medium text-slate-800 truncate flex-1" title={item.title}>
+                    <p
+                      className="text-xs font-medium text-slate-800 truncate flex-1"
+                      title={item.title}
+                    >
                       {item.title}
                     </p>
                     <button

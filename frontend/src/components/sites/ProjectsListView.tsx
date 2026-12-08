@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
@@ -94,11 +95,27 @@ export function ProjectsListView({
     setLoading(true);
     try {
       const [projData, folderData] = await Promise.all([
-        api<{ projects?: ProjectItem[]; items?: ProjectItem[] }>(`/api/syncrolum/sites/projects?kind=${kind}`).catch(() => ({ projects: [], items: [] })),
-        api<{ folders?: FolderItem[]; items?: FolderItem[] }>(`/api/syncrolum/sites/folders?kind=${kind}`).catch(() => ({ folders: [], items: [] })),
+        api<{ projects?: ProjectItem[]; items?: ProjectItem[] }>(
+          `/api/syncrolum/sites/projects?kind=${kind}`,
+        ).catch(() => ({ projects: [], items: [] })),
+        api<{ folders?: FolderItem[]; items?: FolderItem[] }>(
+          `/api/syncrolum/sites/folders?kind=${kind}`,
+        ).catch(() => ({ folders: [], items: [] })),
       ]);
-      setProjects(Array.isArray(projData?.projects) ? projData.projects : Array.isArray(projData?.items) ? projData.items : []);
-      setFolders(Array.isArray(folderData?.folders) ? folderData.folders : Array.isArray(folderData?.items) ? folderData.items : []);
+      setProjects(
+        Array.isArray(projData?.projects)
+          ? projData.projects
+          : Array.isArray(projData?.items)
+            ? projData.items
+            : [],
+      );
+      setFolders(
+        Array.isArray(folderData?.folders)
+          ? folderData.folders
+          : Array.isArray(folderData?.items)
+            ? folderData.items
+            : [],
+      );
     } catch {
       setProjects([]);
       setFolders([]);
@@ -126,14 +143,17 @@ export function ProjectsListView({
     e.preventDefault();
     if (!scratchName) return;
     try {
-      const res = await api<{ ok: boolean; project: ProjectItem }>('/api/syncrolum/sites/projects', {
-        method: 'POST',
-        body: {
-          name: scratchName,
-          kind,
-          folderId: selectedFolder !== 'ALL' ? selectedFolder : undefined,
+      const res = await api<{ ok: boolean; project: ProjectItem }>(
+        '/api/syncrolum/sites/projects',
+        {
+          method: 'POST',
+          body: {
+            name: scratchName,
+            kind,
+            folderId: selectedFolder !== 'ALL' ? selectedFolder : undefined,
+          },
         },
-      });
+      );
       setShowCreateModal(false);
       setScratchName('');
       setCreateMode('CHOICE');
@@ -150,10 +170,13 @@ export function ProjectsListView({
     if (!aiName) return;
     setGeneratingAi(true);
     try {
-      const res = await api<{ ok: boolean; project: ProjectItem }>('/api/syncrolum/sites/projects/generate-ai', {
-        method: 'POST',
-        body: { name: aiName, niche: aiNiche, kind },
-      });
+      const res = await api<{ ok: boolean; project: ProjectItem }>(
+        '/api/syncrolum/sites/projects/generate-ai',
+        {
+          method: 'POST',
+          body: { name: aiName, niche: aiNiche, kind },
+        },
+      );
       setShowCreateModal(false);
       setAiName('');
       setAiNiche('');
@@ -198,9 +221,12 @@ export function ProjectsListView({
   async function handleCloneProject(e: React.MouseEvent, id: string) {
     e.stopPropagation();
     try {
-      const res = await api<{ ok: boolean; project: ProjectItem }>(`/api/syncrolum/sites/projects/${id}/clone`, {
-        method: 'POST',
-      });
+      const res = await api<{ ok: boolean; project: ProjectItem }>(
+        `/api/syncrolum/sites/projects/${id}/clone`,
+        {
+          method: 'POST',
+        },
+      );
       toast('Projet dupliqué avec succès', 'success');
       await loadData();
       if (res?.project?.id) {
@@ -253,7 +279,12 @@ export function ProjectsListView({
     return matchFolder && matchSearch;
   });
 
-  const title = kind === 'TUNNEL' ? 'Tunnels de Vente' : kind === 'WEBSITE' ? 'Sites Web' : 'Boutiques en Ligne';
+  const title =
+    kind === 'TUNNEL'
+      ? 'Tunnels de Vente'
+      : kind === 'WEBSITE'
+        ? 'Sites Web'
+        : 'Boutiques en Ligne';
   const desc =
     kind === 'TUNNEL'
       ? 'Concevez des tunnels de capture, d’opportunité MLM et de vente à haute conversion.'
@@ -264,7 +295,11 @@ export function ProjectsListView({
   const filteredTemplates = (SITES_TEMPLATES_CATALOG || []).filter((t) => {
     if (!t) return false;
     if (selectedTemplateCategory === 'ALL') {
-      return kind === 'TUNNEL' ? t.kind === 'TUNNEL' : kind === 'WEBSITE' ? t.kind === 'WEBSITE' : t.kind === 'STORE';
+      return kind === 'TUNNEL'
+        ? t.kind === 'TUNNEL'
+        : kind === 'WEBSITE'
+          ? t.kind === 'WEBSITE'
+          : t.kind === 'STORE';
     }
     return t.kind === selectedTemplateCategory;
   });
@@ -315,7 +350,8 @@ export function ProjectsListView({
                   Créez votre boutique en 6 étapes faciles (Progression guidée)
                 </h4>
                 <p className="text-xs text-slate-600">
-                  Connectez votre catalogue, configurez vos passerelles Wave & Orange Money et lancez vos ventes.
+                  Connectez votre catalogue, configurez vos passerelles Wave & Orange Money et
+                  lancez vos ventes.
                 </p>
               </div>
             </div>
@@ -326,7 +362,11 @@ export function ProjectsListView({
               className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 hover:text-teal-800"
             >
               <span>{storeDrawerOpen ? 'Masquer le guide' : 'Voir les étapes'}</span>
-              {storeDrawerOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              {storeDrawerOpen ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
             </button>
           </div>
 
@@ -336,17 +376,34 @@ export function ProjectsListView({
               {[
                 { title: '1. Nom & Identité Visuelle', done: true, actionText: 'Vérifié' },
                 { title: '2. Catalogue Produits Rattaché', done: true, actionText: 'Connecté' },
-                { title: '3. Passerelles de Paiement Actives', done: true, actionText: 'Wave & OM' },
-                { title: '4. Personnaliser le Template', done: false, actionText: 'Ouvrir l’éditeur' },
-                { title: '5. Configurer la Livraison & Taxes', done: false, actionText: 'Configurer' },
-                { title: '6. Connecter un Nom de Domaine', done: false, actionText: 'Lier domaine' },
+                {
+                  title: '3. Passerelles de Paiement Actives',
+                  done: true,
+                  actionText: 'Wave & OM',
+                },
+                {
+                  title: '4. Personnaliser le Template',
+                  done: false,
+                  actionText: 'Ouvrir l’éditeur',
+                },
+                {
+                  title: '5. Configurer la Livraison & Taxes',
+                  done: false,
+                  actionText: 'Configurer',
+                },
+                {
+                  title: '6. Connecter un Nom de Domaine',
+                  done: false,
+                  actionText: 'Lier domaine',
+                },
               ].map((step, idx) => (
                 <div
                   key={idx}
-                  className={`p-3 rounded-xl border flex items-center justify-between transition ${step.done
-                    ? 'bg-white border-teal-200 text-teal-900'
-                    : 'bg-white/80 border-slate-200 text-slate-700 hover:border-teal-300'
-                    }`}
+                  className={`p-3 rounded-xl border flex items-center justify-between transition ${
+                    step.done
+                      ? 'bg-white border-teal-200 text-teal-900'
+                      : 'bg-white/80 border-slate-200 text-slate-700 hover:border-teal-300'
+                  }`}
                 >
                   <div className="flex items-center gap-2">
                     {step.done ? (
@@ -357,10 +414,11 @@ export function ProjectsListView({
                     <span className="font-semibold">{step.title}</span>
                   </div>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${step.done
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : 'bg-teal-50 text-teal-700 border border-teal-200'
-                      }`}
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      step.done
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-teal-50 text-teal-700 border border-teal-200'
+                    }`}
                   >
                     {step.actionText}
                   </span>
@@ -377,10 +435,11 @@ export function ProjectsListView({
           <button
             type="button"
             onClick={() => setSelectedFolder('ALL')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${selectedFolder === 'ALL'
-              ? 'bg-teal-50 text-teal-800 border border-teal-200'
-              : 'text-slate-600 hover:text-slate-900'
-              }`}
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${
+              selectedFolder === 'ALL'
+                ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
             Tous les projets ({list.length})
           </button>
@@ -389,10 +448,11 @@ export function ProjectsListView({
               key={f.id}
               type="button"
               onClick={() => setSelectedFolder(f.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${selectedFolder === f.id
-                ? 'bg-teal-50 text-teal-800 border border-teal-200'
-                : 'text-slate-600 hover:text-slate-900'
-                }`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition shrink-0 ${
+                selectedFolder === f.id
+                  ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
               📁 {f.name} ({f._count?.projects ?? 0})
             </button>
@@ -413,13 +473,16 @@ export function ProjectsListView({
 
       {/* Projects Grid */}
       {loading ? (
-        <div className="p-16 text-center text-xs text-slate-400 font-medium">Chargement des projets…</div>
+        <div className="p-16 text-center text-xs text-slate-400 font-medium">
+          Chargement des projets…
+        </div>
       ) : filteredProjects.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-16 text-center shadow-2xs">
           <Layers className="h-10 w-10 text-teal-600 mx-auto mb-3" />
           <h3 className="text-sm font-bold text-slate-900">Aucun projet trouvé</h3>
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            Créez votre premier {kind.toLowerCase()} en partant de zéro, avec le générateur IA ou depuis un modèle professionnel.
+            Créez votre premier {kind.toLowerCase()} en partant de zéro, avec le générateur IA ou
+            depuis un modèle professionnel.
           </p>
           <button
             type="button"
@@ -443,15 +506,19 @@ export function ProjectsListView({
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-sm font-bold text-slate-900 group-hover:text-teal-700 transition truncate" title={p.name}>
+                  <h4
+                    className="text-sm font-bold text-slate-900 group-hover:text-teal-700 transition truncate"
+                    title={p.name}
+                  >
                     {p.name}
                   </h4>
                   <div className="flex items-center gap-1 shrink-0">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${p.status === 'PUBLISHED'
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : 'bg-slate-100 text-slate-600'
-                        }`}
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        p.status === 'PUBLISHED'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-slate-100 text-slate-600'
+                      }`}
                     >
                       {p.status === 'PUBLISHED' ? 'En ligne' : 'Brouillon'}
                     </span>
@@ -472,66 +539,75 @@ export function ProjectsListView({
 
                       {/* Dropdown Menu */}
                       {openMenuId === p.id && (
-                        <div
-                          onClick={(e) => e.stopPropagation()}
-                          className="absolute right-0 top-6 z-30 w-44 rounded-xl border border-slate-200 bg-white py-1 shadow-lg text-xs animate-in fade-in"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setOpenMenuId(null);
-                              onSelectProject(p.id);
-                            }}
-                            className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium"
-                          >
-                            <Pencil className="h-3.5 w-3.5 text-teal-600" />
-                            Modifier / Ouvrir
-                          </button>
-                          <button
-                            type="button"
+                        <>
+                          <div
+                            className="fixed inset-0 z-40"
                             onClick={(e) => {
+                              e.stopPropagation();
                               setOpenMenuId(null);
-                              void handleCloneProject(e, p.id);
                             }}
-                            className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium"
+                          />
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="absolute right-0 top-6 z-50 w-44 rounded-xl border border-[#E3DDD2] bg-white py-1 shadow-2xl text-xs animate-in fade-in"
                           >
-                            <Copy className="h-3.5 w-3.5 text-teal-600" />
-                            Dupliquer / Cloner
-                          </button>
-                          <a
-                            href={`/s/${p.slug}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={() => setOpenMenuId(null)}
-                            className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium"
-                          >
-                            <Eye className="h-3.5 w-3.5 text-teal-600" />
-                            Aperçu en direct
-                          </a>
-                          <div className="my-1 border-t border-slate-100" />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setOpenMenuId(null);
-                              setDeleting(p);
-                            }}
-                            className="w-full px-3 py-2 text-left text-rose-600 hover:bg-rose-50 flex items-center gap-2 font-medium"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Supprimer
-                          </button>
-                        </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                onSelectProject(p.id);
+                              }}
+                              className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium"
+                            >
+                              <Pencil className="h-3.5 w-3.5 text-teal-600" />
+                              Modifier / Ouvrir
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                setOpenMenuId(null);
+                                void handleCloneProject(e, p.id);
+                              }}
+                              className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium"
+                            >
+                              <Copy className="h-3.5 w-3.5 text-teal-600" />
+                              Dupliquer / Cloner
+                            </button>
+                            <a
+                              href={`/s/${p.slug}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={() => setOpenMenuId(null)}
+                              className="w-full px-3 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 font-medium"
+                            >
+                              <Eye className="h-3.5 w-3.5 text-teal-600" />
+                              Aperçu en direct
+                            </a>
+                            <div className="my-1 border-t border-slate-100" />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                setDeleting(p);
+                              }}
+                              className="w-full px-3 py-2 text-left text-rose-600 hover:bg-rose-50 flex items-center gap-2 font-medium"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Supprimer
+                            </button>
+                          </div>
+                        </>
                       )}
                     </div>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-slate-500 font-mono mt-1 truncate">
-                  /s/{p.slug}
-                </p>
+                <p className="text-[11px] text-slate-500 font-mono mt-1 truncate">/s/{p.slug}</p>
 
                 <div className="mt-4 flex items-center gap-3 text-xs text-slate-600">
-                  <span className="font-semibold">{p._count.pages} {p._count.pages > 1 ? 'étapes' : 'étape'}</span>
+                  <span className="font-semibold">
+                    {p._count.pages} {p._count.pages > 1 ? 'étapes' : 'étape'}
+                  </span>
                   {p.folder && (
                     <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
                       📁 {p.folder.name}
@@ -562,7 +638,11 @@ export function ProjectsListView({
       <Modal
         open={showCreateModal}
         onClose={() => setShowCreateModal(false)}
-        title={createMode === 'TEMPLATES' ? 'Bibliothèque de modèles professionnels' : 'Créer un nouveau projet'}
+        title={
+          createMode === 'TEMPLATES'
+            ? 'Bibliothèque de modèles professionnels'
+            : 'Créer un nouveau projet'
+        }
         maxWidth={createMode === 'TEMPLATES' ? 'xl' : 'lg'}
       >
         {createMode === 'CHOICE' && (
@@ -577,7 +657,9 @@ export function ProjectsListView({
               </div>
               <div>
                 <p className="font-bold text-slate-900 text-sm">À partir de zéro</p>
-                <p className="text-slate-500 mt-1">Créez une toile vierge et composez librement vos sections.</p>
+                <p className="text-slate-500 mt-1">
+                  Créez une toile vierge et composez librement vos sections.
+                </p>
               </div>
               <span className="text-teal-600 font-bold">Continuer →</span>
             </button>
@@ -592,7 +674,9 @@ export function ProjectsListView({
               </div>
               <div>
                 <p className="font-bold text-teal-950 text-sm">Générateur IA</p>
-                <p className="text-slate-600 mt-1">Générez un tunnel complet de 3 étapes adapté à votre niche MLM.</p>
+                <p className="text-slate-600 mt-1">
+                  Générez un tunnel complet de 3 étapes adapté à votre niche MLM.
+                </p>
               </div>
               <span className="text-teal-700 font-bold">Générer avec l’IA →</span>
             </button>
@@ -607,7 +691,9 @@ export function ProjectsListView({
               </div>
               <div>
                 <p className="font-bold text-slate-900 text-sm">Bibliothèque de modèles</p>
-                <p className="text-slate-500 mt-1">Choisissez parmi nos templates pré-conçus à haute conversion.</p>
+                <p className="text-slate-500 mt-1">
+                  Choisissez parmi nos templates pré-conçus à haute conversion.
+                </p>
               </div>
               <span className="text-teal-600 font-bold">Voir les modèles →</span>
             </button>
@@ -650,7 +736,8 @@ export function ProjectsListView({
             <div className="p-3 bg-teal-50 rounded-xl border border-teal-100 flex items-center gap-2 text-teal-800">
               <Sparkles className="h-5 w-5 text-teal-600 shrink-0" />
               <span>
-                L’IA génère un tunnel complet de 3 étapes (Capture Opt-in, Offre & Bon de commande, Page de Remerciement) avec textes et appels à l’action adaptés.
+                L’IA génère un tunnel complet de 3 étapes (Capture Opt-in, Offre & Bon de commande,
+                Page de Remerciement) avec textes et appels à l’action adaptés.
               </span>
             </div>
 
@@ -711,10 +798,11 @@ export function ProjectsListView({
                   key={c.id}
                   type="button"
                   onClick={() => setSelectedTemplateCategory(c.id)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${selectedTemplateCategory === c.id
-                    ? 'bg-teal-50 text-teal-800 border border-teal-200'
-                    : 'text-slate-500 hover:text-slate-800'
-                    }`}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    selectedTemplateCategory === c.id
+                      ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
                 >
                   {c.label}
                 </button>
@@ -738,7 +826,10 @@ export function ProjectsListView({
                     <p className="text-[11px] text-slate-500 leading-snug">{tmpl.description}</p>
                     <div className="flex flex-wrap gap-1 pt-1">
                       {(tmpl.badges || []).map((b, i) => (
-                        <span key={i} className="text-[9px] bg-slate-100 text-slate-600 font-medium px-1.5 py-0.5 rounded">
+                        <span
+                          key={i}
+                          className="text-[9px] bg-slate-100 text-slate-600 font-medium px-1.5 py-0.5 rounded"
+                        >
                           ✓ {b}
                         </span>
                       ))}
@@ -776,7 +867,12 @@ export function ProjectsListView({
       </Modal>
 
       {/* Modal: New Folder */}
-      <Modal open={showFolderModal} onClose={() => setShowFolderModal(false)} title="Créer un nouveau dossier" maxWidth="md">
+      <Modal
+        open={showFolderModal}
+        onClose={() => setShowFolderModal(false)}
+        title="Créer un nouveau dossier"
+        maxWidth="md"
+      >
         <form onSubmit={handleCreateFolder} className="space-y-4 text-xs">
           <div>
             <label className="block font-bold text-slate-700 mb-1">Nom du dossier</label>

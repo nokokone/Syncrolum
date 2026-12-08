@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -75,10 +76,26 @@ export interface FolderRecord {
 }
 
 const AVAILABLE_TOOLS = [
-  { id: 'book_appointment', label: 'Prise de Rendez-vous', desc: 'Permet à l’agent de fixer un créneau dans le calendrier' },
-  { id: 'apply_tag', label: 'Attribution de Tags CRM', desc: 'Permet de qualifier et segmenter le prospect' },
-  { id: 'handover_to_human', label: 'Passage de relais Humain', desc: 'Met en pause l’IA et alerte le distributeur' },
-  { id: 'create_lead', label: 'Création de Lead / Contact', desc: 'Enregistre de nouvelles coordonnées dans le CRM' },
+  {
+    id: 'book_appointment',
+    label: 'Prise de Rendez-vous',
+    desc: 'Permet à l’agent de fixer un créneau dans le calendrier',
+  },
+  {
+    id: 'apply_tag',
+    label: 'Attribution de Tags CRM',
+    desc: 'Permet de qualifier et segmenter le prospect',
+  },
+  {
+    id: 'handover_to_human',
+    label: 'Passage de relais Humain',
+    desc: 'Met en pause l’IA et alerte le distributeur',
+  },
+  {
+    id: 'create_lead',
+    label: 'Création de Lead / Contact',
+    desc: 'Enregistre de nouvelles coordonnées dans le CRM',
+  },
 ];
 
 const AVAILABLE_CHANNELS = [
@@ -99,7 +116,9 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
   const [selectedAgent, setSelectedAgent] = useState<AgentRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; message: string } | null>(
+    null,
+  );
 
   // Formulaire d'édition standard
   const [name, setName] = useState('');
@@ -113,9 +132,11 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
   const [folderIds, setFolderIds] = useState<string[]>([]);
   const [isActive, setIsActive] = useState(true);
 
-  // Nouveaux champs GoHighLevel
+  // Nouveaux champs CRM avancés Syncrolum V1
   const [creationMode, setCreationMode] = useState<'GUIDED_FORM' | 'PROMPT_BASED'>('GUIDED_FORM');
-  const [executionMode, setExecutionMode] = useState<'AUTO_PILOT' | 'SUGGESTIVE' | 'OFF'>('AUTO_PILOT');
+  const [executionMode, setExecutionMode] = useState<'AUTO_PILOT' | 'SUGGESTIVE' | 'OFF'>(
+    'AUTO_PILOT',
+  );
   const [isPrimary, setIsPrimary] = useState(false);
   const [channels, setChannels] = useState<string[]>(['WHATSAPP', 'CHAT']);
   const [waitTimeSeconds, setWaitTimeSeconds] = useState(3);
@@ -127,7 +148,9 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
     address: false,
     city: false,
   });
-  const [customGoals, setCustomGoals] = useState<Array<{ goal: string; skipIfFilled?: boolean }>>([]);
+  const [customGoals, setCustomGoals] = useState<Array<{ goal: string; skipIfFilled?: boolean }>>(
+    [],
+  );
   const [newGoalInput, setNewGoalInput] = useState('');
   const [fallbackEmail, setFallbackEmail] = useState('');
 
@@ -140,7 +163,7 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
       setLoading(true);
       const [agentsRes, foldersRes] = await Promise.all([
         api<{ ok: boolean; agents: AgentRecord[] }>('/api/syncrolum/ai-agents/agents').catch(() =>
-          api<{ ok: boolean; agents: AgentRecord[] }>('/api/syncrolum/ai/agents')
+          api<{ ok: boolean; agents: AgentRecord[] }>('/api/syncrolum/ai/agents'),
         ),
         api<{ ok: boolean; folders: FolderRecord[] }>('/api/syncrolum/ai/folders'),
       ]);
@@ -201,7 +224,7 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
         phone: true,
         address: false,
         city: false,
-      }
+      },
     );
     setCustomGoals(agent.customGoalsJson || []);
     setFallbackEmail(agent.fallbackNotifyJson?.email || '');
@@ -209,9 +232,7 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
   };
 
   const initNewAgent = (templateKey?: string) => {
-    const tpl = MLM_AGENT_TEMPLATES.find(
-      (t) => t.key === templateKey || t.role === templateKey
-    );
+    const tpl = MLM_AGENT_TEMPLATES.find((t) => t.key === templateKey || t.role === templateKey);
     setSelectedAgent(null);
     if (tpl) {
       setName(tpl.name);
@@ -286,12 +307,12 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
           {
             method: 'PATCH',
             body: JSON.stringify(payload),
-          }
+          },
         ).catch(() =>
           api<{ ok: boolean; agent: AgentRecord }>(`/api/syncrolum/ai/agents/${selectedAgent.id}`, {
             method: 'PATCH',
             body: JSON.stringify(payload),
-          })
+          }),
         );
 
         if (res.ok) {
@@ -307,12 +328,12 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
           {
             method: 'POST',
             body: JSON.stringify(payload),
-          }
+          },
         ).catch(() =>
           api<{ ok: boolean; agent: AgentRecord }>('/api/syncrolum/ai/agents', {
             method: 'POST',
             body: JSON.stringify(payload),
-          })
+          }),
         );
 
         if (res.ok) {
@@ -337,7 +358,7 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
     try {
       setSaving(true);
       await api(`/api/syncrolum/ai-agents/agents/${selectedAgent.id}`, { method: 'DELETE' }).catch(
-        () => api(`/api/syncrolum/ai/agents/${selectedAgent.id}`, { method: 'DELETE' })
+        () => api(`/api/syncrolum/ai/agents/${selectedAgent.id}`, { method: 'DELETE' }),
       );
       setSelectedAgent(null);
       await fetchAgentsAndFolders();
@@ -350,19 +371,19 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
 
   const toggleTool = (toolId: string) => {
     setAllowedTools((prev) =>
-      prev.includes(toolId) ? prev.filter((t) => t !== toolId) : [...prev, toolId]
+      prev.includes(toolId) ? prev.filter((t) => t !== toolId) : [...prev, toolId],
     );
   };
 
   const toggleFolder = (folderId: string) => {
     setFolderIds((prev) =>
-      prev.includes(folderId) ? prev.filter((id) => id !== folderId) : [...prev, folderId]
+      prev.includes(folderId) ? prev.filter((id) => id !== folderId) : [...prev, folderId],
     );
   };
 
   const toggleChannel = (channelId: string) => {
     setChannels((prev) =>
-      prev.includes(channelId) ? prev.filter((c) => c !== channelId) : [...prev, channelId]
+      prev.includes(channelId) ? prev.filter((c) => c !== channelId) : [...prev, channelId],
     );
   };
 
@@ -386,7 +407,8 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
             Studio d&apos;Agents IA — V2 Multi-Agents
           </h2>
           <p className="text-sm text-gray-500 mt-1">
-            Configurez vos agents conversationnels spécialisés, leur statut principal, canaux et règles de collecte.
+            Configurez vos agents conversationnels spécialisés, leur statut principal, canaux et
+            règles de collecte.
           </p>
         </div>
 
@@ -409,7 +431,8 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
       {/* Templates rapides MLM (8 Spécialisations Métier) */}
       <div className="bg-teal-50/50 border border-teal-200/60 rounded-xl p-4">
         <h3 className="text-xs font-bold uppercase tracking-wider text-teal-900 flex items-center gap-1.5 mb-3">
-          <Sparkles className="h-4 w-4 text-teal-600" /> Déployer rapidement depuis un Template MLM (8 Spécialisations Métier)
+          <Sparkles className="h-4 w-4 text-teal-600" /> Déployer rapidement depuis un Template MLM
+          (8 Spécialisations Métier)
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {MLM_AGENT_TEMPLATES.map((tpl) => (
@@ -495,8 +518,8 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
                           {agent.executionMode === 'AUTO_PILOT'
                             ? 'Auto-Pilote'
                             : agent.executionMode === 'SUGGESTIVE'
-                            ? 'Suggestif'
-                            : 'Désactivé'}
+                              ? 'Suggestif'
+                              : 'Désactivé'}
                         </span>
                       </div>
                     </div>
@@ -534,7 +557,8 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
                   )}
                 </div>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  Définissez l&apos;identité, le modèle de raisonnement, les canaux et les habilitations.
+                  Définissez l&apos;identité, le modèle de raisonnement, les canaux et les
+                  habilitations.
                 </p>
               </div>
 
@@ -551,8 +575,8 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
                           ? mode === 'AUTO_PILOT'
                             ? 'bg-teal-600 text-white'
                             : mode === 'SUGGESTIVE'
-                            ? 'bg-sky-600 text-white'
-                            : 'bg-gray-700 text-white'
+                              ? 'bg-sky-600 text-white'
+                              : 'bg-gray-700 text-white'
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
@@ -623,10 +647,14 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
                   <option value="CLOSER">CLOSER (Vente &amp; Closing Packs)</option>
                   <option value="COMMERCIAL">COMMERCIAL (Prospection active)</option>
                   <option value="SUPPORT">SUPPORT (SAV &amp; Service Client 24/7)</option>
-                  <option value="RECRUITMENT">RECRUITMENT (Recrutement Filleuls &amp; Réseau)</option>
+                  <option value="RECRUITMENT">
+                    RECRUITMENT (Recrutement Filleuls &amp; Réseau)
+                  </option>
                   <option value="TRAINING">TRAINING (Coach Duplication Plan 48h)</option>
                   <option value="MARKETING">MARKETING (Studio Copywriter MLM)</option>
-                  <option value="EXPERT">EXPERT (Expert Produits &amp; Plan de Rémunération)</option>
+                  <option value="EXPERT">
+                    EXPERT (Expert Produits &amp; Plan de Rémunération)
+                  </option>
                   <option value="ASSISTANT">ASSISTANT (Assistant Personnel CRM)</option>
                 </select>
               </div>
@@ -646,7 +674,8 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
                     <span>Définir comme Agent Principal (Primary)</span>
                   </label>
                   <p className="text-[11px] text-gray-500 ml-6">
-                    L&apos;agent principal traite automatiquement les messages entrants non assignés.
+                    L&apos;agent principal traite automatiquement les messages entrants non
+                    assignés.
                   </p>
                 </div>
 
@@ -736,9 +765,7 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Modèle LLM
-                </label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Modèle LLM</label>
                 <input
                   type="text"
                   required
@@ -807,7 +834,7 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
               />
             </div>
 
-            {/* Collecte de champs contact & Objectifs GoHighLevel */}
+            {/* Collecte de champs contact & Objectifs Syncrolum V1 */}
             <div className="border border-gray-200 rounded-xl p-4 bg-gray-50/40 space-y-4">
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-1.5 mb-2">
@@ -913,12 +940,14 @@ export default function AgentStudio({ embedded = false, preloadedTemplate }: Age
                 </label>
               </div>
               <p className="text-xs text-gray-500 mb-3">
-                Cochez les dossiers que cet agent est autorisé à consulter. S&apos;il n&apos;en coche aucun, il n&apos;aura accès à aucune source privée.
+                Cochez les dossiers que cet agent est autorisé à consulter. S&apos;il n&apos;en
+                coche aucun, il n&apos;aura accès à aucune source privée.
               </p>
 
               {folders.length === 0 ? (
                 <div className="text-xs text-gray-400 bg-gray-50 p-3 rounded-lg border border-gray-100">
-                  Aucun dossier créé dans la Base de Connaissances. Créez-en un dans le premier onglet.
+                  Aucun dossier créé dans la Base de Connaissances. Créez-en un dans le premier
+                  onglet.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

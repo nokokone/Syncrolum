@@ -70,12 +70,12 @@ export function FaqAccordionBlock({
               <button
                 type="button"
                 onClick={() => toggle(idx)}
-                className="w-full p-5 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:text-indigo-600 transition-colors cursor-pointer"
+                className="w-full p-5 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:text-teal-600 transition-colors cursor-pointer"
               >
                 <span>{item.question}</span>
                 <ChevronDown
                   className={`w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200 ${
-                    isOpen ? 'rotate-180 text-indigo-600' : ''
+                    isOpen ? 'rotate-180 text-teal-600' : ''
                   }`}
                 />
               </button>

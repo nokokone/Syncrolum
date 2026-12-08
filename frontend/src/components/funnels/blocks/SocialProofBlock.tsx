@@ -76,7 +76,7 @@ export function SocialProofBlock({
             </div>
 
             <div className="pt-4 mt-4 border-t border-slate-100 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 font-extrabold flex items-center justify-center text-xs shrink-0">
+              <div className="w-10 h-10 rounded-full bg-teal-100 text-teal-700 font-extrabold flex items-center justify-center text-xs shrink-0">
                 {item.name.substring(0, 2).toUpperCase()}
               </div>
               <div>
@@ -109,7 +109,7 @@ export function SocialProofBlock({
             <span className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-blue-600 shadow-sm">
               Moov Money 🔵
             </span>
-            <span className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-indigo-700 shadow-sm">
+            <span className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-teal-700 shadow-sm">
               Visa / Mastercard 💳
             </span>
           </div>

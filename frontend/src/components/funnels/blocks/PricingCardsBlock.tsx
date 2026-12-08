@@ -94,7 +94,7 @@ export function PricingCardsBlock({
               key={idx}
               className={`rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all relative ${
                 plan.highlighted
-                  ? 'bg-slate-900 text-white shadow-2xl ring-4 ring-indigo-600 scale-105 z-10'
+                  ? 'bg-slate-900 text-white shadow-2xl ring-4 ring-teal-600 scale-105 z-10'
                   : 'bg-white text-slate-900 border border-slate-200/90 shadow-sm hover:shadow-md'
               }`}
             >
@@ -140,7 +140,7 @@ export function PricingCardsBlock({
                   className={`w-full py-3.5 px-6 rounded-2xl font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition-all ${
                     plan.highlighted
                       ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/30'
-                      : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/20'
+                      : 'bg-teal-600 hover:bg-teal-700 text-white shadow-teal-600/20'
                   }`}
                 >
                   <span>{plan.ctaLabel || 'Valider cette formule'}</span>

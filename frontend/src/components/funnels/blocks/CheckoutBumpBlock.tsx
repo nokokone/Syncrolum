@@ -140,7 +140,7 @@ export function CheckoutBumpBlock({
             <div className="font-bold text-slate-900 text-sm">{mainOfferName}</div>
             <div className="text-xs text-slate-500">Accès direct et illimité</div>
           </div>
-          <div className="text-base font-black text-indigo-950">
+          <div className="text-base font-black text-slate-950">
             {mainOfferPriceXof.toLocaleString('fr-FR')} F CFA
           </div>
         </div>
@@ -185,7 +185,7 @@ export function CheckoutBumpBlock({
               placeholder="ex: Jean-Marc Kouadio"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-500"
             />
           </div>
 
@@ -199,7 +199,7 @@ export function CheckoutBumpBlock({
               placeholder="jeanmarc@gmail.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-500"
             />
           </div>
 
@@ -212,7 +212,7 @@ export function CheckoutBumpBlock({
               placeholder="+225 07 00 00 00 00"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-teal-500"
             />
           </div>
         </div>
@@ -228,11 +228,11 @@ export function CheckoutBumpBlock({
               onClick={() => setProvider('BICTORYS')}
               className={`p-3 rounded-xl border text-left flex items-center gap-2.5 cursor-pointer transition-all ${
                 provider === 'BICTORYS'
-                  ? 'border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-500/20'
+                  ? 'border-teal-600 bg-teal-50/70 ring-2 ring-teal-500/20'
                   : 'border-slate-200 hover:border-slate-300 bg-white'
               }`}
             >
-              <Smartphone className="w-5 h-5 text-indigo-600 shrink-0" />
+              <Smartphone className="w-5 h-5 text-teal-600 shrink-0" />
               <div>
                 <div className="text-xs font-bold text-slate-900">Mobile Money</div>
                 <div className="text-[10px] text-slate-500">Wave, OM, MTN</div>
@@ -244,11 +244,11 @@ export function CheckoutBumpBlock({
               onClick={() => setProvider('STRIPE')}
               className={`p-3 rounded-xl border text-left flex items-center gap-2.5 cursor-pointer transition-all ${
                 provider === 'STRIPE'
-                  ? 'border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-500/20'
+                  ? 'border-teal-600 bg-teal-50/70 ring-2 ring-teal-500/20'
                   : 'border-slate-200 hover:border-slate-300 bg-white'
               }`}
             >
-              <CreditCard className="w-5 h-5 text-indigo-600 shrink-0" />
+              <CreditCard className="w-5 h-5 text-teal-600 shrink-0" />
               <div>
                 <div className="text-xs font-bold text-slate-900">Carte Bancaire</div>
                 <div className="text-[10px] text-slate-500">Visa, Mastercard</div>
@@ -262,7 +262,7 @@ export function CheckoutBumpBlock({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-base shadow-xl shadow-indigo-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full py-4 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-extrabold text-base shadow-xl shadow-teal-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {submitting ? (
               <>

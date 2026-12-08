@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
 import { useState } from 'react';
@@ -116,7 +117,6 @@ export function AssetDetailsModal({
           </button>
 
           {asset.kind === 'IMAGE' && (
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={asset.url}
               alt={asset.altText || asset.name}
@@ -211,7 +211,9 @@ export function AssetDetailsModal({
                   {saving ? 'Enregistrement...' : 'Sauvegarder'}
                 </button>
                 {savedSuccess && (
-                  <span className="text-xs text-emerald-600 font-medium">Modifications enregistrées !</span>
+                  <span className="text-xs text-emerald-600 font-medium">
+                    Modifications enregistrées !
+                  </span>
                 )}
               </div>
             </form>

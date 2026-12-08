@@ -397,7 +397,7 @@ export function AskAiDrawer() {
                   className="w-full p-3 rounded-xl border border-slate-200/80 hover:border-blue-400 hover:bg-blue-50/50 transition-all text-xs text-slate-700 flex items-center justify-between group cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <MessageSquare className="w-4 h-4 text-purple-600" />
+                    <MessageSquare className="w-4 h-4 text-teal-600" />
                     <span>Script de closing WhatsApp pour prospect hésitant</span>
                   </div>
                   <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600" />

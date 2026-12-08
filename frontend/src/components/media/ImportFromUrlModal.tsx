@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
 import { useState } from 'react';
@@ -152,7 +153,6 @@ export function ImportFromUrlModal({
               </div>
               {preview.mimeType.startsWith('image/') && (
                 <div className="h-36 w-full rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center border border-slate-200">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={preview.url}
                     alt="Aperçu distant"

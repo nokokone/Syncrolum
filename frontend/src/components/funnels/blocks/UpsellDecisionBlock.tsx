@@ -117,16 +117,16 @@ export function UpsellDecisionBlock({
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto bg-white rounded-3xl shadow-2xl border-2 border-indigo-500/20 p-6 sm:p-8 text-center space-y-6">
+    <div className="w-full max-w-xl mx-auto bg-white rounded-3xl shadow-2xl border-2 border-teal-500/20 p-6 sm:p-8 text-center space-y-6">
       {showProgressSteps && (
-        <div className="flex items-center justify-center gap-2 text-xs font-bold text-indigo-700 bg-indigo-50 py-1.5 px-4 rounded-full max-w-fit mx-auto">
+        <div className="flex items-center justify-center gap-2 text-xs font-bold text-teal-700 bg-teal-50 py-1.5 px-4 rounded-full max-w-fit mx-auto">
           <span>Étape 2 sur 3 : Personnalisation de votre commande</span>
         </div>
       )}
 
       <div>
         <h3 className="text-xl sm:text-2xl font-black text-slate-900">{offerName}</h3>
-        <div className="text-3xl font-black text-indigo-950 my-2">
+        <div className="text-3xl font-black text-slate-950 my-2">
           +{priceXof.toLocaleString('fr-FR')} F CFA
         </div>
         <p className="text-xs text-slate-500">

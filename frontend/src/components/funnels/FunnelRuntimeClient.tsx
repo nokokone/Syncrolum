@@ -437,7 +437,7 @@ export function FunnelRuntimeClient({
         {/* CASE 2: CHECKOUT STEP WITH ORDER BUMP */}
         {(step.type === 'CHECKOUT' || (step.type === 'SALES_PAGE' && mainOffer)) && mainOffer && (
           <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
-            <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8">
+            <div className="bg-gradient-to-r from-slate-900 via-slate-950 to-slate-900 text-white p-6 sm:p-8">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
@@ -470,7 +470,7 @@ export function FunnelRuntimeClient({
                         )}
                       </div>
                       <div className="text-right shrink-0">
-                        <div className="text-lg font-black text-indigo-950">
+                        <div className="text-lg font-black text-slate-950">
                           {mainOffer.priceXof.toLocaleString('fr-FR')} F
                         </div>
                         {mainOffer.compareAtXof && (
@@ -516,13 +516,13 @@ export function FunnelRuntimeClient({
                 )}
 
                 {/* Total Recap */}
-                <div className="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex items-center justify-between">
-                  <span className="text-sm font-semibold text-indigo-900">Total à payer :</span>
+                <div className="p-4 rounded-2xl bg-teal-50/60 border border-teal-100 flex items-center justify-between">
+                  <span className="text-sm font-semibold text-slate-900">Total à payer :</span>
                   <div className="text-right">
-                    <span className="text-2xl font-black text-indigo-950">
+                    <span className="text-2xl font-black text-slate-950">
                       {totalPrice.toLocaleString('fr-FR')} F CFA
                     </span>
-                    <span className="block text-[11px] text-indigo-700 font-medium">
+                    <span className="block text-[11px] text-teal-700 font-medium">
                       {paymentProvider === 'BICTORYS'
                         ? 'Paiement unique Wave / OM / MTN'
                         : 'Facturation par carte bancaire'}
@@ -556,7 +556,7 @@ export function FunnelRuntimeClient({
                         placeholder="ex: Patrick Kouassi"
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm"
                       />
                     </div>
 
@@ -570,7 +570,7 @@ export function FunnelRuntimeClient({
                         placeholder="patrick@gmail.com"
                         value={customerEmail}
                         onChange={(e) => setCustomerEmail(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm"
                       />
                     </div>
 
@@ -583,7 +583,7 @@ export function FunnelRuntimeClient({
                         placeholder="+225 07 12 34 56 78"
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm"
                       />
                     </div>
                   </div>
@@ -599,11 +599,11 @@ export function FunnelRuntimeClient({
                         onClick={() => setPaymentProvider('BICTORYS')}
                         className={`p-3.5 rounded-xl border text-left flex items-center gap-3 transition-all ${
                           paymentProvider === 'BICTORYS'
-                            ? 'border-indigo-600 bg-indigo-50/60 ring-2 ring-indigo-500/20'
+                            ? 'border-teal-600 bg-teal-50/60 ring-2 ring-teal-500/20'
                             : 'border-slate-200 hover:border-slate-300 bg-white'
                         }`}
                       >
-                        <Smartphone className="w-6 h-6 text-indigo-600 shrink-0" />
+                        <Smartphone className="w-6 h-6 text-teal-600 shrink-0" />
                         <div>
                           <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                             <span>Mobile Money</span>
@@ -620,11 +620,11 @@ export function FunnelRuntimeClient({
                         onClick={() => setPaymentProvider('STRIPE')}
                         className={`p-3.5 rounded-xl border text-left flex items-center gap-3 transition-all ${
                           paymentProvider === 'STRIPE'
-                            ? 'border-indigo-600 bg-indigo-50/60 ring-2 ring-indigo-500/20'
+                            ? 'border-teal-600 bg-teal-50/60 ring-2 ring-teal-500/20'
                             : 'border-slate-200 hover:border-slate-300 bg-white'
                         }`}
                       >
-                        <CreditCard className="w-6 h-6 text-indigo-600 shrink-0" />
+                        <CreditCard className="w-6 h-6 text-teal-600 shrink-0" />
                         <div>
                           <div className="text-xs font-bold text-slate-900">Carte Bancaire</div>
                           <div className="text-[11px] text-slate-500">Visa, Mastercard, Intl</div>
@@ -637,7 +637,7 @@ export function FunnelRuntimeClient({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full mt-4 py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-base shadow-xl shadow-indigo-600/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full mt-4 py-4 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-extrabold text-base shadow-xl shadow-teal-600/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {submitting ? (
                       <>
@@ -670,8 +670,8 @@ export function FunnelRuntimeClient({
         {/* CASE 3: UPSELL / DOWNSELL STEP */}
         {(step.type === 'UPSELL' || step.type === 'DOWNSELL') &&
           (step.type === 'DOWNSELL' ? downsellOffer : upsellOffer) && (
-            <div className="bg-white rounded-3xl shadow-2xl border-2 border-indigo-500/20 overflow-hidden max-w-2xl mx-auto">
-              <div className="bg-gradient-to-r from-indigo-900 via-purple-900 to-indigo-900 text-white p-6 sm:p-8 text-center">
+            <div className="bg-white rounded-3xl shadow-2xl border-2 border-teal-500/20 overflow-hidden max-w-2xl mx-auto">
+              <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-900 text-white p-6 sm:p-8 text-center">
                 <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 uppercase tracking-wider mb-2">
                   {step.type === 'DOWNSELL'
                     ? 'Dernière Chance Exclusive'
@@ -680,7 +680,7 @@ export function FunnelRuntimeClient({
                 <h2 className="text-2xl sm:text-3xl font-extrabold">
                   {step.type === 'DOWNSELL' ? downsellOffer?.name : upsellOffer?.name}
                 </h2>
-                <p className="text-sm text-indigo-200 mt-2">
+                <p className="text-sm text-teal-200 mt-2">
                   {step.type === 'DOWNSELL'
                     ? downsellOffer?.headline ||
                       'Une offre allégée spécialement conçue pour votre réussite'
@@ -690,9 +690,9 @@ export function FunnelRuntimeClient({
               </div>
 
               <div className="p-6 sm:p-8 text-center space-y-6">
-                <div className="p-6 rounded-2xl bg-indigo-50/70 border border-indigo-100 max-w-md mx-auto">
-                  <div className="text-sm font-semibold text-indigo-900">Prix exclusif :</div>
-                  <div className="text-3xl font-black text-indigo-950 my-1">
+                <div className="p-6 rounded-2xl bg-teal-50/70 border border-teal-100 max-w-md mx-auto">
+                  <div className="text-sm font-semibold text-slate-900">Prix exclusif :</div>
+                  <div className="text-3xl font-black text-slate-950 my-1">
                     {(step.type === 'DOWNSELL'
                       ? downsellOffer?.priceXof
                       : upsellOffer?.priceXof

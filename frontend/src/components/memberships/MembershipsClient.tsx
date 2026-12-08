@@ -42,7 +42,7 @@ interface MembershipsClientProps {
 
 export function MembershipsClient({ initialCourses, orgSlug }: MembershipsClientProps) {
   const [courses, setCourses] = useState<CourseListItem[]>(
-    Array.isArray(initialCourses) ? initialCourses : []
+    Array.isArray(initialCourses) ? initialCourses : [],
   );
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [selectedCourseDetail, setSelectedCourseDetail] = useState<CourseDetail | null>(null);
@@ -258,10 +258,11 @@ export function MembershipsClient({ initialCourses, orgSlug }: MembershipsClient
                       </div>
                     )}
                     <span
-                      className={`absolute top-2 right-2 rounded-full px-2 py-0.5 text-[11px] font-semibold backdrop-blur-md ${course.isPublished
-                        ? 'bg-success/90 text-white'
-                        : 'bg-ink-800/80 text-ink-100'
-                        }`}
+                      className={`absolute top-2 right-2 rounded-full px-2 py-0.5 text-[11px] font-semibold backdrop-blur-md ${
+                        course.isPublished
+                          ? 'bg-success/90 text-white'
+                          : 'bg-ink-800/80 text-ink-100'
+                      }`}
                     >
                       {course.isPublished ? 'Publié' : 'Brouillon'}
                     </span>
@@ -281,7 +282,7 @@ export function MembershipsClient({ initialCourses, orgSlug }: MembershipsClient
                         </span>
                       )}
                       {course.accessType === 'TAG_GATED' && (
-                        <span className="flex items-center gap-1 rounded bg-purple-50 px-2 py-0.5 text-xs font-semibold text-purple-700">
+                        <span className="flex items-center gap-1 rounded bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-700">
                           <Lock className="h-3 w-3" />
                           Tag : {course.requiredTag}
                         </span>

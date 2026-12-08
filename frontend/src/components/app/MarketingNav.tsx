@@ -66,10 +66,10 @@ export function MarketingNav({ active }: MarketingNavProps) {
     active || MARKETING_TABS.find((tab) => pathname?.startsWith(tab.href))?.id || 'social';
 
   return (
-    <div className="bg-white border-b border-slate-200/90 -mt-6 -mx-6 px-6 pt-4 mb-6 sticky top-0 z-40 shadow-xs">
+    <div className="bg-white border-b border-[#E3DDD2] -mt-6 -mx-6 px-6 pt-4 mb-6 sticky top-0 z-40 shadow-xs">
       <div className="flex items-center justify-between pb-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-base font-black text-slate-900 tracking-tight">Marketing</h2>
+          <h2 className="text-base font-bold text-[#0E1512] tracking-tight">Marketing</h2>
         </div>
       </div>
 
@@ -80,10 +80,10 @@ export function MarketingNav({ active }: MarketingNavProps) {
             <Link
               key={tab.id}
               href={tab.href}
-              className={`relative flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold whitespace-nowrap transition-all border-b-2 ${
+              className={`relative flex items-center gap-1.5 px-3.5 py-2.5 text-xs whitespace-nowrap transition-all border-b-2 ${
                 isActive
-                  ? 'border-blue-600 text-blue-600 font-black'
-                  : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+                  ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+                  : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
               }`}
             >
               <span>{tab.label}</span>

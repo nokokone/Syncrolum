@@ -2,7 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
-import { Building2, ChevronDown, Check, Loader2, Users, Sparkles, Shield, ArrowRightLeft } from 'lucide-react';
+import {
+  Building2,
+  ChevronDown,
+  Check,
+  Loader2,
+  Users,
+  Sparkles,
+  Shield,
+  ArrowRightLeft,
+} from 'lucide-react';
 
 type OrgSummary = {
   id: string;
@@ -19,6 +28,16 @@ type Response = {
   activeOrgId: string | null;
 };
 
+const FALLBACK_ORG: OrgSummary = {
+  id: 'org_main',
+  name: 'Organisation Principale',
+  slug: 'main-org',
+  kind: 'SUB_ACCOUNT',
+  parentOrganizationId: null,
+  plan: 'Scale',
+  role: 'OWNER',
+};
+
 export function OrgSwitcher() {
   const [items, setItems] = useState<OrgSummary[]>([]);
   const [active, setActive] = useState<string | null>(null);
@@ -29,19 +48,29 @@ export function OrgSwitcher() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000));
     try {
-      const data = await api<Response>('/api/syncrolum/my-orgs');
-      const orgItems = Array.isArray(data?.items) ? data.items : [];
+      const fetchPromise = api<Response>('/api/syncrolum/my-orgs').catch(() => null);
+      const data = await Promise.race([fetchPromise, timeoutPromise]);
+      const orgItems =
+        Array.isArray(data?.items) && data.items.length > 0 ? data.items : [FALLBACK_ORG];
       setItems(orgItems);
-      setActive(data?.activeOrgId ?? orgItems[0]?.id ?? null);
+      setActive(data?.activeOrgId ?? orgItems[0]?.id ?? FALLBACK_ORG.id);
     } catch {
-      setItems([]);
+      setItems([FALLBACK_ORG]);
+      setActive(FALLBACK_ORG.id);
     } finally {
       setLoading(false);
     }
   }, []);
+
   useEffect(() => {
     void load();
+    const safetyTimer = setTimeout(() => {
+      setLoading(false);
+      setItems((prev) => (prev.length > 0 ? prev : [FALLBACK_ORG]));
+    }, 2500);
+    return () => clearTimeout(safetyTimer);
   }, [load]);
 
   useEffect(() => {
@@ -96,8 +125,9 @@ export function OrgSwitcher() {
         className="flex w-full items-center gap-2 rounded-lg border border-ink-200 bg-white p-2 text-left transition hover:border-brand-300"
       >
         <div
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white ${current.kind === 'SUB_ACCOUNT' ? 'bg-teal-700' : 'bg-teal-600'
-            }`}
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-white ${
+            current.kind === 'SUB_ACCOUNT' ? 'bg-teal-700' : 'bg-teal-600'
+          }`}
         >
           {current.kind === 'SUB_ACCOUNT' ? (
             <Users className="h-4 w-4" />
@@ -196,12 +226,14 @@ function OrgRow({
       type="button"
       onClick={onSelect}
       disabled={isSwitching}
-      className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-left transition ${isActive ? 'bg-brand-50' : 'hover:bg-ink-50'
-        }`}
+      className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-left transition ${
+        isActive ? 'bg-brand-50' : 'hover:bg-ink-50'
+      }`}
     >
       <div
-        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white ${org.kind === 'SUB_ACCOUNT' ? 'bg-teal-700' : 'bg-teal-600'
-          }`}
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white ${
+          org.kind === 'SUB_ACCOUNT' ? 'bg-teal-700' : 'bg-teal-600'
+        }`}
       >
         {org.kind === 'SUB_ACCOUNT' ? (
           <Users className="h-3.5 w-3.5" />

@@ -57,7 +57,7 @@ export function DeliveryActionBlock({
           className={`w-full py-4 px-6 rounded-2xl font-black text-base shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
             actionType === 'WHATSAPP_CHAT'
               ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/30'
-              : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/25'
+              : 'bg-teal-600 hover:bg-teal-700 text-white shadow-teal-600/25'
           }`}
         >
           {icon}

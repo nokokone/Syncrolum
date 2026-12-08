@@ -738,7 +738,7 @@ export function FunnelBuilderClient({
           onClick={() => setActiveTab('STEPS')}
           className={`pb-3 text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
             activeTab === 'STEPS'
-              ? 'text-indigo-600 border-b-2 border-indigo-600'
+              ? 'text-teal-600 border-b-2 border-teal-600'
               : 'text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -750,7 +750,7 @@ export function FunnelBuilderClient({
           onClick={() => setActiveTab('OFFERS')}
           className={`pb-3 text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
             activeTab === 'OFFERS'
-              ? 'text-indigo-600 border-b-2 border-indigo-600'
+              ? 'text-teal-600 border-b-2 border-teal-600'
               : 'text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -762,7 +762,7 @@ export function FunnelBuilderClient({
           onClick={() => setActiveTab('LEADS_SALES')}
           className={`pb-3 text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
             activeTab === 'LEADS_SALES'
-              ? 'text-indigo-600 border-b-2 border-indigo-600'
+              ? 'text-teal-600 border-b-2 border-teal-600'
               : 'text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -774,7 +774,7 @@ export function FunnelBuilderClient({
           onClick={() => setActiveTab('ANALYTICS')}
           className={`pb-3 text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
             activeTab === 'ANALYTICS'
-              ? 'text-indigo-600 border-b-2 border-indigo-600'
+              ? 'text-teal-600 border-b-2 border-teal-600'
               : 'text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -786,7 +786,7 @@ export function FunnelBuilderClient({
           onClick={() => setActiveTab('SETTINGS')}
           className={`pb-3 text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
             activeTab === 'SETTINGS'
-              ? 'text-indigo-600 border-b-2 border-indigo-600'
+              ? 'text-teal-600 border-b-2 border-teal-600'
               : 'text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -811,7 +811,7 @@ export function FunnelBuilderClient({
 
             <button
               onClick={() => setIsAddStepOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md shadow-teal-600/20 transition-all cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Ajouter une étape</span>
@@ -839,7 +839,7 @@ export function FunnelBuilderClient({
                         onClick={() => setSelectedStepId(st.id)}
                         className={`p-3.5 flex items-center justify-between gap-3 cursor-pointer transition-all ${
                           isSelected
-                            ? 'bg-indigo-50/70 border-l-4 border-l-indigo-600 text-indigo-950 font-bold shadow-xs'
+                            ? 'bg-teal-50/70 border-l-4 border-l-teal-600 text-slate-950 font-bold shadow-xs'
                             : 'hover:bg-slate-50/80 text-slate-700'
                         }`}
                       >
@@ -869,9 +869,7 @@ export function FunnelBuilderClient({
 
                           <div
                             className={`w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center shrink-0 ${
-                              isSelected
-                                ? 'bg-indigo-600 text-white'
-                                : 'bg-slate-100 text-slate-700'
+                              isSelected ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'
                             }`}
                           >
                             {index + 1}
@@ -918,7 +916,7 @@ export function FunnelBuilderClient({
                 <div className="p-3 bg-slate-50/50">
                   <button
                     onClick={() => setIsAddStepOpen(true)}
-                    className="w-full py-2 px-3 border border-dashed border-slate-300 hover:border-indigo-400 hover:bg-white rounded-xl text-xs font-bold text-slate-600 hover:text-indigo-600 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                    className="w-full py-2 px-3 border border-dashed border-slate-300 hover:border-teal-400 hover:bg-white rounded-xl text-xs font-bold text-slate-600 hover:text-teal-600 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Nouvelle étape</span>
@@ -935,7 +933,7 @@ export function FunnelBuilderClient({
                   <div className="p-5 border-b border-slate-100 bg-gradient-to-r from-slate-50/90 to-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-100 text-indigo-800 border border-indigo-200">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-teal-100 text-teal-800 border border-teal-200">
                           {selectedStep.type}
                         </span>
                         <h3 className="text-base font-black text-slate-900 tracking-tight">
@@ -952,7 +950,7 @@ export function FunnelBuilderClient({
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => openBlockEditor(selectedStep)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md shadow-teal-600/20 transition-all cursor-pointer"
                       >
                         <Palette className="w-4 h-4" />
                         <span>
@@ -983,7 +981,7 @@ export function FunnelBuilderClient({
                       onClick={() => setStepWorkbenchTab('BLOCKS')}
                       className={`py-3 flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                         stepWorkbenchTab === 'BLOCKS'
-                          ? 'border-indigo-600 text-indigo-600'
+                          ? 'border-teal-600 text-teal-600'
                           : 'border-transparent text-slate-500 hover:text-slate-800'
                       }`}
                     >
@@ -995,7 +993,7 @@ export function FunnelBuilderClient({
                       onClick={() => setStepWorkbenchTab('AUTOMATION')}
                       className={`py-3 flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                         stepWorkbenchTab === 'AUTOMATION'
-                          ? 'border-indigo-600 text-indigo-600'
+                          ? 'border-teal-600 text-teal-600'
                           : 'border-transparent text-slate-500 hover:text-slate-800'
                       }`}
                     >
@@ -1007,11 +1005,11 @@ export function FunnelBuilderClient({
                       onClick={() => setStepWorkbenchTab('AB_TEST')}
                       className={`py-3 flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                         stepWorkbenchTab === 'AB_TEST'
-                          ? 'border-indigo-600 text-indigo-600'
+                          ? 'border-teal-600 text-teal-600'
                           : 'border-transparent text-slate-500 hover:text-slate-800'
                       }`}
                     >
-                      <Sliders className="w-3.5 h-3.5 text-purple-500" />
+                      <Sliders className="w-3.5 h-3.5 text-teal-500" />
                       <span>Test A/B (Split)</span>
                     </button>
 
@@ -1023,7 +1021,7 @@ export function FunnelBuilderClient({
                         onClick={() => setStepWorkbenchTab('OFFERS')}
                         className={`py-3 flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                           stepWorkbenchTab === 'OFFERS'
-                            ? 'border-indigo-600 text-indigo-600'
+                            ? 'border-teal-600 text-teal-600'
                             : 'border-transparent text-slate-500 hover:text-slate-800'
                         }`}
                       >
@@ -1036,11 +1034,11 @@ export function FunnelBuilderClient({
                       onClick={() => setStepWorkbenchTab('ROUTING')}
                       className={`py-3 flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                         stepWorkbenchTab === 'ROUTING'
-                          ? 'border-indigo-600 text-indigo-600'
+                          ? 'border-teal-600 text-teal-600'
                           : 'border-transparent text-slate-500 hover:text-slate-800'
                       }`}
                     >
-                      <ArrowRight className="w-3.5 h-3.5 text-indigo-500" />
+                      <ArrowRight className="w-3.5 h-3.5 text-teal-500" />
                       <span>Routage du Flux</span>
                     </button>
                   </div>
@@ -1063,7 +1061,7 @@ export function FunnelBuilderClient({
 
                           <button
                             onClick={() => openBlockEditor(selectedStep)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold text-xs transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 font-bold text-xs transition-colors cursor-pointer"
                           >
                             <Palette className="w-3.5 h-3.5" />
                             <span>Ouvrir l&apos;Éditeur Visuel</span>
@@ -1084,7 +1082,7 @@ export function FunnelBuilderClient({
                             </p>
                             <button
                               onClick={() => openBlockEditor(selectedStep)}
-                              className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow cursor-pointer"
+                              className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white font-bold text-xs shadow cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5" />
                               <span>Ajouter les premiers blocs</span>
@@ -1099,7 +1097,7 @@ export function FunnelBuilderClient({
                                   className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-all flex items-center justify-between gap-3 shadow-xs"
                                 >
                                   <div className="flex items-center gap-3">
-                                    <div className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-700 font-extrabold flex items-center justify-center text-xs">
+                                    <div className="w-6 h-6 rounded-md bg-teal-50 text-teal-700 font-extrabold flex items-center justify-center text-xs">
                                       {bIdx + 1}
                                     </div>
                                     <div>
@@ -1121,7 +1119,7 @@ export function FunnelBuilderClient({
 
                                   <button
                                     onClick={() => openBlockEditor(selectedStep)}
-                                    className="text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                                    className="text-xs font-bold text-teal-600 hover:text-teal-800 cursor-pointer"
                                   >
                                     Éditer
                                   </button>
@@ -1160,17 +1158,17 @@ export function FunnelBuilderClient({
                               </span>
                             </div>
 
-                            <div className="pl-4 border-l-2 border-indigo-200 space-y-2">
+                            <div className="pl-4 border-l-2 border-teal-200 space-y-2">
                               <div className="text-xs font-bold text-slate-700">
                                 Actions exécutées automatiquement :
                               </div>
 
                               <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-xs flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                  <Tag className="w-3.5 h-3.5 text-indigo-600" />
+                                  <Tag className="w-3.5 h-3.5 text-teal-600" />
                                   <span>
                                     Attribuer le tag CRM :{' '}
-                                    <code className="text-indigo-600 font-bold font-mono">
+                                    <code className="text-teal-600 font-bold font-mono">
                                       #{selectedStep.slug.replace(/-/g, '_')}
                                     </code>
                                   </span>
@@ -1182,7 +1180,7 @@ export function FunnelBuilderClient({
 
                               <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-xs flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                  <Users className="w-3.5 h-3.5 text-purple-600" />
+                                  <Users className="w-3.5 h-3.5 text-teal-600" />
                                   <span>
                                     Qualifier le prospect dans le pipeline CRM & déclencher le
                                     Closer IA WhatsApp
@@ -1247,11 +1245,11 @@ export function FunnelBuilderClient({
                         </div>
 
                         {selectedStep.abTestEnabled && (
-                          <div className="space-y-4 p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100">
+                          <div className="space-y-4 p-4 rounded-2xl bg-teal-50/50 border border-teal-100">
                             <div>
                               <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
                                 <span>Répartition du trafic</span>
-                                <span className="text-indigo-600 font-mono">
+                                <span className="text-teal-600 font-mono">
                                   Variante A : {100 - (selectedStep.abTrafficSplit ?? 50)}% |
                                   Variante B : {selectedStep.abTrafficSplit ?? 50}%
                                 </span>
@@ -1267,7 +1265,7 @@ export function FunnelBuilderClient({
                                     abTrafficSplit: Number(e.target.value),
                                   })
                                 }
-                                className="w-full accent-indigo-600 cursor-pointer"
+                                className="w-full accent-teal-600 cursor-pointer"
                               />
                             </div>
 
@@ -1277,7 +1275,7 @@ export function FunnelBuilderClient({
                                   <h5 className="font-bold text-xs text-slate-900">
                                     Variante A (Originale)
                                   </h5>
-                                  <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
+                                  <span className="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">
                                     {Array.isArray(selectedStep.contentJson)
                                       ? selectedStep.contentJson.length
                                       : 0}{' '}
@@ -1297,7 +1295,7 @@ export function FunnelBuilderClient({
                                   <h5 className="font-bold text-xs text-slate-900">
                                     Variante B (Alternative)
                                   </h5>
-                                  <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded">
+                                  <span className="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">
                                     {Array.isArray(selectedStep.variantBJson)
                                       ? selectedStep.variantBJson.length
                                       : 0}{' '}
@@ -1306,7 +1304,7 @@ export function FunnelBuilderClient({
                                 </div>
                                 <button
                                   onClick={() => handleDeclareWinner(selectedStep.id, 'B')}
-                                  className="w-full py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                                  className="w-full py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
                                 >
                                   Déclarer B Gagnante
                                 </button>
@@ -1336,7 +1334,7 @@ export function FunnelBuilderClient({
                               setOfferStepId(selectedStep.id);
                               setIsAddOfferOpen(true);
                             }}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-teal-600 text-white font-bold text-xs shadow cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Ajouter une offre</span>
@@ -1354,7 +1352,7 @@ export function FunnelBuilderClient({
                                 setOfferStepId(selectedStep.id);
                                 setIsAddOfferOpen(true);
                               }}
-                              className="mt-2 text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                              className="mt-2 text-xs font-bold text-teal-600 hover:text-teal-800 cursor-pointer"
                             >
                               + Créer l&apos;offre principale ou un Order Bump
                             </button>
@@ -1495,7 +1493,7 @@ export function FunnelBuilderClient({
 
           {loadingAnalytics ? (
             <div className="p-12 text-center text-slate-400">
-              <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-600" />
+              <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-teal-600" />
               <p className="text-xs">Chargement des conversions...</p>
             </div>
           ) : !analyticsData?.recentEvents || analyticsData.recentEvents.length === 0 ? (
@@ -1538,9 +1536,9 @@ export function FunnelBuilderClient({
                             ev.eventType === 'PURCHASE'
                               ? 'bg-emerald-100 text-emerald-800'
                               : ev.eventType === 'OPTIN'
-                                ? 'bg-indigo-100 text-indigo-800'
+                                ? 'bg-teal-100 text-teal-800'
                                 : ev.eventType === 'UPSELL_ACCEPT'
-                                  ? 'bg-purple-100 text-purple-800'
+                                  ? 'bg-teal-100 text-teal-800'
                                   : 'bg-slate-100 text-slate-700'
                           }`}
                         >
@@ -1559,7 +1557,7 @@ export function FunnelBuilderClient({
                           <div className="text-[11px] text-slate-400">{ev.contactEmail}</div>
                         )}
                       </td>
-                      <td className="px-5 py-3.5 font-black text-indigo-950 text-right">
+                      <td className="px-5 py-3.5 font-black text-slate-950 text-right">
                         {ev.revenueXof > 0 ? `${ev.revenueXof.toLocaleString('fr-FR')} F CFA` : '—'}
                       </td>
                     </tr>
@@ -1586,7 +1584,7 @@ export function FunnelBuilderClient({
 
             <button
               onClick={() => setIsAddOfferOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md shadow-teal-600/20 transition-all cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Créer une offre</span>
@@ -1609,10 +1607,10 @@ export function FunnelBuilderClient({
                             offer.type === 'ORDER_BUMP'
                               ? 'bg-amber-100 text-amber-800'
                               : offer.type === 'UPSELL'
-                                ? 'bg-purple-100 text-purple-800'
+                                ? 'bg-teal-100 text-teal-800'
                                 : offer.type === 'DOWNSELL'
                                   ? 'bg-rose-100 text-rose-800'
-                                  : 'bg-indigo-100 text-indigo-800'
+                                  : 'bg-teal-100 text-teal-800'
                           }`}
                         >
                           {offer.type}
@@ -1640,7 +1638,7 @@ export function FunnelBuilderClient({
                       <div className="flex items-center justify-between">
                         <span className="text-xs text-slate-500">Tarif public :</span>
                         <div className="text-right">
-                          <span className="text-lg font-black text-indigo-950">
+                          <span className="text-lg font-black text-slate-950">
                             {offer.priceXof.toLocaleString('fr-FR')} F CFA
                           </span>
                           {offer.compareAtXof && (
@@ -1659,7 +1657,7 @@ export function FunnelBuilderClient({
                       )}
 
                       {offer.applyTag && (
-                        <div className="text-[11px] text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg flex items-center gap-1.5 font-medium">
+                        <div className="text-[11px] text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg flex items-center gap-1.5 font-medium">
                           <Tag className="w-3.5 h-3.5" />
                           <span>Tag CRM auto : #{offer.applyTag}</span>
                         </div>
@@ -1739,7 +1737,7 @@ export function FunnelBuilderClient({
                   <span className="text-xs font-bold uppercase text-slate-500">
                     Panier Moyen (AOV)
                   </span>
-                  <div className="text-2xl font-black text-indigo-900 mt-1">
+                  <div className="text-2xl font-black text-slate-900 mt-1">
                     {analyticsData.summary.aovXof.toLocaleString('fr-FR')} F
                   </div>
                   <span className="text-xs text-slate-500 mt-1 block">par client payeur</span>
@@ -1784,7 +1782,7 @@ export function FunnelBuilderClient({
                         </div>
                         <div>
                           <span className="text-slate-400 block font-semibold">ACTIONS</span>
-                          <span className="font-bold text-indigo-600 text-sm">
+                          <span className="font-bold text-teal-600 text-sm">
                             {sm.optins + sm.purchases}
                           </span>
                         </div>
@@ -1798,23 +1796,23 @@ export function FunnelBuilderClient({
 
                       {/* A/B Test Section if traffic split active */}
                       {sm.abTest?.variantA && sm.abTest?.variantB && (
-                        <div className="bg-indigo-50/50 p-3 rounded-xl border border-indigo-100 text-xs flex items-center gap-3">
-                          <Sliders className="w-4 h-4 text-indigo-600 shrink-0" />
+                        <div className="bg-teal-50/50 p-3 rounded-xl border border-teal-100 text-xs flex items-center gap-3">
+                          <Sliders className="w-4 h-4 text-teal-600 shrink-0" />
                           <div>
-                            <span className="font-bold text-indigo-950">
+                            <span className="font-bold text-slate-950">
                               A: {sm.abTest.variantA.conversionRate.toFixed(1)}% vs B:{' '}
                               {sm.abTest.variantB.conversionRate.toFixed(1)}%
                             </span>
                             <div className="flex gap-2 mt-1">
                               <button
                                 onClick={() => handleDeclareWinner(sm.stepId, 'A')}
-                                className="px-2 py-0.5 rounded bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-indigo-700 font-bold text-[10px] transition-colors"
+                                className="px-2 py-0.5 rounded bg-white hover:bg-teal-600 hover:text-white border border-teal-200 text-teal-700 font-bold text-[10px] transition-colors"
                               >
                                 Gagner A
                               </button>
                               <button
                                 onClick={() => handleDeclareWinner(sm.stepId, 'B')}
-                                className="px-2 py-0.5 rounded bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 text-indigo-700 font-bold text-[10px] transition-colors"
+                                className="px-2 py-0.5 rounded bg-white hover:bg-teal-600 hover:text-white border border-teal-200 text-teal-700 font-bold text-[10px] transition-colors"
                               >
                                 Gagner B
                               </button>
@@ -1906,7 +1904,7 @@ export function FunnelBuilderClient({
               />
               <span className="text-[11px] text-slate-400 mt-1 block">
                 Pointez un enregistrement CNAME vers{' '}
-                <code className="text-indigo-600">cname.syncrolum.com</code>
+                <code className="text-teal-600">cname.syncrolum.com</code>
               </span>
             </div>
 
@@ -1914,7 +1912,7 @@ export function FunnelBuilderClient({
               <button
                 type="submit"
                 disabled={savingSettings}
-                className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {savingSettings ? (
                   <>
@@ -2008,7 +2006,7 @@ export function FunnelBuilderClient({
                 <button
                   type="submit"
                   disabled={savingStep}
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {savingStep ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2164,7 +2162,7 @@ export function FunnelBuilderClient({
                 <button
                   type="submit"
                   disabled={savingOffer}
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {savingOffer ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2187,7 +2185,7 @@ export function FunnelBuilderClient({
             <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="p-2 rounded-xl bg-indigo-100 text-indigo-700">
+                  <span className="p-2 rounded-xl bg-teal-100 text-teal-700">
                     <Palette className="w-5 h-5" />
                   </span>
                   <div>
@@ -2216,7 +2214,7 @@ export function FunnelBuilderClient({
                   type="button"
                   onClick={handleSaveBlocks}
                   disabled={savingBlocks}
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-600/20 inline-flex items-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-md shadow-teal-600/20 inline-flex items-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {savingBlocks ? (
                     <>
@@ -2284,7 +2282,7 @@ export function FunnelBuilderClient({
                             className="p-4 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition-colors"
                           >
                             <div className="flex items-center gap-3">
-                              <span className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs font-bold">
+                              <span className="w-6 h-6 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center text-xs font-bold">
                                 {idx + 1}
                               </span>
                               <div>
@@ -2522,9 +2520,9 @@ export function FunnelBuilderClient({
                   <button
                     type="button"
                     onClick={() => handleAddBlock('vsl_video')}
-                    className="p-3 rounded-2xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/30 text-left transition-all group cursor-pointer"
+                    className="p-3 rounded-2xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/30 text-left transition-all group cursor-pointer"
                   >
-                    <span className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 inline-block mb-1 group-hover:scale-110 transition-transform">
+                    <span className="p-1.5 rounded-lg bg-teal-50 text-teal-600 inline-block mb-1 group-hover:scale-110 transition-transform">
                       <Video className="w-4 h-4" />
                     </span>
                     <h5 className="font-bold text-slate-900 text-xs">Vidéo VSL & Pitch</h5>
@@ -2546,9 +2544,9 @@ export function FunnelBuilderClient({
                   <button
                     type="button"
                     onClick={() => handleAddBlock('upsell_decision')}
-                    className="p-3 rounded-2xl border border-slate-200 hover:border-purple-500 hover:bg-purple-50/30 text-left transition-all group cursor-pointer"
+                    className="p-3 rounded-2xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/30 text-left transition-all group cursor-pointer"
                   >
-                    <span className="p-1.5 rounded-lg bg-purple-50 text-purple-600 inline-block mb-1 group-hover:scale-110 transition-transform">
+                    <span className="p-1.5 rounded-lg bg-teal-50 text-teal-600 inline-block mb-1 group-hover:scale-110 transition-transform">
                       <Tag className="w-4 h-4" />
                     </span>
                     <h5 className="font-bold text-slate-900 text-xs">Upsell / Downsell</h5>

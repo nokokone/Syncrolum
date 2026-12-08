@@ -37,7 +37,9 @@ export function WalletManagement({ organizationId }: WalletManagementProps) {
   // Top-Up Modal State
   const [isTopUpOpen, setIsTopUpOpen] = useState(false);
   const [topUpAmount, setTopUpAmount] = useState<number>(10000);
-  const [paymentMethod, setPaymentMethod] = useState<'WAVE' | 'ORANGE_MONEY' | 'MTN_MOMO' | 'STRIPE'>('WAVE');
+  const [paymentMethod, setPaymentMethod] = useState<
+    'WAVE' | 'ORANGE_MONEY' | 'MTN_MOMO' | 'STRIPE'
+  >('WAVE');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isPending, startTransition] = useTransition();
 
@@ -80,7 +82,9 @@ export function WalletManagement({ organizationId }: WalletManagementProps) {
       });
 
       if (res.success) {
-        setSuccessMsg(`Portefeuille rechargé avec succès (+${(topUpAmount / 100).toLocaleString('fr-FR')} XOF)`);
+        setSuccessMsg(
+          `Portefeuille rechargé avec succès (+${(topUpAmount / 100).toLocaleString('fr-FR')} XOF)`,
+        );
         setIsTopUpOpen(false);
         loadData();
         setTimeout(() => setSuccessMsg(null), 5000);
@@ -99,10 +103,10 @@ export function WalletManagement({ organizationId }: WalletManagementProps) {
       });
 
       if (res.success) {
-        setSuccessMsg('Paramètres d\'auto-recharge enregistrés.');
+        setSuccessMsg("Paramètres d'auto-recharge enregistrés.");
         setTimeout(() => setSuccessMsg(null), 4000);
       } else {
-        setError(res.error || 'Erreur lors de l\'enregistrement.');
+        setError(res.error || "Erreur lors de l'enregistrement.");
       }
     });
   };
@@ -137,15 +141,17 @@ export function WalletManagement({ organizationId }: WalletManagementProps) {
       {/* Cartes d'en-tête : Solde & Auto-Recharge */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Carte Solde Principal */}
-        <div className="md:col-span-2 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 text-white shadow-xl relative overflow-hidden">
+        <div className="md:col-span-2 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-6 text-white shadow-xl relative overflow-hidden">
           <div className="absolute right-0 top-0 -mt-8 -mr-8 h-48 w-48 rounded-full bg-blue-500/10 blur-2xl pointer-events-none" />
-          
+
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="rounded-lg bg-blue-500/20 p-2 text-blue-400">
                 <Wallet className="h-6 w-6" />
               </div>
-              <span className="text-sm font-medium text-slate-300">Portefeuille Virtuel Prépayé</span>
+              <span className="text-sm font-medium text-slate-300">
+                Portefeuille Virtuel Prépayé
+              </span>
             </div>
             {isLowBalance && (
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-500/30 px-3 py-1 text-xs font-semibold text-amber-300">
@@ -183,7 +189,7 @@ export function WalletManagement({ organizationId }: WalletManagementProps) {
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Sliders className="h-5 w-5 text-indigo-600" />
+              <Sliders className="h-5 w-5 text-teal-600" />
               <h3 className="font-semibold text-slate-800">Auto-Recharge</h3>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
@@ -193,7 +199,7 @@ export function WalletManagement({ organizationId }: WalletManagementProps) {
                 onChange={(e) => setAutoRecharge({ ...autoRecharge, enabled: e.target.checked })}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-600"></div>
             </label>
           </div>
 
@@ -207,17 +213,23 @@ export function WalletManagement({ organizationId }: WalletManagementProps) {
               <input
                 type="number"
                 value={autoRecharge.threshold}
-                onChange={(e) => setAutoRecharge({ ...autoRecharge, threshold: Number(e.target.value) })}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                onChange={(e) =>
+                  setAutoRecharge({ ...autoRecharge, threshold: Number(e.target.value) })
+                }
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-slate-600">Montant de recharge (XOF)</label>
+              <label className="text-xs font-medium text-slate-600">
+                Montant de recharge (XOF)
+              </label>
               <input
                 type="number"
                 value={autoRecharge.amount}
-                onChange={(e) => setAutoRecharge({ ...autoRecharge, amount: Number(e.target.value) })}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                onChange={(e) =>
+                  setAutoRecharge({ ...autoRecharge, amount: Number(e.target.value) })
+                }
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
               />
             </div>
           </div>
@@ -243,22 +255,30 @@ export function WalletManagement({ organizationId }: WalletManagementProps) {
 
         <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">SMS Direct</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              SMS Direct
+            </span>
             <div className="mt-2 text-xl font-bold text-slate-900">60 XOF</div>
             <span className="text-xs text-slate-500">par segment (160 car.)</span>
           </div>
           <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Email Marketing</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Email Marketing
+            </span>
             <div className="mt-2 text-xl font-bold text-slate-900">3 XOF</div>
             <span className="text-xs text-slate-500">par email envoyé</span>
           </div>
           <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Requête IA Copilot</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Requête IA Copilot
+            </span>
             <div className="mt-2 text-xl font-bold text-slate-900">15 XOF</div>
             <span className="text-xs text-slate-500">par 1 000 tokens</span>
           </div>
           <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Génération Image</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Génération Image
+            </span>
             <div className="mt-2 text-xl font-bold text-slate-900">500 XOF</div>
             <span className="text-xs text-slate-500">par image HD générée</span>
           </div>
@@ -270,12 +290,14 @@ export function WalletManagement({ organizationId }: WalletManagementProps) {
         <div className="p-6 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <History className="h-5 w-5 text-blue-600" />
-            <h3 className="font-semibold text-slate-800">Historique des Transactions (Grand Livre)</h3>
+            <h3 className="font-semibold text-slate-800">
+              Historique des Transactions (Grand Livre)
+            </h3>
           </div>
           <span className="text-xs text-slate-500">50 dernières écritures</span>
         </div>
 
-        {(!data?.transactions || data.transactions.length === 0) ? (
+        {!data?.transactions || data.transactions.length === 0 ? (
           <div className="p-12 text-center text-slate-400">
             <ShieldCheck className="mx-auto h-10 w-10 text-slate-300" />
             <p className="mt-2 text-sm">Aucune transaction enregistrée pour l'instant.</p>
@@ -315,9 +337,11 @@ export function WalletManagement({ organizationId }: WalletManagementProps) {
                     <td className="px-6 py-3.5 text-xs text-slate-600 max-w-xs truncate">
                       {tx.description}
                     </td>
-                    <td className={`px-6 py-3.5 text-right font-semibold text-xs whitespace-nowrap ${
-                      tx.type === 'CREDIT' ? 'text-emerald-600' : 'text-slate-900'
-                    }`}>
+                    <td
+                      className={`px-6 py-3.5 text-right font-semibold text-xs whitespace-nowrap ${
+                        tx.type === 'CREDIT' ? 'text-emerald-600' : 'text-slate-900'
+                      }`}
+                    >
                       {tx.formattedAmount}
                     </td>
                   </tr>
@@ -409,11 +433,11 @@ export function WalletManagement({ organizationId }: WalletManagementProps) {
                     onClick={() => setPaymentMethod('STRIPE')}
                     className={`flex items-center gap-2 rounded-xl border p-3 text-xs font-semibold transition-all ${
                       paymentMethod === 'STRIPE'
-                        ? 'border-indigo-500 bg-indigo-50 text-indigo-900'
+                        ? 'border-teal-500 bg-teal-50 text-slate-900'
                         : 'border-slate-200 hover:border-slate-300 text-slate-700'
                     }`}
                   >
-                    <CreditCard className="h-4 w-4 text-indigo-600" /> Carte Bancaire
+                    <CreditCard className="h-4 w-4 text-teal-600" /> Carte Bancaire
                   </button>
                 </div>
               </div>
@@ -421,7 +445,9 @@ export function WalletManagement({ organizationId }: WalletManagementProps) {
               {/* Champ Numéro Mobile Money */}
               {paymentMethod !== 'STRIPE' && (
                 <div>
-                  <label className="text-xs font-medium text-slate-700">Numéro Mobile Money (format international)</label>
+                  <label className="text-xs font-medium text-slate-700">
+                    Numéro Mobile Money (format international)
+                  </label>
                   <input
                     type="tel"
                     placeholder="+225 07 00 00 00 00"
