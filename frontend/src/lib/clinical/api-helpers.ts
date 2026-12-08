@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { verifyToken } from '@/lib/server/auth';
+import { verifyCsrf, verifyToken } from '@/lib/server/auth';
 
 export const DEFAULT_LOCATION_ID = 'loc_abj_med_01';
 
@@ -9,11 +9,15 @@ export const DEFAULT_LOCATION_ID = 'loc_abj_med_01';
  * Guard d'authentification pour les routes /api/clinical/*.
  *
  * Valide un cookie de session via :
- *   1. présence d'un cookie `<prefix>-token`
- *   2. signature JWT valide (verifyToken)
- *   3. relecture utilisateur en base + concordance tokenVersion
- * Protège les endpoints médicaux contre l'IDOR et le spoofing par cookie
- * arbitraire (constat C-01 de .planning/AUDIT_SECURITE.md).
+ *   1. (fix E-03a, voir .planning/AUDIT_SECURITE.md) CSRF double-submit
+ *      sur toute requête non-safe (POST/PATCH/PUT/DELETE). verifyCsrf
+ *      renvoie `null` sans effet sur GET/HEAD/OPTIONS, donc appel
+ *      systématique.
+ *   2. présence d'un cookie `<prefix>-token`
+ *   3. signature JWT valide (verifyToken)
+ *   4. relecture utilisateur en base + concordance tokenVersion
+ * Protège les endpoints médicaux contre l'IDOR, le spoofing par cookie
+ * arbitraire (constat C-01) et les attaques CSRF (constat E-03).
  *
  * Retourne `null` si l'authentification est valide, ou une `NextResponse`
  * d'erreur à renvoyer immédiatement. Lit `req.cookies` (et non `cookies()`
@@ -23,6 +27,9 @@ export const DEFAULT_LOCATION_ID = 'loc_abj_med_01';
  * Async : les callers doivent `await`.
  */
 export async function requireClinicalAuth(req: NextRequest): Promise<NextResponse | null> {
+  const csrf = verifyCsrf(req);
+  if (csrf) return csrf;
+
   const cookiePrefix = process.env.COOKIE_PREFIX || 'syncrolum';
   const access =
     req.cookies.get(`${cookiePrefix}-token`)?.value ||
