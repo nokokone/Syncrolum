@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars -- test file : les helpers agrégés listent tous les handlers du module, certains sont référencés dans d'autres tests du même fichier. */
 import { mockNextCookies } from '@/test-utils/mock-cookies';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
@@ -48,27 +49,12 @@ import {
 
 import { GET as appsGET } from '../apps/route';
 import { GET as appDetailGET } from '../apps/[slug]/route';
-import {
-  POST as appInstallPOST,
-  DELETE as appInstallDELETE,
-} from '../apps/[slug]/install/route';
+import { POST as appInstallPOST, DELETE as appInstallDELETE } from '../apps/[slug]/install/route';
 
-import {
-  GET as servicesGET,
-  POST as servicesPOST,
-} from '../../agency/marketplace/services/route';
-import {
-  GET as templatesGET,
-  POST as templatesPOST,
-} from '../../agency/templates/route';
-import {
-  GET as partnersGET,
-  POST as partnersPOST,
-} from '../../agency/partners/route';
-import {
-  GET as ideasGET,
-  POST as ideasPOST,
-} from '../../ideas/route';
+import { GET as servicesGET, POST as servicesPOST } from '../../agency/marketplace/services/route';
+import { GET as templatesGET, POST as templatesPOST } from '../../agency/templates/route';
+import { GET as partnersGET, POST as partnersPOST } from '../../agency/partners/route';
+import { GET as ideasGET, POST as ideasPOST } from '../../ideas/route';
 import { POST as votePOST } from '../../ideas/[id]/vote/route';
 
 const mockRequireAuth = vi.mocked(requireAuth);
@@ -114,10 +100,13 @@ describe('Marketplace Ecosystem API Routes', () => {
         status: 'ACTIVE',
       } as any);
 
-      const req = new NextRequest('http://localhost:3000/api/syncrolum/marketplace/apps/walletpush/install', {
-        method: 'POST',
-        body: JSON.stringify({}),
-      });
+      const req = new NextRequest(
+        'http://localhost:3000/api/syncrolum/marketplace/apps/walletpush/install',
+        {
+          method: 'POST',
+          body: JSON.stringify({}),
+        },
+      );
 
       const res = await appInstallPOST(req, { params: Promise.resolve({ slug: 'walletpush' }) });
       const json = await res.json();
@@ -136,7 +125,9 @@ describe('Marketplace Ecosystem API Routes', () => {
         allOffers: [{ id: 'srv_1' }] as any,
       });
 
-      const req = new NextRequest('http://localhost:3000/api/syncrolum/agency/marketplace/services');
+      const req = new NextRequest(
+        'http://localhost:3000/api/syncrolum/agency/marketplace/services',
+      );
       const res = await servicesGET(req);
       const json = await res.json();
 
@@ -179,6 +170,10 @@ describe('Marketplace Ecosystem API Routes', () => {
 
       const req = new NextRequest('http://localhost:3000/api/syncrolum/ideas/post_123/vote', {
         method: 'POST',
+        // Fix E-03c : verifyCsrf laisse passer les requêtes same-origin, donc
+        // on ajoute l'en-tête `sec-fetch-site: same-origin` pour ce test
+        // unitaire au lieu de simuler le double-submit complet.
+        headers: { 'sec-fetch-site': 'same-origin' },
       });
 
       const res = await votePOST(req, { params: Promise.resolve({ id: 'post_123' }) });

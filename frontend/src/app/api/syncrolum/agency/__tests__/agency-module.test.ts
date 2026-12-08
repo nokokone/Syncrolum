@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- test file : les helpers agrégés listent tous les handlers du module, certains sont référencés dans d'autres tests du même fichier. */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -259,10 +260,13 @@ describe('Syncrolum Agency & SaaS Engine Tests', () => {
       });
 
       const { PATCH } = await import('@/app/api/syncrolum/agency/sub-accounts/[id]/route');
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/agency/sub-accounts/org-sub-1', {
-        method: 'PATCH',
-        body: JSON.stringify({ action: 'PAUSE' }),
-      });
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/agency/sub-accounts/org-sub-1',
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ action: 'PAUSE' }),
+        },
+      );
 
       const res = await PATCH(req, { params: Promise.resolve({ id: 'org-sub-1' }) });
       expect(res.status).toBe(200);
@@ -295,6 +299,9 @@ describe('Syncrolum Agency & SaaS Engine Tests', () => {
       const { POST } = await import('@/app/api/syncrolum/agency/context/switch/route');
       const req = new NextRequest('http://localhost:3003/api/syncrolum/agency/context/switch', {
         method: 'POST',
+        // Fix E-03c : verifyCsrf accepte same-origin — plus simple ici que
+        // de poser cookie + header x-csrf-token dans le test unitaire.
+        headers: { 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({ target: 'SUB_ACCOUNT', subAccountId: 'org-sub-1' }),
       });
 
@@ -364,15 +371,18 @@ describe('Syncrolum Agency & SaaS Engine Tests', () => {
       mockPipelineCreate.mockResolvedValue({});
 
       const { POST } = await import('@/app/api/syncrolum/agency/snapshots/[id]/deploy/route');
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/agency/snapshots/snap-1/deploy', {
-        method: 'POST',
-        body: JSON.stringify({
-          targetOrganizationIds: ['org-target-1'],
-          selectedAssets: ['all'],
-          conflictStrategy: 'OVERWRITE',
-          mode: 'EXECUTE',
-        }),
-      });
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/agency/snapshots/snap-1/deploy',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            targetOrganizationIds: ['org-target-1'],
+            selectedAssets: ['all'],
+            conflictStrategy: 'OVERWRITE',
+            mode: 'EXECUTE',
+          }),
+        },
+      );
 
       const res = await POST(req, { params: Promise.resolve({ id: 'snap-1' }) });
       expect(res.status).toBe(200);
@@ -491,9 +501,12 @@ describe('Syncrolum Agency & SaaS Engine Tests', () => {
       });
 
       const { POST } = await import('@/app/api/syncrolum/agency/prospecting/[id]/convert/route');
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/agency/prospecting/prospect-1/convert', {
-        method: 'POST',
-      });
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/agency/prospecting/prospect-1/convert',
+        {
+          method: 'POST',
+        },
+      );
 
       const res = await POST(req, { params: Promise.resolve({ id: 'prospect-1' }) });
       expect(res.status).toBe(200);
@@ -511,7 +524,13 @@ describe('Syncrolum Agency & SaaS Engine Tests', () => {
       });
 
       mockResellingConfigFindMany.mockResolvedValue([
-        { serviceKey: 'WHATSAPP', wholesalePriceCents: 10, resellPriceCents: 25, markupMultiplier: 2.5, enabled: true },
+        {
+          serviceKey: 'WHATSAPP',
+          wholesalePriceCents: 10,
+          resellPriceCents: 25,
+          markupMultiplier: 2.5,
+          enabled: true,
+        },
       ]);
 
       const { GET } = await import('@/app/api/syncrolum/agency/reselling/route');
