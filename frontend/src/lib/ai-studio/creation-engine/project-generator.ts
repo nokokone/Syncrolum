@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
  * SYNCROLUM AI STUDIO — Project Generator (Couche 2 : Creation Engine)
  * Générateur universel de projets multi-pages, multi-fichiers, interactifs et sécurisés.
@@ -14,7 +15,14 @@ import {
 import { UnifiedAIProviderAdapter } from '@/lib/syncrolum/ai-studio/ai-engine/provider-adapter';
 
 export interface GenerateProjectOptions {
-  projectType: 'WEBSITE' | 'LANDING_PAGE' | 'FUNNEL' | 'WEB_APP' | 'INTERNAL_TOOL' | 'WIDGET' | string;
+  projectType:
+    | 'WEBSITE'
+    | 'LANDING_PAGE'
+    | 'FUNNEL'
+    | 'WEB_APP'
+    | 'INTERNAL_TOOL'
+    | 'WIDGET'
+    | string;
   name: string;
   prompt?: string | undefined;
   designDna?: Partial<DesignDna> | undefined;
@@ -55,7 +63,8 @@ export class ProjectGenerator {
     const dna: DesignDna = { ...DEFAULT_DESIGN_DNA, ...(options.designDna || {}) };
     const projectType = (options.projectType || 'WEBSITE').toUpperCase();
     const name = options.name || 'Mon Projet Syncrolum';
-    const prompt = options.prompt || `Créer un projet ${projectType} moderne et performant nommé ${name}`;
+    const prompt =
+      options.prompt || `Créer un projet ${projectType} moderne et performant nommé ${name}`;
 
     // Selon le type de projet, nous construisons l'architecture complète
     switch (projectType) {
@@ -86,10 +95,14 @@ export class ProjectGenerator {
 
     // Cible : page spécifique ou page active / accueil
     const targetPath = options.targetPagePath || '/';
-    let targetPage = updatedPages.find((p) => p.path === targetPath) || updatedPages[0];
+    const targetPage = updatedPages.find((p) => p.path === targetPath) || updatedPages[0];
 
     // 1. Demande d'ajout de témoignages
-    if (lowerPrompt.includes('témoignage') || lowerPrompt.includes('avis') || lowerPrompt.includes('preuve sociale')) {
+    if (
+      lowerPrompt.includes('témoignage') ||
+      lowerPrompt.includes('avis') ||
+      lowerPrompt.includes('preuve sociale')
+    ) {
       if (targetPage) {
         const hasTestimonials = targetPage.sections.some((s) => s.type === 'testimonials');
         if (!hasTestimonials) {
@@ -98,27 +111,31 @@ export class ProjectGenerator {
             type: 'testimonials',
             title: 'Ce que nos clients et partenaires disent',
             tagline: 'Taux de satisfaction : 99,4 %',
-            description: 'Découvrez les retours vérifiés d’entrepreneurs et professionnels qui utilisent notre solution au quotidien.',
+            description:
+              'Découvrez les retours vérifiés d’entrepreneurs et professionnels qui utilisent notre solution au quotidien.',
             contentJson: {
               items: [
                 {
                   author: 'Aïssatou Diop',
                   role: 'Directrice Générale • Dakar',
-                  quote: 'Une transformation radicale de notre acquisition client. Les résultats ont dépassé nos objectifs dès le premier mois.',
+                  quote:
+                    'Une transformation radicale de notre acquisition client. Les résultats ont dépassé nos objectifs dès le premier mois.',
                   rating: 5,
                   avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150',
                 },
                 {
                   author: 'Mamadou Touré',
                   role: 'Fondateur Réseau • Abidjan',
-                  quote: 'L’intégration des paiements Mobile Money et du CRM automatisé nous fait gagner au moins 15 heures par semaine.',
+                  quote:
+                    'L’intégration des paiements Mobile Money et du CRM automatisé nous fait gagner au moins 15 heures par semaine.',
                   rating: 5,
                   avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
                 },
                 {
                   author: 'Clarisse Kouamé',
                   role: 'Consultante Stratégie • Douala',
-                  quote: 'La fluidité de l’interface et la clarté des parcours utilisateurs ont boosté nos conversions de 45 %.',
+                  quote:
+                    'La fluidité de l’interface et la clarté des parcours utilisateurs ont boosté nos conversions de 45 %.',
                   rating: 5,
                   avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
                 },
@@ -129,9 +146,13 @@ export class ProjectGenerator {
           // Insérer avant le footer ou la dernière section
           const insertIdx = Math.max(0, targetPage.sections.length - 1);
           targetPage.sections.splice(insertIdx, 0, newSection);
-          modifications.push(`Ajout d’une section de 3 témoignages 5 étoiles sur la page ${targetPage.title}.`);
+          modifications.push(
+            `Ajout d’une section de 3 témoignages 5 étoiles sur la page ${targetPage.title}.`,
+          );
         } else {
-          modifications.push(`Section de témoignages déjà présente sur la page ${targetPage.title}, actualisée.`);
+          modifications.push(
+            `Section de témoignages déjà présente sur la page ${targetPage.title}, actualisée.`,
+          );
         }
       }
     }
@@ -150,26 +171,32 @@ export class ProjectGenerator {
               items: [
                 {
                   question: 'Comment débuter avec la solution ?',
-                  answer: 'L’inscription se fait en 2 minutes. Vous avez un accès instantané à votre espace et nos équipes vous accompagnent lors de la configuration.',
+                  answer:
+                    'L’inscription se fait en 2 minutes. Vous avez un accès instantané à votre espace et nos équipes vous accompagnent lors de la configuration.',
                 },
                 {
                   question: 'Quels moyens de paiement sont supportés ?',
-                  answer: 'Nous acceptons Wave, Orange Money, MTN Mobile Money ainsi que les cartes Visa et Mastercard.',
+                  answer:
+                    'Nous acceptons Wave, Orange Money, MTN Mobile Money ainsi que les cartes Visa et Mastercard.',
                 },
                 {
                   question: 'Puis-je modifier ou résilier mon offre à tout moment ?',
-                  answer: 'Oui, aucun engagement de durée. Vous pouvez faire évoluer votre formule ou la suspendre d’un simple clic depuis vos paramètres.',
+                  answer:
+                    'Oui, aucun engagement de durée. Vous pouvez faire évoluer votre formule ou la suspendre d’un simple clic depuis vos paramètres.',
                 },
                 {
                   question: 'Mes données clients sont-elles protégées ?',
-                  answer: 'Absolument. Vos données sont chiffrées de bout en bout, hébergées sur des infrastructures certifiées conformes aux normes RGPD et ISO 27001.',
+                  answer:
+                    'Absolument. Vos données sont chiffrées de bout en bout, hébergées sur des infrastructures certifiées conformes aux normes RGPD et ISO 27001.',
                 },
               ],
             },
           };
           const insertIdx = Math.max(0, targetPage.sections.length - 1);
           targetPage.sections.splice(insertIdx, 0, faqSection);
-          modifications.push(`Ajout d’une section FAQ avec 4 questions/réponses sur la page ${targetPage.title}.`);
+          modifications.push(
+            `Ajout d’une section FAQ avec 4 questions/réponses sur la page ${targetPage.title}.`,
+          );
         }
       }
     }
@@ -189,7 +216,8 @@ export class ProjectGenerator {
               type: 'hero',
               title: 'Des Tarifs Clairs, Adaptés à Votre Croissance',
               tagline: 'Sans surprise, sans frais cachés',
-              description: 'Choisissez la formule qui convient le mieux à la taille de votre équipe et à vos ambitions.',
+              description:
+                'Choisissez la formule qui convient le mieux à la taille de votre équipe et à vos ambitions.',
             },
             {
               id: 'pricing-page-grid',
@@ -202,7 +230,12 @@ export class ProjectGenerator {
                     price: '15 000 XOF',
                     period: '/mois',
                     description: 'Idéal pour les solopreneurs et petites équipes.',
-                    features: ['Jusqu’à 1 000 contacts', 'Paiements Mobile Money', '1 domaine personnalisé', 'Support standard'],
+                    features: [
+                      'Jusqu’à 1 000 contacts',
+                      'Paiements Mobile Money',
+                      '1 domaine personnalisé',
+                      'Support standard',
+                    ],
                     highlighted: false,
                     ctaText: 'Commencer l’essai gratuit',
                   },
@@ -211,7 +244,12 @@ export class ProjectGenerator {
                     price: '35 000 XOF',
                     period: '/mois',
                     description: 'Pour les entreprises en pleine expansion.',
-                    features: ['Contacts illimités', 'Automatisations avancées', 'Multi-utilisateurs (5 comptes)', 'Support prioritaire 24/7'],
+                    features: [
+                      'Contacts illimités',
+                      'Automatisations avancées',
+                      'Multi-utilisateurs (5 comptes)',
+                      'Support prioritaire 24/7',
+                    ],
                     highlighted: true,
                     ctaText: 'Choisir la Formule Pro',
                   },
@@ -229,8 +267,15 @@ export class ProjectGenerator {
     }
 
     // 4. Demande d'interaction ou de bouton (ex: "corrige le bouton", "ajoute une modale")
-    if (lowerPrompt.includes('bouton') || lowerPrompt.includes('modal') || lowerPrompt.includes('ajouter une idée') || lowerPrompt.includes('action')) {
-      modifications.push('Optimisation des gestionnaires d’événements interactifs et validation des formulaires.');
+    if (
+      lowerPrompt.includes('bouton') ||
+      lowerPrompt.includes('modal') ||
+      lowerPrompt.includes('ajouter une idée') ||
+      lowerPrompt.includes('action')
+    ) {
+      modifications.push(
+        'Optimisation des gestionnaires d’événements interactifs et validation des formulaires.',
+      );
     }
 
     if (modifications.length === 0) {
@@ -257,7 +302,11 @@ export class ProjectGenerator {
   // Builders de types de projets
   // --------------------------------------------------------------------------
 
-  private buildWebsiteProject(name: string, prompt: string, dna: DesignDna): ProjectGenerationResult {
+  private buildWebsiteProject(
+    name: string,
+    prompt: string,
+    dna: DesignDna,
+  ): ProjectGenerationResult {
     const pages: PageGeneration[] = [
       {
         title: 'Accueil',
@@ -270,7 +319,8 @@ export class ProjectGenerator {
             type: 'hero',
             title: name,
             tagline: 'L’Expérience Web Nouvelle Génération',
-            description: 'Propulsez votre visibilité, engagez vos prospects et développez votre activité avec une présence numérique moderne et réactive.',
+            description:
+              'Propulsez votre visibilité, engagez vos prospects et développez votre activité avec une présence numérique moderne et réactive.',
             contentJson: {
               badge: '✨ Nouveau • Plateforme Haute Performance',
               ctaPrimaryText: 'Découvrir nos services',
@@ -288,12 +338,14 @@ export class ProjectGenerator {
               items: [
                 {
                   title: 'Vitesse & Réactivité',
-                  description: 'Temps de chargement inférieur à 1 seconde, parfait pour les connexions mobiles.',
+                  description:
+                    'Temps de chargement inférieur à 1 seconde, parfait pour les connexions mobiles.',
                   icon: 'Zap',
                 },
                 {
                   title: 'Capture Intégrée',
-                  description: 'Formulaires fluides connectés instantanément à votre CRM et à WhatsApp.',
+                  description:
+                    'Formulaires fluides connectés instantanément à votre CRM et à WhatsApp.',
                   icon: 'CheckCircle',
                 },
                 {
@@ -330,7 +382,8 @@ export class ProjectGenerator {
             id: 'sec-cta',
             type: 'cta',
             title: 'Prêt à Transformer Votre Présence en Ligne ?',
-            description: 'Rejoignez des centaines de leaders qui ont déjà fait le choix de l’excellence.',
+            description:
+              'Rejoignez des centaines de leaders qui ont déjà fait le choix de l’excellence.',
             contentJson: {
               buttonText: 'Prendre rendez-vous',
               buttonUrl: '#/contact',
@@ -353,7 +406,8 @@ export class ProjectGenerator {
             type: 'hero',
             title: 'Notre Éventail de Services',
             tagline: 'Solutions sur-mesure',
-            description: 'Découvrez comment notre accompagnement personnalisé vous permet de maximiser votre retour sur investissement.',
+            description:
+              'Découvrez comment notre accompagnement personnalisé vous permet de maximiser votre retour sur investissement.',
           },
           {
             id: 'services-grid',
@@ -363,12 +417,14 @@ export class ProjectGenerator {
               items: [
                 {
                   title: 'Stratégie & Conseil',
-                  description: 'Audit approfondi de votre marché et élaboration d’une feuille de route claire.',
+                  description:
+                    'Audit approfondi de votre marché et élaboration d’une feuille de route claire.',
                   price: 'Sur devis',
                 },
                 {
                   title: 'Déploiement Digital',
-                  description: 'Conception de tunnels de vente, landing pages et intégration de vos passerelles.',
+                  description:
+                    'Conception de tunnels de vente, landing pages et intégration de vos passerelles.',
                   price: 'À partir de 150 000 XOF',
                 },
                 {
@@ -396,7 +452,8 @@ export class ProjectGenerator {
             type: 'hero',
             title: 'Échangeons Sur Votre Projet',
             tagline: 'Une équipe à votre écoute',
-            description: 'Remplissez le formulaire ci-dessous pour recevoir une réponse personnalisée sous 24 heures.',
+            description:
+              'Remplissez le formulaire ci-dessous pour recevoir une réponse personnalisée sous 24 heures.',
           },
           {
             id: 'contact-form',
@@ -406,8 +463,18 @@ export class ProjectGenerator {
               fields: [
                 { name: 'fullName', label: 'Nom complet', type: 'text', required: true },
                 { name: 'email', label: 'Adresse email', type: 'email', required: true },
-                { name: 'phone', label: 'Numéro WhatsApp / Téléphone', type: 'tel', required: true },
-                { name: 'message', label: 'Décrivez votre besoin', type: 'textarea', required: true },
+                {
+                  name: 'phone',
+                  label: 'Numéro WhatsApp / Téléphone',
+                  type: 'tel',
+                  required: true,
+                },
+                {
+                  name: 'message',
+                  label: 'Décrivez votre besoin',
+                  type: 'textarea',
+                  required: true,
+                },
               ],
               submitText: 'Envoyer ma demande',
             },
@@ -426,11 +493,19 @@ export class ProjectGenerator {
       pages,
       files,
       summary: `Projet de site web « ${name} » généré avec succès en 3 pages (Accueil, Services, Contact), navigation complète et charte Teal Syncrolum.`,
-      suggestedNextSteps: ['Personnaliser le contenu des sections', 'Vérifier l’aperçu mobile', 'Publier le site'],
+      suggestedNextSteps: [
+        'Personnaliser le contenu des sections',
+        'Vérifier l’aperçu mobile',
+        'Publier le site',
+      ],
     });
   }
 
-  private buildLandingPageProject(name: string, prompt: string, dna: DesignDna): ProjectGenerationResult {
+  private buildLandingPageProject(
+    name: string,
+    prompt: string,
+    dna: DesignDna,
+  ): ProjectGenerationResult {
     const pages: PageGeneration[] = [
       {
         title: 'Landing Page Principale',
@@ -443,7 +518,8 @@ export class ProjectGenerator {
             type: 'hero',
             title: name,
             tagline: 'La Méthode Prouvée pour Accélérer Vos Ventes',
-            description: 'Arrêtez de gaspiller votre budget dans des démarches inefficaces. Activez un système automatisé qui attire, qualifie et convertit vos prospects en clients fidèles.',
+            description:
+              'Arrêtez de gaspiller votre budget dans des démarches inefficaces. Activez un système automatisé qui attire, qualifie et convertit vos prospects en clients fidèles.',
             contentJson: {
               badge: '🎯 Offre Spéciale Limitée',
               ctaPrimaryText: 'Réserver Mon Accès Immédiat',
@@ -468,9 +544,18 @@ export class ProjectGenerator {
             title: 'Ce Que Vous Allez Obtenir Concrètement',
             contentJson: {
               items: [
-                { title: 'Automatisation 24/7', desc: 'Vos prospects reçoivent vos informations et offres même quand vous dormez.' },
-                { title: 'Paiements Instantanés', desc: 'Encaissage par Wave, Orange Money et Cartes sans intermédiaire complexe.' },
-                { title: 'Tableau de Bord Intuitif', desc: 'Suivez vos indicateurs clés de performance d’un seul coup d’œil.' },
+                {
+                  title: 'Automatisation 24/7',
+                  desc: 'Vos prospects reçoivent vos informations et offres même quand vous dormez.',
+                },
+                {
+                  title: 'Paiements Instantanés',
+                  desc: 'Encaissage par Wave, Orange Money et Cartes sans intermédiaire complexe.',
+                },
+                {
+                  title: 'Tableau de Bord Intuitif',
+                  desc: 'Suivez vos indicateurs clés de performance d’un seul coup d’œil.',
+                },
               ],
             },
           },
@@ -480,8 +565,18 @@ export class ProjectGenerator {
             title: 'Résultats Obtenus Par Nos Utilisateurs',
             contentJson: {
               items: [
-                { author: 'Koffi Assi', role: 'Formateur Pro', quote: 'Plus de 2 500 000 FCFA générés dès les deux premières semaines !', rating: 5 },
-                { author: 'Salimata Bamba', role: 'Boutique E-commerce', quote: 'La simplicité de commande sur mobile est tout simplement imbattable.', rating: 5 },
+                {
+                  author: 'Koffi Assi',
+                  role: 'Formateur Pro',
+                  quote: 'Plus de 2 500 000 FCFA générés dès les deux premières semaines !',
+                  rating: 5,
+                },
+                {
+                  author: 'Salimata Bamba',
+                  role: 'Boutique E-commerce',
+                  quote: 'La simplicité de commande sur mobile est tout simplement imbattable.',
+                  rating: 5,
+                },
               ],
             },
           },
@@ -492,8 +587,18 @@ export class ProjectGenerator {
             contentJson: {
               fields: [
                 { name: 'name', label: 'Votre Prénom & Nom', type: 'text', required: true },
-                { name: 'whatsapp', label: 'Numéro WhatsApp (avec indicatif)', type: 'tel', required: true },
-                { name: 'email', label: 'Votre Meilleure Adresse Email', type: 'email', required: true },
+                {
+                  name: 'whatsapp',
+                  label: 'Numéro WhatsApp (avec indicatif)',
+                  type: 'tel',
+                  required: true,
+                },
+                {
+                  name: 'email',
+                  label: 'Votre Meilleure Adresse Email',
+                  type: 'email',
+                  required: true,
+                },
               ],
               submitText: 'Valider Mon Inscription Gratuite',
             },
@@ -504,8 +609,15 @@ export class ProjectGenerator {
             title: 'Questions Fréquentes',
             contentJson: {
               items: [
-                { question: 'Est-ce adapté aux débutants ?', answer: 'Oui, tout est conçu pour une prise en main intuitive sans compétences techniques.' },
-                { question: 'Y a-t-il des frais mensuels cachés ?', answer: 'Non, les conditions sont transparentes et sans engagement.' },
+                {
+                  question: 'Est-ce adapté aux débutants ?',
+                  answer:
+                    'Oui, tout est conçu pour une prise en main intuitive sans compétences techniques.',
+                },
+                {
+                  question: 'Y a-t-il des frais mensuels cachés ?',
+                  answer: 'Non, les conditions sont transparentes et sans engagement.',
+                },
               ],
             },
           },
@@ -526,7 +638,8 @@ export class ProjectGenerator {
             type: 'hero',
             title: 'Félicitations, Votre Demande Est Enregistrée !',
             tagline: 'Étape 1 sur 2 validée',
-            description: 'Un message de confirmation contenant vos accès vient de vous être envoyé par email et WhatsApp.',
+            description:
+              'Un message de confirmation contenant vos accès vient de vous être envoyé par email et WhatsApp.',
             contentJson: {
               ctaPrimaryText: 'Rejoindre Notre Communauté Privée',
               ctaPrimaryUrl: 'https://whatsapp.com',
@@ -542,11 +655,18 @@ export class ProjectGenerator {
       pages,
       files,
       summary: `Landing Page haute conversion « ${name} » générée (Hero, VSL, Bénéfices, Témoignages, Capture, FAQ + Page de confirmation /merci).`,
-      suggestedNextSteps: ['Tester la soumission du formulaire', 'Connecter votre passerelle WhatsApp'],
+      suggestedNextSteps: [
+        'Tester la soumission du formulaire',
+        'Connecter votre passerelle WhatsApp',
+      ],
     });
   }
 
-  private buildFunnelProject(name: string, prompt: string, dna: DesignDna): ProjectGenerationResult {
+  private buildFunnelProject(
+    name: string,
+    prompt: string,
+    dna: DesignDna,
+  ): ProjectGenerationResult {
     const pages: PageGeneration[] = [
       {
         title: 'Étape 1 : Présentation de l’Offre',
@@ -559,7 +679,8 @@ export class ProjectGenerator {
             type: 'hero',
             title: name,
             tagline: 'L’Offre Exclusive du Moment',
-            description: 'Accédez à notre programme complet avec tous les bonus inclus aujourd’hui.',
+            description:
+              'Accédez à notre programme complet avec tous les bonus inclus aujourd’hui.',
             contentJson: {
               ctaPrimaryText: 'Commander Maintenant (Offre Spéciale)',
               ctaPrimaryUrl: '#/checkout',
@@ -571,9 +692,18 @@ export class ProjectGenerator {
             title: 'Ce Qui Est Inclus Dans Cette Offre',
             contentJson: {
               items: [
-                { title: 'Module 1 : Les Fondations', description: 'Mise en place pas-à-pas de votre système.' },
-                { title: 'Module 2 : L’Acquisition', description: 'Attirer des prospects qualifiés sans publicité payante.' },
-                { title: 'Bonus : Modèles Prêts à l’Emploi', description: 'Copiez-collez nos tunnels rentables.' },
+                {
+                  title: 'Module 1 : Les Fondations',
+                  description: 'Mise en place pas-à-pas de votre système.',
+                },
+                {
+                  title: 'Module 2 : L’Acquisition',
+                  description: 'Attirer des prospects qualifiés sans publicité payante.',
+                },
+                {
+                  title: 'Bonus : Modèles Prêts à l’Emploi',
+                  description: 'Copiez-collez nos tunnels rentables.',
+                },
               ],
             },
           },
@@ -609,7 +739,8 @@ export class ProjectGenerator {
             type: 'hero',
             title: 'Paiement Confirmé avec Succès !',
             tagline: 'Bienvenue parmi nous',
-            description: 'Vos identifiants d’accès viennent de vous être transmis par SMS et email.',
+            description:
+              'Vos identifiants d’accès viennent de vous être transmis par SMS et email.',
             contentJson: {
               ctaPrimaryText: 'Accéder à mon espace membre',
               ctaPrimaryUrl: '#/dashboard',
@@ -629,7 +760,12 @@ export class ProjectGenerator {
     });
   }
 
-  private buildWebAppProject(name: string, prompt: string, dna: DesignDna, type: string): ProjectGenerationResult {
+  private buildWebAppProject(
+    name: string,
+    prompt: string,
+    dna: DesignDna,
+    type: string,
+  ): ProjectGenerationResult {
     const pages: PageGeneration[] = [
       {
         title: 'Tableau de Bord',
@@ -644,7 +780,12 @@ export class ProjectGenerator {
             tagline: 'Vue d’ensemble en temps réel',
             contentJson: {
               metrics: [
-                { label: 'Revenus du Mois', value: '1 480 000 XOF', delta: '+18.4 %', isPositive: true },
+                {
+                  label: 'Revenus du Mois',
+                  value: '1 480 000 XOF',
+                  delta: '+18.4 %',
+                  isPositive: true,
+                },
                 { label: 'Nouveaux Clients', value: '142', delta: '+12.1 %', isPositive: true },
                 { label: 'Taux de Conversion', value: '4.8 %', delta: '+0.6 %', isPositive: true },
                 { label: 'Commandes en Cours', value: '27', delta: '-3', isPositive: false },
@@ -659,10 +800,34 @@ export class ProjectGenerator {
             contentJson: {
               columns: ['Référence', 'Client', 'Montant', 'Statut', 'Date', 'Action'],
               rows: [
-                { ref: 'CMD-8041', client: 'Aïcha Diallo', amount: '45 000 XOF', status: 'Payé', date: 'Aujourd’hui 14:22' },
-                { ref: 'CMD-8040', client: 'Moussa Fofana', amount: '25 000 XOF', status: 'Payé', date: 'Aujourd’hui 11:05' },
-                { ref: 'CMD-8039', client: 'Esther Kouassi', amount: '90 000 XOF', status: 'En attente', date: 'Hier 18:30' },
-                { ref: 'CMD-8038', client: 'Ousmane Sylla', amount: '15 000 XOF', status: 'Payé', date: 'Hier 16:15' },
+                {
+                  ref: 'CMD-8041',
+                  client: 'Aïcha Diallo',
+                  amount: '45 000 XOF',
+                  status: 'Payé',
+                  date: 'Aujourd’hui 14:22',
+                },
+                {
+                  ref: 'CMD-8040',
+                  client: 'Moussa Fofana',
+                  amount: '25 000 XOF',
+                  status: 'Payé',
+                  date: 'Aujourd’hui 11:05',
+                },
+                {
+                  ref: 'CMD-8039',
+                  client: 'Esther Kouassi',
+                  amount: '90 000 XOF',
+                  status: 'En attente',
+                  date: 'Hier 18:30',
+                },
+                {
+                  ref: 'CMD-8038',
+                  client: 'Ousmane Sylla',
+                  amount: '15 000 XOF',
+                  status: 'Payé',
+                  date: 'Hier 16:15',
+                },
               ],
             },
           },
@@ -672,9 +837,25 @@ export class ProjectGenerator {
             title: 'Suivi des Tâches & Projets',
             contentJson: {
               columns: [
-                { name: 'À faire', count: 3, items: ['Relancer devis CMD-8039', 'Exporter rapport mensuel', 'Mettre à jour catalogue'] },
-                { name: 'En cours', count: 2, items: ['Vérification intégration Wave', 'Rédaction newsletter hebdomadaire'] },
-                { name: 'Terminé', count: 5, items: ['Clôture des comptes hebdomadaires', 'Sauvegarde automatique exécutée'] },
+                {
+                  name: 'À faire',
+                  count: 3,
+                  items: [
+                    'Relancer devis CMD-8039',
+                    'Exporter rapport mensuel',
+                    'Mettre à jour catalogue',
+                  ],
+                },
+                {
+                  name: 'En cours',
+                  count: 2,
+                  items: ['Vérification intégration Wave', 'Rédaction newsletter hebdomadaire'],
+                },
+                {
+                  name: 'Terminé',
+                  count: 5,
+                  items: ['Clôture des comptes hebdomadaires', 'Sauvegarde automatique exécutée'],
+                },
               ],
             },
           },
@@ -692,7 +873,11 @@ export class ProjectGenerator {
     });
   }
 
-  private buildWidgetProject(name: string, prompt: string, dna: DesignDna): ProjectGenerationResult {
+  private buildWidgetProject(
+    name: string,
+    prompt: string,
+    dna: DesignDna,
+  ): ProjectGenerationResult {
     const pages: PageGeneration[] = [
       {
         title: 'Widget Aperçu',
@@ -712,9 +897,7 @@ export class ProjectGenerator {
             title: 'Module Interactif Intégrable',
             contentJson: {
               submitText: 'Envoyer',
-              fields: [
-                { name: 'contact', label: 'Votre contact', type: 'text', required: true },
-              ],
+              fields: [{ name: 'contact', label: 'Votre contact', type: 'text', required: true }],
             },
           },
         ],

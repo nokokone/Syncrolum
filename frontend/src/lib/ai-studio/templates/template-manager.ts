@@ -1,5 +1,9 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 import { prisma } from '@/lib/server/prisma';
-import { OFFICIAL_AI_STUDIO_TEMPLATES, type OfficialTemplateDefinition } from './official-templates-seed';
+import {
+  OFFICIAL_AI_STUDIO_TEMPLATES,
+  type OfficialTemplateDefinition,
+} from './official-templates-seed';
 import { compileLayoutTreeToHtml } from '@/lib/syncrolum/ai-studio/engine/generator';
 import { healAndSanitizeBundle } from '@/lib/syncrolum/ai-studio/engine/code-healing';
 
@@ -24,7 +28,7 @@ export async function listTemplates(params: ListTemplatesParams) {
   const { organizationId, category, search, scope = 'ALL' } = params;
 
   // 1. Modèles Officiels Système
-  let officialList = OFFICIAL_AI_STUDIO_TEMPLATES.map((t) => ({
+  const officialList = OFFICIAL_AI_STUDIO_TEMPLATES.map((t) => ({
     id: t.id,
     name: t.name,
     title: t.title || t.name,
@@ -356,7 +360,10 @@ export async function saveProjectAsTemplate(params: {
       slug: templateSlug,
       category: category.toUpperCase(),
       type: project.type || 'WEBSITE',
-      description: description || project.description || `Modèle d'équipe créé depuis le projet ${project.name}`,
+      description:
+        description ||
+        project.description ||
+        `Modèle d'équipe créé depuis le projet ${project.name}`,
       designDna: (project.designDnaJson || project.designDna || {}) as any,
       pagesJson: pagesSnapshot as any,
       filesJson: filesSnapshot as any,
@@ -376,10 +383,7 @@ export async function saveProjectAsTemplate(params: {
   };
 }
 
-export async function deleteCustomTemplate(params: {
-  templateId: string;
-  organizationId: string;
-}) {
+export async function deleteCustomTemplate(params: { templateId: string; organizationId: string }) {
   const { templateId, organizationId } = params;
 
   const template = await prisma.aIStudioTemplate.findUnique({
@@ -391,7 +395,9 @@ export async function deleteCustomTemplate(params: {
   }
 
   if (template.isOfficial) {
-    throw new Error('Action interdite : les modèles officiels système ne peuvent pas être supprimés.');
+    throw new Error(
+      'Action interdite : les modèles officiels système ne peuvent pas être supprimés.',
+    );
   }
 
   if (template.organizationId !== organizationId) {

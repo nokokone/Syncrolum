@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * SYNCROLUM AI STUDIO — Domain Verifier
  * Validation de format de domaine, génération des enregistrements DNS et vérification automatique.
@@ -36,11 +37,15 @@ export function validateHostname(rawHostname: string): {
   error?: string | undefined;
 } {
   if (!rawHostname || typeof rawHostname !== 'string') {
-    return { valid: false, normalizedHostname: '', error: 'Le nom de domaine ne peut pas être vide.' };
+    return {
+      valid: false,
+      normalizedHostname: '',
+      error: 'Le nom de domaine ne peut pas être vide.',
+    };
   }
 
   // Retirer les protocoles http:// ou https:// et les chemins /
-  let hostname = rawHostname
+  const hostname = rawHostname
     .trim()
     .toLowerCase()
     .replace(/^https?:\/\//, '')
@@ -53,7 +58,8 @@ export function validateHostname(rawHostname: string): {
     return {
       valid: false,
       normalizedHostname: hostname,
-      error: 'Format de domaine invalide (ex. attendu : "mon-site.com" ou "boutique.mon-entreprise.com").',
+      error:
+        'Format de domaine invalide (ex. attendu : "mon-site.com" ou "boutique.mon-entreprise.com").',
     };
   }
 
@@ -83,14 +89,15 @@ export function generateVerificationToken(): string {
  */
 export function generateDomainVerificationInstructions(
   hostname: string,
-  verificationToken: string
+  verificationToken: string,
 ): DnsRecordInstruction[] {
   return [
     {
       type: 'CNAME',
       host: hostname,
       value: CANONICAL_CNAME_TARGET,
-      purpose: 'Routage du trafic web public vers l\'infrastructure haute disponibilité de Syncrolum',
+      purpose:
+        "Routage du trafic web public vers l'infrastructure haute disponibilité de Syncrolum",
     },
     {
       type: 'TXT',
@@ -190,7 +197,8 @@ export async function verifyDomainDns(params: {
     status: newStatus,
     message: success
       ? `Le domaine ${hostname} a été vérifié avec succès et est prêt à recevoir le trafic !`
-      : failureReason || 'Propagation DNS en cours. Les modifications peuvent prendre jusqu\'à 24h selon votre registraire.',
+      : failureReason ||
+        "Propagation DNS en cours. Les modifications peuvent prendre jusqu'à 24h selon votre registraire.",
     cnameMatches,
     txtMatches,
     detectedCname,

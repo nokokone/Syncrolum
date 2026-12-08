@@ -170,10 +170,7 @@ export async function executeAndFinalize(
             ...(expectedStatus === 'PROCESSING' ? { leaseUntil: { lte: now } } : {}),
           }
         : {
-            OR: [
-              { status: 'PENDING' },
-              { status: 'PROCESSING', leaseUntil: { lte: now } },
-            ],
+            OR: [{ status: 'PENDING' }, { status: 'PROCESSING', leaseUntil: { lte: now } }],
           }),
     },
     data: {
@@ -524,7 +521,7 @@ export const AUTOMATION_ACTIONS: Array<{
 }> = [
   {
     slug: 'WORKFLOW_DAG',
-    label: 'Séquence Workflow DAG (GoHighLevel)',
+    label: 'Séquence Workflow DAG (Syncrolum V1)',
     description:
       'Exécute un graphe complet avec délais (Wait), branches (If/Else) et actions multiples.',
     fields: [

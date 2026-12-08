@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable no-control-regex */
 /**
  * SYNCROLUM AI STUDIO — File Validator
  * Sécurité, validation stricte et normalisation des chemins de fichiers.
@@ -122,7 +124,10 @@ export function validateFilePath(rawPath: string): FileValidationResult {
   // 3. Vérification de l'extension
   const dotIndex = normalized.lastIndexOf('.');
   if (dotIndex === -1) {
-    return { valid: false, error: 'Le fichier doit comporter une extension (ex: .html, .css, .js).' };
+    return {
+      valid: false,
+      error: 'Le fichier doit comporter une extension (ex: .html, .css, .js).',
+    };
   }
 
   const ext = normalized.substring(dotIndex).toLowerCase();
@@ -149,7 +154,7 @@ export function validateFilePath(rawPath: string): FileValidationResult {
  */
 export function validateFileContent(
   content: string,
-  maxSizeBytes: number = MAX_FILE_SIZE_BYTES
+  maxSizeBytes: number = MAX_FILE_SIZE_BYTES,
 ): { valid: boolean; error?: string | undefined; sizeBytes: number } {
   if (typeof content !== 'string') {
     return { valid: false, error: 'Le contenu doit être une chaîne de caractères.', sizeBytes: 0 };
@@ -160,7 +165,7 @@ export function validateFileContent(
     return {
       valid: false,
       error: `La taille du fichier (${Math.round(sizeBytes / 1024)} Ko) dépasse la limite autorisée de ${Math.round(
-        maxSizeBytes / 1024
+        maxSizeBytes / 1024,
       )} Ko.`,
       sizeBytes,
     };

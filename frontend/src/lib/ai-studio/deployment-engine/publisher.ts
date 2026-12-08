@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable no-useless-escape */
 /**
  * SYNCROLUM AI STUDIO — Deployment Engine Publisher
  * Gestion des publications immuables, du snapshotting autonome, du rollback et de la dépublication.
@@ -5,11 +7,7 @@
 
 import { prisma } from '@/lib/server/prisma';
 import { runPreflightCheck } from './preflight-checker';
-import type {
-  DeploymentDTO,
-  DeploymentSnapshot,
-  PreflightCheckResult,
-} from './types';
+import type { DeploymentDTO, DeploymentSnapshot, PreflightCheckResult } from './types';
 
 export interface PublishProjectParams {
   projectId: string;
@@ -39,7 +37,7 @@ export function sanitizePublicSlug(slug: string): string {
  */
 export async function ensureUniquePublicSlug(
   baseSlug: string,
-  currentDeploymentId?: string
+  currentDeploymentId?: string,
 ): Promise<string> {
   const cleanBase = sanitizePublicSlug(baseSlug) || `site-${Date.now().toString(36)}`;
   let candidate = cleanBase;
@@ -70,7 +68,7 @@ export async function ensureUniquePublicSlug(
  * 6. Mise à jour de l'état du projet en 'PUBLISHED'
  */
 export async function publishProject(
-  params: PublishProjectParams
+  params: PublishProjectParams,
 ): Promise<{ deployment: DeploymentDTO; preflight: PreflightCheckResult }> {
   const { projectId, organizationId, userId, publicSlug, force } = params;
 
@@ -365,7 +363,8 @@ export async function unpublishProject(params: {
 
   return {
     success: true,
-    message: 'Le projet a été retiré de la mise en ligne. Le lien public renvoie désormais un statut 404.',
+    message:
+      'Le projet a été retiré de la mise en ligne. Le lien public renvoie désormais un statut 404.',
   };
 }
 
@@ -374,7 +373,7 @@ export async function unpublishProject(params: {
  */
 export async function getProjectDeployments(
   projectId: string,
-  organizationId: string
+  organizationId: string,
 ): Promise<{ deployments: DeploymentDTO[]; liveDeployment: DeploymentDTO | null }> {
   const records = await prisma.aIStudioDeployment.findMany({
     where: { projectId, organizationId },

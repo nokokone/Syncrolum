@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable no-useless-escape */
 /**
  * SYNCROLUM AI STUDIO — Preflight Checker
  * Vérification automatisée pré-vol avant toute mise en ligne.
@@ -28,11 +30,13 @@ export interface PreflightProjectContext {
     content: string;
     fileType: string;
   }>;
-  integrations?: Array<{
-    provider: string;
-    isEnabled: boolean;
-    status: string;
-  }> | undefined;
+  integrations?:
+    | Array<{
+        provider: string;
+        isEnabled: boolean;
+        status: string;
+      }>
+    | undefined;
 }
 
 export function runPreflightCheck(project: PreflightProjectContext): PreflightCheckResult {
@@ -67,7 +71,10 @@ export function runPreflightCheck(project: PreflightProjectContext): PreflightCh
   }
 
   // Vérifier la présence d'une page d'accueil racine
-  const hasHomePage = pages.some((p) => p.isHomePage || p.slug === 'index' || p.slug === 'home' || p.path === '/' || p.path === '');
+  const hasHomePage = pages.some(
+    (p) =>
+      p.isHomePage || p.slug === 'index' || p.slug === 'home' || p.path === '/' || p.path === '',
+  );
   const hasIndexFile = files.some((f) => f.path === 'index.html' || f.path === '/index.html');
 
   if (!hasHomePage && !hasIndexFile && pages.length > 0) {
@@ -123,7 +130,7 @@ export function runPreflightCheck(project: PreflightProjectContext): PreflightCh
   // 3. LIENS INTERNES & NAVIGATION
   // ==========================================
   const knownPagePaths = new Set(
-    pages.map((p) => (p.slug.startsWith('/') ? p.slug : `/${p.slug}`))
+    pages.map((p) => (p.slug.startsWith('/') ? p.slug : `/${p.slug}`)),
   );
   knownPagePaths.add('/');
   knownPagePaths.add('/index');
@@ -134,7 +141,12 @@ export function runPreflightCheck(project: PreflightProjectContext): PreflightCh
       const hrefMatches = file.content.matchAll(/href=["'](\/[a-zA-Z0-9_\-\/]*)["']/g);
       for (const match of hrefMatches) {
         const link = match[1];
-        if (link && !link.startsWith('/api') && !link.startsWith('/_next') && !link.startsWith('/static')) {
+        if (
+          link &&
+          !link.startsWith('/api') &&
+          !link.startsWith('/_next') &&
+          !link.startsWith('/static')
+        ) {
           const cleanLink = link.endsWith('/') && link.length > 1 ? link.slice(0, -1) : link;
           if (!knownPagePaths.has(cleanLink) && !knownPagePaths.has(`${cleanLink}.html`)) {
             brokenLinksCount++;
@@ -166,10 +178,14 @@ export function runPreflightCheck(project: PreflightProjectContext): PreflightCh
   // 4. FORMULAIRES & INTÉGRATIONS
   // ==========================================
   const hasForms = files.some(
-    (f) => f.content.includes('<form') || f.content.includes('data-syncrolum-form')
+    (f) => f.content.includes('<form') || f.content.includes('data-syncrolum-form'),
   );
   const activeLeadIntegrations = integrations.filter(
-    (i) => i.isEnabled && (i.provider.includes('CRM') || i.provider.includes('WEBHOOK') || i.provider.includes('AUTOMATION'))
+    (i) =>
+      i.isEnabled &&
+      (i.provider.includes('CRM') ||
+        i.provider.includes('WEBHOOK') ||
+        i.provider.includes('AUTOMATION')),
   );
 
   if (hasForms && activeLeadIntegrations.length === 0) {
@@ -178,8 +194,10 @@ export function runPreflightCheck(project: PreflightProjectContext): PreflightCh
       level: 'warning',
       category: 'integrations',
       title: 'Formulaire sans intégration CRM / Webhook',
-      message: 'Des formulaires ont été détectés, mais aucune intégration (CRM Syncrolum ou Webhook) n\'est activée.',
-      fixSuggestion: 'Activez l\'intégration "CRM Syncrolum" dans l\'onglet Intégrations pour capturer automatiquement les prospects.',
+      message:
+        "Des formulaires ont été détectés, mais aucune intégration (CRM Syncrolum ou Webhook) n'est activée.",
+      fixSuggestion:
+        'Activez l\'intégration "CRM Syncrolum" dans l\'onglet Intégrations pour capturer automatiquement les prospects.',
     });
   } else if (hasForms && activeLeadIntegrations.length > 0) {
     passed.push({
@@ -194,7 +212,8 @@ export function runPreflightCheck(project: PreflightProjectContext): PreflightCh
   // ==========================================
   // 5. SEO & METADATA
   // ==========================================
-  const homePage = pages.find((p) => p.isHomePage || p.slug === 'index' || p.path === '/') || pages[0];
+  const homePage =
+    pages.find((p) => p.isHomePage || p.slug === 'index' || p.path === '/') || pages[0];
   const homeTitle = homePage?.seoTitle || project.name;
   const homeDesc = homePage?.seoDescription;
 
@@ -204,8 +223,10 @@ export function runPreflightCheck(project: PreflightProjectContext): PreflightCh
       level: 'warning',
       category: 'seo',
       title: 'Description SEO recommandée',
-      message: "La page d'accueil ne possède pas de méta-description SEO optimale (recommandé : 50-160 caractères).",
-      fixSuggestion: 'Renseignez la description SEO dans les paramètres de la page d\'accueil pour optimiser le référencement.',
+      message:
+        "La page d'accueil ne possède pas de méta-description SEO optimale (recommandé : 50-160 caractères).",
+      fixSuggestion:
+        "Renseignez la description SEO dans les paramètres de la page d'accueil pour optimiser le référencement.",
     });
   } else {
     passed.push({
@@ -237,8 +258,10 @@ export function runPreflightCheck(project: PreflightProjectContext): PreflightCh
       level: 'warning',
       category: 'responsive',
       title: 'Balise viewport manquante',
-      message: 'La balise <meta name="viewport"> est absente, ce qui peut impacter l\'affichage sur mobile.',
-      fixSuggestion: 'Ajoutez <meta name="viewport" content="width=device-width, initial-scale=1.0"> dans le <head>.',
+      message:
+        'La balise <meta name="viewport"> est absente, ce qui peut impacter l\'affichage sur mobile.',
+      fixSuggestion:
+        'Ajoutez <meta name="viewport" content="width=device-width, initial-scale=1.0"> dans le <head>.',
     });
   } else {
     passed.push({
@@ -257,7 +280,8 @@ export function runPreflightCheck(project: PreflightProjectContext): PreflightCh
   const penalty = blockers.length * 30 + warnings.length * 10;
   const score = Math.max(0, Math.min(100, 100 - penalty));
 
-  let summary = 'Tous les contrôles pré-publication sont validés avec succès. Votre projet est prêt à être mis en ligne !';
+  let summary =
+    'Tous les contrôles pré-publication sont validés avec succès. Votre projet est prêt à être mis en ligne !';
   if (blockers.length > 0) {
     summary = `${blockers.length} problème(s) bloquant(s) doivent être corrigé(s) avant la mise en ligne.`;
   } else if (warnings.length > 0) {

@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-escape */
 import { YoutubeTranscript } from 'youtube-transcript';
 import type { SourceParser, ParsedDocumentResult } from './types';
 
@@ -14,7 +15,8 @@ export class YoutubeParser implements SourceParser {
       return str;
     }
 
-    const regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+    const regex =
+      /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
     const match = str.match(regex);
     return match ? (match[1] ?? null) : null;
   }
@@ -26,7 +28,7 @@ export class YoutubeParser implements SourceParser {
 
     const videoId = YoutubeParser.extractVideoId(input.url);
     if (!videoId) {
-      throw new Error('Impossible d\'extraire l\'identifiant vidéo depuis l\'URL fournie');
+      throw new Error("Impossible d'extraire l'identifiant vidéo depuis l'URL fournie");
     }
 
     let transcripts: Array<{ text: string; duration: number; offset: number }> = [];

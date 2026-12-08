@@ -18,7 +18,7 @@ export function healAndSanitizeBundle(
   const warnings: string[] = [];
 
   // 1. Assainissement Sécuritaire JS (Empêche l'évasion du bac à sable)
-  let cleanJs = rawJs
+  const cleanJs = rawJs
     .replace(/window\.top/g, 'window.self')
     .replace(/window\.parent/g, 'window.self')
     .replace(/document\.cookie/g, '""');
@@ -101,7 +101,10 @@ export function healAndSanitizeBundle(
   } else {
     // Injecter avant </body>
     if (cleanHtml.includes('</body>')) {
-      cleanHtml = cleanHtml.replace('</body>', `${studioBridgeScript}<script>${cleanJs}</script></body>`);
+      cleanHtml = cleanHtml.replace(
+        '</body>',
+        `${studioBridgeScript}<script>${cleanJs}</script></body>`,
+      );
     } else {
       cleanHtml += `${studioBridgeScript}<script>${cleanJs}</script>`;
     }

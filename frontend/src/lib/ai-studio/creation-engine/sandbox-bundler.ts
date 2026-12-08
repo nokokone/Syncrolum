@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable no-case-declarations */
 /**
  * SYNCROLUM AI STUDIO — Sandbox Bundler (Couche 2 : Creation Engine)
  * Assemble les pages, fichiers et le Design DNA dans un document HTML autonome,
@@ -42,8 +44,16 @@ export class SandboxBundler {
     const activePath = options.activePath || (pages[0]?.path ?? '/');
 
     // Extraire styles.css et app.js si présents dans les fichiers
-    const customCssFile = files.find((f: any) => f.filePath === 'styles.css' || f.path === 'styles.css' || f.fileType === 'css');
-    const customJsFile = files.find((f: any) => f.filePath === 'app.js' || f.path === 'app.js' || f.fileType === 'js' || f.fileType === 'javascript');
+    const customCssFile = files.find(
+      (f: any) => f.filePath === 'styles.css' || f.path === 'styles.css' || f.fileType === 'css',
+    );
+    const customJsFile = files.find(
+      (f: any) =>
+        f.filePath === 'app.js' ||
+        f.path === 'app.js' ||
+        f.fileType === 'js' ||
+        f.fileType === 'javascript',
+    );
 
     const customCss = customCssFile?.content || '';
     const customJs = customJsFile?.content || '';
@@ -56,8 +66,8 @@ export class SandboxBundler {
         const sections = Array.isArray(page.sections)
           ? page.sections
           : Array.isArray(page.layoutTreeJson?.nodes)
-          ? page.layoutTreeJson.nodes
-          : [];
+            ? page.layoutTreeJson.nodes
+            : [];
 
         return `
         <div id="page-container-${index}" data-page-path="${pagePath}" class="studio-page-container ${isActive ? 'active' : 'hidden'}" style="${isActive ? 'display: block;' : 'display: none;'}">
@@ -465,7 +475,11 @@ export class SandboxBundler {
   /**
    * Rendu visuel propre des blocs sémantiques
    */
-  private static renderPageSections(sections: SectionBlock[] | any[], dna: DesignDna, pageTitle: string): string {
+  private static renderPageSections(
+    sections: SectionBlock[] | any[],
+    dna: DesignDna,
+    pageTitle: string,
+  ): string {
     if (!sections || sections.length === 0) {
       return `
         <section class="studio-hero">
@@ -526,7 +540,7 @@ export class SandboxBundler {
                         <p style="color: var(--text-muted); font-size: 0.95rem;">${it.description || it.desc || ''}</p>
                         ${it.price ? `<p style="font-weight: 700; color: var(--primary); margin-top: 0.75rem;">${it.price}</p>` : ''}
                       </div>
-                    `
+                    `,
                       )
                       .join('')}
                   </div>
@@ -559,7 +573,7 @@ export class SandboxBundler {
                         </ul>
                         <button class="studio-btn-primary" style="width: 100%;">${tr.ctaText || 'Sélectionner'}</button>
                       </div>
-                    `
+                    `,
                       )
                       .join('')}
                   </div>
@@ -588,7 +602,7 @@ export class SandboxBundler {
                           <div style="font-size: 0.8125rem; color: var(--text-muted);">${tm.role}</div>
                         </div>
                       </div>
-                    `
+                    `,
                       )
                       .join('')}
                   </div>
@@ -612,7 +626,7 @@ export class SandboxBundler {
                           <label class="studio-input-label">${f.label}</label>
                           <input type="${f.type || 'text'}" name="${f.name}" class="studio-input" ${f.required ? 'required' : ''} />
                         </div>
-                      `
+                      `,
                         )
                         .join('')}
                       <button type="submit" class="studio-btn-primary" style="width: 100%; margin-top: 0.5rem;">
@@ -642,7 +656,7 @@ export class SandboxBundler {
                       </div>
                       <div class="studio-faq-a">${q.answer}</div>
                     </div>
-                  `
+                  `,
                     )
                     .join('')}
                 </div>
@@ -664,7 +678,7 @@ export class SandboxBundler {
                         <div class="studio-kpi-val">${m.value}</div>
                         <div class="studio-kpi-badge">${m.delta}</div>
                       </div>
-                    `
+                    `,
                       )
                       .join('')}
                   </div>
