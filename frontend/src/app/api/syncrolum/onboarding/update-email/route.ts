@@ -1,8 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- pre-existing catch(err: any) in error branches. */
 export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/server/middleware';
+import { verifyCsrf } from '@/lib/server/auth';
 import { updateOnboardingEmail } from '@/lib/server/onboarding/service';
 
 const UpdateEmailSchema = z.object({
@@ -10,6 +12,9 @@ const UpdateEmailSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  // Fix E-03c : CSRF double-submit obligatoire sur mutation onboarding.
+  const csrf = verifyCsrf(req);
+  if (csrf) return csrf;
   const auth = await requireAuth(req.headers.get('authorization'));
   if (auth instanceof NextResponse) return auth;
 
@@ -22,10 +27,7 @@ export async function POST(req: NextRequest) {
 
   const parsed = UpdateEmailSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: 'Adresse email invalide' },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: 'Adresse email invalide' }, { status: 400 });
   }
 
   try {

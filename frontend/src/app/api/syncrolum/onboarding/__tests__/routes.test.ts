@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- pre-existing catch(err: any) in error branches. */
 import { mockNextCookies } from '@/test-utils/mock-cookies';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
@@ -14,6 +15,10 @@ vi.mock('@/lib/server/auth', () => ({
   createRefreshToken: vi.fn().mockResolvedValue('refresh-token'),
   setAuthCookies: vi.fn().mockResolvedValue(undefined),
   setCsrfCookie: vi.fn().mockResolvedValue('csrf-token'),
+  // Fix E-03c : stubber verifyCsrf pour que les tests unitaires n'aient pas
+  // à poser cookie + header CSRF à chaque requête (le double-submit est
+  // couvert en intégration par les tests de verifyCsrf lui-même).
+  verifyCsrf: vi.fn().mockReturnValue(null),
 }));
 
 vi.mock('@/lib/server/onboarding/service', () => ({

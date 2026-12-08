@@ -1,8 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- pre-existing catch(err: any) in error branches. */
 export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/server/middleware';
+import { verifyCsrf } from '@/lib/server/auth';
 import { listFeatureIdeas, createFeatureIdea } from '@/lib/server/agency/service';
 
 const CreateIdeaSchema = z.object({
@@ -25,6 +27,9 @@ export async function GET(req: NextRequest): Promise<Response> {
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
+  // Fix E-03c : CSRF double-submit obligatoire sur mutation agency ideas.
+  const csrf = verifyCsrf(req);
+  if (csrf) return csrf;
   const auth = await requireAuth();
   if (auth instanceof NextResponse) return auth;
 

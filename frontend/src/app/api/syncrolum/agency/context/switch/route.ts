@@ -1,8 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- pre-existing catch(err: any) in error branches. */
 export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/server/middleware';
+import { verifyCsrf } from '@/lib/server/auth';
 import { switchUserContext } from '@/lib/server/agency/service';
 import { ACTIVE_ORG_COOKIE, AGENCY_MODE_COOKIE } from '@/lib/server/agency/auth';
 
@@ -12,6 +14,9 @@ const SwitchSchema = z.object({
 });
 
 export async function POST(req: NextRequest): Promise<Response> {
+  // Fix E-03c : CSRF double-submit obligatoire sur switch de contexte.
+  const csrf = verifyCsrf(req);
+  if (csrf) return csrf;
   const auth = await requireAuth();
   if (auth instanceof NextResponse) return auth;
 
@@ -19,10 +24,17 @@ export async function POST(req: NextRequest): Promise<Response> {
     const body = await req.json();
     const parsed = SwitchSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: 'INVALID_REQUEST', details: parsed.error.format() }, { status: 400 });
+      return NextResponse.json(
+        { error: 'INVALID_REQUEST', details: parsed.error.format() },
+        { status: 400 },
+      );
     }
 
-    const result = await switchUserContext(auth.user.sub, parsed.data.target, parsed.data.subAccountId);
+    const result = await switchUserContext(
+      auth.user.sub,
+      parsed.data.target,
+      parsed.data.subAccountId,
+    );
 
     const response = NextResponse.json({ success: true, ...result });
 

@@ -1,12 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- pre-existing catch(err: any) in error branches. */
 export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/server/middleware';
-import {
-  getIdeaBoardsAndPosts,
-  createIdeaPost,
-} from '@/lib/server/marketplace/service';
+import { verifyCsrf } from '@/lib/server/auth';
+import { getIdeaBoardsAndPosts, createIdeaPost } from '@/lib/server/marketplace/service';
 
 const CreateIdeaSchema = z.object({
   boardKey: z.string().trim().min(2),
@@ -41,6 +40,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Fix E-03c : CSRF double-submit obligatoire sur mutation ideas.
+  const csrf = verifyCsrf(req);
+  if (csrf) return csrf;
   const auth = await requireAuth();
   if (auth instanceof NextResponse) return auth;
   const userId = auth.user.sub;
