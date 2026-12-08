@@ -52,10 +52,16 @@ export function AskAiProvider({ children }: { children: ReactNode }) {
   );
 }
 
+const defaultAskAiValue: AskAiContextValue = {
+  isDrawerOpen: false,
+  openDrawer: () => {},
+  closeDrawer: () => {},
+  toggleDrawer: () => {},
+  initialPrompt: null,
+  clearInitialPrompt: () => {},
+};
+
 export function useAskAi(): AskAiContextValue {
   const ctx = useContext(AskAiContext);
-  if (!ctx) {
-    throw new Error('useAskAi must be used within an AskAiProvider');
-  }
-  return ctx;
+  return ctx || defaultAskAiValue;
 }

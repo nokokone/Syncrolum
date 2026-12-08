@@ -1,0 +1,31 @@
+/* src/styles/syncrolum-brand.css */
+:root {
+  /* Surfaces & Fonds (Référence Ivoire & Sombre Verdâtre) */
+  --bg-ivory-canvas: #F4F1EA;
+  --bg-ivory-subtle: #EAE5DC;
+  --bg-surface-card: #FFFFFF;
+  --bg-surface-elevated: #FAF8F4;
+  --bg-dark-panel: #0E1512;
+  --bg-dark-panel-elevated: #151F1B;
+
+  /* Couleur signature & états */
+  --brand-emerald: #1FD67A;
+  --brand-emerald-hover: #19BE6B;
+  --brand-emerald-soft: rgba(31, 214, 122, 0.14);
+  --brand-emerald-ink: #0B5D35;
+
+  /* Textes & Bordures */
+  --ink-primary: #0E1512;
+  --ink-secondary: #4A5550;
+  --ink-muted: #6E7A74;
+  --ink-on-dark: #F4F1EA;
+  --ink-on-dark-muted: #9AA6A0;
+  --border-hairline: #E3DDD2;
+  --border-dark-subtle: #1F2B26;
+
+  /* Rayons & Ombres douces */
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --shadow-soft: 0 8px 24px -8px rgba(14, 21, 18, 0.06);
+  --shadow-dark-panel: 0 18px 40px -16px rgba(14, 21, 18, 0.28);
+}

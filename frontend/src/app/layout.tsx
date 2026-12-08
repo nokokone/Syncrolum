@@ -1,5 +1,8 @@
-import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+// src/app/layout.tsx
+import type { Metadata } from 'next';
+import { Inter, JetBrains_Mono } from 'next/font/google';
+import { UniversalBrandEnforcer } from '@/components/brand/UniversalBrandEnforcer';
+import '@/styles/syncrolum-brand.css';
 import './globals.css';
 
 const inter = Inter({
@@ -8,38 +11,25 @@ const inter = Inter({
   display: 'swap',
 });
 
-export const viewport: Viewport = {
-  themeColor: '#0d9488',
-};
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
-  title: 'Syncrolum',
+  title: 'Syncrolum OS V2 — Plateforme Multi-Métiers',
   description:
-    'La plateforme tout-en-un pour piloter votre entreprise. CRM, pipeline, marketing, rendez-vous et paiements.',
-  icons: {
-    icon: '/favicon.ico',
-    apple: '/images/logo-syncrolum.webp',
-  },
-  // Next.js serves this from app/manifest.ts (public web app manifest for PWA
-  // install prompts on iOS/Android/Desktop).
-  manifest: '/manifest.webmanifest',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'Syncrolum',
-  },
+    'Espace opérationnel unifié : CRM, marketing, campagnes email, planification sociale, automatisations et formations.',
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  // The [locale] layout provides <html>/<body>; this root layout just
-  // forwards children. Next.js still requires this file for App Router.
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={inter.variable} suppressHydrationWarning>
-      <body className={inter.className}>{children}</body>
+    <html lang="fr" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="min-h-screen bg-[#F4F1EA] text-[#0E1512] font-sans antialiased selection:bg-[#1FD67A]/25 selection:text-[#0E1512]">
+        <UniversalBrandEnforcer />
+        {children}
+      </body>
     </html>
   );
 }

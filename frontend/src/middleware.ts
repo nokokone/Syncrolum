@@ -49,6 +49,7 @@ export default function middleware(req: NextRequest): NextResponse {
     pathname.startsWith('/api/') ||
     pathname.startsWith('/ai/') ||
     pathname.startsWith('/p/') ||
+    pathname.startsWith('/pay/') ||
     pathname.startsWith('/embed/') ||
     pathname.startsWith('/_next/') ||
     pathname.includes('.')
@@ -64,12 +65,12 @@ export default function middleware(req: NextRequest): NextResponse {
     const hasAccessToken = Boolean(
       req.cookies.get(ACCESS_COOKIE)?.value ||
       req.cookies.get('syncrolum-token')?.value ||
-      req.cookies.get('app-token')?.value
+      req.cookies.get('app-token')?.value,
     );
     const hasRefreshToken = Boolean(
       req.cookies.get(REFRESH_COOKIE)?.value ||
       req.cookies.get('syncrolum-refresh')?.value ||
-      req.cookies.get('app-refresh')?.value
+      req.cookies.get('app-refresh')?.value,
     );
 
     if (!hasAccessToken) {
