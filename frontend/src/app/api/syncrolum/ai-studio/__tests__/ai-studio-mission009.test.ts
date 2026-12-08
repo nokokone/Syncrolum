@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-escape */
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { OFFICIAL_AI_STUDIO_TEMPLATES } from '@/lib/ai-studio/templates/official-templates-seed';
@@ -117,7 +118,7 @@ describe('Mission 009 — Analytics Aggregation Logic', () => {
 
     const totalViews = mockEvents.filter((e) => e.eventType === 'PAGE_VIEW').length;
     const uniqueVisitors = new Set(
-      mockEvents.filter((e) => e.eventType === 'PAGE_VIEW').map((e) => e.visitorHash)
+      mockEvents.filter((e) => e.eventType === 'PAGE_VIEW').map((e) => e.visitorHash),
     ).size;
     const formSubmissions = mockEvents.filter((e) => e.eventType === 'FORM_SUBMIT').length;
     const conversionRate = Math.round((formSubmissions / uniqueVisitors) * 1000) / 10;
@@ -131,9 +132,8 @@ describe('Mission 009 — Analytics Aggregation Logic', () => {
   it('garantit un taux de 0% sans division par zéro lorsqu’il n’y a aucun visiteur', () => {
     const uniqueVisitors = 0;
     const formSubmissions = 0;
-    const conversionRate = uniqueVisitors > 0
-      ? Math.round((formSubmissions / uniqueVisitors) * 1000) / 10
-      : 0;
+    const conversionRate =
+      uniqueVisitors > 0 ? Math.round((formSubmissions / uniqueVisitors) * 1000) / 10 : 0;
 
     expect(conversionRate).toBe(0);
   });

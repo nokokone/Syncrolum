@@ -48,18 +48,15 @@ export const POST = createWebhookHandler({
     // Séparation stricte entre l'ID de livraison opérateur et la référence marchande locale (orderId).
     const merchantReference = String(
       payload.reference ??
-      payload.paymentReference ??
-      payload.payment_reference ??
-      payload.orderId ??
-      payload.order_id ??
-      ''
+        payload.paymentReference ??
+        payload.payment_reference ??
+        payload.orderId ??
+        payload.order_id ??
+        '',
     ).trim();
 
     const providerChargeId = String(
-      payload.charge_id ??
-      payload.chargeId ??
-      payload.id ??
-      ''
+      payload.charge_id ?? payload.chargeId ?? payload.id ?? '',
     ).trim();
 
     // Recherche prioritaire par référence marchande locale injectée à la création
@@ -88,7 +85,7 @@ export const POST = createWebhookHandler({
 
     // Idempotence absolue : si la commande est déjà marquée PAID, victoire silencieuse
     if (order.status === 'PAID') {
-      return { ok: true, alreadyPaid: true } as unknown as {};
+      return { ok: true, alreadyPaid: true } as unknown as Record<string, unknown>;
     }
 
     const paymentMethod = payload.payment_method ? String(payload.payment_method) : null;
@@ -155,13 +152,15 @@ export const POST = createWebhookHandler({
   async onRefunded(payload, tx) {
     const merchantReference = String(
       payload.reference ??
-      payload.paymentReference ??
-      payload.payment_reference ??
-      payload.orderId ??
-      payload.order_id ??
-      ''
+        payload.paymentReference ??
+        payload.payment_reference ??
+        payload.orderId ??
+        payload.order_id ??
+        '',
     ).trim();
-    const providerChargeId = String(payload.charge_id ?? payload.chargeId ?? payload.id ?? '').trim();
+    const providerChargeId = String(
+      payload.charge_id ?? payload.chargeId ?? payload.id ?? '',
+    ).trim();
 
     let order = merchantReference
       ? await tx.order.findUnique({ where: { id: merchantReference } })
@@ -193,13 +192,15 @@ export const POST = createWebhookHandler({
   async onFailed(payload, tx) {
     const merchantReference = String(
       payload.reference ??
-      payload.paymentReference ??
-      payload.payment_reference ??
-      payload.orderId ??
-      payload.order_id ??
-      ''
+        payload.paymentReference ??
+        payload.payment_reference ??
+        payload.orderId ??
+        payload.order_id ??
+        '',
     ).trim();
-    const providerChargeId = String(payload.charge_id ?? payload.chargeId ?? payload.id ?? '').trim();
+    const providerChargeId = String(
+      payload.charge_id ?? payload.chargeId ?? payload.id ?? '',
+    ).trim();
 
     let order = merchantReference
       ? await tx.order.findUnique({ where: { id: merchantReference } })

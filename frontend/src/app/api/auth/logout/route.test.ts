@@ -6,7 +6,7 @@ import '@/test-utils/prisma-mock'; // not used but keeps mock stable across file
 
 mockNextCookies();
 
-import { POST } from './route';
+import { POST, GET } from './route';
 import { NextRequest } from 'next/server';
 
 function makeReq(opts: { csrfHeader?: string; csrfCookie?: string } = {}): NextRequest {
@@ -51,5 +51,33 @@ describe('POST /api/auth/logout', () => {
     const res = await POST(makeReq({ csrfHeader: 'a', csrfCookie: 'b' }));
     expect(res.status).toBe(403);
     expect((await res.json()).error).toMatch(/CSRF/i);
+  });
+});
+
+describe('GET /api/auth/logout', () => {
+  it('Test 4: clears all 3 cookies and redirects to /fr/login with 303', async () => {
+    const req = new NextRequest('https://test/api/auth/logout', { method: 'GET' });
+    const res = await GET(req);
+
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe('https://test/fr/login');
+
+    const tokenCookie = __cookieStore.get('app-token');
+    const refreshCookie = __cookieStore.get('app-refresh');
+    const csrfCookie = __cookieStore.get('app-csrf');
+    expect(tokenCookie?.value).toBe('');
+    expect(refreshCookie?.value).toBe('');
+    expect(csrfCookie?.value).toBe('');
+  });
+
+  it('Test 5: returns JSON when Accept: application/json is present', async () => {
+    const req = new NextRequest('https://test/api/auth/logout', {
+      method: 'GET',
+      headers: { accept: 'application/json' },
+    });
+    const res = await GET(req);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true });
   });
 });

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 // POST /api/syncrolum/ai-studio/projects/[id]/chat — Conversational iteration & modification
 export const runtime = 'nodejs';
 
@@ -45,7 +46,7 @@ export async function POST(
       return jsonError(
         quotaCheck.errorCode || 'QUOTA_EXCEEDED',
         quotaCheck.errorCode === 'TENANT_SUSPENDED' ? 403 : 402,
-        quotaCheck.reason || 'Quota de crédits AI Studio dépassé.'
+        quotaCheck.reason || 'Quota de crédits AI Studio dépassé.',
       );
     }
 
@@ -94,7 +95,7 @@ export async function POST(
 
     // 3. Traiter la consigne utilisateur
     const lower = message.toLowerCase();
-    let actionType = 'EDIT_SECTION';
+    const actionType = 'EDIT_SECTION';
     let assistantReply = '';
 
     // Détection d'intentions courantes avec modifications déterministes
@@ -107,8 +108,18 @@ export async function POST(
           title: 'Retours de Nos Membres et Partenaires',
           contentJson: {
             items: [
-              { author: 'Fatou Koné', role: 'Distributrice Top 1%', quote: 'Un outil exceptionnel qui convertit 24h/24.', rating: 5 },
-              { author: 'Ibrahim Touré', role: 'Consultant B2B', quote: 'Nos clients adorent la simplicité et la fluidité.', rating: 5 },
+              {
+                author: 'Fatou Koné',
+                role: 'Distributrice Top 1%',
+                quote: 'Un outil exceptionnel qui convertit 24h/24.',
+                rating: 5,
+              },
+              {
+                author: 'Ibrahim Touré',
+                role: 'Consultant B2B',
+                quote: 'Nos clients adorent la simplicité et la fluidité.',
+                rating: 5,
+              },
             ],
           },
         });
@@ -122,8 +133,14 @@ export async function POST(
         tagline: 'Tout ce que vous devez savoir',
         contentJson: {
           items: [
-            { q: 'Comment s’effectue le paiement ?', a: 'Vous pouvez régler par Wave, Orange Money, MTN ou Carte Bancaire.' },
-            { q: 'Quel est le délai de mise en place ?', a: 'Votre accès est débloqué immédiatement après confirmation.' },
+            {
+              q: 'Comment s’effectue le paiement ?',
+              a: 'Vous pouvez régler par Wave, Orange Money, MTN ou Carte Bancaire.',
+            },
+            {
+              q: 'Quel est le délai de mise en place ?',
+              a: 'Votre accès est débloqué immédiatement après confirmation.',
+            },
           ],
         },
       });
@@ -137,7 +154,8 @@ export async function POST(
 Rédige une réponse concise et motivante en français expliquant comment la modification a été intégrée dans l'architecture.`;
 
       const aiRes = await generateAiCompletion({ prompt: aiPrompt });
-      assistantReply = aiRes.text || `Votre demande a été prise en compte et intégrée dans le modèle.`;
+      assistantReply =
+        aiRes.text || `Votre demande a été prise en compte et intégrée dans le modèle.`;
     }
 
     // 4. Mettre à jour l'arbre de la page et recompiler le HTML

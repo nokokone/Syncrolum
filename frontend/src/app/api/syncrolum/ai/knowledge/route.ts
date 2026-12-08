@@ -1,3 +1,4 @@
+/* eslint-disable prefer-const */
 export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
@@ -105,8 +106,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         parsed.data.type === 'FAQ_MANUELLE'
           ? `Question: ${parsed.data.question}\nRéponse: ${parsed.data.answer}`
           : parsed.data.text;
-      const title =
-        parsed.data.type === 'FAQ_MANUELLE' ? parsed.data.question : parsed.data.title;
+      const title = parsed.data.type === 'FAQ_MANUELLE' ? parsed.data.question : parsed.data.title;
       const folderId = parsed.data.folderId;
 
       // Inscription préalable dans OutboxEvent pour traçabilité et ingestion asynchrone (Lot 3)
@@ -161,7 +161,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 
       return NextResponse.json({ ok: true, documentId }, { status: 201 });
     } catch (err) {
-      log.error('[Knowledge API] Erreur lors de l\'ingestion vectorielle', {
+      log.error("[Knowledge API] Erreur lors de l'ingestion vectorielle", {
         err,
         organizationId: resolved.organizationId,
       });

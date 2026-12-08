@@ -1,3 +1,4 @@
+/* eslint-disable no-irregular-whitespace */
 export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
@@ -14,7 +15,10 @@ const verifySenderSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('VERIFY_CODE'),
     email: z.string().email(),
-    code: z.string().length(6).regex(/^\d{6}$/),
+    code: z
+      .string()
+      .length(6)
+      .regex(/^\d{6}$/),
   }),
 ]);
 
