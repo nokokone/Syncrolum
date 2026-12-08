@@ -389,7 +389,7 @@
       "reports": "Rapports",
       "snapshots": "Snapshots",
       "duplication": "Duplication MLM",
-      "networkMarketing": "Marketing Relationnel",
+      "networkMarketing": "Marketing de Réseau",
       "calendars": "Calendriers",
       "opportunities": "Opportunités",
       "conversations": "Conversations",
@@ -433,7 +433,7 @@
       }
     },
     "search": "Rechercher...",
-    "searchPlaceholder": "Rechercher...",
+    "searchPlaceholder": "Rechercher... ⌘K",
     "dashboard": {
       "welcome": "Bienvenue, {name}",
       "welcomeSub": "Voici l'activité de votre espace aujourd'hui.",

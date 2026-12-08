@@ -1,0 +1,699 @@
+{
+  "meta": {
+    "title": "Syncrolum — La plateforme tout-en-un pour piloter votre entreprise",
+    "description": "CRM, pipeline de ventes, automatisation marketing, prise de rendez-vous, formulaires et paiements — Syncrolum réunit tout dans un seul espace, pensé pour les entreprises africaines et internationales."
+  },
+  "nav": {
+    "features": "Fonctionnalités",
+    "pricing": "Tarifs",
+    "about": "À propos",
+    "contact": "Contact",
+    "login": "Connexion",
+    "signup": "Essai gratuit",
+    "dashboard": "Tableau de bord"
+  },
+  "cta": {
+    "startTrial": "Démarrer l'essai gratuit",
+    "trialNote": "14 jours — sans carte bancaire",
+    "exploreFeatures": "Découvrir les fonctionnalités",
+    "contactSales": "Nous contacter",
+    "getStarted": "Commencer",
+    "learnMore": "En savoir plus",
+    "requestDemo": "Demander une démo"
+  },
+  "home": {
+    "hero": {
+      "badge": "Nouveau · IA intégrée pour vos campagnes",
+      "title": "La plateforme tout-en-un pour faire grandir votre entreprise",
+      "subtitle": "CRM, pipeline de ventes, automatisations marketing, rendez-vous, formulaires et paiements. Syncrolum réunit vos outils dans un seul espace clair, pensé pour les équipes africaines et internationales.",
+      "primaryCta": "Démarrer mon essai gratuit",
+      "secondaryCta": "Voir les fonctionnalités",
+      "trustLine": "Rejoignez des entreprises qui remplacent 8+ outils par Syncrolum"
+    },
+    "logos": {
+      "title": "Conçu pour toute entreprise, de la TPE au groupe"
+    },
+    "features": {
+      "title": "Tout ce dont vous avez besoin, dans un seul espace",
+      "subtitle": "Une plateforme unifiée pour capter, convertir et fidéliser vos clients.",
+      "items": {
+        "crm": {
+          "title": "CRM & Contacts",
+          "description": "Centralisez tous vos prospects et clients. Historique, segmentation, notes, pièces jointes — tout accessible en un clic."
+        },
+        "pipeline": {
+          "title": "Pipeline de ventes",
+          "description": "Visualisez vos opportunités en Kanban. Glisser-déposer, étapes personnalisables, prévisions de revenus."
+        },
+        "automation": {
+          "title": "Automatisations marketing",
+          "description": "Déclenchez des séquences par email, SMS ou WhatsApp selon le comportement de vos contacts."
+        },
+        "calendar": {
+          "title": "Prise de rendez-vous",
+          "description": "Vos clients réservent eux-mêmes sur vos créneaux disponibles. Synchronisation Google/Outlook."
+        },
+        "forms": {
+          "title": "Formulaires & pages de capture",
+          "description": "Créez formulaires et landing pages sans code. Chaque soumission entre dans votre CRM."
+        },
+        "inbox": {
+          "title": "Boîte de réception unifiée",
+          "description": "Email, SMS, WhatsApp, chat du site : toutes vos conversations dans la même interface."
+        },
+        "analytics": {
+          "title": "Statistiques & rapports",
+          "description": "Tableaux de bord personnalisables. Suivez vos KPI de vente, marketing et équipe en temps réel."
+        },
+        "teams": {
+          "title": "Équipes & multi-espaces",
+          "description": "Invitez vos collaborateurs, gérez les rôles, isolez les données entre vos clients (mode agence)."
+        }
+      }
+    },
+    "problems": {
+      "title": "Fini la navigation entre dix outils",
+      "subtitle": "Vous passez plus de temps à copier-coller entre vos outils qu'à vendre ? Syncrolum rassemble tout.",
+      "beforeTitle": "Avant Syncrolum",
+      "beforeItems": [
+        "Un outil CRM, un pour l'email, un pour le SMS, un pour les rendez-vous…",
+        "Les données ne se parlent pas, les équipes perdent du contexte.",
+        "Facture mensuelle qui explose quand on ajoute des utilisateurs.",
+        "Interfaces compliquées, formation coûteuse."
+      ],
+      "afterTitle": "Avec Syncrolum",
+      "afterItems": [
+        "Une seule plateforme pour vente, marketing et service client.",
+        "Les contacts, conversations et paiements vivent au même endroit.",
+        "Tarification claire, essai gratuit sans carte, pas de surprise.",
+        "Interface pensée pour être prise en main en une après-midi."
+      ]
+    },
+    "pricingTeaser": {
+      "title": "Un prix clair, pensé pour grandir avec vous",
+      "subtitle": "14 jours d'essai gratuit, sans carte bancaire. Changez ou annulez à tout moment.",
+      "viewPricing": "Voir toutes les offres"
+    },
+    "finalCta": {
+      "title": "Prêt à centraliser votre activité ?",
+      "subtitle": "Essayez Syncrolum gratuitement pendant 14 jours. Aucune carte bancaire demandée.",
+      "button": "Démarrer maintenant"
+    }
+  },
+  "features": {
+    "title": "Toutes les fonctionnalités de Syncrolum",
+    "subtitle": "Une plateforme complète pour piloter vos ventes, votre marketing et votre service client.",
+    "sections": {
+      "sales": {
+        "title": "Ventes & CRM",
+        "items": [
+          {
+            "title": "Base de contacts illimitée",
+            "description": "Importez, enrichissez et segmentez vos contacts. Champs personnalisés."
+          },
+          {
+            "title": "Pipeline Kanban",
+            "description": "Visualisez vos deals. Étapes personnalisables, prévisions de chiffre d'affaires."
+          },
+          {
+            "title": "Tâches & rappels",
+            "description": "Ne manquez plus jamais une relance. Rappels par email et notification."
+          },
+          {
+            "title": "Historique complet",
+            "description": "Chaque interaction, email, appel, note archivé automatiquement."
+          }
+        ]
+      },
+      "marketing": {
+        "title": "Marketing & Automatisations",
+        "items": [
+          {
+            "title": "Campagnes email",
+            "description": "Éditeur drag-and-drop. Modèles prêts à l'emploi. A/B testing."
+          },
+          {
+            "title": "Séquences automatisées",
+            "description": "Déclenchez une suite d'actions selon ce que fait votre contact."
+          },
+          {
+            "title": "SMS & WhatsApp",
+            "description": "Atteignez vos clients sur leurs canaux préférés (coûts variables selon opérateur)."
+          },
+          {
+            "title": "Landing pages",
+            "description": "Créez des pages de conversion sans code. SEO optimisé."
+          }
+        ]
+      },
+      "ops": {
+        "title": "Opérations & Service client",
+        "items": [
+          {
+            "title": "Rendez-vous en ligne",
+            "description": "Partagez votre lien de réservation. Synchronisation calendrier."
+          },
+          {
+            "title": "Formulaires intelligents",
+            "description": "Capturez des infos. Chaque soumission crée un contact dans votre CRM."
+          },
+          {
+            "title": "Boîte de réception unifiée",
+            "description": "Répondez à tous vos canaux depuis une seule interface."
+          },
+          {
+            "title": "Paiements en ligne",
+            "description": "Encaissez par carte ou Mobile Money (selon le pays et le prestataire configuré)."
+          }
+        ]
+      },
+      "data": {
+        "title": "Données & Équipe",
+        "items": [
+          {
+            "title": "Tableaux de bord",
+            "description": "Suivez vos KPI en temps réel. Partagez des rapports personnalisés."
+          },
+          {
+            "title": "Rôles & permissions",
+            "description": "Donnez à chaque collaborateur l'accès dont il a besoin, pas plus."
+          },
+          {
+            "title": "Mode agence",
+            "description": "Gérez plusieurs espaces clients étanches, idéal pour les agences."
+          },
+          {
+            "title": "Export & API",
+            "description": "Vos données vous appartiennent. Export CSV, API REST, webhooks."
+          }
+        ]
+      }
+    }
+  },
+  "pricing": {
+    "title": "Un tarif clair pour chaque étape de votre croissance",
+    "subtitle": "14 jours d'essai gratuit, sans carte bancaire. Payez mensuellement ou économisez avec l'annuel.",
+    "toggle": {
+      "monthly": "Mensuel",
+      "yearly": "Annuel",
+      "saveBadge": "Économisez 2 mois"
+    },
+    "perMonth": "/ mois",
+    "perMonthYearlyBilled": "/ mois, facturé annuellement",
+    "trial": "14 jours gratuits — sans carte",
+    "contactSales": "Nous contacter",
+    "mostPopular": "Le plus populaire",
+    "plans": {
+      "starter": {
+        "name": "Starter",
+        "tagline": "Pour démarrer et valider votre activité.",
+        "features": [
+          "1 espace de travail",
+          "2 utilisateurs",
+          "CRM + Pipeline de ventes",
+          "Formulaires illimités",
+          "500 contacts",
+          "Email transactionnel (via Resend)",
+          "Support par email"
+        ]
+      },
+      "growth": {
+        "name": "Growth",
+        "tagline": "Pour les équipes qui veulent accélérer.",
+        "features": [
+          "1 espace de travail",
+          "10 utilisateurs",
+          "Tout Starter",
+          "Automatisations marketing",
+          "Prise de rendez-vous",
+          "10 000 contacts",
+          "SMS & WhatsApp (coûts variables)",
+          "Support prioritaire"
+        ]
+      },
+      "agency": {
+        "name": "Agency",
+        "tagline": "Pour les agences qui gèrent plusieurs clients.",
+        "features": [
+          "Espaces clients illimités",
+          "Utilisateurs illimités",
+          "Tout Growth",
+          "Marque blanche (logo, couleurs)",
+          "Facturation refacturable",
+          "Contacts illimités",
+          "Support dédié"
+        ]
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "tagline": "Pour les groupes avec besoins spécifiques.",
+        "features": [
+          "SLA 99,9 %",
+          "SSO (SAML / OIDC)",
+          "Hébergement région dédiée",
+          "Audit de sécurité annuel",
+          "Account manager dédié",
+          "Intégrations sur mesure"
+        ]
+      }
+    },
+    "notes": {
+      "title": "Important à savoir",
+      "items": [
+        "Les prix sont affichés en dollars américains (USD).",
+        "L'essai gratuit dure 14 jours sans carte bancaire. Aucun prélèvement avant votre décision.",
+        "Les SMS, WhatsApp, les emails en volume et les fonctions IA ont des coûts variables facturés par les prestataires externes. Nous indiquons chaque coût au moment de l'activation.",
+        "Vous pouvez changer de formule ou annuler à tout moment depuis votre tableau de bord."
+      ]
+    }
+  },
+  "about": {
+    "title": "Nous aidons les entreprises à grandir, sans friction",
+    "intro": "Syncrolum est née d'un constat simple : les entrepreneurs africains et internationaux perdent trop de temps entre dix outils déconnectés. Nous construisons une plateforme unique, claire et abordable, pour piloter vente, marketing et service client depuis le même espace.",
+    "values": {
+      "title": "Nos valeurs",
+      "items": [
+        {
+          "title": "Clarté",
+          "description": "Interfaces simples, tarifs lisibles, factures compréhensibles."
+        },
+        {
+          "title": "Souveraineté",
+          "description": "Vos données vous appartiennent. Export, API, portabilité à tout moment."
+        },
+        {
+          "title": "Accessibilité",
+          "description": "Un prix de départ accessible, une interface traduite, un support à l'écoute."
+        },
+        {
+          "title": "Fiabilité",
+          "description": "Infrastructure cloud, sauvegardes, monitoring 24/7."
+        }
+      ]
+    }
+  },
+  "contact": {
+    "title": "Parlons de votre projet",
+    "subtitle": "Notre équipe vous répond sous 24 heures ouvrées.",
+    "form": {
+      "name": "Votre nom",
+      "email": "Votre email",
+      "company": "Entreprise",
+      "message": "Votre message",
+      "submit": "Envoyer le message",
+      "sending": "Envoi en cours…",
+      "success": "Merci ! Nous vous recontactons rapidement.",
+      "error": "Une erreur est survenue. Réessayez ou écrivez à hello@syncrolum.com."
+    },
+    "info": {
+      "emailLabel": "Email",
+      "emailValue": "hello@syncrolum.com",
+      "supportLabel": "Support",
+      "supportValue": "support@syncrolum.com"
+    }
+  },
+  "auth": {
+    "signup": {
+      "title": "Créez votre compte Syncrolum",
+      "subtitle": "14 jours d'essai gratuit, sans carte bancaire.",
+      "name": "Nom complet",
+      "email": "Adresse email",
+      "password": "Mot de passe (12 caractères min)",
+      "orgName": "Nom de votre entreprise",
+      "submit": "Créer mon compte",
+      "submitting": "Création en cours…",
+      "haveAccount": "Déjà un compte ?",
+      "loginLink": "Se connecter",
+      "terms": "En créant un compte, vous acceptez nos Conditions d'utilisation et notre Politique de confidentialité."
+    },
+    "login": {
+      "title": "Content de vous revoir",
+      "subtitle": "Connectez-vous à votre espace Syncrolum.",
+      "email": "Adresse email",
+      "password": "Mot de passe",
+      "submit": "Se connecter",
+      "submitting": "Connexion…",
+      "forgot": "Mot de passe oublié ?",
+      "noAccount": "Pas encore de compte ?",
+      "signupLink": "Créer un compte"
+    },
+    "forgot": {
+      "title": "Mot de passe oublié ?",
+      "subtitle": "Entrez votre email, nous vous envoyons un lien de réinitialisation.",
+      "email": "Adresse email",
+      "submit": "Envoyer le lien",
+      "submitting": "Envoi…",
+      "sent": "Si cette adresse existe, un email vient d'être envoyé.",
+      "backToLogin": "Retour à la connexion"
+    },
+    "verifyEmail": {
+      "title": "Entrez votre code de vérification",
+      "subtitle": "Un code à 8 caractères vient de vous être envoyé par email.",
+      "subtitleWithEmail": "Un code à 8 caractères vient d'être envoyé à <strong>{email}</strong>.",
+      "email": "Adresse email",
+      "code": "Code de vérification",
+      "codeHelp": "8 caractères (lettres majuscules et chiffres).",
+      "submit": "Vérifier mon compte",
+      "submitting": "Vérification…",
+      "didntReceive": "Vous n'avez pas reçu le code ?",
+      "resend": "Renvoyer un nouveau code",
+      "resendSending": "Envoi en cours…",
+      "resendSent": "Nouveau code envoyé. Vérifiez votre boîte.",
+      "resendCooldown": "Attendez {seconds}s avant un nouvel envoi",
+      "backToLogin": "Retour à la connexion",
+      "errorFormat": "Format de code invalide (8 caractères A-Z, 2-9).",
+      "errorInvalid": "Ce code est invalide ou a déjà été utilisé.",
+      "errorExpired": "Ce code a expiré. Renvoyez-en un nouveau."
+    },
+    "errors": {
+      "invalidCredentials": "Email ou mot de passe incorrect.",
+      "emailExists": "Un compte existe déjà avec cet email.",
+      "weakPassword": "Mot de passe trop court (12 caractères minimum).",
+      "generic": "Une erreur est survenue. Réessayez.",
+      "rateLimited": "Trop de tentatives. Réessayez dans quelques minutes."
+    }
+  },
+  "app": {
+    "nav": {
+      "launchpad": "Launchpad",
+      "askAi": "Ask AI",
+      "dashboard": "Tableau de bord",
+      "contacts": "Contacts",
+      "pipeline": "Opportunités",
+      "tasks": "Tâches",
+      "calendar": "Calendrier",
+      "forms": "Formulaires",
+      "campaigns": "Campagnes",
+      "emails": "Emails",
+      "inbox": "Conversations",
+      "reports": "Rapports",
+      "snapshots": "Snapshots",
+      "duplication": "Duplication MLM",
+      "networkMarketing": "Marketing Relationnel",
+      "calendars": "Calendriers",
+      "opportunities": "Opportunités",
+      "conversations": "Conversations",
+      "mediaStorage": "Médiathèque",
+      "reporting": "Rapports",
+      "mobileApp": "App Mobile",
+      "supportLibrary": "Bibliothèque Support",
+      "settings": "Paramètres",
+      "team": "Équipe",
+      "properties": "Propriétés",
+      "payments": "Paiements",
+      "aiAgents": "Agents IA",
+      "marketing": "Marketing",
+      "automations": "Automatisations",
+      "reputation": "Réputation",
+      "triggerLinks": "Trigger Links",
+      "snippets": "Snippets",
+      "socialPlanner": "Social Planner",
+      "countdowns": "Countdown Timers",
+      "affiliates": "Affiliés",
+      "adManager": "Ad Manager",
+      "brandBoard": "Brand Board",
+      "aiStudio": "AI Studio",
+      "phone": "Téléphone & SMS",
+      "agency": "Mode Agence",
+      "domains": "Domaines",
+      "agencyBilling": "Facturation agence",
+      "sites": "Sites",
+      "funnels": "Tunnels de vente",
+      "memberships": "Formations",
+      "media": "Média",
+      "marketplace": "App Marketplace",
+      "mobile": "App mobile",
+      "success": "Mon succès",
+      "logout": "Déconnexion",
+      "groups": {
+        "crm": "CRM",
+        "engage": "Engagement",
+        "build": "Création",
+        "data": "Données"
+      }
+    },
+    "search": "Rechercher...",
+    "searchPlaceholder": "Rechercher...",
+    "dashboard": {
+      "welcome": "Bienvenue, {name}",
+      "welcomeSub": "Voici l'activité de votre espace aujourd'hui.",
+      "stats": {
+        "newContacts": "Nouveaux contacts",
+        "openDeals": "Opportunités ouvertes",
+        "pendingTasks": "Tâches en attente",
+        "revenue": "Chiffre d'affaires (30j)"
+      },
+      "demoBadge": "Données de démonstration",
+      "demoNote": "Les chiffres affichés sont des exemples. Dès vos premiers contacts, ce tableau reflétera votre activité réelle.",
+      "quickActions": {
+        "title": "Actions rapides",
+        "addContact": "Ajouter un contact",
+        "newDeal": "Nouvelle opportunité",
+        "newTask": "Nouvelle tâche",
+        "newCampaign": "Nouvelle campagne"
+      }
+    },
+    "contacts": {
+      "title": "Contacts",
+      "subtitle": "Centralisez tous vos prospects et clients.",
+      "add": "Ajouter un contact",
+      "search": "Rechercher...",
+      "empty": {
+        "title": "Aucun contact pour le moment",
+        "description": "Importez vos contacts existants ou ajoutez-les un par un.",
+        "action": "Ajouter un premier contact"
+      },
+      "columns": {
+        "name": "Nom",
+        "email": "Email",
+        "phone": "Téléphone",
+        "stage": "Étape",
+        "owner": "Propriétaire",
+        "created": "Créé le"
+      }
+    },
+    "pipeline": {
+      "title": "Pipeline de ventes",
+      "subtitle": "Visualisez et faites avancer vos opportunités.",
+      "newDeal": "Nouvelle opportunité",
+      "stages": {
+        "lead": "Lead",
+        "qualified": "Qualifié",
+        "proposal": "Proposition",
+        "negotiation": "Négociation",
+        "won": "Gagné",
+        "lost": "Perdu"
+      },
+      "empty": "Aucune opportunité à cette étape."
+    },
+    "settings": {
+      "title": "Paramètres",
+      "sections": {
+        "profile": "Profil",
+        "organization": "Entreprise",
+        "team": "Équipe & rôles",
+        "billing": "Facturation & abonnement",
+        "integrations": "Intégrations",
+        "security": "Sécurité",
+        "language": "Langue"
+      },
+      "language": {
+        "title": "Langue de l'interface",
+        "subtitle": "Choisissez la langue par défaut de votre espace.",
+        "save": "Enregistrer"
+      }
+    },
+    "aiStudio": {
+      "title": "Syncrolum AI Studio",
+      "subtitle": "Imaginez. Décrivez. Créez. Déployez.",
+      "promptPlaceholder": "Décrivez le site web, tunnel de vente ou application métier que vous souhaitez générer...",
+      "generateButton": "Générer avec l’IA",
+      "generating": "Conception en cours…",
+      "myProjects": "Mes Projets & Expériences",
+      "templatesCatalog": "Modèles Prêts à l’Emploi",
+      "newProject": "Nouveau Projet",
+      "publish": "Publier en 1 Clic",
+      "preview": "Aperçu Direct",
+      "desktop": "Ordinateur",
+      "tablet": "Tablette",
+      "mobile": "Mobile",
+      "codeEditor": "Code Source",
+      "integrations": "Hub Intégrations",
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "creditsUsed": "Crédits consommés",
+      "emptyProjects": "Aucun projet pour le moment. Décrivez votre idée ci-dessus pour lancer votre première création.",
+      "deploySuccess": "Votre projet est désormais en ligne et accessible mondialement !"
+    }
+  },
+  "footer": {
+    "tagline": "La plateforme tout-en-un pour piloter votre entreprise.",
+    "product": "Produit",
+    "company": "Entreprise",
+    "resources": "Ressources",
+    "legal": "Mentions légales",
+    "links": {
+      "features": "Fonctionnalités",
+      "pricing": "Tarifs",
+      "integrations": "Intégrations",
+      "changelog": "Changelog",
+      "about": "À propos",
+      "contact": "Contact",
+      "careers": "Nous rejoindre",
+      "blog": "Blog",
+      "docs": "Documentation",
+      "status": "État du service",
+      "terms": "Conditions d'utilisation",
+      "privacy": "Politique de confidentialité",
+      "security": "Sécurité"
+    },
+    "copyright": "© {year} Syncrolum. Tous droits réservés.",
+    "madeIn": "Pensé pour les entreprises africaines et internationales."
+  },
+  "legal": {
+    "terms": {
+      "title": "Conditions d'utilisation",
+      "lastUpdated": "Dernière mise à jour : {date}",
+      "placeholder": "Ce document est un modèle de départ fourni pour la mise en route. Faites-le relire et valider par un juriste avant toute mise en production commerciale. Il ne constitue pas un conseil juridique.",
+      "sections": {
+        "acceptance": "1. Acceptation",
+        "service": "2. Description du service",
+        "account": "3. Compte utilisateur",
+        "pricing": "4. Prix et facturation",
+        "trial": "5. Essai gratuit",
+        "data": "6. Vos données",
+        "liability": "7. Responsabilité",
+        "termination": "8. Résiliation",
+        "law": "9. Droit applicable",
+        "contact": "10. Contact"
+      }
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "lastUpdated": "Dernière mise à jour : {date}",
+      "placeholder": "Ce document est un modèle de départ. À faire valider par un juriste avant la mise en production. Il ne constitue pas un conseil juridique.",
+      "sections": {
+        "intro": "Introduction",
+        "collected": "Données collectées",
+        "use": "Utilisation",
+        "sharing": "Partage",
+        "retention": "Conservation",
+        "rights": "Vos droits",
+        "cookies": "Cookies",
+        "contact": "Contact DPO"
+      }
+    }
+  },
+  "calendars": {
+    "title": "Calendriers & Rendez-vous",
+    "subtitle": "Gérez vos plannings, réservations d'équipe, disponibilités et événements.",
+    "tabs": {
+      "agenda": "Vue Agenda",
+      "calendars": "Calendriers",
+      "preferences": "Préférences",
+      "availability": "Disponibilités",
+      "connections": "Connexions"
+    },
+    "subTabs": {
+      "calendars": "Calendriers",
+      "serviceMenu": "Menu de services",
+      "rooms": "Salles",
+      "equipment": "Équipements",
+      "myPreferences": "Mes préférences",
+      "accountPreferences": "Préférences du compte",
+      "connectedCalendars": "Calendriers connectés",
+      "videoConferencing": "Visioconférence",
+      "googleOrganic": "Google Organic Booking"
+    },
+    "actions": {
+      "newCalendar": "Nouveau calendrier",
+      "newGroup": "Nouveau groupe",
+      "newEvent": "Nouveau rendez-vous",
+      "createSchedule": "Créer un planning",
+      "share": "Partager",
+      "troubleshoot": "Diagnostic",
+      "duplicate": "Dupliquer",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "save": "Enregistrer",
+      "saveChanges": "Enregistrer les modifications",
+      "cancel": "Annuler",
+      "connect": "Connecter",
+      "disconnect": "Déconnecter",
+      "create": "Créer",
+      "back": "Retour",
+      "copy": "Copier"
+    },
+    "agenda": {
+      "upcoming": "Rendez-vous à venir",
+      "past": "Rendez-vous passés",
+      "today": "Aujourd'hui",
+      "joinMeeting": "Rejoindre la visio",
+      "noUpcoming": "Aucun rendez-vous à venir",
+      "noPast": "Aucun historique récent"
+    },
+    "editor": {
+      "sections": {
+        "basic": "Détails de base",
+        "team": "Équipe & Lieu",
+        "availability": "Disponibilité",
+        "rules": "Règles de réservation",
+        "form": "Formulaire & Confirmation",
+        "payment": "Paiements (Bictorys XOF / Stripe)",
+        "notifications": "Notifications & Politiques",
+        "appearance": "Apparence du widget",
+        "channels": "Canaux de réservation"
+      }
+    },
+    "availability": {
+      "banner": "Nouveau : Simplifiez vos disponibilités avec les plannings centralisés !",
+      "learnMore": "En savoir plus",
+      "weeklyHours": "Horaires hebdomadaires",
+      "dateOverrides": "Exceptions de dates spécifiques",
+      "addDateOverride": "Ajouter une date spécifique",
+      "workHoursDefault": "Heures de travail (Défaut)",
+      "unavailable": "Indisponible",
+      "activeOn": "Actif sur"
+    },
+    "connections": {
+      "privateModeTitle": "Mode privé pour les événements synchronisés",
+      "privateModeDesc": "Lorsque activé, vous seul pouvez voir les détails de vos calendriers externes.",
+      "hideEventDetails": "Masquer les détails des événements",
+      "noConnections": "Aucune connexion trouvée",
+      "connectDesc": "Connectez vos calendriers tiers pour synchroniser les réservations et éviter les doublons."
+    },
+    "widget": {
+      "confirmBooking": "Confirmer le rendez-vous",
+      "consentDefault": "J'accepte de recevoir des rappels et informations par email, SMS ou WhatsApp concernant ce rendez-vous.",
+      "thankYouDefault": "Merci ! Votre rendez-vous a bien été enregistré avec succès.",
+      "selectSlot": "Choisir un créneau",
+      "timezone": "Fuseau horaire",
+      "selectDate": "Sélectionnez une date",
+      "selectTime": "Sélectionnez une heure"
+    }
+  },
+  "automationsModule": {
+    "title": "Automatisations & Workflows",
+    "subtitle": "Concevez, automatisez et orchestrez vos tunnels CRM, marketing et MLM.",
+    "tabs": {
+      "workflows": "Workflows",
+      "settings": "Paramètres Globaux",
+      "builder": "Constructeur",
+      "enrollments": "Inscriptions",
+      "logs": "Logs d'exécution"
+    },
+    "quickCreate": {
+      "title": "Si ceci se produit → Faire cela",
+      "badge": "Création Rapide Express",
+      "continue": "Continuer"
+    },
+    "aiModal": {
+      "title": "Créer un Workflow complet avec l'IA",
+      "generate": "Générer le Workflow"
+    },
+    "pauseWorkflow": {
+      "title": "Mettre en pause les Workflows",
+      "schedule": "Programmer la pause"
+    }
+  }
+}
