@@ -1,26 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 
 export const DEFAULT_LOCATION_ID = 'loc_abj_med_01';
 
 /**
  * Guard d'authentification pour les routes /api/clinical/*.
- * Vérifie la présence d'un cookie de session côté SSR. Protège contre les
- * accès non-authentifiés à des endpoints qui exposeraient autrement des
- * données médicales sensibles (IDOR via header `x-location-id`).
+ * Vérifie la présence d'un cookie de session via `req.cookies`. Protège
+ * contre les accès non-authentifiés à des endpoints qui exposeraient
+ * autrement des données médicales sensibles (IDOR via header
+ * `x-location-id`).
  *
  * Retourne `null` si l'authentification est présente, ou une `NextResponse`
- * d'erreur à renvoyer immédiatement.
+ * d'erreur à renvoyer immédiatement. Lit `req.cookies` (et non `cookies()`
+ * de `next/headers`) pour rester compatible avec les tests unitaires qui
+ * instancient `NextRequest` hors contexte Next.js.
  */
-export async function requireClinicalAuth(): Promise<NextResponse | null> {
+export function requireClinicalAuth(req: NextRequest): NextResponse | null {
   const cookiePrefix = process.env.COOKIE_PREFIX || 'syncrolum';
-  const store = await cookies();
   const access =
-    store.get(`${cookiePrefix}-token`)?.value ||
-    store.get('syncrolum-token')?.value ||
-    store.get('app-token')?.value;
+    req.cookies.get(`${cookiePrefix}-token`)?.value ||
+    req.cookies.get('syncrolum-token')?.value ||
+    req.cookies.get('app-token')?.value;
   if (!access) {
     return NextResponse.json(
       { success: false, error: { code: 'UNAUTHENTICATED', message: 'Authentification requise.' } },
