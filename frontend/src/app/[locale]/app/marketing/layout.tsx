@@ -32,22 +32,24 @@ export default function MarketingLayout({ children }: MarketingLayoutProps) {
   const isAffiliatesActive = pathname.includes('/marketing/affiliates');
 
   return (
-    <div className="min-h-screen bg-slate-50/50">
-      {/* Barre de navigation horizontale unifiée (Style Syncrolum Vert/Teal & Blanc) */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-2xs">
+    <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
+      {/* Barre de navigation horizontale unifiée (Style Syncrolum Ivoire & Vert Signature - Format Contacts "Super") */}
+      <header className="sticky top-0 z-30 border-b border-[#E3DDD2] bg-white shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14">
-            <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-2">
+          <div className="flex items-center justify-between min-h-12 relative">
+            <div className="flex items-center gap-1 sm:gap-2 flex-wrap lg:flex-nowrap relative overflow-visible">
               {/* 1. Social Planner */}
               <Link
                 href="/app/marketing/social-planner"
-                className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3.5 py-3 border-b-2 font-medium text-xs transition whitespace-nowrap ${
                   isActive('social-planner')
-                    ? 'bg-teal-50 text-teal-700 border border-teal-200 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+                    : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
                 }`}
               >
-                <Share2 className="h-3.5 w-3.5 text-teal-600" />
+                <Share2
+                  className={`h-3.5 w-3.5 ${isActive('social-planner') ? 'text-[#0E1512]' : 'text-[#6E7A74]'}`}
+                />
                 <span>Social Planner</span>
               </Link>
 
@@ -59,109 +61,129 @@ export default function MarketingLayout({ children }: MarketingLayoutProps) {
               >
                 <Link
                   href="/app/marketing/emails"
-                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition whitespace-nowrap ${
+                  onClick={() => setEmailsMenuOpen((prev) => !prev)}
+                  className={`flex items-center gap-1.5 px-3.5 py-3 border-b-2 font-medium text-xs transition whitespace-nowrap cursor-pointer ${
                     isEmailsActive
-                      ? 'bg-teal-50 text-teal-700 border border-teal-200 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+                      : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
                   }`}
                 >
-                  <Mail className="h-3.5 w-3.5 text-teal-600" />
+                  <Mail
+                    className={`h-3.5 w-3.5 ${isEmailsActive ? 'text-[#0E1512]' : 'text-[#6E7A74]'}`}
+                  />
                   <span>Emails</span>
-                  <ChevronDown className="h-3 w-3 text-slate-400" />
+                  <ChevronDown
+                    className={`h-3 w-3 transition-transform ${emailsMenuOpen ? 'rotate-180 text-[#0E1512]' : 'text-[#6E7A74]'}`}
+                  />
                 </Link>
 
                 {emailsMenuOpen && (
-                  <div className="absolute left-0 mt-1 w-56 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-50 text-xs">
-                    <Link
-                      href="/app/marketing/emails?tab=campaigns"
-                      onClick={() => setEmailsMenuOpen(false)}
-                      className="block px-4 py-2 font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800"
-                    >
-                      Campagnes
-                    </Link>
-                    <Link
-                      href="/app/marketing/emails?tab=templates"
-                      onClick={() => setEmailsMenuOpen(false)}
-                      className="block px-4 py-2 font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800"
-                    >
-                      Modèles & Galerie
-                    </Link>
-                    <Link
-                      href="/app/marketing/emails?tab=stats"
-                      onClick={() => setEmailsMenuOpen(false)}
-                      className="block px-4 py-2 font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800"
-                    >
-                      Statistiques & Entonnoir
-                    </Link>
-                    <div className="my-1 border-t border-slate-100" />
-                    <Link
-                      href="/app/marketing/emails?tab=smtp"
-                      onClick={() => setEmailsMenuOpen(false)}
-                      className="block px-4 py-2 font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800"
-                    >
-                      Relais SMTP & Provider
-                    </Link>
-                    <Link
-                      href="/app/marketing/emails?tab=dns"
-                      onClick={() => setEmailsMenuOpen(false)}
-                      className="block px-4 py-2 font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800"
-                    >
-                      Domaines DNS
-                    </Link>
-                    <Link
-                      href="/app/marketing/emails?tab=logs"
-                      onClick={() => setEmailsMenuOpen(false)}
-                      className="block px-4 py-2 font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800"
-                    >
-                      Logs & Suivi d&apos;envois
-                    </Link>
-                    <Link
-                      href="/app/marketing/emails?tab=api"
-                      onClick={() => setEmailsMenuOpen(false)}
-                      className="block px-4 py-2 font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800"
-                    >
-                      API REST & Webhooks
-                    </Link>
-                  </div>
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setEmailsMenuOpen(false)} />
+                    <div className="absolute left-0 top-full mt-1 w-64 rounded-[14px] bg-white border border-[#E3DDD2] shadow-2xl py-2 z-50 text-xs animate-in fade-in zoom-in-95 duration-150">
+                      <div className="px-3.5 py-1 text-[10px] font-bold text-[#6E7A74] uppercase tracking-wider border-b border-[#E3DDD2]/60 mb-1">
+                        Campagnes & Envois
+                      </div>
+                      <Link
+                        href="/app/marketing/emails?tab=campaigns"
+                        onClick={() => setEmailsMenuOpen(false)}
+                        className="block px-4 py-2 font-medium text-[#0E1512] hover:bg-[#FAF8F4]"
+                      >
+                        Campagnes
+                      </Link>
+                      <Link
+                        href="/app/marketing/emails?tab=templates"
+                        onClick={() => setEmailsMenuOpen(false)}
+                        className="block px-4 py-2 font-medium text-[#0E1512] hover:bg-[#FAF8F4]"
+                      >
+                        Modèles & Galerie
+                      </Link>
+                      <Link
+                        href="/app/marketing/emails?tab=stats"
+                        onClick={() => setEmailsMenuOpen(false)}
+                        className="block px-4 py-2 font-medium text-[#0E1512] hover:bg-[#FAF8F4]"
+                      >
+                        Statistiques & Entonnoir
+                      </Link>
+                      <div className="my-1 border-t border-[#E3DDD2]/60" />
+                      <div className="px-3.5 py-1 text-[10px] font-bold text-[#6E7A74] uppercase tracking-wider mb-1">
+                        Configuration Technique
+                      </div>
+                      <Link
+                        href="/app/marketing/emails?tab=smtp"
+                        onClick={() => setEmailsMenuOpen(false)}
+                        className="block px-4 py-2 font-medium text-[#0E1512] hover:bg-[#FAF8F4]"
+                      >
+                        Relais SMTP & Provider
+                      </Link>
+                      <Link
+                        href="/app/marketing/emails?tab=dns"
+                        onClick={() => setEmailsMenuOpen(false)}
+                        className="block px-4 py-2 font-medium text-[#0E1512] hover:bg-[#FAF8F4]"
+                      >
+                        Domaines DNS
+                      </Link>
+                      <Link
+                        href="/app/marketing/emails?tab=logs"
+                        onClick={() => setEmailsMenuOpen(false)}
+                        className="block px-4 py-2 font-medium text-[#0E1512] hover:bg-[#FAF8F4]"
+                      >
+                        Logs & Suivi d&apos;envois
+                      </Link>
+                      <Link
+                        href="/app/marketing/emails?tab=api"
+                        onClick={() => setEmailsMenuOpen(false)}
+                        className="block px-4 py-2 font-medium text-[#0E1512] hover:bg-[#FAF8F4]"
+                      >
+                        API REST & Webhooks
+                      </Link>
+                    </div>
+                  </>
                 )}
               </div>
 
               {/* 3. Snippets */}
               <Link
                 href="/app/marketing/snippets"
-                className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3.5 py-3 border-b-2 font-medium text-xs transition whitespace-nowrap ${
                   isActive('snippets')
-                    ? 'bg-teal-50 text-teal-700 border border-teal-200 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+                    : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
                 }`}
               >
-                <Scissors className="h-3.5 w-3.5 text-teal-600" />
+                <Scissors
+                  className={`h-3.5 w-3.5 ${isActive('snippets') ? 'text-[#0E1512]' : 'text-[#6E7A74]'}`}
+                />
                 <span>Snippets</span>
               </Link>
 
               {/* 4. Compteurs */}
               <Link
                 href="/app/marketing/countdown-timers"
-                className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3.5 py-3 border-b-2 font-medium text-xs transition whitespace-nowrap ${
                   isActive('countdown-timers')
-                    ? 'bg-teal-50 text-teal-700 border border-teal-200 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+                    : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
                 }`}
               >
-                <Timer className="h-3.5 w-3.5 text-teal-600" />
+                <Timer
+                  className={`h-3.5 w-3.5 ${isActive('countdown-timers') ? 'text-[#0E1512]' : 'text-[#6E7A74]'}`}
+                />
                 <span>Compteurs</span>
               </Link>
 
               {/* 5. Trigger Links */}
               <Link
                 href="/app/marketing/trigger-links"
-                className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3.5 py-3 border-b-2 font-medium text-xs transition whitespace-nowrap ${
                   isActive('trigger-links')
-                    ? 'bg-teal-50 text-teal-700 border border-teal-200 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+                    : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
                 }`}
               >
-                <Link2 className="h-3.5 w-3.5 text-teal-600" />
+                <Link2
+                  className={`h-3.5 w-3.5 ${isActive('trigger-links') ? 'text-[#0E1512]' : 'text-[#6E7A74]'}`}
+                />
                 <span>Trigger Links</span>
               </Link>
 
@@ -173,88 +195,106 @@ export default function MarketingLayout({ children }: MarketingLayoutProps) {
               >
                 <Link
                   href="/app/marketing/affiliates"
-                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition whitespace-nowrap ${
+                  onClick={() => setAffiliatesMenuOpen((prev) => !prev)}
+                  className={`flex items-center gap-1.5 px-3.5 py-3 border-b-2 font-medium text-xs transition whitespace-nowrap cursor-pointer ${
                     isAffiliatesActive
-                      ? 'bg-teal-50 text-teal-700 border border-teal-200 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+                      : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
                   }`}
                 >
-                  <Handshake className="h-3.5 w-3.5 text-teal-600" />
+                  <Handshake
+                    className={`h-3.5 w-3.5 ${isAffiliatesActive ? 'text-[#0E1512]' : 'text-[#6E7A74]'}`}
+                  />
                   <span>Affiliation</span>
-                  <ChevronDown className="h-3 w-3 text-slate-400" />
+                  <ChevronDown
+                    className={`h-3 w-3 transition-transform ${affiliatesMenuOpen ? 'rotate-180 text-[#0E1512]' : 'text-[#6E7A74]'}`}
+                  />
                 </Link>
 
                 {affiliatesMenuOpen && (
-                  <div className="absolute left-0 mt-1 w-52 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-50 text-xs">
-                    <Link
-                      href="/app/marketing/affiliates?view=dashboard"
+                  <>
+                    <div
+                      className="fixed inset-0 z-40"
                       onClick={() => setAffiliatesMenuOpen(false)}
-                      className="block px-4 py-2 font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800"
-                    >
-                      Tableau de bord
-                    </Link>
-                    <Link
-                      href="/app/marketing/affiliates?view=campaigns"
-                      onClick={() => setAffiliatesMenuOpen(false)}
-                      className="block px-4 py-2 font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800"
-                    >
-                      Campagnes
-                    </Link>
-                    <Link
-                      href="/app/marketing/affiliates?view=affiliates"
-                      onClick={() => setAffiliatesMenuOpen(false)}
-                      className="block px-4 py-2 font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800"
-                    >
-                      Affiliés
-                    </Link>
-                    <Link
-                      href="/app/marketing/affiliates?view=payouts"
-                      onClick={() => setAffiliatesMenuOpen(false)}
-                      className="block px-4 py-2 font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800"
-                    >
-                      Paiements
-                    </Link>
-                    <Link
-                      href="/app/marketing/affiliates?view=media"
-                      onClick={() => setAffiliatesMenuOpen(false)}
-                      className="block px-4 py-2 font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800"
-                    >
-                      Médias & Bannières
-                    </Link>
-                    <Link
-                      href="/app/marketing/affiliates?view=settings"
-                      onClick={() => setAffiliatesMenuOpen(false)}
-                      className="block px-4 py-2 font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800"
-                    >
-                      Paramètres
-                    </Link>
-                  </div>
+                    />
+                    <div className="absolute left-0 top-full mt-1 w-60 rounded-[14px] bg-white border border-[#E3DDD2] shadow-2xl py-2 z-50 text-xs animate-in fade-in zoom-in-95 duration-150">
+                      <div className="px-3.5 py-1 text-[10px] font-bold text-[#6E7A74] uppercase tracking-wider border-b border-[#E3DDD2]/60 mb-1">
+                        Programme Partenaires
+                      </div>
+                      <Link
+                        href="/app/marketing/affiliates?view=dashboard"
+                        onClick={() => setAffiliatesMenuOpen(false)}
+                        className="block px-4 py-2 font-medium text-[#0E1512] hover:bg-[#FAF8F4]"
+                      >
+                        Tableau de bord
+                      </Link>
+                      <Link
+                        href="/app/marketing/affiliates?view=campaigns"
+                        onClick={() => setAffiliatesMenuOpen(false)}
+                        className="block px-4 py-2 font-medium text-[#0E1512] hover:bg-[#FAF8F4]"
+                      >
+                        Campagnes
+                      </Link>
+                      <Link
+                        href="/app/marketing/affiliates?view=affiliates"
+                        onClick={() => setAffiliatesMenuOpen(false)}
+                        className="block px-4 py-2 font-medium text-[#0E1512] hover:bg-[#FAF8F4]"
+                      >
+                        Affiliés
+                      </Link>
+                      <Link
+                        href="/app/marketing/affiliates?view=payouts"
+                        onClick={() => setAffiliatesMenuOpen(false)}
+                        className="block px-4 py-2 font-medium text-[#0E1512] hover:bg-[#FAF8F4]"
+                      >
+                        Paiements
+                      </Link>
+                      <Link
+                        href="/app/marketing/affiliates?view=media"
+                        onClick={() => setAffiliatesMenuOpen(false)}
+                        className="block px-4 py-2 font-medium text-[#0E1512] hover:bg-[#FAF8F4]"
+                      >
+                        Médias & Bannières
+                      </Link>
+                      <Link
+                        href="/app/marketing/affiliates?view=settings"
+                        onClick={() => setAffiliatesMenuOpen(false)}
+                        className="block px-4 py-2 font-medium text-[#0E1512] hover:bg-[#FAF8F4]"
+                      >
+                        Paramètres
+                      </Link>
+                    </div>
+                  </>
                 )}
               </div>
 
               {/* 7. Brand Boards */}
               <Link
                 href="/app/marketing/brand-boards"
-                className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3.5 py-3 border-b-2 font-medium text-xs transition whitespace-nowrap ${
                   isActive('brand-boards')
-                    ? 'bg-teal-50 text-teal-700 border border-teal-200 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+                    : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
                 }`}
               >
-                <Palette className="h-3.5 w-3.5 text-teal-600" />
+                <Palette
+                  className={`h-3.5 w-3.5 ${isActive('brand-boards') ? 'text-[#0E1512]' : 'text-[#6E7A74]'}`}
+                />
                 <span>Brand Boards</span>
               </Link>
 
               {/* 8. Ad Manager */}
               <Link
                 href="/app/marketing/ad-manager"
-                className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3.5 py-3 border-b-2 font-medium text-xs transition whitespace-nowrap ${
                   isActive('ad-manager')
-                    ? 'bg-teal-50 text-teal-700 border border-teal-200 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+                    : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
                 }`}
               >
-                <BarChart3 className="h-3.5 w-3.5 text-teal-600" />
+                <BarChart3
+                  className={`h-3.5 w-3.5 ${isActive('ad-manager') ? 'text-[#0E1512]' : 'text-[#6E7A74]'}`}
+                />
                 <span>Ad Manager</span>
               </Link>
             </div>

@@ -37,8 +37,15 @@ export default function SmartListEditor({
       setListName(initialData?.name || '');
       if (initialData?.rules?.baseGroup) {
         setRulesTree(initialData.rules.baseGroup);
-      } else if (initialData?.rules && Array.isArray((initialData.rules as unknown as { rules?: unknown[] }).rules)) {
-        const raw = initialData.rules as unknown as { logicalOperator?: LogicalOperator; combinator?: LogicalOperator; rules: (FilterRule | FilterGroup)[] };
+      } else if (
+        initialData?.rules &&
+        Array.isArray((initialData.rules as unknown as { rules?: unknown[] }).rules)
+      ) {
+        const raw = initialData.rules as unknown as {
+          logicalOperator?: LogicalOperator;
+          combinator?: LogicalOperator;
+          rules: (FilterRule | FilterGroup)[];
+        };
         setRulesTree({
           logicalOperator: raw.logicalOperator || raw.combinator || 'AND',
           rules: raw.rules,
@@ -46,9 +53,7 @@ export default function SmartListEditor({
       } else {
         setRulesTree({
           logicalOperator: 'AND',
-          rules: [
-            { field: 'contact.tags', operator: 'CONTAINS', value: '' },
-          ],
+          rules: [{ field: 'contact.tags', operator: 'CONTAINS', value: '' }],
         });
       }
     }
@@ -112,7 +117,9 @@ export default function SmartListEditor({
               <option value="AND">TOUTES (ET)</option>
               <option value="OR">UNE DE CES (OU)</option>
             </select>
-            <span className="text-xs font-bold text-gray-500 uppercase">les conditions suivantes :</span>
+            <span className="text-xs font-bold text-gray-500 uppercase">
+              les conditions suivantes :
+            </span>
           </div>
         )}
 
@@ -190,7 +197,8 @@ export default function SmartListEditor({
                     type="text"
                     placeholder="Valeur..."
                     value={
-                      (child as FilterRule).value !== undefined && (child as FilterRule).value !== null
+                      (child as FilterRule).value !== undefined &&
+                      (child as FilterRule).value !== null
                         ? String((child as FilterRule).value)
                         : ''
                     }
@@ -225,7 +233,7 @@ export default function SmartListEditor({
             <button
               type="button"
               onClick={addSubGroup}
-              className="flex items-center gap-1 text-xs font-bold text-purple-600 bg-purple-50 px-3 py-1.5 rounded-lg hover:bg-purple-100 transition"
+              className="flex items-center gap-1 text-xs font-bold text-teal-600 bg-teal-50 px-3 py-1.5 rounded-lg hover:bg-teal-100 transition"
             >
               <GitMerge size={14} /> Ajouter un sous-groupe
             </button>
@@ -318,4 +326,3 @@ export default function SmartListEditor({
     </>
   );
 }
-

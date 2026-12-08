@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -150,7 +151,9 @@ interface AnalyticsTimelineItem {
 
 export function ConversationsClient() {
   // Top navigation tabs
-  const [activeTab, setActiveTab] = useState<'conversations' | 'manual-actions' | 'snippets' | 'trigger-links' | 'trigger-analytics'>('conversations');
+  const [activeTab, setActiveTab] = useState<
+    'conversations' | 'manual-actions' | 'snippets' | 'trigger-links' | 'trigger-analytics'
+  >('conversations');
 
   // Conversations Inbox state
   const [threads, setThreads] = useState<Thread[]>([]);
@@ -167,7 +170,9 @@ export function ConversationsClient() {
   const [isRightPanelOpen, setIsRightPanelOpen] = useState(true);
 
   // Composer state
-  const [composerChannel, setComposerChannel] = useState<'SMS' | 'WHATSAPP' | 'EMAIL' | 'INTERNAL'>('SMS');
+  const [composerChannel, setComposerChannel] = useState<'SMS' | 'WHATSAPP' | 'EMAIL' | 'INTERNAL'>(
+    'SMS',
+  );
   const [composerBody, setComposerBody] = useState('');
   const [composerSubject, setComposerSubject] = useState('');
   const [composerFrom, setComposerFrom] = useState('');
@@ -194,13 +199,20 @@ export function ConversationsClient() {
   const [isSearchingContacts, setIsSearchingContacts] = useState(false);
 
   // Right sidebar tab & tag editing
-  const [rightPanelSubTab, setRightPanelSubTab] = useState<'details' | 'appointments' | 'deals' | 'tasks'>('details');
+  const [rightPanelSubTab, setRightPanelSubTab] = useState<
+    'details' | 'appointments' | 'deals' | 'tasks'
+  >('details');
   const [newTagInput, setNewTagInput] = useState('');
   const [isAddingTag, setIsAddingTag] = useState(false);
 
   // Manual actions state
   const [manualActions, setManualActions] = useState<ManualAction[]>([]);
-  const [manualCounts, setManualCounts] = useState({ pending: 0, completed: 0, skipped: 0, total: 0 });
+  const [manualCounts, setManualCounts] = useState({
+    pending: 0,
+    completed: 0,
+    skipped: 0,
+    total: 0,
+  });
   const [manualFilterType, setManualFilterType] = useState('ALL');
   const [manualFilterStatus, setManualFilterStatus] = useState('PENDING');
   const [isManualLoading, setIsManualLoading] = useState(false);
@@ -214,7 +226,9 @@ export function ConversationsClient() {
   const [newSnippetName, setNewSnippetName] = useState('');
   const [newSnippetSubject, setNewSnippetSubject] = useState('');
   const [newSnippetBody, setNewSnippetBody] = useState('');
-  const [newSnippetChannel, setNewSnippetChannel] = useState<'EMAIL' | 'SMS' | 'WHATSAPP' | 'ALL'>('EMAIL');
+  const [newSnippetChannel, setNewSnippetChannel] = useState<'EMAIL' | 'SMS' | 'WHATSAPP' | 'ALL'>(
+    'EMAIL',
+  );
   const [newSnippetFolderId, setNewSnippetFolderId] = useState<string>('');
   const [testEmailFrom, setTestEmailFrom] = useState('');
   const [testEmailTo, setTestEmailTo] = useState('');
@@ -239,7 +253,10 @@ export function ConversationsClient() {
   } | null>(null);
 
   // Notification / Alert
-  const [alertMessage, setAlertMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [alertMessage, setAlertMessage] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   const showAlert = (text: string, type: 'success' | 'error' = 'success') => {
     setAlertMessage({ type, text });
@@ -321,16 +338,18 @@ export function ConversationsClient() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ unreadCount: 0 }),
       }).then(() => {
-        setThreads((prev) =>
-          prev.map((t) => (t.id === thread.id ? { ...t, unreadCount: 0 } : t)),
-        );
+        setThreads((prev) => prev.map((t) => (t.id === thread.id ? { ...t, unreadCount: 0 } : t)));
         setThreadCounts((prev) => ({ ...prev, unread: Math.max(0, prev.unread - 1) }));
       });
     }
   };
 
   // Toggle starred
-  const handleToggleStar = async (threadId: string, currentStarred: boolean, e?: React.MouseEvent) => {
+  const handleToggleStar = async (
+    threadId: string,
+    currentStarred: boolean,
+    e?: React.MouseEvent,
+  ) => {
     e?.stopPropagation();
     try {
       const res = await fetch(`/api/syncrolum/conversations/threads/${threadId}`, {
@@ -467,7 +486,7 @@ export function ConversationsClient() {
         showAlert(scheduledDate ? 'Message planifié avec succès' : 'Message envoyé avec succès');
       } else {
         const err = await res.json().catch(() => null);
-        showAlert(err?.message || 'Erreur lors de l\'envoi', 'error');
+        showAlert(err?.message || "Erreur lors de l'envoi", 'error');
       }
     } catch (e: any) {
       showAlert(e?.message || 'Erreur réseau', 'error');
@@ -487,7 +506,9 @@ export function ConversationsClient() {
     }
     setIsSearchingContacts(true);
     try {
-      const res = await fetch(`/api/syncrolum/contacts?search=${encodeURIComponent(query)}&limit=10`);
+      const res = await fetch(
+        `/api/syncrolum/contacts?search=${encodeURIComponent(query)}&limit=10`,
+      );
       if (res.ok) {
         const data = await res.json();
         setContactSearchResults(data.contacts || data.items || []);
@@ -546,7 +567,7 @@ export function ConversationsClient() {
         showAlert('Tag ajouté');
       }
     } catch {
-      showAlert('Erreur lors de l\'ajout du tag', 'error');
+      showAlert("Erreur lors de l'ajout du tag", 'error');
     }
   };
 
@@ -672,7 +693,7 @@ export function ConversationsClient() {
 
   const handleCreateSnippet = async () => {
     if (!newSnippetName.trim() || !newSnippetBody.trim()) {
-      showAlert('Veuillez renseigner le nom et le contenu de l\'extrait', 'error');
+      showAlert("Veuillez renseigner le nom et le contenu de l'extrait", 'error');
       return;
     }
     try {
@@ -695,7 +716,7 @@ export function ConversationsClient() {
         showAlert('Extrait créé avec succès');
       } else {
         const err = await res.json().catch(() => null);
-        showAlert(err?.message || 'Erreur lors de la création de l\'extrait', 'error');
+        showAlert(err?.message || "Erreur lors de la création de l'extrait", 'error');
       }
     } catch {
       showAlert('Erreur réseau', 'error');
@@ -704,7 +725,7 @@ export function ConversationsClient() {
 
   const handleSendTestEmail = async () => {
     if (!testEmailTo.trim() || !newSnippetBody.trim()) {
-      showAlert('Veuillez renseigner l\'email destinataire et le contenu', 'error');
+      showAlert("Veuillez renseigner l'email destinataire et le contenu", 'error');
       return;
     }
     setIsSendingTestEmail(true);
@@ -725,10 +746,10 @@ export function ConversationsClient() {
         showAlert('Email de test envoyé');
       } else {
         const err = await res.json().catch(() => null);
-        showAlert(err?.message || 'Échec de l\'envoi test', 'error');
+        showAlert(err?.message || "Échec de l'envoi test", 'error');
       }
     } catch {
-      showAlert('Erreur réseau lors de l\'envoi test', 'error');
+      showAlert("Erreur réseau lors de l'envoi test", 'error');
     } finally {
       setIsSendingTestEmail(false);
     }
@@ -754,7 +775,9 @@ export function ConversationsClient() {
 
   const fetchTriggerAnalytics = useCallback(async () => {
     try {
-      const res = await fetch(`/api/syncrolum/conversations/trigger-links/analyze?days=${analyticsDays}`);
+      const res = await fetch(
+        `/api/syncrolum/conversations/trigger-links/analyze?days=${analyticsDays}`,
+      );
       if (res.ok) {
         const data = await res.json();
         setAnalyticsData(data);
@@ -836,12 +859,14 @@ export function ConversationsClient() {
       {alertMessage && (
         <div
           className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium transition-all ${
-            alertMessage.type === 'success'
-              ? 'bg-teal-600 text-white'
-              : 'bg-rose-600 text-white'
+            alertMessage.type === 'success' ? 'bg-teal-600 text-white' : 'bg-rose-600 text-white'
           }`}
         >
-          {alertMessage.type === 'success' ? <Check className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+          {alertMessage.type === 'success' ? (
+            <Check className="w-4 h-4" />
+          ) : (
+            <AlertCircle className="w-4 h-4" />
+          )}
           <span>{alertMessage.text}</span>
         </div>
       )}
@@ -855,7 +880,9 @@ export function ConversationsClient() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-slate-900 leading-tight">Conversations</h1>
-              <p className="text-xs text-slate-500">Boîte de réception omnicanale & automatisation</p>
+              <p className="text-xs text-slate-500">
+                Boîte de réception omnicanale & automatisation
+              </p>
             </div>
           </div>
 
@@ -914,7 +941,11 @@ export function ConversationsClient() {
             <div className="relative group">
               <button
                 type="button"
-                onClick={() => setActiveTab(activeTab === 'trigger-analytics' ? 'trigger-analytics' : 'trigger-links')}
+                onClick={() =>
+                  setActiveTab(
+                    activeTab === 'trigger-analytics' ? 'trigger-analytics' : 'trigger-links',
+                  )
+                }
                 className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                   activeTab === 'trigger-links' || activeTab === 'trigger-analytics'
                     ? 'bg-white text-teal-700 shadow-sm'
@@ -940,7 +971,9 @@ export function ConversationsClient() {
                   type="button"
                   onClick={() => setActiveTab('trigger-analytics')}
                   className={`w-full text-left px-4 py-2 text-sm flex items-center gap-2 hover:bg-teal-50 hover:text-teal-700 ${
-                    activeTab === 'trigger-analytics' ? 'text-teal-700 font-semibold' : 'text-slate-700'
+                    activeTab === 'trigger-analytics'
+                      ? 'text-teal-700 font-semibold'
+                      : 'text-slate-700'
                   }`}
                 >
                   <BarChart3 className="w-4 h-4" />
@@ -1071,7 +1104,9 @@ export function ConversationsClient() {
             {/* Thread Items List */}
             <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
               {isThreadsLoading ? (
-                <div className="p-8 text-center text-xs text-slate-400">Chargement des conversations...</div>
+                <div className="p-8 text-center text-xs text-slate-400">
+                  Chargement des conversations...
+                </div>
               ) : threads.length === 0 ? (
                 <div className="p-8 text-center flex flex-col items-center justify-center gap-2">
                   <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
@@ -1092,9 +1127,15 @@ export function ConversationsClient() {
               ) : (
                 threads.map((thread) => {
                   const contact = thread.contact;
-                  const fullName = [contact?.firstName, contact?.lastName].filter(Boolean).join(' ') || contact?.email || contact?.phone || 'Contact sans nom';
+                  const fullName =
+                    [contact?.firstName, contact?.lastName].filter(Boolean).join(' ') ||
+                    contact?.email ||
+                    contact?.phone ||
+                    'Contact sans nom';
                   const isSelected = selectedThreadId === thread.id;
-                  const initials = (contact?.firstName?.[0] || '') + (contact?.lastName?.[0] || fullName[0] || 'C');
+                  const initials =
+                    (contact?.firstName?.[0] || '') +
+                    (contact?.lastName?.[0] || fullName[0] || 'C');
 
                   return (
                     <div
@@ -1119,24 +1160,41 @@ export function ConversationsClient() {
                       {/* Content */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-1 mb-0.5">
-                          <span className={`text-sm truncate ${thread.unreadCount > 0 ? 'font-bold text-slate-900' : 'font-semibold text-slate-800'}`}>
+                          <span
+                            className={`text-sm truncate ${thread.unreadCount > 0 ? 'font-bold text-slate-900' : 'font-semibold text-slate-800'}`}
+                          >
                             {fullName}
                           </span>
                           <span className="text-[11px] text-slate-400 shrink-0">
-                            {thread.lastMessageAt ? new Date(thread.lastMessageAt).toLocaleDateString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}
+                            {thread.lastMessageAt
+                              ? new Date(thread.lastMessageAt).toLocaleDateString('fr-FR', {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })
+                              : ''}
                           </span>
                         </div>
 
-                        <p className={`text-xs truncate ${thread.unreadCount > 0 ? 'text-slate-800 font-medium' : 'text-slate-500'}`}>
+                        <p
+                          className={`text-xs truncate ${thread.unreadCount > 0 ? 'text-slate-800 font-medium' : 'text-slate-500'}`}
+                        >
                           {thread.lastMessagePreview || 'Nouvelle conversation'}
                         </p>
 
                         <div className="flex items-center justify-between mt-1 text-[11px]">
                           <span className="inline-flex items-center gap-1 text-slate-400">
-                            {thread.lastChannel === 'SMS' && <MessageSquare className="w-3 h-3 text-emerald-600" />}
-                            {thread.lastChannel === 'WHATSAPP' && <Smartphone className="w-3 h-3 text-emerald-600" />}
-                            {thread.lastChannel === 'EMAIL' && <Mail className="w-3 h-3 text-teal-600" />}
-                            {thread.lastChannel === 'INTERNAL' && <StickyNote className="w-3 h-3 text-amber-600" />}
+                            {thread.lastChannel === 'SMS' && (
+                              <MessageSquare className="w-3 h-3 text-emerald-600" />
+                            )}
+                            {thread.lastChannel === 'WHATSAPP' && (
+                              <Smartphone className="w-3 h-3 text-emerald-600" />
+                            )}
+                            {thread.lastChannel === 'EMAIL' && (
+                              <Mail className="w-3 h-3 text-teal-600" />
+                            )}
+                            {thread.lastChannel === 'INTERNAL' && (
+                              <StickyNote className="w-3 h-3 text-amber-600" />
+                            )}
                             <span>{thread.lastChannel}</span>
                           </span>
 
@@ -1145,7 +1203,9 @@ export function ConversationsClient() {
                             onClick={(e) => handleToggleStar(thread.id, thread.isStarred, e)}
                             className="p-1 hover:text-amber-500 text-slate-300 transition-colors"
                           >
-                            <Star className={`w-3.5 h-3.5 ${thread.isStarred ? 'fill-amber-400 text-amber-400' : ''}`} />
+                            <Star
+                              className={`w-3.5 h-3.5 ${thread.isStarred ? 'fill-amber-400 text-amber-400' : ''}`}
+                            />
                           </button>
                         </div>
                       </div>
@@ -1164,7 +1224,11 @@ export function ConversationsClient() {
                 <div className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between shrink-0">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-sm">
-                      {([activeThread.contact?.firstName?.[0], activeThread.contact?.lastName?.[0]].filter(Boolean).join('') || 'C').toUpperCase()}
+                      {(
+                        [activeThread.contact?.firstName?.[0], activeThread.contact?.lastName?.[0]]
+                          .filter(Boolean)
+                          .join('') || 'C'
+                      ).toUpperCase()}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
@@ -1172,7 +1236,11 @@ export function ConversationsClient() {
                           href={`/app/contacts/${activeThread.contactId}`}
                           className="text-base font-bold text-slate-900 hover:text-teal-700 flex items-center gap-1 group"
                         >
-                          <span>{[activeThread.contact?.firstName, activeThread.contact?.lastName].filter(Boolean).join(' ') || 'Contact'}</span>
+                          <span>
+                            {[activeThread.contact?.firstName, activeThread.contact?.lastName]
+                              .filter(Boolean)
+                              .join(' ') || 'Contact'}
+                          </span>
                           <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-teal-600" />
                         </Link>
                         {activeThread.status === 'CLOSED' && (
@@ -1192,7 +1260,9 @@ export function ConversationsClient() {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => handleToggleStatus(activeThread.status === 'OPEN' ? 'CLOSED' : 'OPEN')}
+                      onClick={() =>
+                        handleToggleStatus(activeThread.status === 'OPEN' ? 'CLOSED' : 'OPEN')
+                      }
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 border ${
                         activeThread.status === 'CLOSED'
                           ? 'bg-teal-50 border-teal-200 text-teal-700 hover:bg-teal-100'
@@ -1209,7 +1279,9 @@ export function ConversationsClient() {
                       title="Mettre en favori"
                       className="p-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-500 hover:text-amber-500 transition-colors"
                     >
-                      <Star className={`w-4 h-4 ${activeThread.isStarred ? 'fill-amber-400 text-amber-400' : ''}`} />
+                      <Star
+                        className={`w-4 h-4 ${activeThread.isStarred ? 'fill-amber-400 text-amber-400' : ''}`}
+                      />
                     </button>
 
                     <button
@@ -1235,10 +1307,16 @@ export function ConversationsClient() {
                     <button
                       type="button"
                       onClick={() => setIsRightPanelOpen(!isRightPanelOpen)}
-                      title={isRightPanelOpen ? 'Masquer la fiche contact' : 'Afficher la fiche contact'}
+                      title={
+                        isRightPanelOpen ? 'Masquer la fiche contact' : 'Afficher la fiche contact'
+                      }
                       className="p-1.5 border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-600 hover:text-teal-700 transition-colors"
                     >
-                      {isRightPanelOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
+                      {isRightPanelOpen ? (
+                        <PanelRightClose className="w-4 h-4" />
+                      ) : (
+                        <PanelRightOpen className="w-4 h-4" />
+                      )}
                     </button>
                   </div>
                 </div>
@@ -1246,7 +1324,9 @@ export function ConversationsClient() {
                 {/* Message History Chronological Feed */}
                 <div className="flex-1 overflow-y-auto p-6 space-y-4">
                   {isMessagesLoading ? (
-                    <div className="text-center text-xs text-slate-400 py-10">Chargement de l'historique...</div>
+                    <div className="text-center text-xs text-slate-400 py-10">
+                      Chargement de l'historique...
+                    </div>
                   ) : messages.length === 0 ? (
                     <div className="text-center text-xs text-slate-400 py-12">
                       Aucun message échangé pour le moment. Rédigez le premier message ci-dessous.
@@ -1261,7 +1341,10 @@ export function ConversationsClient() {
                       const prevMsg = index > 0 ? messages[index - 1] : undefined;
                       const showDateHeader =
                         index === 0 ||
-                        (prevMsg ? new Date(msg.createdAt).toDateString() !== new Date(prevMsg.createdAt).toDateString() : true);
+                        (prevMsg
+                          ? new Date(msg.createdAt).toDateString() !==
+                            new Date(prevMsg.createdAt).toDateString()
+                          : true);
 
                       return (
                         <div key={msg.id} className="space-y-3">
@@ -1283,8 +1366,8 @@ export function ConversationsClient() {
                               isInternal
                                 ? 'justify-center'
                                 : isOutbound
-                                ? 'justify-end'
-                                : 'justify-start'
+                                  ? 'justify-end'
+                                  : 'justify-start'
                             }`}
                           >
                             {/* Internal Note Card */}
@@ -1302,7 +1385,9 @@ export function ConversationsClient() {
                                     })}
                                   </span>
                                 </div>
-                                <p className="text-xs leading-relaxed whitespace-pre-wrap">{msg.body}</p>
+                                <p className="text-xs leading-relaxed whitespace-pre-wrap">
+                                  {msg.body}
+                                </p>
                                 {msg.sentBy && (
                                   <div className="mt-2 pt-2 border-t border-amber-200/60 text-[10px] text-amber-700 font-medium">
                                     Ajouté par {msg.sentBy.name || msg.sentBy.email}
@@ -1345,20 +1430,28 @@ export function ConversationsClient() {
                                   {msg.body}
                                 </div>
                                 <div className="flex items-center justify-end gap-1.5 mt-2 text-[10px] text-slate-400">
-                                  {msg.status === 'SENT' && <Check className="w-3 h-3 text-teal-600" />}
-                                  {msg.status === 'DELIVERED' && <CheckCheck className="w-3 h-3 text-teal-600" />}
-                                  {msg.status === 'SCHEDULED' && <Clock className="w-3 h-3 text-amber-500" />}
-                                  {msg.status === 'FAILED' && <AlertCircle className="w-3 h-3 text-rose-500" />}
+                                  {msg.status === 'SENT' && (
+                                    <Check className="w-3 h-3 text-teal-600" />
+                                  )}
+                                  {msg.status === 'DELIVERED' && (
+                                    <CheckCheck className="w-3 h-3 text-teal-600" />
+                                  )}
+                                  {msg.status === 'SCHEDULED' && (
+                                    <Clock className="w-3 h-3 text-amber-500" />
+                                  )}
+                                  {msg.status === 'FAILED' && (
+                                    <AlertCircle className="w-3 h-3 text-rose-500" />
+                                  )}
                                   <span>{msg.status}</span>
                                 </div>
                               </div>
                             ) : (
                               /* SMS or WhatsApp Bubble */
                               <div
-                                className={`max-w-md rounded-2xl px-4 py-2.5 shadow-sm text-xs leading-relaxed ${
+                                className={`max-w-md rounded-[16px] px-4 py-2.5 shadow-2xs text-xs leading-relaxed ${
                                   isOutbound
-                                    ? 'bg-teal-600 text-white rounded-br-xs'
-                                    : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs'
+                                    ? 'bg-[#0E1512] text-[#F4F1EA] rounded-br-xs border border-[#1F2B26]'
+                                    : 'bg-white border border-[#E3DDD2] text-[#0E1512] rounded-bl-xs'
                                 }`}
                               >
                                 <div className="flex items-center justify-between gap-3 text-[10px] opacity-75 mb-1 font-medium">
@@ -1381,7 +1474,9 @@ export function ConversationsClient() {
                                 {isOutbound && (
                                   <div className="flex items-center justify-end gap-1 mt-1 text-[10px] opacity-80">
                                     {msg.status === 'SENT' && <Check className="w-3 h-3" />}
-                                    {msg.status === 'DELIVERED' && <CheckCheck className="w-3 h-3" />}
+                                    {msg.status === 'DELIVERED' && (
+                                      <CheckCheck className="w-3 h-3" />
+                                    )}
                                     {msg.status === 'SCHEDULED' && <Clock className="w-3 h-3" />}
                                     {msg.status === 'FAILED' && <AlertCircle className="w-3 h-3" />}
                                     <span>{msg.status}</span>
@@ -1410,8 +1505,8 @@ export function ConversationsClient() {
                         onClick={() => setComposerChannel('SMS')}
                         className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
                           composerChannel === 'SMS'
-                            ? 'bg-teal-600 text-white'
-                            : 'text-slate-600 hover:bg-slate-100'
+                            ? 'bg-[#0E1512] text-[#1FD67A]'
+                            : 'text-[#4A5550] hover:bg-[#FAF8F4] hover:text-[#0E1512]'
                         }`}
                       >
                         <MessageSquare className="w-3.5 h-3.5" />
@@ -1423,8 +1518,8 @@ export function ConversationsClient() {
                         onClick={() => setComposerChannel('WHATSAPP')}
                         className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
                           composerChannel === 'WHATSAPP'
-                            ? 'bg-teal-600 text-white'
-                            : 'text-slate-600 hover:bg-slate-100'
+                            ? 'bg-[#0E1512] text-[#1FD67A]'
+                            : 'text-[#4A5550] hover:bg-[#FAF8F4] hover:text-[#0E1512]'
                         }`}
                       >
                         <Smartphone className="w-3.5 h-3.5" />
@@ -1436,8 +1531,8 @@ export function ConversationsClient() {
                         onClick={() => setComposerChannel('EMAIL')}
                         className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
                           composerChannel === 'EMAIL'
-                            ? 'bg-teal-600 text-white'
-                            : 'text-slate-600 hover:bg-slate-100'
+                            ? 'bg-[#0E1512] text-[#1FD67A]'
+                            : 'text-[#4A5550] hover:bg-[#FAF8F4] hover:text-[#0E1512]'
                         }`}
                       >
                         <Mail className="w-3.5 h-3.5" />
@@ -1474,7 +1569,9 @@ export function ConversationsClient() {
                     <div className="space-y-2 mb-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">De :</label>
+                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">
+                            De :
+                          </label>
                           <input
                             type="text"
                             placeholder="expediteur@votredomaine.com"
@@ -1484,7 +1581,9 @@ export function ConversationsClient() {
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">À :</label>
+                          <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">
+                            À :
+                          </label>
                           <input
                             type="text"
                             placeholder="destinataire@client.com"
@@ -1498,7 +1597,9 @@ export function ConversationsClient() {
                       {showCcBcc && (
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">CC :</label>
+                            <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">
+                              CC :
+                            </label>
                             <input
                               type="text"
                               placeholder="copie@exemple.com"
@@ -1508,7 +1609,9 @@ export function ConversationsClient() {
                             />
                           </div>
                           <div>
-                            <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">BCC :</label>
+                            <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">
+                              BCC :
+                            </label>
                             <input
                               type="text"
                               placeholder="cci@exemple.com"
@@ -1521,7 +1624,9 @@ export function ConversationsClient() {
                       )}
 
                       <div>
-                        <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">Objet :</label>
+                        <label className="text-[11px] font-semibold text-slate-600 block mb-0.5">
+                          Objet :
+                        </label>
                         <input
                           type="text"
                           placeholder="Objet de votre email..."
@@ -1572,7 +1677,9 @@ export function ConversationsClient() {
                             </div>
                             <div className="max-h-48 overflow-y-auto space-y-1">
                               {snippets.length === 0 ? (
-                                <div className="text-[11px] text-slate-400 p-2">Aucun snippet configuré</div>
+                                <div className="text-[11px] text-slate-400 p-2">
+                                  Aucun snippet configuré
+                                </div>
                               ) : (
                                 snippets.map((s) => (
                                   <button
@@ -1582,7 +1689,9 @@ export function ConversationsClient() {
                                     className="w-full text-left p-1.5 rounded hover:bg-teal-50 text-xs text-slate-700 truncate"
                                   >
                                     <div className="font-semibold text-teal-800">{s.name}</div>
-                                    <div className="text-[10px] text-slate-400 truncate">{s.body}</div>
+                                    <div className="text-[10px] text-slate-400 truncate">
+                                      {s.body}
+                                    </div>
                                   </button>
                                 ))
                               )}
@@ -1608,13 +1717,17 @@ export function ConversationsClient() {
                             </div>
                             <div className="max-h-48 overflow-y-auto space-y-1">
                               {triggerLinks.length === 0 ? (
-                                <div className="text-[11px] text-slate-400 p-2">Aucun trigger link disponible</div>
+                                <div className="text-[11px] text-slate-400 p-2">
+                                  Aucun trigger link disponible
+                                </div>
                               ) : (
                                 triggerLinks.map((tl) => (
                                   <button
                                     key={tl.id}
                                     type="button"
-                                    onClick={() => insertIntoComposer(`{{trigger_link.${tl.slug}}}`)}
+                                    onClick={() =>
+                                      insertIntoComposer(`{{trigger_link.${tl.slug}}}`)
+                                    }
                                     className="w-full text-left p-1.5 rounded hover:bg-teal-50 text-xs truncate"
                                   >
                                     <div className="font-semibold text-teal-800">{tl.name}</div>
@@ -1659,7 +1772,9 @@ export function ConversationsClient() {
                                   className="w-full text-left px-2 py-1 rounded hover:bg-teal-50 text-slate-700 text-xs flex justify-between"
                                 >
                                   <span>{item.label}</span>
-                                  <span className="text-[10px] text-teal-600 font-mono">{item.val}</span>
+                                  <span className="text-[10px] text-teal-600 font-mono">
+                                    {item.val}
+                                  </span>
                                 </button>
                               ))}
                             </div>
@@ -1701,7 +1816,8 @@ export function ConversationsClient() {
                       <div className="text-[11px] text-slate-400">
                         {composerChannel === 'SMS' ? (
                           <span>
-                            {charCount} car. • {smsSegments} segment{smsSegments > 1 ? 's' : ''} (160 car./seg.)
+                            {charCount} car. • {smsSegments} segment{smsSegments > 1 ? 's' : ''}{' '}
+                            (160 car./seg.)
                           </span>
                         ) : (
                           <span>
@@ -1771,10 +1887,10 @@ export function ConversationsClient() {
                         type="button"
                         onClick={handleSendMessage}
                         disabled={isSending || !composerBody.trim()}
-                        className={`flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold shadow-sm transition-all ${
+                        className={`flex items-center gap-2 px-5 py-2 rounded-[10px] text-xs font-semibold shadow-2xs transition-all ${
                           composerChannel === 'INTERNAL'
                             ? 'bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-50'
-                            : 'bg-teal-600 hover:bg-teal-700 text-white disabled:opacity-50'
+                            : 'bg-[#1FD67A] hover:bg-[#19BE6B] text-[#0E1512] font-semibold disabled:opacity-50'
                         }`}
                       >
                         <Send className="w-3.5 h-3.5" />
@@ -1782,10 +1898,10 @@ export function ConversationsClient() {
                           {isSending
                             ? 'Envoi...'
                             : scheduledDate
-                            ? 'Planifier'
-                            : composerChannel === 'INTERNAL'
-                            ? 'Enregistrer la note'
-                            : 'Envoyer'}
+                              ? 'Planifier'
+                              : composerChannel === 'INTERNAL'
+                                ? 'Enregistrer la note'
+                                : 'Envoyer'}
                         </span>
                       </button>
                     </div>
@@ -1798,9 +1914,12 @@ export function ConversationsClient() {
                 <div className="w-16 h-16 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-600 mb-4 shadow-sm">
                   <MessageSquare className="w-8 h-8" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900 mb-1">Aucune conversation sélectionnée</h3>
+                <h3 className="text-base font-bold text-slate-900 mb-1">
+                  Aucune conversation sélectionnée
+                </h3>
                 <p className="text-xs text-slate-500 max-w-sm mb-4">
-                  Choisissez une discussion dans la colonne de gauche ou lancez un nouveau message pour échanger avec vos prospects et clients.
+                  Choisissez une discussion dans la colonne de gauche ou lancez un nouveau message
+                  pour échanger avec vos prospects et clients.
                 </p>
                 <button
                   type="button"
@@ -1820,10 +1939,16 @@ export function ConversationsClient() {
               {/* Contact Top Card */}
               <div className="p-4 border-b border-slate-100 flex flex-col items-center text-center">
                 <div className="w-16 h-16 rounded-full bg-teal-100 text-teal-800 font-bold text-xl flex items-center justify-center mb-2 shadow-xs">
-                  {([activeThread.contact?.firstName?.[0], activeThread.contact?.lastName?.[0]].filter(Boolean).join('') || 'C').toUpperCase()}
+                  {(
+                    [activeThread.contact?.firstName?.[0], activeThread.contact?.lastName?.[0]]
+                      .filter(Boolean)
+                      .join('') || 'C'
+                  ).toUpperCase()}
                 </div>
                 <h3 className="font-bold text-sm text-slate-900">
-                  {[activeThread.contact?.firstName, activeThread.contact?.lastName].filter(Boolean).join(' ') || 'Contact sans nom'}
+                  {[activeThread.contact?.firstName, activeThread.contact?.lastName]
+                    .filter(Boolean)
+                    .join(' ') || 'Contact sans nom'}
                 </h3>
                 {activeThread.contact?.stage && (
                   <span className="mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
@@ -1910,15 +2035,21 @@ export function ConversationsClient() {
                     <div className="space-y-1.5 text-slate-600">
                       <div>
                         <span className="text-slate-400 block text-[10px]">Email</span>
-                        <span className="font-medium text-slate-800">{activeThread.contact?.email || '—'}</span>
+                        <span className="font-medium text-slate-800">
+                          {activeThread.contact?.email || '—'}
+                        </span>
                       </div>
                       <div>
                         <span className="text-slate-400 block text-[10px]">Téléphone</span>
-                        <span className="font-medium text-slate-800">{activeThread.contact?.phone || '—'}</span>
+                        <span className="font-medium text-slate-800">
+                          {activeThread.contact?.phone || '—'}
+                        </span>
                       </div>
                       <div>
                         <span className="text-slate-400 block text-[10px]">Entreprise</span>
-                        <span className="font-medium text-slate-800">{activeThread.contact?.company || '—'}</span>
+                        <span className="font-medium text-slate-800">
+                          {activeThread.contact?.company || '—'}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -1926,7 +2057,9 @@ export function ConversationsClient() {
                   {/* Tags */}
                   <div className="border-t border-slate-100 pt-3">
                     <div className="flex items-center justify-between mb-2">
-                      <h4 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider">Tags</h4>
+                      <h4 className="font-bold text-slate-800 text-[11px] uppercase tracking-wider">
+                        Tags
+                      </h4>
                       <button
                         type="button"
                         onClick={() => setIsAddingTag(!isAddingTag)}
@@ -1986,7 +2119,9 @@ export function ConversationsClient() {
                     </h4>
                     <div className="space-y-2">
                       <label className="flex items-center justify-between cursor-pointer">
-                        <span className="text-xs text-slate-700 font-medium">Bloquer tous les canaux</span>
+                        <span className="text-xs text-slate-700 font-medium">
+                          Bloquer tous les canaux
+                        </span>
                         <input
                           type="checkbox"
                           checked={Boolean(activeThread.contact?.dndSettingsJson?.all)}
@@ -2024,16 +2159,23 @@ export function ConversationsClient() {
                     activeThread.contact.automationEnrollments.length > 0 ? (
                       <div className="space-y-1.5">
                         {activeThread.contact.automationEnrollments.map((enr: any) => (
-                          <div key={enr.id} className="p-2 rounded bg-slate-50 border border-slate-200">
+                          <div
+                            key={enr.id}
+                            className="p-2 rounded bg-slate-50 border border-slate-200"
+                          >
                             <span className="font-medium text-slate-800 block truncate">
                               {enr.workflow?.name || 'Workflow actif'}
                             </span>
-                            <span className="text-[10px] text-teal-600 font-semibold">{enr.status || 'En cours'}</span>
+                            <span className="text-[10px] text-teal-600 font-semibold">
+                              {enr.status || 'En cours'}
+                            </span>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <div className="text-[11px] text-slate-400 italic">Aucune automatisation active</div>
+                      <div className="text-[11px] text-slate-400 italic">
+                        Aucune automatisation active
+                      </div>
                     )}
                   </div>
                 </div>
@@ -2042,10 +2184,16 @@ export function ConversationsClient() {
               {/* Sub-tab RDV */}
               {rightPanelSubTab === 'appointments' && (
                 <div className="p-4 space-y-2 text-xs">
-                  {activeThread.contact?.appointments && activeThread.contact.appointments.length > 0 ? (
+                  {activeThread.contact?.appointments &&
+                  activeThread.contact.appointments.length > 0 ? (
                     activeThread.contact.appointments.map((apt: any) => (
-                      <div key={apt.id} className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
-                        <div className="font-semibold text-slate-800">{apt.title || 'Rendez-vous'}</div>
+                      <div
+                        key={apt.id}
+                        className="p-2.5 rounded-lg border border-slate-200 bg-slate-50"
+                      >
+                        <div className="font-semibold text-slate-800">
+                          {apt.title || 'Rendez-vous'}
+                        </div>
                         <div className="text-[11px] text-slate-500 mt-0.5">
                           {new Date(apt.startAt).toLocaleString('fr-FR')}
                         </div>
@@ -2065,8 +2213,13 @@ export function ConversationsClient() {
                 <div className="p-4 space-y-2 text-xs">
                   {activeThread.contact?.deals && activeThread.contact.deals.length > 0 ? (
                     activeThread.contact.deals.map((deal: any) => (
-                      <div key={deal.id} className="p-2.5 rounded-lg border border-slate-200 bg-slate-50">
-                        <div className="font-semibold text-slate-800">{deal.title || 'Opportunité'}</div>
+                      <div
+                        key={deal.id}
+                        className="p-2.5 rounded-lg border border-slate-200 bg-slate-50"
+                      >
+                        <div className="font-semibold text-slate-800">
+                          {deal.title || 'Opportunité'}
+                        </div>
                         <div className="text-[11px] font-bold text-teal-700 mt-0.5">
                           {deal.value ? `${deal.value.toLocaleString()} XOF` : 'Montant non défini'}
                         </div>
@@ -2094,9 +2247,12 @@ export function ConversationsClient() {
         <div className="flex-1 overflow-y-auto p-6 max-w-6xl mx-auto w-full space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">File d'attente des Actions Manuelles</h2>
+              <h2 className="text-lg font-bold text-slate-900">
+                File d'attente des Actions Manuelles
+              </h2>
               <p className="text-xs text-slate-500">
-                Gérez les appels et envois de messages planifiés manuellement par vos automatisations ou votre équipe.
+                Gérez les appels et envois de messages planifiés manuellement par vos
+                automatisations ou votre équipe.
               </p>
             </div>
 
@@ -2183,27 +2339,43 @@ export function ConversationsClient() {
               </div>
             ) : (
               manualActions.map((action) => (
-                <div key={action.id} className="p-4 flex items-center justify-between gap-4 hover:bg-slate-50">
+                <div
+                  key={action.id}
+                  className="p-4 flex items-center justify-between gap-4 hover:bg-slate-50"
+                >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center shrink-0">
                       {action.type === 'CALL' && <Phone className="w-5 h-5 text-teal-600" />}
-                      {action.type === 'SMS' && <MessageSquare className="w-5 h-5 text-emerald-600" />}
-                      {action.type === 'WHATSAPP' && <Smartphone className="w-5 h-5 text-emerald-600" />}
+                      {action.type === 'SMS' && (
+                        <MessageSquare className="w-5 h-5 text-emerald-600" />
+                      )}
+                      {action.type === 'WHATSAPP' && (
+                        <Smartphone className="w-5 h-5 text-emerald-600" />
+                      )}
                       {action.type === 'EMAIL' && <Mail className="w-5 h-5 text-teal-600" />}
                     </div>
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-slate-900 truncate">{action.title}</span>
+                        <span className="font-bold text-sm text-slate-900 truncate">
+                          {action.title}
+                        </span>
                         <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">
                           {action.type}
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 truncate">
-                        Contact : {[action.contact?.firstName, action.contact?.lastName].filter(Boolean).join(' ') || action.contact?.email || 'Sans nom'}
+                        Contact :{' '}
+                        {[action.contact?.firstName, action.contact?.lastName]
+                          .filter(Boolean)
+                          .join(' ') ||
+                          action.contact?.email ||
+                          'Sans nom'}
                         {action.contact?.phone && ` (${action.contact.phone})`}
                       </p>
-                      {action.notes && <p className="text-[11px] text-slate-400 mt-0.5 italic">{action.notes}</p>}
+                      {action.notes && (
+                        <p className="text-[11px] text-slate-400 mt-0.5 italic">{action.notes}</p>
+                      )}
                     </div>
                   </div>
 
@@ -2253,7 +2425,8 @@ export function ConversationsClient() {
             <div>
               <h2 className="text-lg font-bold text-slate-900">Snippets & Modèles de Message</h2>
               <p className="text-xs text-slate-500">
-                Créez des extraits réutilisables pour SMS, WhatsApp et Emails avec valeurs personnalisées et trigger links.
+                Créez des extraits réutilisables pour SMS, WhatsApp et Emails avec valeurs
+                personnalisées et trigger links.
               </p>
             </div>
 
@@ -2292,7 +2465,9 @@ export function ConversationsClient() {
               <div className="col-span-full bg-white p-8 rounded-xl border border-slate-200 text-center">
                 <FileText className="w-8 h-8 text-slate-300 mx-auto mb-2" />
                 <p className="text-sm font-semibold text-slate-700">Aucun extrait trouvé</p>
-                <p className="text-xs text-slate-400 mt-1">Créez votre premier snippet pour accélérer vos réponses.</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  Créez votre premier snippet pour accélérer vos réponses.
+                </p>
                 <button
                   type="button"
                   onClick={() => setShowCreateSnippetModal(true)}
@@ -2303,7 +2478,10 @@ export function ConversationsClient() {
               </div>
             ) : (
               snippets.map((snip) => (
-                <div key={snip.id} className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs flex flex-col justify-between">
+                <div
+                  key={snip.id}
+                  className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs flex flex-col justify-between"
+                >
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-bold text-sm text-slate-900 truncate">{snip.name}</span>
@@ -2343,9 +2521,12 @@ export function ConversationsClient() {
         <div className="flex-1 overflow-y-auto p-6 max-w-6xl mx-auto w-full space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Trigger Links (Liens Déclencheurs)</h2>
+              <h2 className="text-lg font-bold text-slate-900">
+                Trigger Links (Liens Déclencheurs)
+              </h2>
               <p className="text-xs text-slate-500">
-                Créez des liens traçables intelligents qui déclenchent automatiquement des workflows lors des clics.
+                Créez des liens traçables intelligents qui déclenchent automatiquement des workflows
+                lors des clics.
               </p>
             </div>
 
@@ -2393,7 +2574,8 @@ export function ConversationsClient() {
                 ) : triggerLinks.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="p-8 text-center text-slate-400">
-                      Aucun Trigger Link configuré. Cliquez sur "+ Ajouter un Trigger Link" pour commencer.
+                      Aucun Trigger Link configuré. Cliquez sur "+ Ajouter un Trigger Link" pour
+                      commencer.
                     </td>
                   </tr>
                 ) : (
@@ -2404,7 +2586,10 @@ export function ConversationsClient() {
                     return (
                       <tr key={link.id} className="hover:bg-slate-50">
                         <td className="p-3 font-semibold text-slate-900">{link.name}</td>
-                        <td className="p-3 text-slate-500 max-w-xs truncate" title={link.destinationUrl}>
+                        <td
+                          className="p-3 text-slate-500 max-w-xs truncate"
+                          title={link.destinationUrl}
+                        >
                           <a
                             href={link.destinationUrl}
                             target="_blank"
@@ -2421,12 +2606,20 @@ export function ConversationsClient() {
                             onClick={() => copyToClipboard(linkKey, link.id)}
                             className="inline-flex items-center gap-1.5 px-2 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 rounded font-mono text-[11px] transition-colors"
                           >
-                            {isCopied ? <Check className="w-3 h-3 text-teal-700" /> : <Copy className="w-3 h-3 text-teal-600" />}
+                            {isCopied ? (
+                              <Check className="w-3 h-3 text-teal-700" />
+                            ) : (
+                              <Copy className="w-3 h-3 text-teal-600" />
+                            )}
                             <span>{linkKey}</span>
                           </button>
                         </td>
-                        <td className="p-3 text-center font-bold text-slate-800">{link.totalClicks}</td>
-                        <td className="p-3 text-center font-medium text-slate-600">{link.uniqueClicks}</td>
+                        <td className="p-3 text-center font-bold text-slate-800">
+                          {link.totalClicks}
+                        </td>
+                        <td className="p-3 text-center font-medium text-slate-600">
+                          {link.uniqueClicks}
+                        </td>
                         <td className="p-3 text-right">
                           <button
                             type="button"
@@ -2577,8 +2770,12 @@ export function ConversationsClient() {
                   <tr key={link.id} className="hover:bg-slate-50">
                     <td className="p-3 font-semibold text-slate-900">{link.name}</td>
                     <td className="p-3 text-slate-500 max-w-xs truncate">{link.destinationUrl}</td>
-                    <td className="p-3 text-center font-bold text-teal-700">{link.clicksInRange}</td>
-                    <td className="p-3 text-center font-medium text-slate-700">{link.totalClicksAllTime}</td>
+                    <td className="p-3 text-center font-bold text-teal-700">
+                      {link.clicksInRange}
+                    </td>
+                    <td className="p-3 text-center font-medium text-slate-700">
+                      {link.totalClicksAllTime}
+                    </td>
                     <td className="p-3 text-center text-slate-500">{link.uniqueClicksAllTime}</td>
                   </tr>
                 ))}
@@ -2621,7 +2818,9 @@ export function ConversationsClient() {
               {/* Search Results */}
               <div className="max-h-60 overflow-y-auto divide-y divide-slate-100">
                 {isSearchingContacts ? (
-                  <div className="text-center text-xs text-slate-400 py-6">Recherche en cours...</div>
+                  <div className="text-center text-xs text-slate-400 py-6">
+                    Recherche en cours...
+                  </div>
                 ) : contactSearchResults.length === 0 ? (
                   <div className="text-center text-xs text-slate-400 py-6">
                     {contactSearchQuery.trim()
@@ -2637,11 +2836,16 @@ export function ConversationsClient() {
                     >
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full bg-teal-100 text-teal-800 font-bold text-xs flex items-center justify-center">
-                          {([contact.firstName?.[0], contact.lastName?.[0]].filter(Boolean).join('') || 'C').toUpperCase()}
+                          {(
+                            [contact.firstName?.[0], contact.lastName?.[0]]
+                              .filter(Boolean)
+                              .join('') || 'C'
+                          ).toUpperCase()}
                         </div>
                         <div>
                           <div className="font-bold text-xs text-slate-800">
-                            {[contact.firstName, contact.lastName].filter(Boolean).join(' ') || 'Sans nom'}
+                            {[contact.firstName, contact.lastName].filter(Boolean).join(' ') ||
+                              'Sans nom'}
                           </div>
                           <div className="text-[10px] text-slate-400">
                             {contact.email || contact.phone || 'Pas de coordonnées'}
@@ -2672,7 +2876,9 @@ export function ConversationsClient() {
             <div className="p-4 border-b border-slate-100 flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-sm text-slate-900">Créer un Extrait (Snippet)</h3>
-                <p className="text-xs text-slate-500">Rédigez à gauche, prévisualisez en direct sur mobile à droite</p>
+                <p className="text-xs text-slate-500">
+                  Rédigez à gauche, prévisualisez en direct sur mobile à droite
+                </p>
               </div>
               <button
                 type="button"
@@ -2687,7 +2893,9 @@ export function ConversationsClient() {
               {/* Left Column: Form */}
               <div className="flex-1 p-5 overflow-y-auto space-y-3 border-r border-slate-200 text-xs">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Nom de l'extrait</label>
+                  <label className="font-semibold text-slate-700 block mb-1">
+                    Nom de l'extrait
+                  </label>
                   <input
                     type="text"
                     placeholder="Ex: Confirmation de commande VIP"
@@ -2712,7 +2920,9 @@ export function ConversationsClient() {
                     </select>
                   </div>
                   <div>
-                    <label className="font-semibold text-slate-700 block mb-1">Objet (si Email)</label>
+                    <label className="font-semibold text-slate-700 block mb-1">
+                      Objet (si Email)
+                    </label>
                     <input
                       type="text"
                       placeholder="Objet de l'email..."
@@ -2725,7 +2935,9 @@ export function ConversationsClient() {
 
                 {/* Variable insertion toolbar */}
                 <div className="flex items-center gap-1.5 pt-1">
-                  <span className="text-[11px] font-semibold text-slate-500">Variables rapides :</span>
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    Variables rapides :
+                  </span>
                   {[
                     { label: 'Prénom', val: '{{contact.first_name}}' },
                     { label: 'Nom', val: '{{contact.name}}' },
@@ -2743,7 +2955,9 @@ export function ConversationsClient() {
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Corps du message</label>
+                  <label className="font-semibold text-slate-700 block mb-1">
+                    Corps du message
+                  </label>
                   <textarea
                     rows={6}
                     placeholder="Bonjour {{contact.first_name}},\n\nMerci pour votre intérêt pour Syncrolum..."
@@ -2756,7 +2970,9 @@ export function ConversationsClient() {
                 {/* Test Email Section */}
                 {newSnippetChannel === 'EMAIL' && (
                   <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
-                    <span className="font-bold text-[11px] text-slate-700 block">Tester l'extrait Email</span>
+                    <span className="font-bold text-[11px] text-slate-700 block">
+                      Tester l'extrait Email
+                    </span>
                     <div className="flex gap-2">
                       <input
                         type="email"
@@ -2774,7 +2990,9 @@ export function ConversationsClient() {
                         {isSendingTestEmail ? 'Envoi...' : 'Envoyer test'}
                       </button>
                     </div>
-                    {testEmailSuccess && <p className="text-[11px] text-teal-600 font-medium">{testEmailSuccess}</p>}
+                    {testEmailSuccess && (
+                      <p className="text-[11px] text-teal-600 font-medium">{testEmailSuccess}</p>
+                    )}
                   </div>
                 )}
               </div>
@@ -2807,7 +3025,9 @@ export function ConversationsClient() {
                           .replace(/\{\{contact\.first_name\}\}/gi, 'Moussa')
                           .replace(/\{\{contact\.email\}\}/gi, 'moussa@exemple.com')
                       ) : (
-                        <span className="text-slate-300 italic">Le texte apparaîtra ici en temps réel...</span>
+                        <span className="text-slate-300 italic">
+                          Le texte apparaîtra ici en temps réel...
+                        </span>
                       )}
                     </div>
                   </div>
@@ -2865,7 +3085,9 @@ export function ConversationsClient() {
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">URL de destination</label>
+                <label className="font-semibold text-slate-700 block mb-1">
+                  URL de destination
+                </label>
                 <input
                   type="url"
                   placeholder="https://votresite.com/inscription"
@@ -2879,7 +3101,9 @@ export function ConversationsClient() {
               </div>
 
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Description (optionnelle)</label>
+                <label className="font-semibold text-slate-700 block mb-1">
+                  Description (optionnelle)
+                </label>
                 <textarea
                   rows={2}
                   placeholder="Notes sur la campagne..."

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -185,9 +186,7 @@ export function InboxClient(props?: InboxClientProps) {
       });
       setConversations((prev) =>
         prev.map((c) =>
-          c.contact.id === contactId
-            ? { ...c, contact: { ...c.contact, aiPausedAt: null } }
-            : c,
+          c.contact.id === contactId ? { ...c, contact: { ...c.contact, aiPausedAt: null } } : c,
         ),
       );
     } catch (e) {
@@ -401,7 +400,7 @@ export function InboxClient(props?: InboxClientProps) {
                         <Phone className="h-3 w-3 text-cyan-600 shrink-0" />
                       )}
                       {last?.channel === 'EMAIL' && (
-                        <Mail className="h-3 w-3 text-purple-600 shrink-0" />
+                        <Mail className="h-3 w-3 text-teal-600 shrink-0" />
                       )}
                       {last?.channel === 'FORM' && (
                         <FileText className="h-3 w-3 text-amber-600 shrink-0" />
@@ -489,15 +488,20 @@ export function InboxClient(props?: InboxClientProps) {
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
                   <span>
-                    <strong>Relais humain actif :</strong> L&apos;agent IA a passé la main sur cette conversation
+                    <strong>Relais humain actif :</strong> L&apos;agent IA a passé la main sur cette
+                    conversation
                     {activeConversation.contact.aiPausedAt
-                      ? ` (${new Date(activeConversation.contact.aiPausedAt).toLocaleDateString('fr-FR', {
-                          day: 'numeric',
-                          month: 'short',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })})`
-                      : ''}.
+                      ? ` (${new Date(activeConversation.contact.aiPausedAt).toLocaleDateString(
+                          'fr-FR',
+                          {
+                            day: 'numeric',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          },
+                        )})`
+                      : ''}
+                    .
                   </span>
                 </div>
                 <button
@@ -679,7 +683,7 @@ export function InboxClient(props?: InboxClientProps) {
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <Mail className="h-3 w-3 text-purple-600" />
+                    <Mail className="h-3 w-3 text-teal-600" />
                     Email
                   </button>
                 </div>

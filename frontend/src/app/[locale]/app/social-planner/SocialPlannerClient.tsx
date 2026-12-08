@@ -50,7 +50,7 @@ const PLATFORM_META: Record<
   facebook: { label: 'Facebook', icon: Facebook, color: 'bg-blue-100 text-blue-700' },
   instagram: { label: 'Instagram', icon: Instagram, color: 'bg-pink-100 text-pink-700' },
   twitter: { label: 'Twitter / X', icon: Twitter, color: 'bg-sky-100 text-sky-700' },
-  linkedin: { label: 'LinkedIn', icon: Linkedin, color: 'bg-indigo-100 text-indigo-700' },
+  linkedin: { label: 'LinkedIn', icon: Linkedin, color: 'bg-teal-100 text-teal-700' },
   tiktok: { label: 'TikTok', icon: Music2, color: 'bg-ink-900 text-white' },
   gmb: { label: 'Google Business', icon: MapPin, color: 'bg-emerald-100 text-emerald-700' },
 };
@@ -195,8 +195,9 @@ export function SocialPlannerClient() {
       {toast && (
         <div
           role="status"
-          className={`mt-5 flex items-center gap-2 rounded-md px-3 py-2 text-sm ${toast.kind === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
-            }`}
+          className={`mt-5 flex items-center gap-2 rounded-md px-3 py-2 text-sm ${
+            toast.kind === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
+          }`}
         >
           {toast.kind === 'success' ? (
             <CheckCircle2 className="h-4 w-4" />
@@ -222,10 +223,11 @@ export function SocialPlannerClient() {
             key={x.id}
             type="button"
             onClick={() => setTab(x.id)}
-            className={`relative -mb-px border-b-2 px-4 py-2 text-sm font-medium transition ${tab === x.id
-              ? 'border-brand-500 text-brand-700'
-              : 'border-transparent text-ink-500 hover:text-ink-900'
-              }`}
+            className={`relative -mb-px border-b-2 px-4 py-2 text-sm font-medium transition ${
+              tab === x.id
+                ? 'border-brand-500 text-brand-700'
+                : 'border-transparent text-ink-500 hover:text-ink-900'
+            }`}
           >
             {x.label}
             <span className="ml-1.5 rounded-full bg-ink-100 px-1.5 py-0.5 text-[10px] text-ink-700">
@@ -459,10 +461,11 @@ function PostForm({
                     key={p}
                     type="button"
                     onClick={() => setPlatform(p)}
-                    className={`flex items-center gap-2 rounded-lg border p-2.5 text-sm transition ${sel
-                      ? 'border-brand-500 bg-brand-50/40 text-brand-700'
-                      : 'border-ink-200 bg-white text-ink-700 hover:border-ink-300'
-                      }`}
+                    className={`flex items-center gap-2 rounded-lg border p-2.5 text-sm transition ${
+                      sel
+                        ? 'border-brand-500 bg-brand-50/40 text-brand-700'
+                        : 'border-ink-200 bg-white text-ink-700 hover:border-ink-300'
+                    }`}
                   >
                     <Icon className="h-4 w-4" />
                     {PLATFORM_META[p].label}

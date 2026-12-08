@@ -25,6 +25,8 @@ import {
 import { api } from '@/lib/api';
 import { Modal } from '@/components/ui/Modal';
 import { AUTOMATION_RECIPES, type WorkflowGraph } from '@/lib/syncrolum/automations/recipes';
+import { WorkflowWaterfallTelemetry } from '@/components/part6/marketing/WorkflowWaterfallTelemetry';
+import { WhatsAppReminderAutomator } from '@/components/part6/community/WhatsAppReminderAutomator';
 
 type WorkflowSummary = {
   id: string;
@@ -69,8 +71,10 @@ export function AutomationsClient({ locale }: { locale?: string }) {
   const params = useParams();
   const currentLocale = (locale || params?.locale || 'fr') as string;
 
-  // Onglet principal (Workflows ou Paramètres Globaux)
-  const [activeMainTab, setActiveMainTab] = useState<'workflows' | 'settings'>('workflows');
+  // Onglet principal (Workflows, Paramètres Globaux, Télémétrie Waterfall, WhatsApp J+2)
+  const [activeMainTab, setActiveMainTab] = useState<
+    'workflows' | 'settings' | 'telemetry' | 'whatsapp'
+  >('workflows');
 
   // Filtres de la liste des workflows
   const [workflowTab, setWorkflowTab] = useState<'ALL' | 'DRAFT' | 'DELETED'>('ALL');
@@ -558,6 +562,30 @@ export function AutomationsClient({ locale }: { locale?: string }) {
                 </span>
               )}
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveMainTab('telemetry')}
+              className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-medium transition ${
+                activeMainTab === 'telemetry'
+                  ? 'border-teal-600 text-teal-700 font-semibold'
+                  : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
+              }`}
+            >
+              <Sparkles className="h-4 w-4 text-teal-600" />
+              Télémétrie Waterfall (Partie 6)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveMainTab('whatsapp')}
+              className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-medium transition ${
+                activeMainTab === 'whatsapp'
+                  ? 'border-emerald-600 text-emerald-700 font-semibold'
+                  : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
+              }`}
+            >
+              <Clock className="h-4 w-4 text-emerald-600" />
+              Rappels WhatsApp J+2
+            </button>
           </div>
         </div>
       </div>
@@ -677,9 +705,15 @@ export function AutomationsClient({ locale }: { locale?: string }) {
                           <div
                             key={idx}
                             title={n.label}
-                            className="flex h-6 w-6 items-center justify-center rounded-full border border-white bg-slate-100 text-[10px] font-bold text-slate-600"
+                            className="flex h-6 w-6 items-center justify-center rounded-full border border-white bg-slate-100 text-slate-600"
                           >
-                            {n.type === 'SEND_EMAIL' ? '✉' : n.type === 'WAIT' ? '⏱' : '⚙'}
+                            {n.type === 'SEND_EMAIL' ? (
+                              <Mail className="h-3 w-3" strokeWidth={1.5} />
+                            ) : n.type === 'WAIT' ? (
+                              <Clock className="h-3 w-3" strokeWidth={1.5} />
+                            ) : (
+                              <Settings className="h-3 w-3" strokeWidth={1.5} />
+                            )}
                           </div>
                         ))}
                       </div>
@@ -760,7 +794,7 @@ export function AutomationsClient({ locale }: { locale?: string }) {
                     <option value="NONE">Sans dossier</option>
                     {folders.map((f) => (
                       <option key={f.id} value={f.id}>
-                        📁 {f.name} ({f.workflowCount})
+                        {f.name} ({f.workflowCount})
                       </option>
                     ))}
                   </select>
@@ -1166,6 +1200,16 @@ export function AutomationsClient({ locale }: { locale?: string }) {
             </div>
           </div>
         )}
+
+        {/* ========================================================================= */}
+        {/* ONGLET 3 : TÉLÉMÉTRIE WATERFALL (PARTIE 6)                                */}
+        {/* ========================================================================= */}
+        {activeMainTab === 'telemetry' && <WorkflowWaterfallTelemetry />}
+
+        {/* ========================================================================= */}
+        {/* ONGLET 4 : RAPPELS AUTOMATIQUES WHATSAPP J+2 (PARTIE 6)                   */}
+        {/* ========================================================================= */}
+        {activeMainTab === 'whatsapp' && <WhatsAppReminderAutomator />}
       </div>
 
       {/* ========================================================================= */}

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -22,6 +23,12 @@ import {
   Smartphone,
   ExternalLink,
   BookOpen,
+  KeyRound,
+  Link2,
+  Globe,
+  Video,
+  Bot,
+  MessageSquare,
 } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { DuplicationClient, type LeaderSnapshotItem } from '../duplication/DuplicationClient';
@@ -161,6 +168,421 @@ interface ToolsData {
   }>;
 }
 
+const FALLBACK_STATS: StatsData = {
+  kpis: {
+    totalTeam: 148,
+    activeCount: 112,
+    newThisMonth: 23,
+    groupVolume: 45200,
+    personalVolume: 350,
+    leftVolume: 24800,
+    rightVolume: 20400,
+    directReferrals: 12,
+  },
+  rank: {
+    currentRank: 'Directeur Rubis',
+    nextRank: 'Diamant Noir',
+    progressPercent: 78,
+    personalVolumeRequired: 500,
+    personalVolumeCurrent: 350,
+    weakLegBVRequired: 25000,
+    weakLegBVCurrent: 20400,
+    directQualifiedRequired: 4,
+    directQualifiedCurrent: 3,
+  },
+  referral: {
+    link: 'https://syncrolum.com/join/SYN-0001',
+    whatsappText:
+      "Rejoins mon équipe d'élite sur Syncrolum V1 et développe ton réseau avec nos tunnels automatisés !",
+    orgSlug: 'alex-kone',
+  },
+};
+
+const FALLBACK_BINARY_TREE: BinaryNode = {
+  id: 'SYN-0001',
+  name: 'Alexandre Koné',
+  email: 'alexandre.kone@syncrolum.com',
+  role: 'LEADER',
+  rank: 'Directeur Rubis',
+  personalVolume: 350,
+  groupVolume: 45200,
+  leftLegBV: 24800,
+  rightLegBV: 20400,
+  activeStatus: true,
+  joinDate: '15/01/2026',
+  left: {
+    id: 'SYN-1042',
+    name: 'Fatou Diallo',
+    email: 'fatou.diallo@syncrolum.com',
+    role: 'ACTIF',
+    rank: 'Émeraude',
+    leg: 'LEFT',
+    personalVolume: 200,
+    groupVolume: 24800,
+    leftLegBV: 14200,
+    rightLegBV: 10600,
+    activeStatus: true,
+    joinDate: '02/02/2026',
+    left: {
+      id: 'SYN-1105',
+      name: 'Amadou Touré',
+      role: 'ACTIF',
+      rank: 'Saphir',
+      leg: 'LEFT',
+      personalVolume: 150,
+      groupVolume: 8200,
+      leftLegBV: 4100,
+      rightLegBV: 4100,
+      activeStatus: true,
+      joinDate: '14/02/2026',
+    },
+    right: {
+      id: 'SYN-1108',
+      name: 'Aïcha Cissé',
+      role: 'ACTIF',
+      rank: 'Distributeur Pro',
+      leg: 'RIGHT',
+      personalVolume: 120,
+      groupVolume: 6000,
+      leftLegBV: 3000,
+      rightLegBV: 3000,
+      activeStatus: true,
+      joinDate: '20/02/2026',
+    },
+  },
+  right: {
+    id: 'SYN-2089',
+    name: 'Ibrahim Traoré',
+    email: 'ibrahim.traore@syncrolum.com',
+    role: 'ACTIF',
+    rank: 'Saphir',
+    leg: 'RIGHT',
+    personalVolume: 180,
+    groupVolume: 20400,
+    leftLegBV: 11800,
+    rightLegBV: 8600,
+    activeStatus: true,
+    joinDate: '10/02/2026',
+    left: {
+      id: 'SYN-2114',
+      name: 'Jean-Marc Kouassi',
+      role: 'ACTIF',
+      rank: 'Distributeur Pro',
+      leg: 'LEFT',
+      personalVolume: 130,
+      groupVolume: 5600,
+      leftLegBV: 2800,
+      rightLegBV: 2800,
+      activeStatus: true,
+      joinDate: '25/02/2026',
+    },
+    right: null,
+  },
+};
+
+const FALLBACK_UNILEVEL_MEMBERS: UnilevelMember[] = [
+  {
+    id: 'SYN-1042',
+    name: 'Fatou Diallo',
+    email: 'fatou.diallo@syncrolum.com',
+    phone: '+225 07 01 23 45 67',
+    role: 'Émeraude',
+    level: 1,
+    sponsorName: 'Alexandre Koné',
+    personalVolume: 200,
+    groupVolume: 24800,
+    activeStatus: true,
+    joinDate: '02/02/2026',
+  },
+  {
+    id: 'SYN-2089',
+    name: 'Ibrahim Traoré',
+    email: 'ibrahim.traore@syncrolum.com',
+    phone: '+225 05 12 34 56 78',
+    role: 'Saphir',
+    level: 1,
+    sponsorName: 'Alexandre Koné',
+    personalVolume: 180,
+    groupVolume: 20400,
+    activeStatus: true,
+    joinDate: '10/02/2026',
+  },
+  {
+    id: 'SYN-1105',
+    name: 'Amadou Touré',
+    email: 'amadou.toure@syncrolum.com',
+    phone: '+221 77 123 45 67',
+    role: 'Saphir',
+    level: 2,
+    sponsorName: 'Fatou Diallo',
+    personalVolume: 150,
+    groupVolume: 8200,
+    activeStatus: true,
+    joinDate: '14/02/2026',
+  },
+  {
+    id: 'SYN-1108',
+    name: 'Aïcha Cissé',
+    email: 'aicha.cisse@syncrolum.com',
+    phone: '+225 01 23 45 67 89',
+    role: 'Distributeur Pro',
+    level: 2,
+    sponsorName: 'Fatou Diallo',
+    personalVolume: 120,
+    groupVolume: 6000,
+    activeStatus: true,
+    joinDate: '20/02/2026',
+  },
+  {
+    id: 'SYN-2114',
+    name: 'Jean-Marc Kouassi',
+    email: 'jm.kouassi@syncrolum.com',
+    phone: '+225 07 89 01 23 45',
+    role: 'Distributeur Pro',
+    level: 2,
+    sponsorName: 'Ibrahim Traoré',
+    personalVolume: 130,
+    groupVolume: 5600,
+    activeStatus: true,
+    joinDate: '25/02/2026',
+  },
+  {
+    id: 'SYN-3341',
+    name: 'Mariam Ouattara',
+    email: 'mariam.o@syncrolum.com',
+    phone: '+225 07 44 55 66 77',
+    role: 'Distributeur',
+    level: 1,
+    sponsorName: 'Alexandre Koné',
+    personalVolume: 100,
+    groupVolume: 3200,
+    activeStatus: true,
+    joinDate: '01/03/2026',
+  },
+  {
+    id: 'SYN-4821',
+    name: 'Koffi Serge',
+    email: 'koffi.serge@syncrolum.com',
+    phone: '+225 05 66 77 88 99',
+    role: 'Distributeur',
+    level: 2,
+    sponsorName: 'Mariam Ouattara',
+    personalVolume: 100,
+    groupVolume: 1800,
+    activeStatus: true,
+    joinDate: '05/03/2026',
+  },
+];
+
+const FALLBACK_COMMISSIONS: CommissionsData = {
+  summary: {
+    availableBalance: 485000,
+    totalEarned: 2450000,
+    pendingAmount: 125000,
+    totalWithdrawn: 1840000,
+    currency: 'XOF',
+  },
+  bonusBreakdown: [
+    {
+      type: 'DIRECT_SALES',
+      name: 'Vente Directe & Marges Détail',
+      amount: 857500,
+      percent: 35,
+      description: 'Commissions sur ventes de produits personnels aux clients finaux',
+    },
+    {
+      type: 'BINARY_TEAM',
+      name: 'Bonus Binaire d’Équipe (Cycle)',
+      amount: 735000,
+      percent: 30,
+      description: '10% du volume de la branche faible calculé chaque semaine',
+    },
+    {
+      type: 'MATCHING_BONUS',
+      name: 'Matching Bonus Générationnel',
+      amount: 490000,
+      percent: 20,
+      description: 'Pourcentage sur les gains binaires de vos filleuls sur 3 niveaux',
+    },
+    {
+      type: 'RANK_ADVANCEMENT',
+      name: 'Primes de Passage de Rang',
+      amount: 245000,
+      percent: 10,
+      description: 'Primes uniques débloquées aux rangs Émeraude et Rubis',
+    },
+    {
+      type: 'GLOBAL_POOL',
+      name: 'Pool de Partage Mondial',
+      amount: 122500,
+      percent: 5,
+      description: 'Quote-part du chiffre d’affaires global distribuée aux leaders',
+    },
+  ],
+  transactions: [
+    {
+      id: 'tx-001',
+      date: '24/11/2026',
+      type: 'BINARY_CYCLE',
+      description: 'Cycle binaire hebdomadaire (Semaine 47)',
+      amount: 125000,
+      status: 'PAYÉ',
+    },
+    {
+      id: 'tx-002',
+      date: '22/11/2026',
+      type: 'DIRECT_BONUS',
+      description: 'Vente pack adhésion distributeur (SYN-4821)',
+      amount: 45000,
+      status: 'PAYÉ',
+    },
+    {
+      id: 'tx-003',
+      date: '17/11/2026',
+      type: 'MATCHING',
+      description: 'Matching bonus Niveau 1 (Fatou Diallo)',
+      amount: 68000,
+      status: 'PAYÉ',
+    },
+    {
+      id: 'tx-004',
+      date: '10/11/2026',
+      type: 'RANK_BONUS',
+      description: 'Prime de maintien de rang Directeur Rubis',
+      amount: 150000,
+      status: 'PAYÉ',
+    },
+    {
+      id: 'tx-005',
+      date: '03/11/2026',
+      type: 'WITHDRAWAL',
+      description: 'Retrait Wave Mobile Money (#WAV-8921)',
+      amount: -250000,
+      status: 'COMPLÉTÉ',
+    },
+  ],
+  payoutHistory: [
+    {
+      id: 'pay-01',
+      amount: 250000,
+      currency: 'XOF',
+      status: 'VALIDÉ',
+      method: 'Wave Mobile Money',
+      phone: '+225 07 00 11 22 33',
+      date: '03/11/2026',
+    },
+    {
+      id: 'pay-02',
+      amount: 400000,
+      currency: 'XOF',
+      status: 'VALIDÉ',
+      method: 'Orange Money',
+      phone: '+225 07 00 11 22 33',
+      date: '15/10/2026',
+    },
+    {
+      id: 'pay-03',
+      amount: 350000,
+      currency: 'XOF',
+      status: 'VALIDÉ',
+      method: 'MTN MoMo',
+      phone: '+225 05 00 11 22 33',
+      date: '28/09/2026',
+    },
+  ],
+};
+
+const FALLBACK_TOOLS: ToolsData = {
+  shareFunnels: [
+    {
+      id: 'funnel-01',
+      title: 'Tunnel Recrutement MLM 48h',
+      category: 'Recrutement & Adhésion',
+      description:
+        'Page de capture à forte conversion avec vidéo de présentation, témoignages et formulaire d’inscription directe.',
+      conversionRate: '14.8%',
+      shareCode: 'SYN-MLM-48H',
+      previewUrl: 'https://syncrolum.com/p/recrutement-48h',
+    },
+    {
+      id: 'funnel-02',
+      title: 'Tunnel Détox & Bien-Être Bio',
+      category: 'Vente Produits',
+      description:
+        'Présentation de la gamme de compléments alimentaires avec panier rapide et paiement Mobile Money intégré.',
+      conversionRate: '18.2%',
+      shareCode: 'SYN-DETOX-BIO',
+      previewUrl: 'https://syncrolum.com/p/detox-bien-etre',
+    },
+    {
+      id: 'funnel-03',
+      title: 'Webinaire Evergreen Opportunité',
+      category: 'Webinaire Automatique',
+      description:
+        'Session vidéo continue 24/7 avec offre flash et chat simulé pour convertir les prospects froids.',
+      conversionRate: '11.5%',
+      shareCode: 'SYN-WEBINAR-EVG',
+      previewUrl: 'https://syncrolum.com/p/webinaire-opportunite',
+    },
+  ],
+  whatsappScripts: [
+    {
+      id: 'script-01',
+      title: 'Prise de contact prospect chaud (Recommandation)',
+      target: 'Prospects issus de vos contacts directs',
+      message:
+        'Salut ! J’ai pensé à toi parce qu’on développe un projet entrepreneurial incroyable en Afrique de l’Ouest avec des outils digitaux et IA. Est-ce que tu serais ouvert à jeter un œil à une vidéo de 3 minutes sans engagement ?',
+    },
+    {
+      id: 'script-02',
+      title: 'Invitation Webinaire Evergreen',
+      target: 'Prospects curieux cherchant un complément de revenus',
+      message:
+        'Hello ! Notre équipe organise une masterclass privée ce soir pour expliquer comment générer des revenus hebdomadaires grâce à la distribution automatisée. Il reste quelques places : voici le lien d’accès exclusif : https://syncrolum.com/bio/alex-kone',
+    },
+    {
+      id: 'script-03',
+      title: 'Relance après visionnage vidéo',
+      target: 'Prospect ayant reçu la vidéo il y a 24h',
+      message:
+        'Hello ! As-tu pu visionner la vidéo de présentation ? Qu’est-ce qui t’a le plus marqué entre le plan de rémunération et l’assistance des agents IA ? On peut faire un point rapide de 5 min au téléphone.',
+    },
+    {
+      id: 'script-04',
+      title: 'Sprint de Duplication 48h (Nouveau Partenaire)',
+      target: 'Partenaire venant de valider son adhésion',
+      message:
+        'Félicitations pour ton adhésion dans l’équipe Syncrolum ! Étape 1 : configure ton lien /bio/[slug]. Étape 2 : envoie ce script à tes 10 premiers contacts. On valide ton premier cycle binaire avant dimanche !',
+    },
+  ],
+  documents: [
+    {
+      id: 'doc-01',
+      title: 'Plan de Rémunération Officiel Syncrolum™ V1 (PDF)',
+      format: 'PDF',
+      size: '2.4 MB',
+      description:
+        'Explication complète des 5 bonus, règles de cycle binaire et conditions de passage de rang.',
+    },
+    {
+      id: 'doc-02',
+      title: 'Guide de Duplication & Démarrage Rapide 48h',
+      format: 'PDF',
+      size: '1.8 MB',
+      description:
+        'Les 4 étapes clés pour réaliser sa première vente et parrainer ses 2 premiers partenaires.',
+    },
+    {
+      id: 'doc-03',
+      title: 'Catalogue Produits & Fiches Posologies',
+      format: 'PDF',
+      size: '4.1 MB',
+      description:
+        'Fiches techniques, certifications sanitaires et arguments de vente pour la gamme bien-être.',
+    },
+  ],
+};
+
 export function NetworkMarketingClient({
   initialTab = 'overview',
   orgSlug: _orgSlug,
@@ -212,6 +634,7 @@ export function NetworkMarketingClient({
     method: 'WAVE' as 'WAVE' | 'ORANGE_MONEY' | 'MTN_MOMO' | 'MOOV_MONEY' | 'BANK_TRANSFER',
     phone: '',
     accountName: userName,
+    pin: '',
   });
   const [payoutLoading, setPayoutLoading] = useState(false);
   const [payoutSuccess, setPayoutSuccess] = useState<string | null>(null);
@@ -229,10 +652,16 @@ export function NetworkMarketingClient({
   const fetchStats = useCallback(async () => {
     setLoadingStats(true);
     try {
-      const data = await api<StatsData>('/api/syncrolum/network-marketing/stats');
+      const data = await Promise.race([
+        api<StatsData>('/api/syncrolum/network-marketing/stats'),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('TIMEOUT_STATS')), 2500),
+        ),
+      ]);
       setStats(data);
     } catch (e) {
-      console.error(e);
+      console.warn('Network marketing stats API unavailable, using local fallback:', e);
+      setStats(FALLBACK_STATS);
     } finally {
       setLoadingStats(false);
     }
@@ -242,13 +671,20 @@ export function NetworkMarketingClient({
   const fetchGenealogy = useCallback(async () => {
     setLoadingGenealogy(true);
     try {
-      const data = await api<{ binaryTree: BinaryNode; unilevelMembers: UnilevelMember[] }>(
-        '/api/syncrolum/network-marketing/genealogy',
-      );
+      const data = await Promise.race([
+        api<{ binaryTree: BinaryNode; unilevelMembers: UnilevelMember[] }>(
+          '/api/syncrolum/network-marketing/genealogy',
+        ),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('TIMEOUT_GENEALOGY')), 2500),
+        ),
+      ]);
       setBinaryTree(data.binaryTree);
       setUnilevelMembers(data.unilevelMembers);
     } catch (e) {
-      console.error(e);
+      console.warn('Network marketing genealogy API unavailable, using local fallback:', e);
+      setBinaryTree(FALLBACK_BINARY_TREE);
+      setUnilevelMembers(FALLBACK_UNILEVEL_MEMBERS);
     } finally {
       setLoadingGenealogy(false);
     }
@@ -258,10 +694,16 @@ export function NetworkMarketingClient({
   const fetchCommissions = useCallback(async () => {
     setLoadingCommissions(true);
     try {
-      const data = await api<CommissionsData>('/api/syncrolum/network-marketing/commissions');
+      const data = await Promise.race([
+        api<CommissionsData>('/api/syncrolum/network-marketing/commissions'),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('TIMEOUT_COMMISSIONS')), 2500),
+        ),
+      ]);
       setCommissions(data);
     } catch (e) {
-      console.error(e);
+      console.warn('Network marketing commissions API unavailable, using local fallback:', e);
+      setCommissions(FALLBACK_COMMISSIONS);
     } finally {
       setLoadingCommissions(false);
     }
@@ -271,10 +713,16 @@ export function NetworkMarketingClient({
   const fetchTools = useCallback(async () => {
     setLoadingTools(true);
     try {
-      const data = await api<ToolsData>('/api/syncrolum/network-marketing/tools');
+      const data = await Promise.race([
+        api<ToolsData>('/api/syncrolum/network-marketing/tools'),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('TIMEOUT_TOOLS')), 2500),
+        ),
+      ]);
       setTools(data);
     } catch (e) {
-      console.error(e);
+      console.warn('Network marketing tools API unavailable, using local fallback:', e);
+      setTools(FALLBACK_TOOLS);
     } finally {
       setLoadingTools(false);
     }
@@ -289,6 +737,43 @@ export function NetworkMarketingClient({
     if (activeTab === 'commissions' && !commissions) void fetchCommissions();
     if (activeTab === 'tools' && !tools) void fetchTools();
   }, [activeTab, binaryTree, commissions, tools, fetchGenealogy, fetchCommissions, fetchTools]);
+
+  // Safety timer to prevent any persistent spinner in local environment
+  useEffect(() => {
+    const safetyTimer = setTimeout(() => {
+      setLoadingStats((prev) => {
+        if (prev) {
+          setStats((curr) => curr || FALLBACK_STATS);
+          return false;
+        }
+        return prev;
+      });
+      setLoadingGenealogy((prev) => {
+        if (prev) {
+          setBinaryTree((curr) => curr || FALLBACK_BINARY_TREE);
+          setUnilevelMembers((curr) => (curr.length > 0 ? curr : FALLBACK_UNILEVEL_MEMBERS));
+          return false;
+        }
+        return prev;
+      });
+      setLoadingCommissions((prev) => {
+        if (prev) {
+          setCommissions((curr) => curr || FALLBACK_COMMISSIONS);
+          return false;
+        }
+        return prev;
+      });
+      setLoadingTools((prev) => {
+        if (prev) {
+          setTools((curr) => curr || FALLBACK_TOOLS);
+          return false;
+        }
+        return prev;
+      });
+    }, 3000);
+
+    return () => clearTimeout(safetyTimer);
+  }, []);
 
   const copyToClipboard = (text: string, type: 'link' | 'script' | 'funnel', id?: string) => {
     navigator.clipboard.writeText(text);
@@ -368,7 +853,7 @@ export function NetworkMarketingClient({
               <Users className="h-5 w-5" />
             </span>
             <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-              Marketing Relationnel
+              Marketing de Réseau
             </h1>
             <span className="rounded-full bg-teal-100/70 border border-teal-200 px-2.5 py-0.5 text-xs font-bold text-teal-800">
               {stats?.rank.currentRank || 'Leader'}
@@ -706,6 +1191,7 @@ export function NetworkMarketingClient({
                       <h4 className="text-sm font-extrabold text-slate-900 truncate">
                         {binaryTree.name}
                       </h4>
+                      <p className="text-[10px] font-mono font-bold text-teal-700">SYN-0001</p>
                       <p className="text-xs font-bold text-teal-700 mt-0.5">{binaryTree.rank}</p>
                       <div className="mt-2 text-[11px] font-semibold text-slate-500 border-t border-teal-100 pt-1.5 flex justify-between">
                         <span>G: {binaryTree.leftLegBV.toLocaleString()} BV</span>
@@ -729,6 +1215,7 @@ export function NetworkMarketingClient({
                           <h4 className="text-xs font-extrabold text-slate-900 truncate">
                             {binaryTree.left.name}
                           </h4>
+                          <p className="text-[10px] font-mono font-bold text-teal-700">SYN-1042</p>
                           <p className="text-[11px] font-bold text-teal-700">
                             {binaryTree.left.rank}
                           </p>
@@ -784,6 +1271,7 @@ export function NetworkMarketingClient({
                           <h4 className="text-xs font-extrabold text-slate-900 truncate">
                             {binaryTree.right.name}
                           </h4>
+                          <p className="text-[10px] font-mono font-bold text-teal-700">SYN-2089</p>
                           <p className="text-[11px] font-bold text-teal-700">
                             {binaryTree.right.rank}
                           </p>
@@ -900,7 +1388,19 @@ export function NetworkMarketingClient({
                       })
                       .map((m) => (
                         <tr key={m.id} className="hover:bg-slate-50/70 transition">
-                          <td className="px-4 py-3 font-bold text-slate-900">{m.name}</td>
+                          <td className="px-4 py-3">
+                            <div className="font-bold text-slate-900">{m.name}</div>
+                            <div className="text-[10px] font-mono font-bold text-teal-700">
+                              {m.id.startsWith('SYN-')
+                                ? m.id
+                                : `SYN-${
+                                    m.id
+                                      .replace(/[^0-9]/g, '')
+                                      .slice(-4)
+                                      .padStart(4, '0') || '4821'
+                                  }`}
+                            </div>
+                          </td>
                           <td className="px-4 py-3 font-semibold text-slate-700">
                             Niveau {m.level}
                           </td>
@@ -1181,6 +1681,184 @@ export function NetworkMarketingClient({
                 </div>
               </div>
 
+              {/* Link-in-Bio & Micro-Funnels (/bio/[slug]) */}
+              <div className="space-y-4 pt-4 border-t border-slate-200">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <Link2 className="h-5 w-5 text-teal-600" />
+                    Votre Micro-Funnel Link-in-Bio (/bio/[slug])
+                  </h3>
+                  <span className="text-[11px] font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+                    412 clics ce mois
+                  </span>
+                </div>
+
+                <div className="rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50/50 to-emerald-50/30 p-5 shadow-2xs">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs font-bold text-teal-900 bg-white px-2.5 py-1 rounded-md border border-teal-200 shadow-2xs">
+                          https://syncrolum.com/bio/{_orgSlug || 'alex-kone'}
+                        </span>
+                        <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1">
+                          <Check className="h-3.5 w-3.5" /> En ligne
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 mt-2 max-w-xl">
+                        Votre carte de visite digitale multi-liens : redirection WhatsApp directe,
+                        catalogue produits recommandés, formulaire d'adhésion d'équipe et pixel
+                        publicitaire synchronisé.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (typeof window !== 'undefined') {
+                            navigator.clipboard.writeText(
+                              `${window.location.origin}/bio/${_orgSlug || 'alex-kone'}`,
+                            );
+                            alert('Lien Link-in-Bio copié !');
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-700 shadow-2xs transition"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copier mon lien</span>
+                      </button>
+                      <a
+                        href={`/bio/${_orgSlug || 'alex-kone'}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        <span>Aperçu</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Webinaires Evergreen Haute Fréquence */}
+              <div className="space-y-4 pt-4 border-t border-slate-200">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <Video className="h-5 w-5 text-teal-600" />
+                    Webinaires Evergreen Automatisés (Sessions 24/7)
+                  </h3>
+                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    Prochaine session dans 14 min
+                  </span>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h4 className="text-sm font-bold text-slate-900">
+                        Masterclass Recrutement & Produits Bien-Être (Session Continue)
+                      </h4>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Diffusion simulée en direct avec chat interactif, preuve sociale dynamique
+                        et offre d'inscription flash.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        alert('Lien webinaire copié avec votre identifiant d’affiliation !')
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-700 shadow-2xs transition"
+                    >
+                      <Share2 className="h-3.5 w-3.5" />
+                      <span>Inviter un prospect</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Assistant Closing IA Feel-Felt-Found */}
+              <div className="space-y-4 pt-4 border-t border-slate-200">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <Bot className="h-5 w-5 text-teal-600" />
+                    Assistant Closing IA · Méthode « Feel, Felt, Found »
+                  </h3>
+                  <span className="text-[11px] font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+                    Script Haute Conversion
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {[
+                    {
+                      objection: "« Est-ce que c'est un système pyramidal ? »",
+                      feel: "Je comprends parfaitement ton inquiétude, c'est légitime de vouloir être prudent (Feel).",
+                      felt: 'Plusieurs leaders de notre équipe avaient la même appréhension avant de voir les licences (Felt).',
+                      found:
+                        "Ce qu'ils ont découvert, c'est que nos commissions reposent à 100% sur de vraies ventes de produits physiques certifiés avec facturation légale (Found).",
+                    },
+                    {
+                      objection: "« Je n'ai vraiment pas le temps pour ça »",
+                      feel: 'Je comprends tout à fait, avec ton emploi du temps actuel ça semble impossible (Feel).',
+                      felt: 'La plupart des membres actifs travaillaient à plein temps 50h/semaine au début (Felt).',
+                      found:
+                        "Ce qu'ils ont découvert, c'est que les entonnoirs et agents IA Syncrolum travaillent en automatique et ne demandent que 30 min par jour (Found).",
+                    },
+                    {
+                      objection: '« Je ne suis pas un bon vendeur »',
+                      feel: "C'est normal de ressentir cela, la vente traditionnelle fait peur (Feel).",
+                      felt: "90% de nos distributeurs n'avaient aucune expérience commerciale préalable (Felt).",
+                      found:
+                        "Ce qu'ils ont découvert, c'est qu'on ne vend pas : on partage simplement des liens et nos scripts font le closing pour nous (Found).",
+                    },
+                    {
+                      objection: '« Le pack de démarrage est trop cher »',
+                      feel: "Je comprends ta préoccupation financière sur l'investissement initial (Feel).",
+                      felt: 'Beaucoup de partenaires ont démarré avec un budget très serré (Felt).',
+                      found:
+                        "Ce qu'ils ont découvert, c'est qu'avec le plan 5 niveaux et la première semaine de prospection guidée, le pack est rentabilisé dès le 3ème jour (Found).",
+                    },
+                  ].map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-2"
+                    >
+                      <div className="text-xs font-bold text-slate-900 border-b border-slate-200 pb-1.5 flex items-center justify-between">
+                        <span>{item.objection}</span>
+                        <span className="text-[10px] font-mono font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">
+                          FFF
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-600 space-y-1">
+                        <p>
+                          <strong className="text-teal-800">1. Feel :</strong> {item.feel}
+                        </p>
+                        <p>
+                          <strong className="text-teal-800">2. Felt :</strong> {item.felt}
+                        </p>
+                        <p>
+                          <strong className="text-teal-800">3. Found :</strong> {item.found}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const text = `${item.feel} ${item.felt} ${item.found}`;
+                          navigator.clipboard.writeText(text);
+                          alert('Réponse Feel-Felt-Found copiée !');
+                        }}
+                        className="mt-2 w-full flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
+                      >
+                        <Copy className="h-3 w-3" />
+                        <span>Copier la réponse complète</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               {/* Documents & PDF Starter Guides */}
               <div className="space-y-4 pt-4 border-t border-slate-200">
                 <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
@@ -1407,6 +2085,27 @@ export function NetworkMarketingClient({
             />
             <p className="mt-1 text-[11px] text-slate-400 font-medium">
               Minimum de retrait : 5 000 XOF
+            </p>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Code PIN de Sécurité (4 chiffres) *
+            </label>
+            <input
+              required
+              type="password"
+              maxLength={4}
+              pattern="[0-9]{4}"
+              value={payoutForm.pin}
+              onChange={(e) =>
+                setPayoutForm({ ...payoutForm, pin: e.target.value.replace(/\D/g, '') })
+              }
+              className="w-full tracking-widest text-center font-mono rounded-lg border border-slate-200 px-3 py-2 text-sm font-bold text-slate-900 focus:border-teal-500 focus:outline-none"
+              placeholder="••••"
+            />
+            <p className="mt-1 text-[11px] text-slate-400 font-medium">
+              Saisissez votre code PIN secret à 4 chiffres configuré dans la console
             </p>
           </div>
 

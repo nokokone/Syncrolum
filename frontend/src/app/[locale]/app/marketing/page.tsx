@@ -24,26 +24,21 @@ export default async function MarketingPage({ params }: { params: Promise<{ loca
   const org = await getCurrentOrg(user.id);
   if (!org) redirect(`/${locale}/app/onboarding`);
 
-  const [
-    snippetCount,
-    timerCount,
-    affiliateCount,
-    brandKitCount,
-    triggerLinkCount,
-    campaignCount,
-  ] = await Promise.all([
-    prisma.marketingSnippet.count({ where: { organizationId: org.id } }).catch(() => 0),
-    prisma.marketingCountdownTimer.count({ where: { organizationId: org.id } }).catch(() => 0),
-    prisma.marketingAffiliate.count({ where: { organizationId: org.id } }).catch(() => 0),
-    prisma.marketingBrandKit.count({ where: { organizationId: org.id } }).catch(() => 0),
-    prisma.triggerLink.count({ where: { organizationId: org.id } }).catch(() => 0),
-    prisma.campaign.count({ where: { organizationId: org.id } }).catch(() => 0),
-  ]);
+  const [snippetCount, timerCount, affiliateCount, brandKitCount, triggerLinkCount, campaignCount] =
+    await Promise.all([
+      prisma.marketingSnippet.count({ where: { organizationId: org.id } }).catch(() => 0),
+      prisma.marketingCountdownTimer.count({ where: { organizationId: org.id } }).catch(() => 0),
+      prisma.marketingAffiliate.count({ where: { organizationId: org.id } }).catch(() => 0),
+      prisma.marketingBrandKit.count({ where: { organizationId: org.id } }).catch(() => 0),
+      prisma.triggerLink.count({ where: { organizationId: org.id } }).catch(() => 0),
+      prisma.campaign.count({ where: { organizationId: org.id } }).catch(() => 0),
+    ]);
 
   const modules = [
     {
       title: 'Social Planner',
-      description: 'Programmation multi-comptes (Facebook, Instagram, LinkedIn, TikTok), flux RSS et compositeur en direct.',
+      description:
+        'Programmation multi-comptes (Facebook, Instagram, LinkedIn, TikTok), flux RSS et compositeur en direct.',
       icon: Share2,
       href: '/app/marketing/social-planner',
       badge: 'Multi-réseaux',
@@ -51,7 +46,8 @@ export default async function MarketingPage({ params }: { params: Promise<{ loca
     },
     {
       title: 'Email Services & Studio',
-      description: 'Studio Email Marketing (drag & drop, code HTML, texte brut) + Fournisseur SMTP & API REST façon Resend.',
+      description:
+        'Studio Email Marketing (drag & drop, code HTML, texte brut) + Fournisseur SMTP & API REST façon Resend.',
       icon: Mail,
       href: '/app/marketing/emails',
       badge: 'Hybride Marketing & SMTP',
@@ -59,7 +55,8 @@ export default async function MarketingPage({ params }: { params: Promise<{ loca
     },
     {
       title: 'Snippets & Extraits',
-      description: 'Extraits réutilisables (Email, SMS, WhatsApp) avec variables dynamiques {{contact.first_name}}.',
+      description:
+        'Extraits réutilisables (Email, SMS, WhatsApp) avec variables dynamiques {{contact.first_name}}.',
       icon: Scissors,
       href: '/app/marketing/snippets',
       badge: 'Shortcode {{snippet:...}}',
@@ -67,7 +64,8 @@ export default async function MarketingPage({ params }: { params: Promise<{ loca
     },
     {
       title: 'Compteurs à Rebours (Countdowns)',
-      description: 'Urgence éthique pour pages de vente et emails. Dates fixes, evergreen relatifs et récurrents.',
+      description:
+        'Urgence éthique pour pages de vente et emails. Dates fixes, evergreen relatifs et récurrents.',
       icon: Timer,
       href: '/app/marketing/countdown-timers',
       badge: 'Public API & Iframe',
@@ -75,7 +73,8 @@ export default async function MarketingPage({ params }: { params: Promise<{ loca
     },
     {
       title: 'Trigger Links (Liens Déclencheurs)',
-      description: 'Liens intelligents avec suivi des clics et déclenchement d’automatisations CRM en temps réel.',
+      description:
+        'Liens intelligents avec suivi des clics et déclenchement d’automatisations CRM en temps réel.',
       icon: Link2,
       href: '/app/marketing/trigger-links',
       badge: 'Attribution CRM',
@@ -83,7 +82,8 @@ export default async function MarketingPage({ params }: { params: Promise<{ loca
     },
     {
       title: 'Affiliation & Partenaires',
-      description: 'Programme de parrainage avec cookies 30j et paiements Mobile Money Bictorys & Stripe Connect.',
+      description:
+        'Programme de parrainage avec cookies 30j et paiements Mobile Money Bictorys & Stripe Connect.',
       icon: Handshake,
       href: '/app/marketing/affiliates',
       badge: 'Mobile Money Bictorys',
@@ -91,7 +91,8 @@ export default async function MarketingPage({ params }: { params: Promise<{ loca
     },
     {
       title: 'Brand Boards & Voix IA',
-      description: 'Identité visuelle (8 palettes, 10 couleurs, Google Fonts) et voix de marque injectée dans l’IA.',
+      description:
+        'Identité visuelle (8 palettes, 10 couleurs, Google Fonts) et voix de marque injectée dans l’IA.',
       icon: Palette,
       href: '/app/marketing/brand-boards',
       badge: 'IA Contextuelle',
@@ -99,11 +100,39 @@ export default async function MarketingPage({ params }: { params: Promise<{ loca
     },
     {
       title: 'Ad Manager',
-      description: 'Pilotage unifié Meta Ads et Google Ads avec calcul du Coût Par Lead (CPL) et ROAS CRM.',
+      description:
+        'Pilotage unifié Meta Ads et Google Ads avec calcul du Coût Par Lead (CPL) et ROAS CRM.',
       icon: Target,
       href: '/app/marketing/ad-manager',
       badge: 'Meta & Google Ads',
       stat: 'CPL & ROAS unifiés',
+    },
+    {
+      title: 'Studio MJML / HTML Médical',
+      description:
+        'Éditeur responsive 600px, blocs médicaux pré-conçus (RDV, Facture Wave, Urgences), conformité RFC 8058.',
+      icon: Sparkles,
+      href: '/app/marketing/email-studio',
+      badge: 'Partie 6 · eIDAS Ready',
+      stat: 'Desktop, Mobile & Code',
+    },
+    {
+      title: 'Diagnostic DNS & Télémétrie SMTP',
+      description:
+        'Console SMTP TLS 1.3 en direct, audit SPF/DKIM/DMARC 10/10 et routage IP dédiée Abidjan DC1.',
+      icon: Sparkles,
+      href: '/app/marketing/dns-diagnostics',
+      badge: 'Partie 6 · Haute Délivrabilité',
+      stat: 'Audit 10/10 & Logs RFC',
+    },
+    {
+      title: 'Télémétrie Waterfall des Séquences',
+      description:
+        'Suivi en cascade des conversions et déperditions de vos 6 séquences automatisées multi-canaux.',
+      icon: Sparkles,
+      href: '/app/marketing/telemetry',
+      badge: 'Partie 6 · Waterfall Flow',
+      stat: '6 Séquences Analysées',
     },
   ];
 
@@ -120,8 +149,8 @@ export default async function MarketingPage({ params }: { params: Promise<{ loca
             Votre écosystème marketing centralisé
           </h1>
           <p className="text-teal-100 text-xs sm:text-sm leading-relaxed">
-            Gérez vos réseaux sociaux, concevez vos campagnes d&apos;emails, animez vos partenaires affiliés
-            et pilotez vos dépenses publicitaires au même endroit.
+            Gérez vos réseaux sociaux, concevez vos campagnes d&apos;emails, animez vos partenaires
+            affiliés et pilotez vos dépenses publicitaires au même endroit.
           </p>
         </div>
 

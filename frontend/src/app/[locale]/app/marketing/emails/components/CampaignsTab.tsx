@@ -13,6 +13,7 @@ import {
   X,
   Play,
 } from 'lucide-react';
+import { BrandButton } from '@/components/brand/BrandButton';
 
 interface CampaignStatsPayload {
   campaign?: { name?: string };
@@ -234,10 +235,10 @@ export function CampaignsTab() {
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-[10px] text-xs font-semibold transition cursor-pointer ${
                 statusFilter === st
-                  ? 'bg-teal-600 text-white shadow-sm'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                  ? 'bg-[#0E1512] text-[#1FD67A] border border-[#0E1512] shadow-xs'
+                  : 'bg-white text-[#6E7A74] border border-[#E3DDD2] hover:text-[#0E1512] hover:bg-[#FAF8F4]'
               }`}
             >
               {st === 'ALL'
@@ -255,48 +256,54 @@ export function CampaignsTab() {
 
         <div className="flex items-center gap-3">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6E7A74]" />
             <input
               type="text"
               placeholder="Rechercher une campagne..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-4 py-2 rounded-xl text-xs border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 w-56 font-medium"
+              className="pl-9 pr-4 py-2 rounded-[10px] text-xs border border-[#E3DDD2] bg-[#FAF8F4] text-[#0E1512] focus:bg-white focus:outline-none focus:border-[#1FD67A] w-56 font-medium"
             />
           </div>
 
-          <button
+          <BrandButton
+            variant="primary"
+            size="sm"
             onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+            className="flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
-            <span>+ Créer une campagne</span>
-          </button>
+            <span>Créer une campagne</span>
+          </BrandButton>
         </div>
       </div>
 
       {/* Liste des campagnes */}
       {loading ? (
-        <div className="bg-white p-16 rounded-2xl border border-slate-200 text-center text-slate-500">
-          <Loader2 className="w-6 h-6 animate-spin text-teal-600 mx-auto mb-2" />
+        <div className="bg-white p-16 rounded-[16px] border border-[#E3DDD2] text-center text-[#6E7A74] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]">
+          <Loader2 className="w-6 h-6 animate-spin text-[#0E1512] mx-auto mb-2" />
           Chargement de vos campagnes...
         </div>
       ) : filteredCampaigns.length === 0 ? (
-        <div className="bg-white p-16 rounded-2xl border border-slate-200 text-center">
-          <Send className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-sm font-bold text-slate-800">Aucune campagne trouvée</h3>
-          <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+        <div className="bg-white p-16 rounded-[16px] border border-[#E3DDD2] text-center shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]">
+          <Send className="w-10 h-10 text-[#6E7A74]/50 mx-auto mb-3" />
+          <h3 className="text-sm font-bold text-[#0E1512]">Aucune campagne trouvée</h3>
+          <p className="text-xs text-[#6E7A74] mt-1 max-w-sm mx-auto">
             Créez votre première campagne marketing pour envoyer des emails ciblés à vos contacts.
           </p>
-          <button
-            onClick={() => setIsCreateOpen(true)}
-            className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold hover:bg-teal-700 cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" /> Créer une campagne
-          </button>
+          <div className="mt-4 flex justify-center">
+            <BrandButton
+              variant="primary"
+              size="sm"
+              onClick={() => setIsCreateOpen(true)}
+              className="flex items-center gap-1.5"
+            >
+              <Plus className="w-3.5 h-3.5" /> <span>Créer une campagne</span>
+            </BrandButton>
+          </div>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs divide-y divide-slate-100">
+        <div className="bg-white rounded-[16px] border border-[#E3DDD2] overflow-hidden shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] divide-y divide-[#E3DDD2]">
           {filteredCampaigns.map((camp) => (
             <div
               key={camp.id}

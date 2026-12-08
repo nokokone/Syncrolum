@@ -106,7 +106,7 @@ export function BottomDropZones({ isDragging, onDropStatus }: BottomDropZonesPro
           <span className="block text-xs font-bold uppercase tracking-wider text-emerald-800">
             Gagnée (Won)
           </span>
-          <span className="text-[11px] text-emerald-700">Déposer pour marquer gagnée 🎉</span>
+          <span className="text-[11px] text-emerald-700">Déposer pour marquer gagnée</span>
         </div>
       </div>
     </div>

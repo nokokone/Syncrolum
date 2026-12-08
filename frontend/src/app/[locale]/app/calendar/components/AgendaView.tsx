@@ -9,6 +9,7 @@ import {
   User,
   Plus,
 } from 'lucide-react';
+import { BrandButton } from '@/components/brand/BrandButton';
 
 export interface AppointmentItem {
   id: string;
@@ -66,13 +67,13 @@ export function AgendaView({
     year: 'numeric',
   });
 
-  // Palette de couleurs GoHighLevel pour les pilules d'événements
+  // Palette de couleurs sobre & harmonieuse pour les pilules d'événements
   const EVENT_COLORS = [
-    'bg-purple-600 text-white hover:bg-purple-700',
-    'bg-blue-600 text-white hover:bg-blue-700',
-    'bg-amber-500 text-white hover:bg-amber-600',
-    'bg-orange-500 text-white hover:bg-orange-600',
-    'bg-emerald-600 text-white hover:bg-emerald-700',
+    'bg-[#0E1512] text-[#1FD67A]',
+    'bg-[#1FD67A]/20 text-[#0B5D35] border border-[#1FD67A]/40',
+    'bg-[#FAF8F4] text-[#0E1512] border border-[#E3DDD2]',
+    'bg-[#0B5D35] text-white',
+    'bg-[#F4F1EA] text-[#0E1512] border border-[#E3DDD2]',
   ];
 
   const getEventColor = (index: number, calColor?: string) => {
@@ -84,25 +85,26 @@ export function AgendaView({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      {/* Panneau gauche : Upcoming Events & Past Events (calqué sur Screen 3) */}
+      {/* Panneau gauche : Upcoming Events & Past Events */}
       <div className="lg:col-span-4 space-y-6">
-        <div className="card p-5">
+        <div className="bg-white border border-[#E3DDD2] rounded-[16px] p-5 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-ink-700 flex items-center gap-2">
-              <CalendarIcon className="h-4 w-4 text-brand-600" /> Upcoming Events ({upcoming.length}
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#0E1512] flex items-center gap-2">
+              <CalendarIcon className="h-4 w-4 text-[#0B5D35]" /> Upcoming Events ({upcoming.length}
               )
             </h3>
-            <button
-              type="button"
+            <BrandButton
+              variant="secondary"
+              size="sm"
               onClick={onNewEvent}
-              className="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1"
+              className="text-xs flex items-center gap-1"
             >
-              <Plus className="h-3.5 w-3.5" /> + Event
-            </button>
+              <Plus className="h-3.5 w-3.5" /> <span>Événement</span>
+            </BrandButton>
           </div>
 
           {upcoming.length === 0 ? (
-            <div className="p-6 text-center text-xs text-ink-400 bg-ink-50/50 rounded-xl">
+            <div className="p-6 text-center text-xs text-[#6E7A74] bg-[#FAF8F4] rounded-xl border border-[#E3DDD2]/60">
               No upcoming events found.
             </div>
           ) : (
@@ -124,36 +126,36 @@ export function AgendaView({
                 return (
                   <div
                     key={appt.id}
-                    className="p-3 rounded-xl border border-ink-100 bg-white hover:border-brand-200 hover:shadow-xs transition flex items-start gap-3"
+                    className="p-3 rounded-xl border border-[#E3DDD2] bg-white hover:border-[#0E1512]/40 hover:shadow-2xs transition flex items-start gap-3"
                   >
                     {/* Badge date GHL style (jour en grand + mois en petit) */}
-                    <div className="h-11 w-11 rounded-lg bg-ink-100 text-ink-800 flex flex-col items-center justify-center shrink-0 border border-ink-200/60">
+                    <div className="h-11 w-11 rounded-lg bg-[#FAF8F4] text-[#0E1512] flex flex-col items-center justify-center shrink-0 border border-[#E3DDD2]">
                       <span className="text-sm font-black leading-none">{dayNum}</span>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-500 leading-none mt-0.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6E7A74] leading-none mt-0.5">
                         {monthStr}
                       </span>
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-xs font-bold text-ink-900 truncate">{appt.title}</h4>
-                      <p className="text-[11px] text-ink-500 truncate mt-0.5">{timeStr}</p>
+                      <h4 className="text-xs font-bold text-[#0E1512] truncate">{appt.title}</h4>
+                      <p className="text-[11px] text-[#6E7A74] truncate mt-0.5">{timeStr}</p>
                       {appt.contact && (
-                        <p className="mt-1 flex items-center gap-1 text-[11px] text-ink-600">
-                          <User className="h-2.5 w-2.5 text-ink-400" />
+                        <p className="mt-1 flex items-center gap-1 text-[11px] text-[#4A5550]">
+                          <User className="h-2.5 w-2.5 text-[#6E7A74]" />
                           {appt.contact.firstName} {appt.contact.lastName}
                         </p>
                       )}
                       {appt.meetingUrl && (
-                        <div className="mt-2 pt-1.5 border-t border-ink-100/60 flex items-center justify-between">
+                        <div className="mt-2 pt-1.5 border-t border-[#E3DDD2]/60 flex items-center justify-between">
                           <a
                             href={appt.meetingUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-brand-600 hover:underline"
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#0E1512] hover:text-[#0B5D35] hover:underline"
                           >
                             <Video className="h-3 w-3" /> Join meeting
                           </a>
-                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">
+                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#1FD67A]/15 text-[#0B5D35] border border-[#1FD67A]/30">
                             {appt.status}
                           </span>
                         </div>
@@ -168,8 +170,8 @@ export function AgendaView({
 
         {/* Historique Passé (Past Events - GHL style) */}
         {past.length > 0 && (
-          <div className="card p-5">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-ink-500 mb-3">
+          <div className="bg-white border border-[#E3DDD2] rounded-[16px] p-5 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#6E7A74] mb-3">
               Past Events ({past.length})
             </h3>
             <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
@@ -186,17 +188,17 @@ export function AgendaView({
                 return (
                   <div
                     key={appt.id}
-                    className="p-2.5 rounded-lg border border-ink-100 bg-ink-50/50 flex items-start gap-2.5 text-xs"
+                    className="p-2.5 rounded-lg border border-[#E3DDD2] bg-[#FAF8F4]/50 flex items-start gap-2.5 text-xs"
                   >
-                    <div className="h-9 w-9 rounded bg-white text-ink-700 flex flex-col items-center justify-center shrink-0 border border-ink-200/50">
+                    <div className="h-9 w-9 rounded bg-white text-[#0E1512] flex flex-col items-center justify-center shrink-0 border border-[#E3DDD2]">
                       <span className="text-xs font-bold leading-none">{dayNum}</span>
-                      <span className="text-[9px] uppercase tracking-wider text-ink-400 leading-none">
+                      <span className="text-[9px] uppercase tracking-wider text-[#6E7A74] leading-none">
                         {monthStr}
                       </span>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-ink-800 truncate">{appt.title}</p>
-                      <p className="text-[10px] text-ink-400 truncate">{timeStr}</p>
+                      <p className="font-semibold text-[#0E1512] truncate">{appt.title}</p>
+                      <p className="text-[10px] text-[#6E7A74] truncate">{timeStr}</p>
                     </div>
                   </div>
                 );
@@ -206,52 +208,53 @@ export function AgendaView({
         )}
       </div>
 
-      {/* Vue Calendrier Grille Principale (calqué sur Screen 3) */}
-      <div className="lg:col-span-8 card p-6 flex flex-col justify-between">
+      {/* Vue Calendrier Grille Principale */}
+      <div className="lg:col-span-8 bg-white border border-[#E3DDD2] rounded-[16px] p-6 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] flex flex-col justify-between">
         {/* En-tête de la grille */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-ink-100">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#E3DDD2]">
           <div>
-            <h2 className="text-xl font-extrabold text-ink-900">{monthName}</h2>
-            <p className="text-xs text-ink-500 mt-0.5">{timezone}</p>
+            <h2 className="text-xl font-bold tracking-tight text-[#0E1512]">{monthName}</h2>
+            <p className="text-xs text-[#6E7A74] mt-0.5">{timezone}</p>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex items-center rounded-xl border border-ink-200 bg-ink-50/50 p-1">
+            <div className="flex items-center rounded-[10px] border border-[#E3DDD2] bg-[#FAF8F4] p-1">
               <button
                 type="button"
                 onClick={prevMonth}
-                className="p-1 rounded-lg text-ink-600 hover:bg-white hover:shadow-xs transition"
+                className="p-1 rounded-lg text-[#6E7A74] hover:bg-white hover:text-[#0E1512] transition"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={goToToday}
-                className="px-2.5 py-1 text-xs font-semibold text-ink-700 hover:bg-white hover:shadow-xs rounded-lg transition"
+                className="px-2.5 py-1 text-xs font-semibold text-[#0E1512] hover:bg-white rounded-lg transition"
               >
                 Today
               </button>
               <button
                 type="button"
                 onClick={nextMonth}
-                className="p-1 rounded-lg text-ink-600 hover:bg-white hover:shadow-xs transition"
+                className="p-1 rounded-lg text-[#6E7A74] hover:bg-white hover:text-[#0E1512] transition"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
 
-            <button
-              type="button"
+            <BrandButton
+              variant="primary"
+              size="sm"
               onClick={onNewEvent}
-              className="btn btn-primary text-xs py-1.5 px-3 flex items-center gap-1.5"
+              className="flex items-center gap-1.5"
             >
-              <Plus className="h-3.5 w-3.5" /> + Event
-            </button>
+              <Plus className="h-3.5 w-3.5" /> <span>Événement</span>
+            </BrandButton>
           </div>
         </div>
 
         {/* Noms des jours (SUN, MON, TUE, WED, THU, FRI, SAT) */}
-        <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold uppercase tracking-wider text-ink-400 py-3">
+        <div className="grid grid-cols-7 gap-2 text-center text-xs font-semibold uppercase tracking-wider text-[#6E7A74] py-3">
           <span>SUN</span>
           <span>MON</span>
           <span>TUE</span>
@@ -266,7 +269,7 @@ export function AgendaView({
           {Array.from({ length: firstDayIndex }).map((_, i) => (
             <div
               key={`empty-cell-${i}`}
-              className="min-h-24 rounded-xl bg-ink-50/20 border border-transparent"
+              className="min-h-24 rounded-xl bg-[#FAF8F4]/50 border border-transparent"
             />
           ))}
 
@@ -288,20 +291,20 @@ export function AgendaView({
                 key={`day-${dayNum}`}
                 className={`min-h-24 p-2 rounded-xl border transition flex flex-col justify-between ${
                   isToday
-                    ? 'border-brand-500 bg-brand-50/20 shadow-xs'
-                    : 'border-ink-100 hover:border-ink-200 bg-white'
+                    ? 'border-[#0E1512] bg-[#FAF8F4] shadow-xs'
+                    : 'border-[#E3DDD2] hover:border-[#0E1512]/40 bg-white'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span
                     className={`text-xs font-bold h-6 w-6 rounded-full flex items-center justify-center ${
-                      isToday ? 'bg-brand-600 text-white' : 'text-ink-700'
+                      isToday ? 'bg-[#0E1512] text-[#1FD67A]' : 'text-[#0E1512]'
                     }`}
                   >
                     {dayNum}
                   </span>
                   {dayAppts.length > 0 && (
-                    <span className="text-[10px] font-semibold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded-full">
+                    <span className="text-[10px] font-semibold text-[#0B5D35] bg-[#1FD67A]/20 px-1.5 py-0.5 rounded-full">
                       {dayAppts.length}
                     </span>
                   )}
@@ -331,7 +334,7 @@ export function AgendaView({
                     );
                   })}
                   {dayAppts.length > 2 && (
-                    <span className="text-[9px] font-semibold text-ink-400 block text-right">
+                    <span className="text-[9px] font-semibold text-[#6E7A74] block text-right">
                       +{dayAppts.length - 2} more
                     </span>
                   )}

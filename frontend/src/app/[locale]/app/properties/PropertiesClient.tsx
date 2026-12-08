@@ -177,7 +177,7 @@ export function PropertiesClient() {
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ink-200 pb-6">
         <div>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-100 text-teal-700">
               <Home className="h-5 w-5" />
             </div>
             <h1 className="text-2xl font-bold text-ink-900">Propriétés personnalisées</h1>

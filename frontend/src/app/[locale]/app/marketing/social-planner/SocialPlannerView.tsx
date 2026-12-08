@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -24,6 +25,7 @@ import {
   Calendar as CalendarIcon,
   X,
 } from 'lucide-react';
+import { SocialPlannerMultichannel } from '@/components/part6/marketing/SocialPlannerMultichannel';
 
 type Platform = 'facebook' | 'instagram' | 'twitter' | 'linkedin' | 'tiktok' | 'gmb';
 type Status = 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'FAILED';
@@ -44,12 +46,28 @@ const PLATFORMS: Record<
   Platform,
   { label: string; icon: React.ComponentType<{ className?: string }>; color: string }
 > = {
-  facebook: { label: 'Facebook', icon: Facebook, color: 'bg-blue-50 text-blue-700 border-blue-200' },
-  instagram: { label: 'Instagram', icon: Instagram, color: 'bg-pink-50 text-pink-700 border-pink-200' },
+  facebook: {
+    label: 'Facebook',
+    icon: Facebook,
+    color: 'bg-blue-50 text-blue-700 border-blue-200',
+  },
+  instagram: {
+    label: 'Instagram',
+    icon: Instagram,
+    color: 'bg-pink-50 text-pink-700 border-pink-200',
+  },
   twitter: { label: 'X / Twitter', icon: Twitter, color: 'bg-sky-50 text-sky-700 border-sky-200' },
-  linkedin: { label: 'LinkedIn', icon: Linkedin, color: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
+  linkedin: {
+    label: 'LinkedIn',
+    icon: Linkedin,
+    color: 'bg-cyan-50 text-cyan-800 border-cyan-200',
+  },
   tiktok: { label: 'TikTok', icon: Music2, color: 'bg-slate-900 text-white border-slate-700' },
-  gmb: { label: 'Google Business', icon: MapPin, color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  gmb: {
+    label: 'Google Business',
+    icon: MapPin,
+    color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  },
 };
 
 export function SocialPlannerView() {
@@ -60,7 +78,12 @@ export function SocialPlannerView() {
   // Modals
   const [showComposer, setShowComposer] = useState(false);
   const [showConnectModal, setShowConnectModal] = useState(false);
-  const [accelModal, setAccelModal] = useState<'CSV' | 'EVERGREEN' | 'RECURRING' | 'RSS' | null>(null);
+  const [accelModal, setAccelModal] = useState<'CSV' | 'EVERGREEN' | 'RECURRING' | 'RSS' | null>(
+    null,
+  );
+
+  // Mode Omnicanal Partie 6
+  const [isOmnichannelMode, setIsOmnichannelMode] = useState(false);
 
   // Composer State
   const [selectedPlatform, setSelectedPlatform] = useState<Platform>('facebook');
@@ -88,8 +111,11 @@ export function SocialPlannerView() {
           {
             id: '1',
             platform: 'facebook',
-            caption: 'Nouveau lancement sur Syncrolum : gérez vos campagnes marketing et réseaux sociaux au même endroit !',
-            mediaUrls: ['https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop'],
+            caption:
+              'Nouveau lancement sur Syncrolum : gérez vos campagnes marketing et réseaux sociaux au même endroit !',
+            mediaUrls: [
+              'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop',
+            ],
             linkUrl: 'https://syncrolum.com',
             status: 'PUBLISHED',
             scheduledAt: null,
@@ -99,7 +125,8 @@ export function SocialPlannerView() {
           {
             id: '2',
             platform: 'linkedin',
-            caption: 'Comment optimiser votre pipeline commercial B2B avec Syncrolum CRM et WhatsApp automatisé.',
+            caption:
+              'Comment optimiser votre pipeline commercial B2B avec Syncrolum CRM et WhatsApp automatisé.',
             mediaUrls: [],
             linkUrl: null,
             status: 'SCHEDULED',
@@ -141,7 +168,15 @@ export function SocialPlannerView() {
 
       if (res.ok) {
         const created = await res.json();
-        setPosts((prev) => [created.post || created.item || { ...payload, id: Math.random().toString(), createdAt: new Date().toISOString() }, ...prev]);
+        setPosts((prev) => [
+          created.post ||
+            created.item || {
+              ...payload,
+              id: Math.random().toString(),
+              createdAt: new Date().toISOString(),
+            },
+          ...prev,
+        ]);
         setShowComposer(false);
         setCaption('');
         setMediaUrl('');
@@ -186,11 +221,24 @@ export function SocialPlannerView() {
             Social Planner
           </h1>
           <p className="mt-1 text-xs text-slate-500">
-            Planifiez, prévisualisez et automatisez vos publications sur Facebook, Instagram, LinkedIn, TikTok et X.
+            Planifiez, prévisualisez et automatisez vos publications sur Facebook, Instagram,
+            LinkedIn, TikTok et X.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsOmnichannelMode(!isOmnichannelMode)}
+            className={`px-3.5 py-2 text-xs font-semibold rounded-xl border transition shadow-2xs flex items-center gap-1.5 ${
+              isOmnichannelMode
+                ? 'bg-primary text-white border-primary font-bold'
+                : 'text-primary bg-primary-surface border-primary/30 hover:bg-teal-100/70'
+            }`}
+          >
+            <Sparkles className="h-4 w-4" />
+            {isOmnichannelMode ? 'Mode Omnicanal Actif' : 'Activer Vue Omnicanale (Partie 6)'}
+          </button>
           <button
             type="button"
             onClick={() => setShowConnectModal(true)}
@@ -209,195 +257,208 @@ export function SocialPlannerView() {
         </div>
       </div>
 
-      {/* 4 Cartes d'accélération (Spécification GHL) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Carte 1 : Import CSV */}
-        <div
-          onClick={() => setAccelModal('CSV')}
-          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-teal-300 hover:shadow-sm cursor-pointer transition group"
-        >
-          <div className="h-9 w-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
-            <Upload className="h-4 w-4" />
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 group-hover:text-teal-700 transition">
-            Import CSV en masse
-          </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            Programmez jusqu&apos;à 300 posts d&apos;un coup via un fichier tableur.
-          </p>
-        </div>
-
-        {/* Carte 2 : File Evergreen */}
-        <div
-          onClick={() => setAccelModal('EVERGREEN')}
-          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-teal-300 hover:shadow-sm cursor-pointer transition group"
-        >
-          <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
-            <Layers className="h-4 w-4" />
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition">
-            File Evergreen
-          </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            Recyclez automatiquement vos meilleurs contenus intemporels.
-          </p>
-        </div>
-
-        {/* Carte 3 : Post Récurrent */}
-        <div
-          onClick={() => setAccelModal('RECURRING')}
-          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-teal-300 hover:shadow-sm cursor-pointer transition group"
-        >
-          <div className="h-9 w-9 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
-            <Repeat className="h-4 w-4" />
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 group-hover:text-cyan-700 transition">
-            Post Récurrent
-          </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            Diffuser des rappels hebdomadaires ou mensuels sans effort.
-          </p>
-        </div>
-
-        {/* Carte 4 : Flux RSS */}
-        <div
-          onClick={() => setAccelModal('RSS')}
-          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-teal-300 hover:shadow-sm cursor-pointer transition group"
-        >
-          <div className="h-9 w-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
-            <Rss className="h-4 w-4" />
-          </div>
-          <h3 className="text-sm font-bold text-slate-900 group-hover:text-amber-700 transition">
-            Flux RSS vers Réseaux
-          </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            Publiez automatiquement les nouveaux articles de votre blog.
-          </p>
-        </div>
-      </div>
-
-      {/* Filtres & Liste des Publications */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-          <div className="flex items-center gap-1">
-            {(
-              [
-                { id: 'all', label: 'Toutes les publications' },
-                { id: 'SCHEDULED', label: 'Programmées' },
-                { id: 'PUBLISHED', label: 'Publiées' },
-                { id: 'DRAFT', label: 'Brouillons' },
-              ] as const
-            ).map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setFilter(t.id)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${filter === t.id
-                  ? 'bg-teal-600 text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                  }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          <span className="text-xs font-medium text-slate-400">
-            {filteredPosts.length} publication{filteredPosts.length > 1 ? 's' : ''}
-          </span>
-        </div>
-
-        {loading ? (
-          <div className="p-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200">
-            <Loader2 className="mx-auto h-6 w-6 animate-spin text-teal-600 mb-2" />
-            Chargement des publications...
-          </div>
-        ) : filteredPosts.length === 0 ? (
-          <div className="p-12 text-center bg-white rounded-2xl border border-dashed border-slate-200 space-y-3">
-            <div className="h-12 w-12 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mx-auto">
-              <Share2 className="h-6 w-6" />
-            </div>
-            <h3 className="text-sm font-bold text-slate-800">Aucune publication dans cette vue</h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Créez votre première publication ou connectez vos comptes sociaux pour alimenter votre calendrier.
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowComposer(true)}
-              className="px-4 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl transition shadow-2xs"
+      {isOmnichannelMode ? (
+        <SocialPlannerMultichannel />
+      ) : (
+        <>
+          {/* 4 Cartes d'accélération (Spécification GHL) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* Carte 1 : Import CSV */}
+            <div
+              onClick={() => setAccelModal('CSV')}
+              className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-teal-300 hover:shadow-sm cursor-pointer transition group"
             >
-              + Rédiger un post
-            </button>
+              <div className="h-9 w-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <Upload className="h-4 w-4" />
+              </div>
+              <h3 className="text-sm font-bold text-slate-900 group-hover:text-teal-700 transition">
+                Import CSV en masse
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Programmez jusqu&apos;à 300 posts d&apos;un coup via un fichier tableur.
+              </p>
+            </div>
+
+            {/* Carte 2 : File Evergreen */}
+            <div
+              onClick={() => setAccelModal('EVERGREEN')}
+              className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-teal-300 hover:shadow-sm cursor-pointer transition group"
+            >
+              <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <Layers className="h-4 w-4" />
+              </div>
+              <h3 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition">
+                File Evergreen
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Recyclez automatiquement vos meilleurs contenus intemporels.
+              </p>
+            </div>
+
+            {/* Carte 3 : Post Récurrent */}
+            <div
+              onClick={() => setAccelModal('RECURRING')}
+              className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-teal-300 hover:shadow-sm cursor-pointer transition group"
+            >
+              <div className="h-9 w-9 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <Repeat className="h-4 w-4" />
+              </div>
+              <h3 className="text-sm font-bold text-slate-900 group-hover:text-cyan-700 transition">
+                Post Récurrent
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Diffuser des rappels hebdomadaires ou mensuels sans effort.
+              </p>
+            </div>
+
+            {/* Carte 4 : Flux RSS */}
+            <div
+              onClick={() => setAccelModal('RSS')}
+              className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-teal-300 hover:shadow-sm cursor-pointer transition group"
+            >
+              <div className="h-9 w-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <Rss className="h-4 w-4" />
+              </div>
+              <h3 className="text-sm font-bold text-slate-900 group-hover:text-amber-700 transition">
+                Flux RSS vers Réseaux
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Publiez automatiquement les nouveaux articles de votre blog.
+              </p>
+            </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredPosts.map((p) => {
-              const meta = PLATFORMS[p.platform] || PLATFORMS.facebook;
-              const Icon = meta.icon;
-              return (
-                <div
-                  key={p.id}
-                  className="p-5 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between space-y-4 hover:border-slate-300 transition shadow-2xs"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border ${meta.color}`}>
-                        <Icon className="h-3.5 w-3.5" />
-                        {meta.label}
-                      </span>
-                      <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${p.status === 'PUBLISHED'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : p.status === 'SCHEDULED'
-                            ? 'bg-teal-50 text-teal-700 border border-teal-200'
-                            : 'bg-slate-100 text-slate-700'
-                          }`}
-                      >
-                        {p.status === 'PUBLISHED'
-                          ? 'Publié'
-                          : p.status === 'SCHEDULED'
-                            ? 'Programmé'
-                            : 'Brouillon'}
-                      </span>
-                    </div>
 
-                    <p className="text-xs text-slate-700 whitespace-pre-wrap line-clamp-4 leading-relaxed">
-                      {p.caption}
-                    </p>
+          {/* Filtres & Liste des Publications */}
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+              <div className="flex items-center gap-1">
+                {(
+                  [
+                    { id: 'all', label: 'Toutes les publications' },
+                    { id: 'SCHEDULED', label: 'Programmées' },
+                    { id: 'PUBLISHED', label: 'Publiées' },
+                    { id: 'DRAFT', label: 'Brouillons' },
+                  ] as const
+                ).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setFilter(t.id)}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
+                      filter === t.id
+                        ? 'bg-teal-600 text-white shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
 
-                    {p.mediaUrls && p.mediaUrls.length > 0 && (
-                      <div className="rounded-xl overflow-hidden border border-slate-100 bg-slate-50 max-h-40">
-                        <img
-                          src={p.mediaUrls[0]}
-                          alt="Médias du post"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    )}
-                  </div>
+              <span className="text-xs font-medium text-slate-400">
+                {filteredPosts.length} publication{filteredPosts.length > 1 ? 's' : ''}
+              </span>
+            </div>
 
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      {p.scheduledAt
-                        ? `Programmé le ${new Date(p.scheduledAt).toLocaleDateString('fr-FR')}`
-                        : `Créé le ${new Date(p.createdAt).toLocaleDateString('fr-FR')}`}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleDeletePost(p.id)}
-                      className="p-1 text-slate-400 hover:text-rose-600 transition"
-                      title="Supprimer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+            {loading ? (
+              <div className="p-12 text-center text-slate-500 bg-white rounded-2xl border border-slate-200">
+                <Loader2 className="mx-auto h-6 w-6 animate-spin text-teal-600 mb-2" />
+                Chargement des publications...
+              </div>
+            ) : filteredPosts.length === 0 ? (
+              <div className="p-12 text-center bg-white rounded-2xl border border-dashed border-slate-200 space-y-3">
+                <div className="h-12 w-12 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mx-auto">
+                  <Share2 className="h-6 w-6" />
                 </div>
-              );
-            })}
+                <h3 className="text-sm font-bold text-slate-800">
+                  Aucune publication dans cette vue
+                </h3>
+                <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                  Créez votre première publication ou connectez vos comptes sociaux pour alimenter
+                  votre calendrier.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowComposer(true)}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl transition shadow-2xs"
+                >
+                  + Rédiger un post
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredPosts.map((p) => {
+                  const meta = PLATFORMS[p.platform] || PLATFORMS.facebook;
+                  const Icon = meta.icon;
+                  return (
+                    <div
+                      key={p.id}
+                      className="p-5 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between space-y-4 hover:border-slate-300 transition shadow-2xs"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border ${meta.color}`}
+                          >
+                            <Icon className="h-3.5 w-3.5" />
+                            {meta.label}
+                          </span>
+                          <span
+                            className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                              p.status === 'PUBLISHED'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : p.status === 'SCHEDULED'
+                                  ? 'bg-teal-50 text-teal-700 border border-teal-200'
+                                  : 'bg-slate-100 text-slate-700'
+                            }`}
+                          >
+                            {p.status === 'PUBLISHED'
+                              ? 'Publié'
+                              : p.status === 'SCHEDULED'
+                                ? 'Programmé'
+                                : 'Brouillon'}
+                          </span>
+                        </div>
+
+                        <p className="text-xs text-slate-700 whitespace-pre-wrap line-clamp-4 leading-relaxed">
+                          {p.caption}
+                        </p>
+
+                        {p.mediaUrls && p.mediaUrls.length > 0 && (
+                          <div className="rounded-xl overflow-hidden border border-slate-100 bg-slate-50 max-h-40">
+                            <img
+                              src={p.mediaUrls[0]}
+                              alt="Médias du post"
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          {p.scheduledAt
+                            ? `Programmé le ${new Date(p.scheduledAt).toLocaleDateString('fr-FR')}`
+                            : `Créé le ${new Date(p.createdAt).toLocaleDateString('fr-FR')}`}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePost(p.id)}
+                          className="p-1 text-slate-400 hover:text-rose-600 transition"
+                          title="Supprimer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </>
+      )}
 
       {/* Modale Compositeur avec Aperçu en Direct */}
       {showComposer && (
@@ -430,10 +491,11 @@ export function SocialPlannerView() {
                         key={p}
                         type="button"
                         onClick={() => setSelectedPlatform(p)}
-                        className={`p-2 rounded-xl text-xs font-semibold flex items-center gap-2 border transition ${selectedPlatform === p
-                          ? 'bg-teal-50 border-teal-500 text-teal-800'
-                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                          }`}
+                        className={`p-2 rounded-xl text-xs font-semibold flex items-center gap-2 border transition ${
+                          selectedPlatform === p
+                            ? 'bg-teal-50 border-teal-500 text-teal-800'
+                            : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                        }`}
                       >
                         <Icon className="h-3.5 w-3.5" />
                         <span>{meta.label}</span>
@@ -614,11 +676,14 @@ export function SocialPlannerView() {
             {accelModal === 'CSV' && (
               <div className="space-y-4 text-xs">
                 <p className="text-slate-600">
-                  Déposez votre fichier CSV contenant les colonnes : <code>platform, caption, scheduledAt, mediaUrl</code>.
+                  Déposez votre fichier CSV contenant les colonnes :{' '}
+                  <code>platform, caption, scheduledAt, mediaUrl</code>.
                 </p>
                 <div className="p-8 border-2 border-dashed border-slate-200 rounded-2xl text-center space-y-2 hover:border-teal-400 transition cursor-pointer">
                   <Upload className="h-8 w-8 text-teal-600 mx-auto" />
-                  <p className="font-semibold text-slate-800">Glissez-déposez votre CSV ou cliquez pour parcourir</p>
+                  <p className="font-semibold text-slate-800">
+                    Glissez-déposez votre CSV ou cliquez pour parcourir
+                  </p>
                   <p className="text-[11px] text-slate-400">Jusqu&apos;à 300 lignes supportées</p>
                 </div>
               </div>
@@ -627,10 +692,13 @@ export function SocialPlannerView() {
             {accelModal === 'EVERGREEN' && (
               <div className="space-y-4 text-xs">
                 <p className="text-slate-600">
-                  La file Evergreen republie automatiquement les posts archivés selon une fréquence définie.
+                  La file Evergreen republie automatiquement les posts archivés selon une fréquence
+                  définie.
                 </p>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Délai minimum avant recyclage</label>
+                  <label className="font-semibold text-slate-700 block mb-1">
+                    Délai minimum avant recyclage
+                  </label>
                   <select className="w-full p-2.5 rounded-xl border border-slate-200 font-medium">
                     <option value="30">Tous les 30 jours</option>
                     <option value="60">Tous les 60 jours</option>
@@ -643,7 +711,9 @@ export function SocialPlannerView() {
             {accelModal === 'RECURRING' && (
               <div className="space-y-4 text-xs">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Fréquence de répétition</label>
+                  <label className="font-semibold text-slate-700 block mb-1">
+                    Fréquence de répétition
+                  </label>
                   <select
                     value={recurringFrequency}
                     onChange={(e) => setRecurringFrequency(e.target.value)}
@@ -655,7 +725,9 @@ export function SocialPlannerView() {
                   </select>
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Message du post récurrent</label>
+                  <label className="font-semibold text-slate-700 block mb-1">
+                    Message du post récurrent
+                  </label>
                   <textarea
                     rows={3}
                     placeholder="Ex: Rendez-vous ce vendredi pour notre session questions/réponses..."
@@ -668,10 +740,13 @@ export function SocialPlannerView() {
             {accelModal === 'RSS' && (
               <div className="space-y-4 text-xs">
                 <p className="text-slate-600">
-                  Chaque fois qu&apos;un nouvel article paraît sur votre blog, Syncrolum génère un résumé et le partage.
+                  Chaque fois qu&apos;un nouvel article paraît sur votre blog, Syncrolum génère un
+                  résumé et le partage.
                 </p>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">URL du Flux RSS (Ex: https://monblog.com/feed)</label>
+                  <label className="font-semibold text-slate-700 block mb-1">
+                    URL du Flux RSS (Ex: https://monblog.com/feed)
+                  </label>
                   <input
                     type="url"
                     value={rssUrl}

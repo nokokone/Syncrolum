@@ -91,8 +91,8 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
 
   if (loading) {
     return (
-      <div className="card p-12 text-center text-ink-500">
-        <Loader2 className="mx-auto h-6 w-6 animate-spin text-brand-600 mb-2" />
+      <div className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] p-12 text-center text-[#6E7A74]">
+        <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#0E1512] mb-2" />
         Loading preferences...
       </div>
     );
@@ -101,14 +101,14 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
   return (
     <div className="space-y-6 max-w-4xl">
       {/* Sub-tabs Preferences */}
-      <div className="flex border-b border-ink-200 gap-8">
+      <div className="flex border-b border-[#E3DDD2] gap-8">
         <button
           type="button"
           onClick={() => setSubTab('MY')}
           className={`pb-3 text-sm font-semibold border-b-2 transition ${
             subTab === 'MY'
-              ? 'border-brand-600 text-brand-600'
-              : 'border-transparent text-ink-500 hover:text-ink-800'
+              ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+              : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
           }`}
         >
           My preference
@@ -118,8 +118,8 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
           onClick={() => setSubTab('ACCOUNT')}
           className={`pb-3 text-sm font-semibold border-b-2 transition ${
             subTab === 'ACCOUNT'
-              ? 'border-brand-600 text-brand-600'
-              : 'border-transparent text-ink-500 hover:text-ink-800'
+              ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+              : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
           }`}
         >
           Account preference
@@ -135,21 +135,21 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
 
       {/* MY PREFERENCE (conforme captures 5 & 9) */}
       {subTab === 'MY' && (
-        <div className="card p-6 sm:p-8 space-y-8">
+        <div className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] p-6 sm:p-8 space-y-8">
           <div>
-            <h2 className="text-base font-bold text-ink-900">User preferences</h2>
-            <p className="mt-0.5 text-xs text-ink-500">Set your preferences for your account.</p>
+            <h2 className="text-base font-bold text-[#0E1512]">User preferences</h2>
+            <p className="mt-0.5 text-xs text-[#6E7A74]">Set your preferences for your account.</p>
           </div>
 
           <div className="space-y-6 pt-2">
             {/* Scheduling options */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start border-b border-ink-100 pb-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start border-b border-[#E3DDD2] pb-6">
               <div>
-                <label className="text-xs font-semibold text-ink-800">Scheduling options</label>
+                <label className="text-xs font-semibold text-[#0E1512]">Scheduling options</label>
               </div>
               <div className="md:col-span-2 space-y-4">
                 <div>
-                  <label className="text-xs text-ink-600 block mb-1">Meeting location</label>
+                  <label className="text-xs text-[#4A5550] block mb-1">Meeting location</label>
                   <select
                     value={meetingLocation}
                     onChange={(e) => setMeetingLocation(e.target.value)}
@@ -166,7 +166,7 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
 
                 {meetingLocation === 'Custom' && (
                   <div>
-                    <label className="text-xs text-ink-600 block mb-1">
+                    <label className="text-xs text-[#4A5550] block mb-1">
                       Custom meeting location
                     </label>
                     <input
@@ -182,12 +182,12 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
             </div>
 
             {/* View appointments in Timezone */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start border-b border-ink-100 pb-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start border-b border-[#E3DDD2] pb-6">
               <div>
-                <label className="text-xs font-semibold text-ink-800">View appointments in</label>
+                <label className="text-xs font-semibold text-[#0E1512]">View appointments in</label>
               </div>
               <div className="md:col-span-2 space-y-2">
-                <label className="text-xs text-ink-600 block">Timezone</label>
+                <label className="text-xs text-[#4A5550] block">Timezone</label>
                 <select
                   value={userTimezone}
                   onChange={(e) => setUserTimezone(e.target.value)}
@@ -199,7 +199,7 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
                   <option value="America/Phoenix">GMT-07:00 America/Phoenix (MST)</option>
                   <option value="Europe/Paris">GMT+01:00 Europe/Paris (CET)</option>
                 </select>
-                <p className="text-xs text-ink-500 leading-relaxed pt-1">
+                <p className="text-xs text-[#6E7A74] leading-relaxed pt-1">
                   We&apos;ll use this timezone to display appointment times throughout the app and
                   in your appointment-related emails — just for you. It won&apos;t affect your
                   availability or how others book with you.
@@ -213,7 +213,7 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="btn btn-primary text-xs py-2 px-5 font-semibold"
+              className="btn bg-[#1FD67A] hover:bg-[#19BE6B] text-[#0E1512] font-semibold px-4 py-2 rounded-[10px] text-xs transition cursor-pointer text-xs py-2 px-5 font-semibold"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save preferences'}
             </button>
@@ -223,22 +223,22 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
 
       {/* ACCOUNT PREFERENCE (conforme capture 8) */}
       {subTab === 'ACCOUNT' && (
-        <div className="card p-6 sm:p-8 space-y-8">
+        <div className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] p-6 sm:p-8 space-y-8">
           <div>
-            <h2 className="text-base font-bold text-ink-900">In app preferences</h2>
-            <p className="mt-0.5 text-xs text-ink-500">
+            <h2 className="text-base font-bold text-[#0E1512]">In app preferences</h2>
+            <p className="mt-0.5 text-xs text-[#6E7A74]">
               Set preferences like start day for the app
             </p>
           </div>
 
           <div className="space-y-6 pt-2">
             {/* View options: Week starts on */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center border-b border-ink-100 pb-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center border-b border-[#E3DDD2] pb-6">
               <div>
-                <label className="text-xs font-semibold text-ink-800">View options</label>
+                <label className="text-xs font-semibold text-[#0E1512]">View options</label>
               </div>
               <div className="md:col-span-2">
-                <label className="text-xs text-ink-600 block mb-1">Week starts on</label>
+                <label className="text-xs text-[#4A5550] block mb-1">Week starts on</label>
                 <select
                   value={weekStartsOn}
                   onChange={(e) => setWeekStartsOn(e.target.value as 'Sunday' | 'Monday')}
@@ -251,14 +251,14 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
             </div>
 
             {/* Services toggles */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start border-b border-ink-100 pb-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start border-b border-[#E3DDD2] pb-6">
               <div>
-                <label className="text-xs font-semibold text-ink-800">Services</label>
+                <label className="text-xs font-semibold text-[#0E1512]">Services</label>
               </div>
               <div className="md:col-span-2 space-y-4">
                 {/* Service menu */}
                 <div className="flex items-center justify-between max-w-md">
-                  <span className="text-sm font-medium text-ink-800">Service menu</span>
+                  <span className="text-sm font-medium text-[#0E1512]">Service menu</span>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
                       type="checkbox"
@@ -266,13 +266,13 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
                       onChange={(e) => setServiceMenuEnabled(e.target.checked)}
                       className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-ink-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-ink-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
+                    <div className="w-9 h-5 bg-[#EAE5DC] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#E3DDD2] after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1FD67A]"></div>
                   </label>
                 </div>
 
                 {/* Rooms */}
                 <div className="flex items-center justify-between max-w-md">
-                  <span className="text-sm font-medium text-ink-800">Rooms</span>
+                  <span className="text-sm font-medium text-[#0E1512]">Rooms</span>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
                       type="checkbox"
@@ -280,13 +280,13 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
                       onChange={(e) => setRoomsEnabled(e.target.checked)}
                       className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-ink-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-ink-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
+                    <div className="w-9 h-5 bg-[#EAE5DC] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#E3DDD2] after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1FD67A]"></div>
                   </label>
                 </div>
 
                 {/* Equipments */}
                 <div className="flex items-center justify-between max-w-md">
-                  <span className="text-sm font-medium text-ink-800">Equipments</span>
+                  <span className="text-sm font-medium text-[#0E1512]">Equipments</span>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input
                       type="checkbox"
@@ -294,7 +294,7 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
                       onChange={(e) => setEquipmentEnabled(e.target.checked)}
                       className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-ink-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-ink-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
+                    <div className="w-9 h-5 bg-[#EAE5DC] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#E3DDD2] after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1FD67A]"></div>
                   </label>
                 </div>
               </div>
@@ -302,18 +302,20 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
 
             {/* Widget preferences */}
             <div className="pt-2">
-              <h2 className="text-base font-bold text-ink-900">Widget preferences</h2>
-              <p className="mt-0.5 text-xs text-ink-500 mb-4">
+              <h2 className="text-base font-bold text-[#0E1512]">Widget preferences</h2>
+              <p className="mt-0.5 text-xs text-[#6E7A74] mb-4">
                 Set preferences like language for widget
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
                 <div>
-                  <label className="text-xs font-semibold text-ink-800">Language and region</label>
+                  <label className="text-xs font-semibold text-[#0E1512]">
+                    Language and region
+                  </label>
                 </div>
                 <div className="md:col-span-2 space-y-4">
                   <div>
-                    <label className="text-xs text-ink-600 block mb-1">Language</label>
+                    <label className="text-xs text-[#4A5550] block mb-1">Language</label>
                     <select
                       value={widgetLanguage}
                       onChange={(e) => setWidgetLanguage(e.target.value)}
@@ -325,7 +327,7 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
                   </div>
 
                   <div>
-                    <label className="text-xs text-ink-600 block mb-1">Time format</label>
+                    <label className="text-xs text-[#4A5550] block mb-1">Time format</label>
                     <select
                       value={timeFormat}
                       onChange={(e) => setTimeFormat(e.target.value)}
@@ -345,7 +347,7 @@ export function PreferencesTab({ onSaved }: PreferencesTabProps) {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="btn btn-primary text-xs py-2 px-5 font-semibold"
+              className="btn bg-[#1FD67A] hover:bg-[#19BE6B] text-[#0E1512] font-semibold px-4 py-2 rounded-[10px] text-xs transition cursor-pointer text-xs py-2 px-5 font-semibold"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save preferences'}
             </button>

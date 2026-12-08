@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -69,9 +70,13 @@ export function MediaClient({ cloudName }: MediaClientProps) {
   // Navigation & State
   const [scope, setScope] = useState<'MY_MEDIA' | 'STOCK' | 'TRASH'>('MY_MEDIA');
   const [currentFolderId, setCurrentFolderId] = useState<string | null>(null);
-  const [kindFilter, setKindFilter] = useState<'ALL' | 'IMAGE' | 'VIDEO' | 'AUDIO' | 'DOCUMENT'>('ALL');
+  const [kindFilter, setKindFilter] = useState<'ALL' | 'IMAGE' | 'VIDEO' | 'AUDIO' | 'DOCUMENT'>(
+    'ALL',
+  );
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<'NEWEST' | 'OLDEST' | 'NAME_ASC' | 'NAME_DESC' | 'SIZE_DESC'>('NEWEST');
+  const [sortBy, setSortBy] = useState<
+    'NEWEST' | 'OLDEST' | 'NAME_ASC' | 'NAME_DESC' | 'SIZE_DESC'
+  >('NEWEST');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
   // Data
@@ -105,7 +110,10 @@ export function MediaClient({ cloudName }: MediaClientProps) {
   const [isGenerateAiOpen, setIsGenerateAiOpen] = useState(false);
   const [connectProvider, setConnectProvider] = useState<'CANVA' | 'GOOGLE_DRIVE' | null>(null);
   const [inspectingAsset, setInspectingAsset] = useState<MediaAssetItem | null>(null);
-  const [movingItems, setMovingItems] = useState<{ assetIds: string[]; folderId?: string | null } | null>(null);
+  const [movingItems, setMovingItems] = useState<{
+    assetIds: string[];
+    folderId?: string | null;
+  } | null>(null);
 
   // Dropdown menus state
   const [isImportMenuOpen, setIsImportMenuOpen] = useState(false);
@@ -224,10 +232,8 @@ export function MediaClient({ cloudName }: MediaClientProps) {
       const progressTimer = setInterval(() => {
         setUploadItems((prev) =>
           prev.map((it) =>
-            it.status === 'uploading'
-              ? { ...it, progress: Math.min(92, it.progress + 15) }
-              : it
-          )
+            it.status === 'uploading' ? { ...it, progress: Math.min(92, it.progress + 15) } : it,
+          ),
         );
       }, 300);
 
@@ -246,7 +252,7 @@ export function MediaClient({ cloudName }: MediaClientProps) {
         setUploadItems((prev) =>
           prev.map((it) => {
             const matchedAsset = createdAssets.find(
-              (a: any) => a.originalName === it.filename || a.name === it.filename
+              (a: any) => a.originalName === it.filename || a.name === it.filename,
             );
             return {
               ...it,
@@ -254,7 +260,7 @@ export function MediaClient({ cloudName }: MediaClientProps) {
               status: 'completed',
               url: matchedAsset ? matchedAsset.url : it.url,
             };
-          })
+          }),
         );
 
         showToast(`${createdAssets.length} fichier(s) importé(s) avec succès`);
@@ -265,8 +271,8 @@ export function MediaClient({ cloudName }: MediaClientProps) {
           prev.map((it) =>
             it.status === 'uploading'
               ? { ...it, status: 'error', errorMessage: errorData.message || 'Échec upload' }
-              : it
-          )
+              : it,
+          ),
         );
         showToast(errorData.message || 'Erreur lors de l’importation');
       }
@@ -275,8 +281,8 @@ export function MediaClient({ cloudName }: MediaClientProps) {
         prev.map((it) =>
           it.status === 'uploading'
             ? { ...it, status: 'error', errorMessage: 'Erreur réseau' }
-            : it
-        )
+            : it,
+        ),
       );
       showToast('Erreur de connexion lors de l’upload');
     }
@@ -298,12 +304,21 @@ export function MediaClient({ cloudName }: MediaClientProps) {
   };
 
   const handleDeleteFolder = async (folderId: string, permanent = false) => {
-    if (!confirm(permanent ? 'Supprimer définitivement ce dossier et son contenu ?' : 'Mettre ce dossier à la corbeille ?')) return;
+    if (
+      !confirm(
+        permanent
+          ? 'Supprimer définitivement ce dossier et son contenu ?'
+          : 'Mettre ce dossier à la corbeille ?',
+      )
+    )
+      return;
     const res = await fetch(`/api/syncrolum/media/folders/${folderId}?permanent=${permanent}`, {
       method: 'DELETE',
     });
     if (res.ok) {
-      showToast(permanent ? 'Dossier supprimé définitivement' : 'Dossier déplacé dans la corbeille');
+      showToast(
+        permanent ? 'Dossier supprimé définitivement' : 'Dossier déplacé dans la corbeille',
+      );
       void fetchMedia();
     }
   };
@@ -358,7 +373,10 @@ export function MediaClient({ cloudName }: MediaClientProps) {
   };
 
   // Bulk Actions
-  const handleBulkAction = async (action: 'MOVE' | 'TRASH' | 'RESTORE' | 'DELETE', targetFolderId?: string | null) => {
+  const handleBulkAction = async (
+    action: 'MOVE' | 'TRASH' | 'RESTORE' | 'DELETE',
+    targetFolderId?: string | null,
+  ) => {
     if (selectedAssetIds.length === 0) return;
     const res = await fetch('/api/syncrolum/media/assets/bulk', {
       method: 'POST',
@@ -529,7 +547,7 @@ export function MediaClient({ cloudName }: MediaClientProps) {
         ref={folderInputRef}
         type="file"
         multiple
-        // @ts-ignore
+        // @ts-expect-error — non-standard attributes used for folder upload
         webkitdirectory="true"
         directory="true"
         onChange={(e) => {
@@ -997,7 +1015,6 @@ export function MediaClient({ cloudName }: MediaClientProps) {
                     className="group relative flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs hover:border-teal-600 hover:shadow-lg transition-all"
                   >
                     <div className="aspect-video w-full bg-slate-100 overflow-hidden relative">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={item.thumbUrl}
                         alt={item.title}
@@ -1174,7 +1191,9 @@ export function MediaClient({ cloudName }: MediaClientProps) {
                     <UploadCloud className="h-8 w-8" />
                   </div>
                   <h4 className="text-base font-bold text-slate-900">
-                    {scope === 'TRASH' ? 'La corbeille est vide' : 'Aucun fichier dans cet emplacement'}
+                    {scope === 'TRASH'
+                      ? 'La corbeille est vide'
+                      : 'Aucun fichier dans cet emplacement'}
                   </h4>
                   <p className="text-xs text-slate-500 max-w-sm mt-1 mb-5">
                     {scope === 'TRASH'
@@ -1225,7 +1244,9 @@ export function MediaClient({ cloudName }: MediaClientProps) {
                               if (e.target.checked) {
                                 setSelectedAssetIds([...selectedAssetIds, asset.id]);
                               } else {
-                                setSelectedAssetIds(selectedAssetIds.filter((id) => id !== asset.id));
+                                setSelectedAssetIds(
+                                  selectedAssetIds.filter((id) => id !== asset.id),
+                                );
                               }
                             }}
                             className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-600 cursor-pointer shadow-sm"
@@ -1238,7 +1259,9 @@ export function MediaClient({ cloudName }: MediaClientProps) {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setActiveAssetMenuId(activeAssetMenuId === asset.id ? null : asset.id);
+                              setActiveAssetMenuId(
+                                activeAssetMenuId === asset.id ? null : asset.id,
+                              );
                             }}
                             className="rounded-lg bg-black/40 p-1 text-white hover:bg-black/70 backdrop-blur-xs transition-colors"
                           >
@@ -1338,7 +1361,6 @@ export function MediaClient({ cloudName }: MediaClientProps) {
                           className="aspect-square w-full bg-slate-100 relative flex items-center justify-center overflow-hidden cursor-pointer"
                         >
                           {asset.kind === 'IMAGE' ? (
-                            // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={asset.url}
                               alt={asset.altText || asset.name}
@@ -1426,8 +1448,12 @@ export function MediaClient({ cloudName }: MediaClientProps) {
                               type="checkbox"
                               checked={selectedAssetIds.includes(asset.id)}
                               onChange={(e) => {
-                                if (e.target.checked) setSelectedAssetIds([...selectedAssetIds, asset.id]);
-                                else setSelectedAssetIds(selectedAssetIds.filter((id) => id !== asset.id));
+                                if (e.target.checked)
+                                  setSelectedAssetIds([...selectedAssetIds, asset.id]);
+                                else
+                                  setSelectedAssetIds(
+                                    selectedAssetIds.filter((id) => id !== asset.id),
+                                  );
                               }}
                               className="rounded border-slate-300 text-teal-600"
                             />
@@ -1438,8 +1464,11 @@ export function MediaClient({ cloudName }: MediaClientProps) {
                           >
                             <div className="h-8 w-8 rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center shrink-0">
                               {asset.kind === 'IMAGE' ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img src={asset.url} alt="" className="h-full w-full object-cover" />
+                                <img
+                                  src={asset.url}
+                                  alt=""
+                                  className="h-full w-full object-cover"
+                                />
                               ) : (
                                 <FileText className="h-4 w-4 text-teal-600" />
                               )}
@@ -1449,7 +1478,9 @@ export function MediaClient({ cloudName }: MediaClientProps) {
                           <td className="py-3 px-4 font-mono text-[11px] text-slate-500">
                             {asset.kind}
                           </td>
-                          <td className="py-3 px-4 text-slate-600">{formatBytes(asset.sizeBytes)}</td>
+                          <td className="py-3 px-4 text-slate-600">
+                            {formatBytes(asset.sizeBytes)}
+                          </td>
                           <td className="py-3 px-4 text-slate-500">
                             {new Date(asset.createdAt).toLocaleDateString('fr-FR')}
                           </td>
@@ -1528,9 +1559,7 @@ export function MediaClient({ cloudName }: MediaClientProps) {
           onClose={() => setConnectProvider(null)}
           provider={connectProvider}
           currentStatus={
-            connectProvider === 'CANVA'
-              ? connections.canva.status
-              : connections.googleDrive.status
+            connectProvider === 'CANVA' ? connections.canva.status : connections.googleDrive.status
           }
           currentEmail={
             connectProvider === 'CANVA'

@@ -170,8 +170,8 @@ export function AvailabilityTab() {
 
   if (loading) {
     return (
-      <div className="card p-12 text-center text-ink-500">
-        <Loader2 className="mx-auto h-6 w-6 animate-spin text-brand-600 mb-2" />
+      <div className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] p-12 text-center text-[#6E7A74]">
+        <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#0E1512] mb-2" />
         Loading availability schedules...
       </div>
     );
@@ -181,8 +181,8 @@ export function AvailabilityTab() {
     <div className="space-y-6 max-w-5xl">
       {/* Top Banner conforme capture 6 & 7 */}
       {showBanner && (
-        <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 flex items-center justify-between gap-4 text-xs">
-          <div className="flex items-center gap-2 text-ink-800">
+        <div className="p-3.5 rounded-xl bg-[#FAF8F4]/70 border border-blue-100 flex items-center justify-between gap-4 text-xs">
+          <div className="flex items-center gap-2 text-[#0E1512]">
             <span className="font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-md text-[11px]">
               New
             </span>
@@ -190,7 +190,7 @@ export function AvailabilityTab() {
             <button
               type="button"
               onClick={() => alert('Guide des horaires centralisés Syncrolum.')}
-              className="text-brand-600 hover:text-brand-700 font-semibold underline underline-offset-2"
+              className="text-[#0E1512] hover:text-[#0B5D35] font-semibold underline underline-offset-2"
             >
               Learn more
             </button>
@@ -198,7 +198,7 @@ export function AvailabilityTab() {
           <button
             type="button"
             onClick={() => setShowBanner(false)}
-            className="text-ink-400 hover:text-ink-600 p-1"
+            className="text-[#6E7A74] hover:text-[#4A5550] p-1"
           >
             <X className="h-4 w-4" />
           </button>
@@ -208,18 +208,18 @@ export function AvailabilityTab() {
       {/* Staff Selector & Save changes Button (conforme capture 6) */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-bold text-ink-900">Schedules</h2>
-          <p className="text-xs text-ink-500 mt-0.5">
+          <h2 className="text-base font-bold text-[#0E1512]">Schedules</h2>
+          <p className="text-xs text-[#6E7A74] mt-0.5">
             Schedules let you manage availability centrally and apply it across multiple calendars
           </p>
           <div className="flex items-center gap-2 mt-3">
-            <div className="h-6 w-6 rounded-full bg-brand-100 text-brand-800 font-bold text-[10px] flex items-center justify-center">
+            <div className="h-6 w-6 rounded-full bg-[#1FD67A]/20 text-[#0B5D35] font-bold text-[10px] flex items-center justify-center">
               KN
             </div>
             <select
               value={selectedStaff}
               onChange={(e) => setSelectedStaff(e.target.value)}
-              className="select text-xs py-1 pl-2 pr-7 font-medium text-ink-900 border-ink-200 bg-white"
+              className="select text-xs py-1 pl-2 pr-7 font-medium text-[#0E1512] border-[#E3DDD2] bg-white"
             >
               <option value="me">Kone Noko (Moi)</option>
               <option value="team">Équipe Syncrolum</option>
@@ -237,7 +237,7 @@ export function AvailabilityTab() {
             type="button"
             onClick={handleSaveSchedule}
             disabled={saving}
-            className="btn btn-primary text-xs py-2 px-5 font-semibold"
+            className="btn bg-[#1FD67A] hover:bg-[#19BE6B] text-[#0E1512] font-semibold px-4 py-2 rounded-[10px] text-xs transition cursor-pointer text-xs py-2 px-5 font-semibold"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save changes'}
           </button>
@@ -245,26 +245,26 @@ export function AvailabilityTab() {
       </div>
 
       {/* Schedule Tabs & Details (Work Hours Default + Create schedule) */}
-      <div className="card p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink-100 pb-4">
+      <div className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E3DDD2] pb-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
-              className="px-3 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold border border-brand-200 flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg bg-[#1FD67A]/15 text-[#0B5D35] text-xs font-bold border border-[#1FD67A]/30 flex items-center gap-1.5"
             >
               <span>{scheduleName}</span>
-              <span className="text-[10px] font-medium text-ink-500">Default</span>
+              <span className="text-[10px] font-medium text-[#6E7A74]">Default</span>
             </button>
             <button
               type="button"
               onClick={() => alert('Création d’un planning secondaire')}
-              className="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1"
+              className="text-xs font-semibold text-[#0E1512] hover:text-[#0B5D35] flex items-center gap-1"
             >
               <Plus className="h-3.5 w-3.5" /> Create schedule
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-ink-400">
+          <div className="flex items-center gap-2 text-[#6E7A74]">
             <button
               type="button"
               onClick={() => {
@@ -272,7 +272,7 @@ export function AvailabilityTab() {
                 if (name) setScheduleName(name);
               }}
               title="Edit schedule name"
-              className="p-1 hover:text-ink-700 rounded transition"
+              className="p-1 hover:text-[#0E1512] rounded transition"
             >
               <Pencil className="h-3.5 w-3.5" />
             </button>
@@ -280,7 +280,7 @@ export function AvailabilityTab() {
               type="button"
               onClick={() => alert('Schedule duplicated.')}
               title="Duplicate schedule"
-              className="p-1 hover:text-ink-700 rounded transition"
+              className="p-1 hover:text-[#0E1512] rounded transition"
             >
               <Copy className="h-3.5 w-3.5" />
             </button>
@@ -298,8 +298,8 @@ export function AvailabilityTab() {
         {/* Active on & Timezone Dropdowns (conforme capture 6) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="text-xs font-semibold text-ink-700 flex items-center gap-1 mb-1">
-              Active on <Info className="h-3 w-3 text-ink-400" />
+            <label className="text-xs font-semibold text-[#0E1512] flex items-center gap-1 mb-1">
+              Active on <Info className="h-3 w-3 text-[#6E7A74]" />
             </label>
             <select
               value={activeCalendarsCount}
@@ -313,8 +313,8 @@ export function AvailabilityTab() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-ink-700 flex items-center gap-1 mb-1">
-              Timezone <Info className="h-3 w-3 text-ink-400" />
+            <label className="text-xs font-semibold text-[#0E1512] flex items-center gap-1 mb-1">
+              Timezone <Info className="h-3 w-3 text-[#6E7A74]" />
             </label>
             <select
               value={timezone}
@@ -335,8 +335,8 @@ export function AvailabilityTab() {
           {/* Colonne Gauche : Weekly working hours */}
           <div className="lg:col-span-7 space-y-4">
             <div>
-              <h3 className="text-sm font-bold text-ink-900">Weekly working hours</h3>
-              <p className="text-xs text-ink-500 mt-0.5">
+              <h3 className="text-sm font-bold text-[#0E1512]">Weekly working hours</h3>
+              <p className="text-xs text-[#6E7A74] mt-0.5">
                 Set working days and hours here to determine when availability appears on calendars
               </p>
             </div>
@@ -358,10 +358,10 @@ export function AvailabilityTab() {
                         type="checkbox"
                         checked={day.isActive}
                         onChange={() => handleDayToggle(dayOfWeek)}
-                        className="h-4 w-4 rounded border-ink-300 text-brand-600 focus:ring-brand-500"
+                        className="h-4 w-4 rounded border-[#E3DDD2] text-[#0E1512] focus:ring-[#1FD67A]/20"
                       />
                       <span
-                        className={`font-semibold ${day.isActive ? 'text-ink-900' : 'text-ink-400'}`}
+                        className={`font-semibold ${day.isActive ? 'text-[#0E1512]' : 'text-[#6E7A74]'}`}
                       >
                         {label}
                       </span>
@@ -370,7 +370,7 @@ export function AvailabilityTab() {
                     {day.isActive ? (
                       <div className="flex items-center gap-2 flex-wrap flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] text-ink-500">Start time</span>
+                          <span className="text-[11px] text-[#6E7A74]">Start time</span>
                           <input
                             type="time"
                             value={day.startTime}
@@ -381,7 +381,7 @@ export function AvailabilityTab() {
                           />
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] text-ink-500">End time</span>
+                          <span className="text-[11px] text-[#6E7A74]">End time</span>
                           <input
                             type="time"
                             value={day.endTime}
@@ -391,14 +391,14 @@ export function AvailabilityTab() {
                         </div>
 
                         {/* Actions boutons : Add interval (+), Duplicate to other days (copy), Delete (trash) */}
-                        <div className="flex items-center gap-1 text-ink-400 ml-auto">
+                        <div className="flex items-center gap-1 text-[#6E7A74] ml-auto">
                           <button
                             type="button"
                             onClick={() =>
                               alert('Ajout d’une 2nde plage horaire dans la même journée.')
                             }
                             title="Add interval"
-                            className="p-1 hover:text-ink-700 transition"
+                            className="p-1 hover:text-[#0E1512] transition"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
@@ -406,7 +406,7 @@ export function AvailabilityTab() {
                             type="button"
                             onClick={() => handleCopyDayToAll(dayOfWeek)}
                             title="Copy to all active days"
-                            className="p-1 hover:text-ink-700 transition"
+                            className="p-1 hover:text-[#0E1512] transition"
                           >
                             <Copy className="h-3.5 w-3.5" />
                           </button>
@@ -421,7 +421,7 @@ export function AvailabilityTab() {
                         </div>
                       </div>
                     ) : (
-                      <span className="text-xs text-ink-400 font-medium italic">Unavailable</span>
+                      <span className="text-xs text-[#6E7A74] font-medium italic">Unavailable</span>
                     )}
                   </div>
                 );
@@ -430,10 +430,10 @@ export function AvailabilityTab() {
           </div>
 
           {/* Colonne Droite : Date specific hours */}
-          <div className="lg:col-span-5 space-y-4 border-l border-ink-100 lg:pl-8">
+          <div className="lg:col-span-5 space-y-4 border-l border-[#E3DDD2] lg:pl-8">
             <div>
-              <h3 className="text-sm font-bold text-ink-900">Date specific hours</h3>
-              <p className="text-xs text-ink-500 mt-0.5">
+              <h3 className="text-sm font-bold text-[#0E1512]">Date specific hours</h3>
+              <p className="text-xs text-[#6E7A74] mt-0.5">
                 Override weekly hours by marking availability/unavailability for specific dates.
               </p>
             </div>
@@ -441,18 +441,18 @@ export function AvailabilityTab() {
             <button
               type="button"
               onClick={() => setShowOverrideModal(true)}
-              className="btn btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5 w-full justify-center"
+              className="btn bg-white hover:bg-[#FAF8F4] text-[#0E1512] font-medium border border-[#E3DDD2] px-3 py-1.5 rounded-[10px] text-xs transition cursor-pointer text-xs py-1.5 px-3 flex items-center gap-1.5 w-full justify-center"
             >
-              <Plus className="h-3.5 w-3.5 text-ink-600" /> Add date specific hours
+              <Plus className="h-3.5 w-3.5 text-[#4A5550]" /> Add date specific hours
             </button>
 
             {overrides.length === 0 ? (
-              <div className="p-8 text-center bg-ink-50/50 rounded-2xl border border-dashed border-ink-200 mt-4 space-y-2">
-                <div className="mx-auto h-16 w-16 rounded-full bg-blue-50 text-brand-500 flex items-center justify-center">
-                  <CalendarIcon className="h-8 w-8 text-brand-400" />
+              <div className="p-8 text-center bg-[#FAF8F4]/50 rounded-2xl border border-dashed border-[#E3DDD2] mt-4 space-y-2">
+                <div className="mx-auto h-16 w-16 rounded-full bg-[#FAF8F4] text-[#0E1512] flex items-center justify-center">
+                  <CalendarIcon className="h-8 w-8 text-[#0E1512]" />
                 </div>
-                <h4 className="text-xs font-bold text-ink-800">No date specific time added</h4>
-                <p className="text-[11px] text-ink-500 max-w-xs mx-auto">
+                <h4 className="text-xs font-bold text-[#0E1512]">No date specific time added</h4>
+                <p className="text-[11px] text-[#6E7A74] max-w-xs mx-auto">
                   You can add/remove specific date and time to your availability.
                 </p>
               </div>
@@ -461,11 +461,11 @@ export function AvailabilityTab() {
                 {overrides.map((ov, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-xl border border-ink-100 bg-white flex items-center justify-between text-xs shadow-2xs"
+                    className="p-3 rounded-xl border border-[#E3DDD2] bg-white flex items-center justify-between text-xs shadow-2xs"
                   >
                     <div>
-                      <span className="font-bold text-ink-900">{ov.date}</span>
-                      <p className="text-[11px] text-ink-500">
+                      <span className="font-bold text-[#0E1512]">{ov.date}</span>
+                      <p className="text-[11px] text-[#6E7A74]">
                         {ov.isUnavailable
                           ? 'Unavailable all day'
                           : `${ov.startTime} - ${ov.endTime}`}
@@ -474,7 +474,7 @@ export function AvailabilityTab() {
                     <button
                       type="button"
                       onClick={() => setOverrides((prev) => prev.filter((_, i) => i !== idx))}
-                      className="p-1 text-ink-400 hover:text-rose-600"
+                      className="p-1 text-[#6E7A74] hover:text-rose-600"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -488,11 +488,11 @@ export function AvailabilityTab() {
 
       {/* Modal Ajout Date Spécifique */}
       {showOverrideModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 backdrop-blur-xs p-4">
-          <div className="card w-full max-w-md p-6 space-y-4">
-            <h3 className="text-base font-bold text-ink-900">Add date specific hours</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/60 backdrop-blur-xs p-4">
+          <div className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] w-full max-w-md p-6 space-y-4">
+            <h3 className="text-base font-bold text-[#0E1512]">Add date specific hours</h3>
             <div>
-              <label className="text-xs font-medium text-ink-600">Select Date</label>
+              <label className="text-xs font-medium text-[#4A5550]">Select Date</label>
               <input
                 type="date"
                 value={overrideDate}
@@ -500,20 +500,20 @@ export function AvailabilityTab() {
                 className="mt-1 input text-sm w-full"
               />
             </div>
-            <label className="flex items-center gap-2 text-xs text-ink-700 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#0E1512] cursor-pointer">
               <input
                 type="checkbox"
                 checked={overrideUnavailable}
                 onChange={(e) => setOverrideUnavailable(e.target.checked)}
-                className="h-4 w-4 rounded border-ink-300 text-brand-600 focus:ring-brand-500"
+                className="h-4 w-4 rounded border-[#E3DDD2] text-[#0E1512] focus:ring-[#1FD67A]/20"
               />
               <span>Mark as totally unavailable (Vacation / Holiday)</span>
             </label>
-            <div className="pt-4 border-t border-ink-100 flex justify-end gap-2">
+            <div className="pt-4 border-t border-[#E3DDD2] flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowOverrideModal(false)}
-                className="btn btn-secondary text-xs"
+                className="btn bg-white hover:bg-[#FAF8F4] text-[#0E1512] font-medium border border-[#E3DDD2] px-3 py-1.5 rounded-[10px] text-xs transition cursor-pointer text-xs"
               >
                 Cancel
               </button>
@@ -521,7 +521,7 @@ export function AvailabilityTab() {
                 type="button"
                 onClick={handleAddOverride}
                 disabled={!overrideDate}
-                className="btn btn-primary text-xs"
+                className="btn bg-[#1FD67A] hover:bg-[#19BE6B] text-[#0E1512] font-semibold px-4 py-2 rounded-[10px] text-xs transition cursor-pointer text-xs"
               >
                 Add
               </button>

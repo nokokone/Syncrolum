@@ -11,6 +11,7 @@ import {
   ListFilter,
   Loader2,
 } from 'lucide-react';
+import { BrandButton } from '@/components/brand/BrandButton';
 import { AgendaView, type AppointmentItem } from './components/AgendaView';
 import {
   CalendarsTab,
@@ -132,122 +133,105 @@ export function CalendarClient() {
   };
 
   return (
-    <div className="p-6 sm:p-8 space-y-6 max-w-7xl mx-auto">
-      {/* En-tête Principal */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-ink-100">
-        <div>
-          <h1 className="text-2xl font-extrabold text-ink-900 tracking-tight">
-            Calendriers & Prise de Rendez-vous
-          </h1>
-          <p className="mt-1 text-xs text-ink-500">
-            Gérez vos disponibilités, vos liens de réservation et vos réunions clients.
-          </p>
+    <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512] p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
+      {/* En-tête Principal & Navigation */}
+      <div className="bg-white border border-[#E3DDD2] rounded-[16px] p-6 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-[#0E1512]">
+              Calendriers & Prise de Rendez-vous
+            </h1>
+            <p className="mt-1 text-xs text-[#4A5550]">
+              Gérez vos disponibilités, vos liens de réservation et vos réunions clients.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {activeTab === 'CALENDARS' && (
+              <div className="inline-flex bg-[#F4F1EA] p-1 rounded-[10px] border border-[#E3DDD2] text-xs mr-2">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('AGENDA')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
+                    viewMode === 'AGENDA'
+                      ? 'bg-[#0E1512] text-[#1FD67A] font-semibold shadow-xs'
+                      : 'text-[#6E7A74] hover:text-[#0E1512]'
+                  }`}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" /> Agenda Vue Grille
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('CONFIG')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
+                    viewMode === 'CONFIG'
+                      ? 'bg-[#0E1512] text-[#1FD67A] font-semibold shadow-xs'
+                      : 'text-[#6E7A74] hover:text-[#0E1512]'
+                  }`}
+                >
+                  <ListFilter className="h-3.5 w-3.5" /> Gestion Calendriers
+                </button>
+              </div>
+            )}
+
+            <BrandButton
+              variant="secondary"
+              size="sm"
+              onClick={() => setEventModalOpen(true)}
+              className="flex items-center gap-1.5"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Rendez-vous</span>
+            </BrandButton>
+
+            <BrandButton
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setEditingCalendar(null);
+                setEditorOpen(true);
+              }}
+              className="flex items-center gap-1.5"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Nouveau calendrier</span>
+            </BrandButton>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {activeTab === 'CALENDARS' && (
-            <div className="flex items-center rounded-xl border border-ink-200 bg-ink-50/60 p-1 mr-2">
+        {/* 4 Onglets Principaux (standard Contacts) */}
+        <div className="flex space-x-1 overflow-x-auto text-sm font-medium border-t border-[#E3DDD2] pt-2">
+          {[
+            { id: 'CALENDARS' as const, label: 'Calendriers', icon: CalendarIcon },
+            { id: 'PREFERENCES' as const, label: 'Préférences', icon: Settings2 },
+            { id: 'AVAILABILITY' as const, label: 'Disponibilité', icon: Clock },
+            { id: 'CONNECTIONS' as const, label: 'Connexions (Google, Zoom, Teams)', icon: Link2 },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
               <button
+                key={tab.id}
                 type="button"
-                onClick={() => setViewMode('AGENDA')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
-                  viewMode === 'AGENDA'
-                    ? 'bg-white text-brand-600 shadow-xs'
-                    : 'text-ink-600 hover:text-ink-900'
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 px-4 py-3 border-b-2 font-medium text-xs transition whitespace-nowrap ${
+                  isActive
+                    ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+                    : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
                 }`}
               >
-                <LayoutGrid className="h-3.5 w-3.5" /> Agenda Vue Grille
+                <Icon className={`w-4 h-4 ${isActive ? 'text-[#0E1512]' : 'text-[#6E7A74]'}`} />
+                <span>{tab.label}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('CONFIG')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
-                  viewMode === 'CONFIG'
-                    ? 'bg-white text-brand-600 shadow-xs'
-                    : 'text-ink-600 hover:text-ink-900'
-                }`}
-              >
-                <ListFilter className="h-3.5 w-3.5" /> Gestion Calendriers
-              </button>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setEventModalOpen(true)}
-            className="btn btn-secondary text-xs py-2 px-3 flex items-center gap-1.5"
-          >
-            <Plus className="h-4 w-4" /> + Rendez-vous
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setEditingCalendar(null);
-              setEditorOpen(true);
-            }}
-            className="btn btn-primary text-xs py-2 px-3.5 flex items-center gap-1.5"
-          >
-            <Plus className="h-4 w-4" /> + Nouveau calendrier
-          </button>
+            );
+          })}
         </div>
-      </div>
-
-      {/* 4 Onglets Principaux */}
-      <div className="flex border-b border-ink-200 gap-8">
-        <button
-          type="button"
-          onClick={() => setActiveTab('CALENDARS')}
-          className={`pb-3 text-sm font-extrabold border-b-2 transition flex items-center gap-2 ${
-            activeTab === 'CALENDARS'
-              ? 'border-brand-600 text-brand-600'
-              : 'border-transparent text-ink-500 hover:text-ink-800'
-          }`}
-        >
-          <CalendarIcon className="h-4 w-4" /> Calendriers
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('PREFERENCES')}
-          className={`pb-3 text-sm font-extrabold border-b-2 transition flex items-center gap-2 ${
-            activeTab === 'PREFERENCES'
-              ? 'border-brand-600 text-brand-600'
-              : 'border-transparent text-ink-500 hover:text-ink-800'
-          }`}
-        >
-          <Settings2 className="h-4 w-4" /> Préférences
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('AVAILABILITY')}
-          className={`pb-3 text-sm font-extrabold border-b-2 transition flex items-center gap-2 ${
-            activeTab === 'AVAILABILITY'
-              ? 'border-brand-600 text-brand-600'
-              : 'border-transparent text-ink-500 hover:text-ink-800'
-          }`}
-        >
-          <Clock className="h-4 w-4" /> Disponibilité
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('CONNECTIONS')}
-          className={`pb-3 text-sm font-extrabold border-b-2 transition flex items-center gap-2 ${
-            activeTab === 'CONNECTIONS'
-              ? 'border-brand-600 text-brand-600'
-              : 'border-transparent text-ink-500 hover:text-ink-800'
-          }`}
-        >
-          <Link2 className="h-4 w-4" /> Connexions (Google, Zoom, Teams)
-        </button>
       </div>
 
       {/* Contenu de l'onglet actif */}
       {loading ? (
-        <div className="card p-16 text-center text-ink-500">
-          <Loader2 className="mx-auto h-7 w-7 animate-spin text-brand-600 mb-2" />
+        <div className="bg-white border border-[#E3DDD2] rounded-[16px] p-16 text-center text-[#6E7A74] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]">
+          <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#0E1512] mb-2" />
           Chargement du module Calendrier...
         </div>
       ) : (

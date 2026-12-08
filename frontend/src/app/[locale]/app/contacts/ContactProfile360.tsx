@@ -13,6 +13,7 @@ import {
   Send,
   Loader2,
   RefreshCw,
+  Smartphone,
 } from 'lucide-react';
 import {
   fetchContactProfile360,
@@ -21,6 +22,7 @@ import {
   updateContactStage,
   type ContactProfileData,
 } from '@/app/actions/contact-profile';
+import { BUTTON_CLASSES } from '@/config/syncrolumDesignSystem';
 
 interface ContactProfile360Props {
   isOpen: boolean;
@@ -124,30 +126,30 @@ export default function ContactProfile360({
 
   return (
     <>
-      {/* Backdrop sombre */}
+      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-40 transition-opacity"
+        className="fixed inset-0 bg-[#0E1512]/60 backdrop-blur-xs z-40 transition-opacity"
         onClick={onClose}
       />
 
       {/* Panneau coulissant pleine largeur (90vw) pour le triple affichage */}
-      <div className="fixed inset-y-0 right-0 w-full max-w-[95vw] xl:max-w-[1240px] bg-gray-50 shadow-2xl z-50 flex flex-col transform transition-transform duration-300">
+      <div className="fixed inset-y-0 right-0 w-full max-w-[95vw] xl:max-w-[1240px] bg-[#F4F1EA] shadow-2xl z-50 flex flex-col transform transition-transform duration-300 border-s border-[#E3DDD2]">
         {/* Header Global */}
-        <div className="px-6 py-4 bg-white border-b border-gray-200 flex items-center justify-between shadow-sm z-10 shrink-0">
+        <div className="px-6 py-4 bg-white border-b border-[#E3DDD2] flex items-center justify-between shadow-2xs z-10 shrink-0">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-blue-600 text-white font-black flex items-center justify-center text-lg shadow-inner">
+            <div className="w-12 h-12 rounded-[14px] bg-[#0E1512] text-[#1FD67A] font-mono font-bold flex items-center justify-center text-base border border-[#1F2B26]">
               {profile ? profile.name.substring(0, 2).toUpperCase() : '...'}
             </div>
             <div>
               <div className="flex items-center gap-3">
-                <h2 className="text-xl font-black text-gray-900 leading-tight">
+                <h2 className="text-xl font-bold text-[#0E1512] leading-tight tracking-tight">
                   {profile?.name || 'Chargement...'}
                 </h2>
                 {profile && (
                   <select
                     value={profile.stage}
                     onChange={(e) => handleStageChange(e.target.value)}
-                    className="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-md px-2 py-0.5 uppercase tracking-wider cursor-pointer hover:bg-blue-100"
+                    className="text-xs font-semibold text-[#0E1512] bg-[#FAF8F4] border border-[#E3DDD2] rounded-[8px] px-2.5 py-1 tracking-wide cursor-pointer hover:bg-white transition"
                   >
                     <option value="LEAD">LEAD</option>
                     <option value="LEAD_CHAUD">LEAD CHAUD</option>
@@ -157,7 +159,7 @@ export default function ContactProfile360({
                   </select>
                 )}
               </div>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-[#6E7A74] mt-0.5 font-mono">
                 {profile?.phone} • {profile?.email}
               </p>
             </div>
@@ -166,20 +168,20 @@ export default function ContactProfile360({
           <div className="flex items-center gap-3">
             <button
               onClick={() => handleStageChange('CUSTOMER')}
-              className="px-4 py-2 bg-emerald-50 text-emerald-700 font-bold text-xs rounded-lg border border-emerald-200 hover:bg-emerald-100 transition-colors shadow-sm"
+              className="px-3.5 py-1.5 bg-[#1FD67A]/15 text-[#0B5D35] font-semibold text-xs rounded-[10px] border border-[#1FD67A]/40 hover:bg-[#1FD67A]/25 transition shadow-2xs"
             >
               Convertir en Partenaire
             </button>
             <button
               onClick={loadData}
               title="Rafraîchir"
-              className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
+              className="p-2 text-[#6E7A74] hover:text-[#0E1512] hover:bg-[#FAF8F4] rounded-[10px] transition"
             >
               <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
             </button>
             <button
               onClick={onClose}
-              className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
+              className="p-2 text-[#6E7A74] hover:text-[#0E1512] hover:bg-[#FAF8F4] rounded-[10px] transition"
             >
               <X size={20} />
             </button>
@@ -188,43 +190,42 @@ export default function ContactProfile360({
 
         {/* État de chargement / erreur */}
         {loading && !profile ? (
-          <div className="flex-1 flex flex-col items-center justify-center p-12 text-gray-500">
-            <Loader2 size={36} className="animate-spin text-blue-600 mb-3" />
-            <p className="font-semibold text-sm">Chargement de la Fiche Contact 360°...</p>
+          <div className="flex-1 flex flex-col items-center justify-center p-12 text-[#6E7A74]">
+            <Loader2 size={36} className="animate-spin text-[#0B5D35] mb-3" />
+            <p className="font-semibold text-sm text-[#0E1512]">
+              Chargement de la Fiche Contact 360°...
+            </p>
           </div>
         ) : error && !profile ? (
-          <div className="flex-1 flex flex-col items-center justify-center p-12 text-red-600">
+          <div className="flex-1 flex flex-col items-center justify-center p-12 text-rose-600">
             <p className="font-bold text-base mb-2">Erreur</p>
-            <p className="text-sm text-gray-600 mb-4">{error}</p>
-            <button
-              onClick={loadData}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold shadow hover:bg-blue-700"
-            >
+            <p className="text-sm text-[#6E7A74] mb-4">{error}</p>
+            <button onClick={loadData} className={`${BUTTON_CLASSES.primary} px-4 py-2 text-xs`}>
               Réessayer
             </button>
           </div>
         ) : (
-          /* Grille Triple Panneau (HubSpot / GoHighLevel Standard) */
+          /* Grille Triple Panneau (Standard Syncrolum V2 Ivoire) */
           <div className="flex-1 overflow-hidden flex flex-col lg:flex-row">
             {/* ══════════════════════════════════════════════════════════════ */}
-            {/* COLONNE 1 : Identité & Segmentation (Sprint 4)                */}
+            {/* COLONNE 1 : Identité & Segmentation                           */}
             {/* ══════════════════════════════════════════════════════════════ */}
-            <div className="w-full lg:w-1/4 bg-white border-r border-gray-200 overflow-y-auto p-6 flex flex-col gap-8 custom-scrollbar shrink-0">
+            <div className="w-full lg:w-1/4 bg-white border-r border-[#E3DDD2] overflow-y-auto p-6 flex flex-col gap-8 shrink-0">
               <section>
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">
+                <h3 className="text-xs font-bold text-[#6E7A74] uppercase tracking-wider mb-4">
                   Coordonnées
                 </h3>
-                <div className="space-y-4 text-sm font-medium text-gray-700">
+                <div className="space-y-4 text-xs font-medium text-[#0E1512]">
                   <div className="flex items-center gap-3">
-                    <Phone size={16} className="text-gray-400 shrink-0" />
+                    <Phone size={16} className="text-[#6E7A74] shrink-0" />
                     <span className="truncate">{profile?.phone || 'Non renseigné'}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Mail size={16} className="text-gray-400 shrink-0" />
+                    <Mail size={16} className="text-[#6E7A74] shrink-0" />
                     <span className="truncate">{profile?.email || 'Non renseigné'}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <MapPin size={16} className="text-gray-400 shrink-0" />
+                    <MapPin size={16} className="text-[#6E7A74] shrink-0" />
                     <span className="truncate">{profile?.location || 'Non renseignée'}</span>
                   </div>
                 </div>
@@ -232,10 +233,10 @@ export default function ContactProfile360({
 
               <section>
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                  <h3 className="text-xs font-bold text-[#6E7A74] uppercase tracking-wider">
                     Segmentation
                   </h3>
-                  <span className="text-[11px] font-bold text-gray-500">
+                  <span className="text-[11px] font-mono text-[#6E7A74]">
                     {profile?.tags.length || 0} tag(s)
                   </span>
                 </div>
@@ -243,9 +244,9 @@ export default function ContactProfile360({
                   {profile?.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="flex items-center gap-1.5 px-2.5 py-1 bg-gray-100 text-gray-700 text-xs font-bold rounded-md border border-gray-200"
+                      className="flex items-center gap-1.5 px-2.5 py-1 bg-[#FAF8F4] text-[#0E1512] text-xs font-semibold rounded-[8px] border border-[#E3DDD2]"
                     >
-                      <Tag size={12} className="text-blue-500" /> {tag}
+                      <Tag size={12} className="text-[#0B5D35]" /> {tag}
                     </span>
                   ))}
 
@@ -256,7 +257,7 @@ export default function ContactProfile360({
                         value={newTagInput}
                         onChange={(e) => setNewTagInput(e.target.value)}
                         placeholder="Nouveau tag..."
-                        className="px-2 py-1 text-xs border border-blue-400 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 w-28"
+                        className="px-2 py-1 text-xs bg-[#FAF8F4] border border-[#0E1512] rounded-[8px] text-[#0E1512] focus:outline-none w-28"
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') handleAddTag();
                           if (e.key === 'Escape') setShowAddTag(false);
@@ -266,7 +267,7 @@ export default function ContactProfile360({
                       <button
                         onClick={handleAddTag}
                         disabled={addingTag}
-                        className="px-2 py-1 bg-blue-600 text-white text-xs font-bold rounded hover:bg-blue-700"
+                        className="px-2 py-1 bg-[#0E1512] text-[#1FD67A] text-xs font-bold rounded-[8px]"
                       >
                         OK
                       </button>
@@ -274,7 +275,7 @@ export default function ContactProfile360({
                   ) : (
                     <button
                       onClick={() => setShowAddTag(true)}
-                      className="px-2.5 py-1 bg-white text-gray-500 text-xs font-bold rounded-md border border-dashed border-gray-300 hover:bg-gray-50 transition-colors"
+                      className="px-2.5 py-1 bg-white text-[#6E7A74] text-xs font-semibold rounded-[8px] border border-dashed border-[#E3DDD2] hover:bg-[#FAF8F4] hover:text-[#0E1512] transition"
                     >
                       + Ajouter tag
                     </button>
@@ -284,20 +285,20 @@ export default function ContactProfile360({
             </div>
 
             {/* ══════════════════════════════════════════════════════════════ */}
-            {/* COLONNE 2 : Le Fil Omnicanal (Sprint 1)                       */}
+            {/* COLONNE 2 : Le Fil Omnicanal                                 */}
             {/* ══════════════════════════════════════════════════════════════ */}
-            <div className="w-full lg:w-2/4 flex flex-col bg-gray-50/50 border-r border-gray-200">
-              <div className="px-6 py-3 border-b border-gray-200 bg-white flex justify-between items-center shadow-sm z-10 shrink-0">
-                <h3 className="text-sm font-bold text-gray-800">Fil de Conversation Unifié</h3>
-                <span className="text-xs text-gray-400 font-medium">
+            <div className="w-full lg:w-2/4 flex flex-col bg-[#FAF8F4] border-r border-[#E3DDD2]">
+              <div className="px-6 py-3 border-b border-[#E3DDD2] bg-white flex justify-between items-center shadow-2xs z-10 shrink-0">
+                <h3 className="text-sm font-bold text-[#0E1512]">Fil de Conversation Unifié</h3>
+                <span className="text-xs text-[#6E7A74] font-mono">
                   {profile?.communications.length || 0} interaction(s)
                 </span>
               </div>
 
               {/* Messages & Événements Système */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
+              <div className="flex-1 overflow-y-auto p-6 space-y-4">
                 {profile?.communications.length === 0 ? (
-                  <div className="h-full flex flex-col items-center justify-center text-gray-400 text-sm">
+                  <div className="h-full flex flex-col items-center justify-center text-[#6E7A74] text-xs">
                     <p>Aucun message ou interaction enregistrée.</p>
                   </div>
                 ) : (
@@ -313,26 +314,35 @@ export default function ContactProfile360({
                       }`}
                     >
                       {msg.type === 'SYSTEM' ? (
-                        <div className="px-4 py-1.5 bg-yellow-50 border border-yellow-200 rounded-full text-[11px] font-bold text-yellow-800 uppercase tracking-wider flex items-center gap-2 shadow-xs">
-                          <CreditCard size={12} className="text-yellow-600" />
+                        <div className="px-4 py-1.5 bg-white border border-[#E3DDD2] rounded-full text-[11px] font-semibold text-[#0E1512] uppercase tracking-wider flex items-center gap-2 shadow-2xs">
+                          <CreditCard size={12} className="text-[#0B5D35]" />
                           <span>{msg.text}</span>
-                          <span className="text-yellow-500 font-medium">• {msg.date}</span>
+                          <span className="text-[#6E7A74] font-mono">• {msg.date}</span>
                         </div>
                       ) : (
                         <div
-                          className={`max-w-[85%] p-4 rounded-2xl shadow-sm text-sm font-medium ${
+                          className={`max-w-[85%] p-4 rounded-[16px] shadow-2xs text-xs font-medium ${
                             msg.type.includes('OUT')
-                              ? 'bg-blue-600 text-white rounded-tr-sm'
-                              : 'bg-white border border-gray-200 text-gray-800 rounded-tl-sm'
+                              ? 'bg-[#0E1512] text-[#F4F1EA] rounded-tr-xs border border-[#1F2B26]'
+                              : 'bg-white border border-[#E3DDD2] text-[#0E1512] rounded-tl-xs'
                           }`}
                         >
-                          <p className="whitespace-pre-wrap">{msg.text}</p>
+                          <p className="whitespace-pre-wrap leading-relaxed">{msg.text}</p>
                           <span
-                            className={`block text-[10px] mt-2 font-bold ${
-                              msg.type.includes('OUT') ? 'text-blue-200' : 'text-gray-400'
+                            className={`inline-flex items-center gap-1 text-[10px] mt-2 font-mono ${
+                              msg.type.includes('OUT') ? 'text-[#9AA6A0]' : 'text-[#6E7A74]'
                             }`}
                           >
-                            {msg.type.includes('SMS') ? '📱 SMS' : '📧 EMAIL'} • {msg.date}
+                            {msg.type.includes('SMS') ? (
+                              <>
+                                <Smartphone className="h-3 w-3 inline text-[#1FD67A]" /> SMS
+                              </>
+                            ) : (
+                              <>
+                                <Mail className="h-3 w-3 inline text-[#1FD67A]" /> EMAIL
+                              </>
+                            )}{' '}
+                            • {msg.date}
                           </span>
                         </div>
                       )}
@@ -343,27 +353,27 @@ export default function ContactProfile360({
               </div>
 
               {/* Compositeur Omnicanal */}
-              <div className="p-4 bg-white border-t border-gray-200 shrink-0">
+              <div className="p-4 bg-white border-t border-[#E3DDD2] shrink-0">
                 <div className="flex items-center gap-2 mb-3">
                   <button
                     onClick={() => setActiveChannel('SMS')}
-                    className={`px-3 py-1 text-xs font-bold rounded-full transition-colors ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full transition ${
                       activeChannel === 'SMS'
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                        ? 'bg-[#0E1512] text-[#1FD67A]'
+                        : 'bg-[#FAF8F4] text-[#6E7A74] border border-[#E3DDD2] hover:bg-white hover:text-[#0E1512]'
                     }`}
                   >
-                    📱 SMS
+                    <Smartphone className="h-3.5 w-3.5" /> SMS
                   </button>
                   <button
                     onClick={() => setActiveChannel('EMAIL')}
-                    className={`px-3 py-1 text-xs font-bold rounded-full transition-colors ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full transition ${
                       activeChannel === 'EMAIL'
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                        ? 'bg-[#0E1512] text-[#1FD67A]'
+                        : 'bg-[#FAF8F4] text-[#6E7A74] border border-[#E3DDD2] hover:bg-white hover:text-[#0E1512]'
                     }`}
                   >
-                    📧 Email
+                    <Mail className="h-3.5 w-3.5" /> Email
                   </button>
                 </div>
                 <div className="relative">
@@ -377,66 +387,70 @@ export default function ContactProfile360({
                       }
                     }}
                     placeholder={`Répondre par ${activeChannel} (Entrée pour envoyer)...`}
-                    className="w-full pl-4 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-50 transition-all resize-none h-24 font-normal text-gray-800"
+                    className="w-full ps-4 pe-12 py-3 bg-[#FAF8F4] border border-[#E3DDD2] rounded-[12px] text-xs focus:bg-white focus:border-[#0E1512] focus:outline-none transition resize-none h-24 text-[#0E1512]"
                   />
                   <button
                     onClick={handleSendMessage}
                     disabled={sending || !messageInput.trim()}
-                    className="absolute bottom-3 right-3 p-2 bg-blue-600 text-white rounded-lg shadow-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className={`${BUTTON_CLASSES.primary} absolute bottom-3 end-3 p-2 rounded-[8px]`}
                     title="Envoyer le message"
                   >
-                    {sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+                    {sending ? (
+                      <Loader2 size={16} className="animate-spin text-[#0E1512]" />
+                    ) : (
+                      <Send size={16} />
+                    )}
                   </button>
                 </div>
               </div>
             </div>
 
             {/* ══════════════════════════════════════════════════════════════ */}
-            {/* COLONNE 3 : Commerce & Historique (Sprint 3)                  */}
+            {/* COLONNE 3 : Commerce & Historique                            */}
             {/* ══════════════════════════════════════════════════════════════ */}
-            <div className="w-full lg:w-1/4 bg-white overflow-y-auto p-6 flex flex-col gap-8 custom-scrollbar shrink-0">
+            <div className="w-full lg:w-1/4 bg-white overflow-y-auto p-6 flex flex-col gap-8 shrink-0">
               <section>
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">
-                    Paiements & Achats
+                  <h3 className="text-xs font-bold text-[#6E7A74] uppercase tracking-wider">
+                    Paiements &amp; Achats
                   </h3>
-                  <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[11px] font-black rounded uppercase border border-emerald-200">
-                    Valeur : {profile?.totalValue || '0 XOF'}
+                  <span className="px-2 py-0.5 bg-[#1FD67A]/15 text-[#0B5D35] text-[11px] font-mono font-bold rounded-[6px] border border-[#1FD67A]/30">
+                    {profile?.totalValue || '0 XOF'}
                   </span>
                 </div>
 
                 <div className="space-y-3">
                   {profile?.orders.length === 0 ? (
-                    <p className="text-xs text-gray-400 py-3 text-center border border-dashed border-gray-200 rounded-xl">
+                    <p className="text-xs text-[#6E7A74] py-3 text-center border border-dashed border-[#E3DDD2] rounded-[12px]">
                       Aucune commande enregistrée
                     </p>
                   ) : (
                     profile?.orders.map((order) => (
                       <div
                         key={order.id}
-                        className="p-4 bg-gray-50 border border-gray-200 rounded-xl relative overflow-hidden shadow-2xs"
+                        className="p-4 bg-[#FAF8F4] border border-[#E3DDD2] rounded-[12px] relative overflow-hidden shadow-2xs"
                       >
                         <div
                           className={`absolute top-0 right-0 w-1.5 h-full ${
-                            order.status === 'PAID' ? 'bg-emerald-500' : 'bg-orange-400'
+                            order.status === 'PAID' ? 'bg-[#1FD67A]' : 'bg-amber-400'
                           }`}
                         />
                         <div className="flex items-center gap-2 mb-1">
-                          <ShoppingBag size={14} className="text-gray-500" />
-                          <p className="font-bold text-gray-900 text-sm truncate">
+                          <ShoppingBag size={14} className="text-[#6E7A74]" />
+                          <p className="font-bold text-[#0E1512] text-xs truncate">
                             {order.product}
                           </p>
                         </div>
-                        <p className="text-xs text-gray-500 font-medium mb-3">
+                        <p className="text-[11px] text-[#6E7A74] font-mono mb-3">
                           {order.date} via {order.gateway}
                         </p>
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm font-black text-gray-900">{order.amount}</span>
+                        <div className="flex justify-between items-center text-xs">
+                          <span className="font-bold text-[#0E1512] font-mono">{order.amount}</span>
                           <span
-                            className={`flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-1 rounded ${
+                            className={`flex items-center gap-1 text-[10px] font-semibold uppercase px-2 py-0.5 rounded-[6px] ${
                               order.status === 'PAID'
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : 'bg-orange-50 text-orange-700 border border-orange-200'
+                                ? 'bg-[#1FD67A]/15 text-[#0B5D35] border border-[#1FD67A]/30'
+                                : 'bg-amber-50 text-amber-800 border border-amber-200'
                             }`}
                           >
                             <CheckCircle size={10} /> {order.status}
@@ -447,10 +461,8 @@ export default function ContactProfile360({
                   )}
 
                   <button
-                    onClick={() =>
-                      alert('Passerelle manuelle : création de commande au comptoir.')
-                    }
-                    className="w-full py-2.5 border border-dashed border-gray-300 text-gray-500 text-xs font-bold rounded-xl hover:bg-gray-50 transition-colors"
+                    onClick={() => alert('Passerelle manuelle : création de commande au comptoir.')}
+                    className="w-full py-2.5 border border-dashed border-[#E3DDD2] text-[#6E7A74] text-xs font-semibold rounded-[12px] hover:bg-[#FAF8F4] hover:text-[#0E1512] transition"
                   >
                     + Forcer une transaction manuelle
                   </button>
@@ -463,4 +475,3 @@ export default function ContactProfile360({
     </>
   );
 }
-

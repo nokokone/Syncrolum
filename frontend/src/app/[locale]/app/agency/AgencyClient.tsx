@@ -98,7 +98,7 @@ export function AgencyClient() {
     return (
       <div className="p-8">
         <div className="flex items-start gap-4 border-b border-ink-200 pb-6">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-700 text-white shadow-lg">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-blue-700 text-white shadow-lg">
             <Building2 className="h-7 w-7" />
           </div>
           <div>
@@ -121,7 +121,7 @@ export function AgencyClient() {
     <div className="p-8">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ink-200 pb-6">
         <div className="flex items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-700 text-white shadow-lg">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-blue-700 text-white shadow-lg">
             <Building2 className="h-7 w-7" />
           </div>
           <div>
@@ -189,7 +189,7 @@ export function AgencyClient() {
             <li key={sub.id} className="card p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-700">
                     <Users className="h-5 w-5" />
                   </div>
                   <div className="min-w-0">

@@ -205,7 +205,7 @@ export function DuplicationClient({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+            <span className="p-2 rounded-xl bg-teal-50 text-teal-600">
               <Share2 className="w-5 h-5" />
             </span>
             <h1 className="text-2xl font-black text-slate-900 tracking-tight">
@@ -225,7 +225,7 @@ export function DuplicationClient({
             onClick={() => setActiveTab('FILLEUL')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               activeTab === 'FILLEUL'
-                ? 'bg-white text-indigo-700 shadow-sm'
+                ? 'bg-white text-teal-700 shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -236,7 +236,7 @@ export function DuplicationClient({
             onClick={() => setActiveTab('LEADER')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               activeTab === 'LEADER'
-                ? 'bg-white text-indigo-700 shadow-sm'
+                ? 'bg-white text-teal-700 shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -248,9 +248,9 @@ export function DuplicationClient({
       {/* MODE FILLEUL : IMPORTER LE SYSTÈME */}
       {activeTab === 'FILLEUL' && (
         <div className="space-y-6">
-          <div className="bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
+          <div className="bg-gradient-to-br from-slate-900 via-teal-800 to-slate-900 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
             <div className="max-w-2xl relative z-10 space-y-6">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur border border-white/20 text-xs font-semibold text-indigo-200">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur border border-white/20 text-xs font-semibold text-teal-200">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                 <span>Duplication Instantanée 1-Clic</span>
               </div>
@@ -258,7 +258,7 @@ export function DuplicationClient({
               <h2 className="text-3xl font-black tracking-tight leading-tight">
                 Installez la machine de vente de votre Parrain en 10 secondes.
               </h2>
-              <p className="text-sm text-indigo-200 leading-relaxed">
+              <p className="text-sm text-teal-200 leading-relaxed">
                 Entrez le code de duplication fourni par votre Leader. Syncrolum clone
                 automatiquement ses tunnels de vente, connecte votre Closer IA WhatsApp pré-entraîné
                 et installe vos modules de formation sans écraser vos données existantes.
@@ -274,7 +274,7 @@ export function DuplicationClient({
                   placeholder="Ex : SYNC-ABOU-48H"
                   value={importCode}
                   onChange={(e) => setImportCode(e.target.value)}
-                  className="px-5 py-3.5 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-indigo-300 font-mono text-base uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-amber-400 flex-1"
+                  className="px-5 py-3.5 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-teal-300 font-mono text-base uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-amber-400 flex-1"
                 />
                 <button
                   type="submit"
@@ -352,7 +352,7 @@ export function DuplicationClient({
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link
                   href="/app/funnels"
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow flex items-center gap-1.5"
                 >
                   <GitBranch className="w-3.5 h-3.5" />
                   <span>Voir mes Tunnels de Vente</span>
@@ -405,7 +405,7 @@ export function DuplicationClient({
               <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">
                 Agents Closer IA
               </span>
-              <span className="text-2xl font-black text-indigo-600 mt-1 block">
+              <span className="text-2xl font-black text-teal-600 mt-1 block">
                 {availableAssets.agentsCount}
               </span>
             </div>
@@ -438,7 +438,7 @@ export function DuplicationClient({
             </div>
             <button
               onClick={() => setIsCreateModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Nouveau Code de Duplication</span>
@@ -448,7 +448,7 @@ export function DuplicationClient({
           {/* List of Snapshots */}
           {snapshots.length === 0 ? (
             <div className="bg-white rounded-3xl p-12 border border-slate-200 text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto">
                 <Share2 className="w-6 h-6" />
               </div>
               <div>
@@ -462,7 +462,7 @@ export function DuplicationClient({
               </div>
               <button
                 onClick={() => setIsCreateModalOpen(true)}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs"
+                className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs"
               >
                 Créer un code de duplication
               </button>
@@ -509,7 +509,7 @@ export function DuplicationClient({
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                         Code à partager
                       </span>
-                      <span className="text-lg font-black text-indigo-700 font-mono tracking-wider">
+                      <span className="text-lg font-black text-teal-700 font-mono tracking-wider">
                         {s.shareCode}
                       </span>
                     </div>
@@ -518,7 +518,7 @@ export function DuplicationClient({
                       <button
                         type="button"
                         onClick={() => handleCopyCode(s.shareCode)}
-                        className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 font-bold text-xs transition-colors flex items-center gap-1"
+                        className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-teal-50 text-slate-700 hover:text-teal-600 font-bold text-xs transition-colors flex items-center gap-1"
                       >
                         {copiedCode === s.shareCode ? (
                           <>
@@ -548,12 +548,12 @@ export function DuplicationClient({
                   <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
                     <div className="flex flex-wrap gap-1.5">
                       {s.includeFunnels && (
-                        <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-bold">
                           Tunnels
                         </span>
                       )}
                       {s.includeAgents && (
-                        <span className="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-bold">
                           Closer IA
                         </span>
                       )}
@@ -570,7 +570,7 @@ export function DuplicationClient({
                       </span>
                       <button
                         onClick={() => handleToggleActive(s)}
-                        className="text-[11px] text-indigo-600 hover:underline font-bold ml-2"
+                        className="text-[11px] text-teal-600 hover:underline font-bold ml-2"
                       >
                         {s.isActive ? 'Désactiver' : 'Activer'}
                       </button>
@@ -611,7 +611,7 @@ export function DuplicationClient({
                   placeholder="Ex : Plan 48h Diamant - Élite"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                   required
                 />
               </div>
@@ -625,7 +625,7 @@ export function DuplicationClient({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   rows={2}
-                  className="w-full px-4 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
 
@@ -638,7 +638,7 @@ export function DuplicationClient({
                   placeholder="Ex : SYNC-ELITE-48H (laisser vide pour auto-générer)"
                   value={customShareCode}
                   onChange={(e) => setCustomShareCode(e.target.value.toUpperCase())}
-                  className="w-full px-4 py-2 rounded-xl border border-slate-200 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2 rounded-xl border border-slate-200 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
 
@@ -652,7 +652,7 @@ export function DuplicationClient({
                     type="checkbox"
                     checked={includeFunnels}
                     onChange={(e) => setIncludeFunnels(e.target.checked)}
-                    className="w-4 h-4 text-indigo-600 rounded"
+                    className="w-4 h-4 text-teal-600 rounded"
                   />
                   <div>
                     <span className="text-xs font-bold text-slate-900 block">
@@ -669,7 +669,7 @@ export function DuplicationClient({
                     type="checkbox"
                     checked={includeAgents}
                     onChange={(e) => setIncludeAgents(e.target.checked)}
-                    className="w-4 h-4 text-indigo-600 rounded"
+                    className="w-4 h-4 text-teal-600 rounded"
                   />
                   <div>
                     <span className="text-xs font-bold text-slate-900 block">
@@ -686,7 +686,7 @@ export function DuplicationClient({
                     type="checkbox"
                     checked={includeCourses}
                     onChange={(e) => setIncludeCourses(e.target.checked)}
-                    className="w-4 h-4 text-indigo-600 rounded"
+                    className="w-4 h-4 text-teal-600 rounded"
                   />
                   <div>
                     <span className="text-xs font-bold text-slate-900 block">
@@ -710,7 +710,7 @@ export function DuplicationClient({
                 <button
                   type="submit"
                   disabled={creating || !name.trim()}
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md disabled:opacity-50 flex items-center gap-2 cursor-pointer"
                 >
                   {creating ? (
                     <>

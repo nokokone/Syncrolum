@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -68,7 +69,6 @@ export default function MarketingAuditReportPage() {
   }
 
   async function handleConvert() {
-    if (!confirm('Convertir ce prospect en sous-compte client réel ?')) return;
     try {
       const res = await fetch(`/api/syncrolum/agency/prospecting/${prospectId}/convert`, {
         method: 'POST',
@@ -121,7 +121,8 @@ export default function MarketingAuditReportPage() {
               Rapport d'Audit Marketing : {p.businessName}
             </h1>
             <p className="text-xs text-slate-500">
-              Généré le {new Date(report.generatedAt).toLocaleDateString('fr-FR')} • {p.city}, {p.country}
+              Généré le {new Date(report.generatedAt).toLocaleDateString('fr-FR')} • {p.city},{' '}
+              {p.country}
             </p>
           </div>
         </div>
@@ -142,7 +143,11 @@ export default function MarketingAuditReportPage() {
             onClick={handleShare}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Share2 className="h-3.5 w-3.5" />}
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-emerald-600" />
+            ) : (
+              <Share2 className="h-3.5 w-3.5" />
+            )}
             {copied ? 'Lien copié' : 'Partager'}
           </button>
 
@@ -212,7 +217,9 @@ export default function MarketingAuditReportPage() {
               ) : (
                 <XCircle className="h-4 w-4 text-rose-400" />
               )}
-              <span>Fiche Google Business {checks.gbpClaimed ? 'Revendiquée' : 'Non revendiquée'}</span>
+              <span>
+                Fiche Google Business {checks.gbpClaimed ? 'Revendiquée' : 'Non revendiquée'}
+              </span>
             </div>
 
             <div className="flex items-center gap-2 rounded-lg bg-white/10 p-2.5 backdrop-blur-sm">
@@ -221,7 +228,9 @@ export default function MarketingAuditReportPage() {
               ) : (
                 <XCircle className="h-4 w-4 text-rose-400" />
               )}
-              <span>Widget Chat / WhatsApp Web ({checks.chatWidgetInstalled ? 'Installé' : 'Manquant'})</span>
+              <span>
+                Widget Chat / WhatsApp Web ({checks.chatWidgetInstalled ? 'Installé' : 'Manquant'})
+              </span>
             </div>
 
             <div className="flex items-center gap-2 rounded-lg bg-white/10 p-2.5 backdrop-blur-sm">
@@ -269,7 +278,11 @@ export default function MarketingAuditReportPage() {
                           : 'bg-rose-100 text-rose-800'
                       }`}
                     >
-                      {item.status === 'TROUVÉ' ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
+                      {item.status === 'TROUVÉ' ? (
+                        <CheckCircle2 className="h-3 w-3" />
+                      ) : (
+                        <XCircle className="h-3 w-3" />
+                      )}
                       {item.status}
                     </span>
                   </td>

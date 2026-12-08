@@ -35,7 +35,7 @@ const COLOR_PRESETS = [
   '#10b981', // emerald-500
   '#06b6d4', // cyan-500
   '#3b82f6', // blue-500
-  '#8b5cf6', // purple-500
+  '#8b5cf6', // teal-500
   '#f59e0b', // amber-500
   '#f43f5e', // rose-500
   '#64748b', // slate-500

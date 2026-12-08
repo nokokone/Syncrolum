@@ -319,7 +319,7 @@ export function AskAiWorkspaceClient({
       {
         id: `cancel-asst-${Date.now()}`,
         role: 'assistant',
-        content: '❌ Action annulée par l’utilisateur. Aucune modification n’a été effectuée.',
+        content: 'Action annulée par l’utilisateur. Aucune modification n’a été effectuée.',
         createdAt: new Date().toISOString(),
       },
     ]);
@@ -331,7 +331,7 @@ export function AskAiWorkspaceClient({
       <aside className="w-80 border-r border-slate-200 bg-slate-50/60 flex flex-col">
         <div className="p-4 border-b border-slate-200/80 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-xs">
+            <div className="w-7 h-7 rounded-lg bg-teal-600 text-white flex items-center justify-center shadow-xs">
               <Sparkles className="w-4 h-4" />
             </div>
             <h2 className="font-black text-sm text-slate-900">Ask AI Copilote</h2>
@@ -339,7 +339,7 @@ export function AskAiWorkspaceClient({
 
           <button
             onClick={startNewChat}
-            className="p-1.5 rounded-lg border border-slate-200 hover:bg-white text-slate-600 hover:text-blue-600 transition-all cursor-pointer"
+            className="p-1.5 rounded-lg border border-slate-200 hover:bg-white text-slate-600 hover:text-teal-600 transition-all cursor-pointer"
             title="Nouvelle discussion"
           >
             <Plus className="w-4 h-4" />
@@ -359,12 +359,12 @@ export function AskAiWorkspaceClient({
                 onClick={() => setActiveConversationId(c.id)}
                 className={`flex items-center justify-between p-3 rounded-xl text-xs font-semibold cursor-pointer transition-all group ${
                   activeConversationId === c.id
-                    ? 'bg-white text-blue-600 shadow-xs border border-slate-200/80'
+                    ? 'bg-white text-teal-600 shadow-xs border border-slate-200/80'
                     : 'text-slate-600 hover:bg-white hover:text-slate-900'
                 }`}
               >
                 <div className="flex items-center gap-2.5 truncate">
-                  <Bot className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-blue-600" />
+                  <Bot className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-teal-600" />
                   <span className="truncate">{c.title}</span>
                 </div>
 
@@ -387,7 +387,7 @@ export function AskAiWorkspaceClient({
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {messages.length === 0 ? (
             <div className="max-w-xl mx-auto py-12 text-center space-y-6">
-              <div className="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto border border-blue-100 shadow-sm">
+              <div className="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto border border-teal-100 shadow-sm">
                 <Sparkles className="w-8 h-8 animate-pulse" />
               </div>
 
@@ -407,7 +407,7 @@ export function AskAiWorkspaceClient({
                   onClick={() =>
                     sendMessage('Crée un lien Mobile Money de 25 000 XOF pour Kouassi')
                   }
-                  className="p-4 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition-all text-xs text-slate-700 flex items-center justify-between group cursor-pointer"
+                  className="p-4 rounded-xl border border-slate-200 hover:border-teal-400 hover:bg-teal-50/40 transition-all text-xs text-slate-700 flex items-center justify-between group cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
                     <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
@@ -422,17 +422,17 @@ export function AskAiWorkspaceClient({
                       </span>
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600" />
+                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-teal-600" />
                 </button>
 
                 <button
                   onClick={() =>
                     sendMessage('Relance mes prospects froids inactifs depuis 7 jours')
                   }
-                  className="p-4 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition-all text-xs text-slate-700 flex items-center justify-between group cursor-pointer"
+                  className="p-4 rounded-xl border border-slate-200 hover:border-teal-400 hover:bg-teal-50/40 transition-all text-xs text-slate-700 flex items-center justify-between group cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-blue-50 text-blue-600">
+                    <div className="p-2 rounded-lg bg-teal-50 text-teal-600">
                       <Users className="w-4 h-4" />
                     </div>
                     <div>
@@ -444,7 +444,7 @@ export function AskAiWorkspaceClient({
                       </span>
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600" />
+                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-teal-600" />
                 </button>
 
                 <button
@@ -453,10 +453,10 @@ export function AskAiWorkspaceClient({
                       'Rédige un script de closing WhatsApp percutant pour un prospect hésitant',
                     )
                   }
-                  className="p-4 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition-all text-xs text-slate-700 flex items-center justify-between group cursor-pointer"
+                  className="p-4 rounded-xl border border-slate-200 hover:border-teal-400 hover:bg-teal-50/40 transition-all text-xs text-slate-700 flex items-center justify-between group cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-purple-50 text-purple-600">
+                    <div className="p-2 rounded-lg bg-teal-50 text-teal-600">
                       <MessageSquare className="w-4 h-4" />
                     </div>
                     <div>
@@ -468,7 +468,7 @@ export function AskAiWorkspaceClient({
                       </span>
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600" />
+                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-teal-600" />
                 </button>
               </div>
             </div>
@@ -482,7 +482,7 @@ export function AskAiWorkspaceClient({
                   <div
                     className={`max-w-[85%] rounded-2xl p-4 text-xs ${
                       m.role === 'user'
-                        ? 'bg-blue-600 text-white font-medium shadow-sm'
+                        ? 'bg-teal-600 text-white font-medium shadow-sm'
                         : 'bg-slate-100/90 text-slate-900 border border-slate-200/60 leading-relaxed'
                     }`}
                   >
@@ -556,10 +556,10 @@ export function AskAiWorkspaceClient({
 
                     {/* Cold Leads Follow-Up Widget */}
                     {m.actionData?.coldLeads && m.actionData.coldLeads.length > 0 && (
-                      <div className="mt-4 p-4 rounded-xl bg-white border border-blue-200 shadow-xs space-y-3 text-slate-900">
+                      <div className="mt-4 p-4 rounded-xl bg-white border border-teal-200 shadow-xs space-y-3 text-slate-900">
                         <div className="flex items-center justify-between">
-                          <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">
-                            <Users className="w-3 h-3 text-blue-600" />
+                          <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">
+                            <Users className="w-3 h-3 text-teal-600" />
                             <span>Prospects à Relancer</span>
                           </span>
                           <span className="text-[10px] text-slate-500 font-bold">
@@ -593,7 +593,7 @@ export function AskAiWorkspaceClient({
                                     `script-${m.id}`,
                                   )
                                 }
-                                className="text-blue-600 hover:text-blue-700 flex items-center gap-0.5 cursor-pointer lowercase"
+                                className="text-teal-600 hover:text-teal-700 flex items-center gap-0.5 cursor-pointer lowercase"
                               >
                                 {copiedId === `script-${m.id}` ? (
                                   <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -664,7 +664,7 @@ export function AskAiWorkspaceClient({
 
               {isLoading && (
                 <div className="flex items-center gap-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/60 max-w-xs text-xs text-slate-600">
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                  <Loader2 className="w-4 h-4 animate-spin text-teal-600" />
                   <span>Ask AI analyse et exécute votre requête...</span>
                 </div>
               )}
@@ -703,13 +703,13 @@ export function AskAiWorkspaceClient({
               }
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              className="flex-1 px-4 py-3 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="flex-1 px-4 py-3 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
 
             <button
               type="submit"
               disabled={!input.trim() || isLoading}
-              className="p-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white font-bold transition-all cursor-pointer shadow-sm shadow-blue-500/20 shrink-0"
+              className="p-3 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white font-bold transition-all cursor-pointer shadow-sm shadow-teal-500/20 shrink-0"
               title="Envoyer"
             >
               <Send className="w-4 h-4" />

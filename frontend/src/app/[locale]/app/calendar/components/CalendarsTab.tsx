@@ -189,14 +189,14 @@ export function CalendarsTab({
   return (
     <div className="space-y-6">
       {/* 4 Sous-onglets de Calendars */}
-      <div className="flex border-b border-ink-100 gap-6">
+      <div className="flex border-b border-[#E3DDD2] gap-6">
         <button
           type="button"
           onClick={() => setSubTab('CALENDARS')}
           className={`pb-3 text-sm font-bold border-b-2 transition flex items-center gap-1.5 ${
             subTab === 'CALENDARS'
-              ? 'border-brand-600 text-brand-600'
-              : 'border-transparent text-ink-500 hover:text-ink-800'
+              ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+              : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
           }`}
         >
           <CalendarIcon className="h-4 w-4" /> Calendriers
@@ -206,8 +206,8 @@ export function CalendarsTab({
           onClick={() => setSubTab('SERVICE_MENU')}
           className={`pb-3 text-sm font-bold border-b-2 transition flex items-center gap-1.5 ${
             subTab === 'SERVICE_MENU'
-              ? 'border-brand-600 text-brand-600'
-              : 'border-transparent text-ink-500 hover:text-ink-800'
+              ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+              : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
           }`}
         >
           <Layers className="h-4 w-4" /> Menu de services
@@ -217,8 +217,8 @@ export function CalendarsTab({
           onClick={() => setSubTab('ROOMS')}
           className={`pb-3 text-sm font-bold border-b-2 transition flex items-center gap-1.5 ${
             subTab === 'ROOMS'
-              ? 'border-brand-600 text-brand-600'
-              : 'border-transparent text-ink-500 hover:text-ink-800'
+              ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+              : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
           }`}
         >
           <DoorOpen className="h-4 w-4" /> Salles (Rooms)
@@ -228,8 +228,8 @@ export function CalendarsTab({
           onClick={() => setSubTab('EQUIPMENT')}
           className={`pb-3 text-sm font-bold border-b-2 transition flex items-center gap-1.5 ${
             subTab === 'EQUIPMENT'
-              ? 'border-brand-600 text-brand-600'
-              : 'border-transparent text-ink-500 hover:text-ink-800'
+              ? 'border-[#0E1512] text-[#0E1512] font-semibold'
+              : 'border-transparent text-[#6E7A74] hover:text-[#0E1512] hover:border-[#E3DDD2]'
           }`}
         >
           <Wrench className="h-4 w-4" /> Équipement
@@ -241,12 +241,12 @@ export function CalendarsTab({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Panneau gauche : Filtres par Groupes */}
           <div className="lg:col-span-3 space-y-4">
-            <div className="card p-4 space-y-2">
-              <div className="flex items-center justify-between pb-2 border-b border-ink-100">
-                <span className="text-xs font-bold uppercase tracking-wider text-ink-500">
+            <div className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] p-4 space-y-2">
+              <div className="flex items-center justify-between pb-2 border-b border-[#E3DDD2]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#6E7A74]">
                   Groupes
                 </span>
-                <span className="text-[11px] font-semibold text-ink-400">
+                <span className="text-[11px] font-semibold text-[#6E7A74]">
                   {groups.length} groupes
                 </span>
               </div>
@@ -257,12 +257,12 @@ export function CalendarsTab({
                   onClick={() => setSelectedGroupId('ALL')}
                   className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between ${
                     selectedGroupId === 'ALL'
-                      ? 'bg-brand-50 text-brand-700'
-                      : 'text-ink-700 hover:bg-ink-50'
+                      ? 'bg-[#1FD67A]/15 text-[#0B5D35]'
+                      : 'text-[#0E1512] hover:bg-[#FAF8F4]'
                   }`}
                 >
                   <span>Tous les calendriers</span>
-                  <span className="text-[10px] font-bold bg-white px-2 py-0.5 rounded-full border border-ink-200">
+                  <span className="text-[10px] font-bold bg-white px-2 py-0.5 rounded-full border border-[#E3DDD2]">
                     {calendars.length}
                   </span>
                 </button>
@@ -276,12 +276,12 @@ export function CalendarsTab({
                       onClick={() => setSelectedGroupId(g.id)}
                       className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between ${
                         selectedGroupId === g.id
-                          ? 'bg-brand-50 text-brand-700'
-                          : 'text-ink-700 hover:bg-ink-50'
+                          ? 'bg-[#1FD67A]/15 text-[#0B5D35]'
+                          : 'text-[#0E1512] hover:bg-[#FAF8F4]'
                       }`}
                     >
                       <span className="truncate">{g.name}</span>
-                      <span className="text-[10px] font-bold bg-white px-2 py-0.5 rounded-full border border-ink-200">
+                      <span className="text-[10px] font-bold bg-white px-2 py-0.5 rounded-full border border-[#E3DDD2]">
                         {count}
                       </span>
                     </button>
@@ -294,30 +294,30 @@ export function CalendarsTab({
           {/* Table / Cartes des calendriers */}
           <div className="lg:col-span-9 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-ink-900">
+              <h3 className="text-sm font-bold text-[#0E1512]">
                 {selectedGroupId === 'ALL' ? 'Tous les calendriers' : 'Calendriers du groupe'} (
                 {filteredCalendars.length})
               </h3>
               <button
                 type="button"
                 onClick={onNewCalendar}
-                className="btn btn-primary text-xs py-1.5 px-3 flex items-center gap-1.5"
+                className="btn bg-[#1FD67A] hover:bg-[#19BE6B] text-[#0E1512] font-semibold px-4 py-2 rounded-[10px] text-xs transition cursor-pointer text-xs py-1.5 px-3 flex items-center gap-1.5"
               >
                 <Plus className="h-3.5 w-3.5" /> Nouveau calendrier
               </button>
             </div>
 
             {filteredCalendars.length === 0 ? (
-              <div className="card p-10 text-center text-ink-500">
-                <CalendarIcon className="mx-auto h-8 w-8 text-ink-300 mb-2" />
-                <p className="text-sm font-bold text-ink-900">Aucun calendrier trouvé</p>
-                <p className="text-xs text-ink-500 mt-1">
+              <div className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] p-10 text-center text-[#6E7A74]">
+                <CalendarIcon className="mx-auto h-8 w-8 text-[#A2ADA7] mb-2" />
+                <p className="text-sm font-bold text-[#0E1512]">Aucun calendrier trouvé</p>
+                <p className="text-xs text-[#6E7A74] mt-1">
                   Créez votre premier calendrier pour commencer à recevoir des réservations.
                 </p>
                 <button
                   type="button"
                   onClick={onNewCalendar}
-                  className="btn btn-primary text-xs mt-4"
+                  className="btn bg-[#1FD67A] hover:bg-[#19BE6B] text-[#0E1512] font-semibold px-4 py-2 rounded-[10px] text-xs transition cursor-pointer text-xs mt-4"
                 >
                   Créer un calendrier
                 </button>
@@ -331,7 +331,7 @@ export function CalendarsTab({
                   return (
                     <div
                       key={cal.id}
-                      className="card p-4.5 flex flex-wrap items-center justify-between gap-4 hover:border-brand-200 transition"
+                      className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] p-4.5 flex flex-wrap items-center justify-between gap-4 hover:border-[#1FD67A]/30 transition"
                     >
                       <div className="flex items-center gap-3">
                         <div
@@ -342,8 +342,8 @@ export function CalendarsTab({
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <h4 className="text-sm font-bold text-ink-900">{cal.name}</h4>
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">
+                            <h4 className="text-sm font-bold text-[#0E1512]">{cal.name}</h4>
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#FAF8F4] text-blue-700">
                               {cal.type.replace('_', ' ')}
                             </span>
                             {cal.isActive ? (
@@ -356,7 +356,7 @@ export function CalendarsTab({
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-4 text-xs text-ink-500 mt-1">
+                          <div className="flex items-center gap-4 text-xs text-[#6E7A74] mt-1">
                             <span className="flex items-center gap-1">
                               <Clock className="h-3 w-3" /> {durations.join(', ')} min
                             </span>
@@ -366,7 +366,7 @@ export function CalendarsTab({
                                 {cal.totalPriceCents.toLocaleString()} {cal.currency}
                               </span>
                             )}
-                            <span className="font-mono text-ink-400">
+                            <span className="font-mono text-[#6E7A74]">
                               /widget/bookings/{cal.slug}
                             </span>
                           </div>
@@ -377,7 +377,7 @@ export function CalendarsTab({
                         <button
                           type="button"
                           onClick={() => onShareCalendar(cal)}
-                          className="btn btn-secondary text-xs py-1.5 px-3 flex items-center gap-1"
+                          className="btn bg-white hover:bg-[#FAF8F4] text-[#0E1512] font-medium border border-[#E3DDD2] px-3 py-1.5 rounded-[10px] text-xs transition cursor-pointer text-xs py-1.5 px-3 flex items-center gap-1"
                         >
                           <Share2 className="h-3.5 w-3.5" /> Partager (5 en 1)
                         </button>
@@ -385,7 +385,7 @@ export function CalendarsTab({
                           type="button"
                           onClick={() => onTroubleshootCalendar(cal)}
                           title="Troubleshooting view — Diagnostiquer les créneaux"
-                          className="p-1.5 rounded-lg border border-ink-200 text-ink-600 hover:text-brand-600 hover:bg-brand-50 transition"
+                          className="p-1.5 rounded-lg border border-[#E3DDD2] text-[#4A5550] hover:text-[#0E1512] hover:bg-[#1FD67A]/15 transition"
                         >
                           <HelpCircle className="h-4 w-4" />
                         </button>
@@ -393,7 +393,7 @@ export function CalendarsTab({
                           type="button"
                           onClick={() => onEditCalendar(cal)}
                           title="Éditer le calendrier"
-                          className="p-1.5 rounded-lg border border-ink-200 text-ink-600 hover:bg-ink-50"
+                          className="p-1.5 rounded-lg border border-[#E3DDD2] text-[#4A5550] hover:bg-[#FAF8F4]"
                         >
                           <Edit2 className="h-4 w-4" />
                         </button>
@@ -401,7 +401,7 @@ export function CalendarsTab({
                           type="button"
                           onClick={() => onDeleteCalendar(cal.id)}
                           title="Supprimer le calendrier"
-                          className="p-1.5 rounded-lg border border-ink-200 text-ink-400 hover:text-rose-600 hover:bg-rose-50"
+                          className="p-1.5 rounded-lg border border-[#E3DDD2] text-[#6E7A74] hover:text-rose-600 hover:bg-rose-50"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -420,45 +420,48 @@ export function CalendarsTab({
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-ink-900">Menus de services</h3>
-              <p className="text-xs text-ink-500">
+              <h3 className="text-sm font-bold text-[#0E1512]">Menus de services</h3>
+              <p className="text-xs text-[#6E7A74]">
                 Regroupez vos prestations par catégories sur un catalogue interactif.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowMenuModal(true)}
-              className="btn btn-primary text-xs py-1.5 px-3 flex items-center gap-1"
+              className="btn bg-[#1FD67A] hover:bg-[#19BE6B] text-[#0E1512] font-semibold px-4 py-2 rounded-[10px] text-xs transition cursor-pointer text-xs py-1.5 px-3 flex items-center gap-1"
             >
               <Plus className="h-3.5 w-3.5" /> + Nouveau menu
             </button>
           </div>
 
           {serviceMenus.length === 0 ? (
-            <div className="card p-10 text-center text-ink-500">
-              <Layers className="mx-auto h-8 w-8 text-ink-300 mb-2" />
-              <p className="text-sm font-bold text-ink-900">Aucun menu de services</p>
-              <p className="text-xs text-ink-500 mt-1">
+            <div className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] p-10 text-center text-[#6E7A74]">
+              <Layers className="mx-auto h-8 w-8 text-[#A2ADA7] mb-2" />
+              <p className="text-sm font-bold text-[#0E1512]">Aucun menu de services</p>
+              <p className="text-xs text-[#6E7A74] mt-1">
                 Créez votre premier catalogue de services.
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {serviceMenus.map((sm) => (
-                <div key={sm.id} className="card p-5 space-y-3">
+                <div
+                  key={sm.id}
+                  className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] p-5 space-y-3"
+                >
                   <div className="flex items-center justify-between">
-                    <h4 className="text-base font-bold text-ink-900">{sm.title}</h4>
+                    <h4 className="text-base font-bold text-[#0E1512]">{sm.title}</h4>
                     <a
                       href={`/widget/service-menus/${sm.slug}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs font-semibold text-brand-600 hover:underline flex items-center gap-1"
+                      className="text-xs font-semibold text-[#0E1512] hover:underline flex items-center gap-1"
                     >
                       Aperçu <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>
-                  {sm.description && <p className="text-xs text-ink-600">{sm.description}</p>}
-                  <div className="pt-2 border-t border-ink-100 flex items-center justify-between text-xs text-ink-500">
+                  {sm.description && <p className="text-xs text-[#4A5550]">{sm.description}</p>}
+                  <div className="pt-2 border-t border-[#E3DDD2] flex items-center justify-between text-xs text-[#6E7A74]">
                     <span>{sm.items?.length || 0} services inclus</span>
                     <span className="font-mono">/widget/service-menus/{sm.slug}</span>
                   </div>
@@ -474,40 +477,43 @@ export function CalendarsTab({
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-ink-900">Salles de réunion & Cabines</h3>
-              <p className="text-xs text-ink-500">
+              <h3 className="text-sm font-bold text-[#0E1512]">Salles de réunion & Cabines</h3>
+              <p className="text-xs text-[#6E7A74]">
                 Gérez les capacités d&apos;accueil de vos espaces physiques.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowRoomModal(true)}
-              className="btn btn-primary text-xs py-1.5 px-3 flex items-center gap-1"
+              className="btn bg-[#1FD67A] hover:bg-[#19BE6B] text-[#0E1512] font-semibold px-4 py-2 rounded-[10px] text-xs transition cursor-pointer text-xs py-1.5 px-3 flex items-center gap-1"
             >
               <Plus className="h-3.5 w-3.5" /> + Nouvelle salle
             </button>
           </div>
 
           {rooms.length === 0 ? (
-            <div className="card p-10 text-center text-ink-500">
-              <DoorOpen className="mx-auto h-8 w-8 text-ink-300 mb-2" />
-              <p className="text-sm font-bold text-ink-900">Aucune salle configurée</p>
-              <p className="text-xs text-ink-500 mt-1">
+            <div className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] p-10 text-center text-[#6E7A74]">
+              <DoorOpen className="mx-auto h-8 w-8 text-[#A2ADA7] mb-2" />
+              <p className="text-sm font-bold text-[#0E1512]">Aucune salle configurée</p>
+              <p className="text-xs text-[#6E7A74] mt-1">
                 Ajoutez vos salles de rendez-vous physiques.
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {rooms.map((room) => (
-                <div key={room.id} className="card p-5 space-y-2">
+                <div
+                  key={room.id}
+                  className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] p-5 space-y-2"
+                >
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-bold text-ink-900">{room.name}</h4>
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                    <h4 className="text-sm font-bold text-[#0E1512]">{room.name}</h4>
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#FAF8F4] text-blue-700">
                       Capacité : {room.totalCapacity}
                     </span>
                   </div>
-                  {room.description && <p className="text-xs text-ink-500">{room.description}</p>}
-                  <p className="text-[11px] text-ink-400 pt-2 border-t border-ink-100">
+                  {room.description && <p className="text-xs text-[#6E7A74]">{room.description}</p>}
+                  <p className="text-[11px] text-[#6E7A74] pt-2 border-t border-[#E3DDD2]">
                     {room.calendars?.length || 0} calendrier(s) associé(s)
                   </p>
                 </div>
@@ -522,15 +528,15 @@ export function CalendarsTab({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h3 className="text-base font-bold text-ink-900">Equipment</h3>
-              <p className="text-xs text-ink-500">
+              <h3 className="text-base font-bold text-[#0E1512]">Equipment</h3>
+              <p className="text-xs text-[#6E7A74]">
                 Manage inventory and availability of physical equipment required for appointments.
               </p>
             </div>
 
             <div className="flex items-center gap-3">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6E7A74]" />
                 <input
                   type="text"
                   value={eqSearch}
@@ -543,7 +549,7 @@ export function CalendarsTab({
               <button
                 type="button"
                 onClick={() => setShowEquipmentModal(true)}
-                className="btn btn-primary text-xs py-1.5 px-3 flex items-center gap-1.5 font-semibold"
+                className="btn bg-[#1FD67A] hover:bg-[#19BE6B] text-[#0E1512] font-semibold px-4 py-2 rounded-[10px] text-xs transition cursor-pointer text-xs py-1.5 px-3 flex items-center gap-1.5 font-semibold"
               >
                 <Plus className="h-3.5 w-3.5" /> + Create equipment
               </button>
@@ -551,9 +557,9 @@ export function CalendarsTab({
           </div>
 
           {/* Table conforme capture 10 (Name, Total quantity, Action dropdown) */}
-          <div className="card overflow-hidden">
+          <div className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] overflow-hidden">
             <table className="w-full text-left text-xs">
-              <thead className="bg-ink-50/70 border-b border-ink-100 text-ink-600 font-semibold uppercase tracking-wider">
+              <thead className="bg-[#FAF8F4]/70 border-b border-[#E3DDD2] text-[#4A5550] font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Name</th>
                   <th className="py-3 px-4">Total quantity</th>
@@ -564,10 +570,10 @@ export function CalendarsTab({
                 {equipment.filter((eq) => eq.name.toLowerCase().includes(eqSearch.toLowerCase()))
                   .length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="py-12 text-center text-ink-400">
-                      <Wrench className="mx-auto h-7 w-7 text-ink-300 mb-2" />
-                      <p className="font-semibold text-ink-800">No equipment found</p>
-                      <p className="text-[11px] text-ink-500 mt-0.5">
+                    <td colSpan={3} className="py-12 text-center text-[#6E7A74]">
+                      <Wrench className="mx-auto h-7 w-7 text-[#A2ADA7] mb-2" />
+                      <p className="font-semibold text-[#0E1512]">No equipment found</p>
+                      <p className="text-[11px] text-[#6E7A74] mt-0.5">
                         Click &quot;+ Create equipment&quot; to register microphones, projectors or
                         devices.
                       </p>
@@ -577,17 +583,17 @@ export function CalendarsTab({
                   equipment
                     .filter((eq) => eq.name.toLowerCase().includes(eqSearch.toLowerCase()))
                     .map((eq) => (
-                      <tr key={eq.id} className="hover:bg-ink-50/40 transition">
+                      <tr key={eq.id} className="hover:bg-[#FAF8F4]/40 transition">
                         <td className="py-3 px-4">
-                          <p className="font-bold text-ink-900">{eq.name}</p>
+                          <p className="font-bold text-[#0E1512]">{eq.name}</p>
                           {eq.description && (
-                            <p className="text-[11px] text-ink-500 truncate max-w-xs">
+                            <p className="text-[11px] text-[#6E7A74] truncate max-w-xs">
                               {eq.description}
                             </p>
                           )}
                         </td>
                         <td className="py-3 px-4">
-                          <span className="font-semibold text-ink-800">{eq.totalQuantity}</span>
+                          <span className="font-semibold text-[#0E1512]">{eq.totalQuantity}</span>
                           {eq.outOfServiceQuantity > 0 && (
                             <span className="ml-2 text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
                               ({eq.outOfServiceQuantity} out of service)
@@ -605,7 +611,7 @@ export function CalendarsTab({
                                 onRefresh();
                               }
                             }}
-                            className="p-1 text-ink-400 hover:text-rose-600 rounded transition"
+                            className="p-1 text-[#6E7A74] hover:text-rose-600 rounded transition"
                             title="Delete equipment"
                           >
                             <Trash2 className="h-4 w-4 inline" />
@@ -622,11 +628,14 @@ export function CalendarsTab({
 
       {/* MODAL SALLE */}
       {showRoomModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 backdrop-blur-xs p-4">
-          <form onSubmit={handleSaveRoom} className="card w-full max-w-md p-6 space-y-4">
-            <h3 className="text-base font-bold text-ink-900">Ajouter une salle</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/60 backdrop-blur-xs p-4">
+          <form
+            onSubmit={handleSaveRoom}
+            className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] w-full max-w-md p-6 space-y-4"
+          >
+            <h3 className="text-base font-bold text-[#0E1512]">Ajouter une salle</h3>
             <div>
-              <label className="text-xs font-semibold text-ink-700">Nom de la salle *</label>
+              <label className="text-xs font-semibold text-[#0E1512]">Nom de la salle *</label>
               <input
                 type="text"
                 required
@@ -637,7 +646,7 @@ export function CalendarsTab({
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-ink-700">
+              <label className="text-xs font-semibold text-[#0E1512]">
                 Capacité d&apos;accueil *
               </label>
               <input
@@ -650,7 +659,7 @@ export function CalendarsTab({
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-ink-700">Description</label>
+              <label className="text-xs font-semibold text-[#0E1512]">Description</label>
               <textarea
                 rows={2}
                 value={roomDesc}
@@ -658,15 +667,18 @@ export function CalendarsTab({
                 className="mt-1 input text-sm w-full"
               />
             </div>
-            <div className="pt-4 border-t border-ink-100 flex justify-end gap-2">
+            <div className="pt-4 border-t border-[#E3DDD2] flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowRoomModal(false)}
-                className="btn btn-secondary text-xs"
+                className="btn bg-white hover:bg-[#FAF8F4] text-[#0E1512] font-medium border border-[#E3DDD2] px-3 py-1.5 rounded-[10px] text-xs transition cursor-pointer text-xs"
               >
                 Annuler
               </button>
-              <button type="submit" className="btn btn-primary text-xs">
+              <button
+                type="submit"
+                className="btn bg-[#1FD67A] hover:bg-[#19BE6B] text-[#0E1512] font-semibold px-4 py-2 rounded-[10px] text-xs transition cursor-pointer text-xs"
+              >
                 Créer la salle
               </button>
             </div>
@@ -676,24 +688,27 @@ export function CalendarsTab({
 
       {/* MODAL ÉQUIPEMENT (Conforme capture 10) */}
       {showEquipmentModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 backdrop-blur-xs p-4">
-          <form onSubmit={handleSaveEquipment} className="card w-full max-w-md p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/60 backdrop-blur-xs p-4">
+          <form
+            onSubmit={handleSaveEquipment}
+            className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] w-full max-w-md p-6 space-y-4"
+          >
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-ink-900">Add/edit equipment</h3>
-                <p className="text-xs text-ink-500 mt-0.5">Add or edit an equipment.</p>
+                <h3 className="text-base font-bold text-[#0E1512]">Add/edit equipment</h3>
+                <p className="text-xs text-[#6E7A74] mt-0.5">Add or edit an equipment.</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowEquipmentModal(false)}
-                className="text-ink-400 hover:text-ink-600 p-1 rounded-lg"
+                className="text-[#6E7A74] hover:text-[#4A5550] p-1 rounded-lg"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-ink-700">Name *</label>
+              <label className="text-xs font-semibold text-[#0E1512]">Name *</label>
               <input
                 type="text"
                 required
@@ -705,7 +720,7 @@ export function CalendarsTab({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-ink-700">Description</label>
+              <label className="text-xs font-semibold text-[#0E1512]">Description</label>
               <textarea
                 rows={2}
                 value={eqDesc}
@@ -717,14 +732,14 @@ export function CalendarsTab({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-ink-700 flex items-center gap-1">
-                  Total quantity <Info className="h-3 w-3 text-ink-400" />
+                <label className="text-xs font-semibold text-[#0E1512] flex items-center gap-1">
+                  Total quantity <Info className="h-3 w-3 text-[#6E7A74]" />
                 </label>
-                <div className="mt-1 flex items-center border border-ink-200 rounded-lg overflow-hidden bg-white">
+                <div className="mt-1 flex items-center border border-[#E3DDD2] rounded-lg overflow-hidden bg-white">
                   <button
                     type="button"
                     onClick={() => setEqTotal((prev) => Math.max(1, prev - 1))}
-                    className="px-2.5 py-1.5 bg-ink-50 hover:bg-ink-100 text-ink-600 font-bold border-r border-ink-200"
+                    className="px-2.5 py-1.5 bg-[#FAF8F4] hover:bg-[#FAF8F4] text-[#4A5550] font-bold border-r border-[#E3DDD2]"
                   >
                     -
                   </button>
@@ -733,12 +748,12 @@ export function CalendarsTab({
                     min={1}
                     value={eqTotal}
                     onChange={(e) => setEqTotal(parseInt(e.target.value, 10) || 1)}
-                    className="w-full text-center text-sm py-1 font-semibold text-ink-900 focus:outline-none"
+                    className="w-full text-center text-sm py-1 font-semibold text-[#0E1512] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setEqTotal((prev) => prev + 1)}
-                    className="px-2.5 py-1.5 bg-ink-50 hover:bg-ink-100 text-ink-600 font-bold border-l border-ink-200"
+                    className="px-2.5 py-1.5 bg-[#FAF8F4] hover:bg-[#FAF8F4] text-[#4A5550] font-bold border-l border-[#E3DDD2]"
                   >
                     +
                   </button>
@@ -746,14 +761,14 @@ export function CalendarsTab({
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-ink-700 flex items-center gap-1">
-                  Out of service quantity <Info className="h-3 w-3 text-ink-400" />
+                <label className="text-xs font-semibold text-[#0E1512] flex items-center gap-1">
+                  Out of service quantity <Info className="h-3 w-3 text-[#6E7A74]" />
                 </label>
-                <div className="mt-1 flex items-center border border-ink-200 rounded-lg overflow-hidden bg-white">
+                <div className="mt-1 flex items-center border border-[#E3DDD2] rounded-lg overflow-hidden bg-white">
                   <button
                     type="button"
                     onClick={() => setEqOutOfService((prev) => Math.max(0, prev - 1))}
-                    className="px-2.5 py-1.5 bg-ink-50 hover:bg-ink-100 text-ink-600 font-bold border-r border-ink-200"
+                    className="px-2.5 py-1.5 bg-[#FAF8F4] hover:bg-[#FAF8F4] text-[#4A5550] font-bold border-r border-[#E3DDD2]"
                   >
                     -
                   </button>
@@ -762,12 +777,12 @@ export function CalendarsTab({
                     min={0}
                     value={eqOutOfService}
                     onChange={(e) => setEqOutOfService(parseInt(e.target.value, 10) || 0)}
-                    className="w-full text-center text-sm py-1 font-semibold text-ink-900 focus:outline-none"
+                    className="w-full text-center text-sm py-1 font-semibold text-[#0E1512] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setEqOutOfService((prev) => prev + 1)}
-                    className="px-2.5 py-1.5 bg-ink-50 hover:bg-ink-100 text-ink-600 font-bold border-l border-ink-200"
+                    className="px-2.5 py-1.5 bg-[#FAF8F4] hover:bg-[#FAF8F4] text-[#4A5550] font-bold border-l border-[#E3DDD2]"
                   >
                     +
                   </button>
@@ -777,8 +792,8 @@ export function CalendarsTab({
 
             {/* Select calendar (conforme capture 10) */}
             <div>
-              <label className="text-xs font-semibold text-ink-700 block">Select calendar</label>
-              <p className="text-[11px] text-ink-500 mb-1">
+              <label className="text-xs font-semibold text-[#0E1512] block">Select calendar</label>
+              <p className="text-[11px] text-[#6E7A74] mb-1">
                 You can select multiple service calendars to associate with equipment.
               </p>
               <select
@@ -798,15 +813,18 @@ export function CalendarsTab({
               </select>
             </div>
 
-            <div className="pt-4 border-t border-ink-100 flex justify-end gap-2">
+            <div className="pt-4 border-t border-[#E3DDD2] flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowEquipmentModal(false)}
-                className="btn btn-secondary text-xs"
+                className="btn bg-white hover:bg-[#FAF8F4] text-[#0E1512] font-medium border border-[#E3DDD2] px-3 py-1.5 rounded-[10px] text-xs transition cursor-pointer text-xs"
               >
                 Cancel
               </button>
-              <button type="submit" className="btn btn-primary text-xs">
+              <button
+                type="submit"
+                className="btn bg-[#1FD67A] hover:bg-[#19BE6B] text-[#0E1512] font-semibold px-4 py-2 rounded-[10px] text-xs transition cursor-pointer text-xs"
+              >
                 Create
               </button>
             </div>
@@ -816,11 +834,14 @@ export function CalendarsTab({
 
       {/* MODAL MENU DE SERVICES */}
       {showMenuModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 backdrop-blur-xs p-4">
-          <form onSubmit={handleSaveMenu} className="card w-full max-w-md p-6 space-y-4">
-            <h3 className="text-base font-bold text-ink-900">Créer un menu de services</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/60 backdrop-blur-xs p-4">
+          <form
+            onSubmit={handleSaveMenu}
+            className="bg-white border border-[#E3DDD2] rounded-[16px] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] w-full max-w-md p-6 space-y-4"
+          >
+            <h3 className="text-base font-bold text-[#0E1512]">Créer un menu de services</h3>
             <div>
-              <label className="text-xs font-semibold text-ink-700">Titre du catalogue *</label>
+              <label className="text-xs font-semibold text-[#0E1512]">Titre du catalogue *</label>
               <input
                 type="text"
                 required
@@ -836,7 +857,7 @@ export function CalendarsTab({
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-ink-700">Slug public *</label>
+              <label className="text-xs font-semibold text-[#0E1512]">Slug public *</label>
               <input
                 type="text"
                 required
@@ -847,7 +868,7 @@ export function CalendarsTab({
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-ink-700">Description</label>
+              <label className="text-xs font-semibold text-[#0E1512]">Description</label>
               <textarea
                 rows={2}
                 value={menuDesc}
@@ -855,15 +876,18 @@ export function CalendarsTab({
                 className="mt-1 input text-sm w-full"
               />
             </div>
-            <div className="pt-4 border-t border-ink-100 flex justify-end gap-2">
+            <div className="pt-4 border-t border-[#E3DDD2] flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowMenuModal(false)}
-                className="btn btn-secondary text-xs"
+                className="btn bg-white hover:bg-[#FAF8F4] text-[#0E1512] font-medium border border-[#E3DDD2] px-3 py-1.5 rounded-[10px] text-xs transition cursor-pointer text-xs"
               >
                 Annuler
               </button>
-              <button type="submit" className="btn btn-primary text-xs">
+              <button
+                type="submit"
+                className="btn bg-[#1FD67A] hover:bg-[#19BE6B] text-[#0E1512] font-semibold px-4 py-2 rounded-[10px] text-xs transition cursor-pointer text-xs"
+              >
                 Créer le menu
               </button>
             </div>

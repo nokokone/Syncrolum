@@ -132,8 +132,8 @@ export function TroubleshootingModal({ open, onClose, calendar }: Troubleshootin
         );
       case 'BLOCKED_SLOT_CAPACITY':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">
-            <AlertTriangle className="h-3.5 w-3.5 text-purple-600" /> Capacité max
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">
+            <AlertTriangle className="h-3.5 w-3.5 text-teal-600" /> Capacité max
           </span>
         );
       case 'BLOCKED_DAILY_LIMIT':
