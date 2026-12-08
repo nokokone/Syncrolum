@@ -9,6 +9,7 @@ import {
   readCache,
   writeCache,
 } from '@/lib/upstashCache';
+import { requireUserAndOrg } from '@/app/api/syncrolum/_helpers';
 
 export const runtime = 'nodejs';
 
@@ -93,7 +94,12 @@ const DEFAULT_FALLBACK_ACCOUNTS = [
 
 let inMemoryAccounts = [...DEFAULT_FALLBACK_ACCOUNTS];
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // Fix C-02 (voir .planning/AUDIT_SECURITE.md) : refus de l'énumération
+  // non authentifiée du catalogue de workspaces.
+  const auth = await requireUserAndOrg(req, { needCsrf: false });
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const cacheKey = CACHE_KEYS.workspacesList();
     const cached = await readCache<unknown[]>(cacheKey);
@@ -128,6 +134,10 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  // Fix C-02 : CSRF + auth obligatoires sur création de workspace.
+  const auth = await requireUserAndOrg(req);
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const body = await req.json();
     const name = String(body.name ?? '').trim();
@@ -192,6 +202,10 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  // Fix C-02 : CSRF + auth obligatoires sur mutation workspace.
+  const auth = await requireUserAndOrg(req);
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const body = await req.json();
     const id = String(body.id ?? '').trim();
