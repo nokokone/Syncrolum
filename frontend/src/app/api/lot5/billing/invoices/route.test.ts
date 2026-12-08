@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { NextRequest } from 'next/server';
 
 // Depuis C-01 (voir .planning/AUDIT_SECURITE.md), requireClinicalAuth
@@ -13,6 +13,16 @@ vi.mock('@/lib/clinical/api-helpers', async () => {
     ...actual,
     requireClinicalAuth: vi.fn().mockResolvedValue(null),
   };
+});
+
+// Depuis C-03, /api/webhooks/lot5/payments vérifie une signature HMAC.
+// En test on active le mode permissif explicite (LOT5_PAYMENT_WEBHOOK_PERMISSIVE=1)
+// pour ne pas avoir à signer chaque requête.
+beforeAll(() => {
+  process.env.LOT5_PAYMENT_WEBHOOK_PERMISSIVE = '1';
+});
+afterAll(() => {
+  delete process.env.LOT5_PAYMENT_WEBHOOK_PERMISSIVE;
 });
 
 import { GET as getInvoices } from './route';
