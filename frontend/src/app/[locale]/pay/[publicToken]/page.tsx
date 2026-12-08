@@ -1,6 +1,6 @@
-import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/server/prisma';
 import { PayClient } from './PayClient';
+import { PublicPatientPayClient } from './PublicPatientPayClient';
 
 export default async function PublicPayPage({
   params,
@@ -90,5 +90,6 @@ export default async function PublicPayPage({
     return <PayClient initialData={serializedData} publicToken={publicToken} />;
   }
 
-  notFound();
+  // 3. Fallback to simulated clinical payment terminal (e.g. FAC-2024-00892)
+  return <PublicPatientPayClient invoiceId={publicToken} />;
 }

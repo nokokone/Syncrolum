@@ -55,7 +55,7 @@ export default async function SuccessStatsPage({
           icon={LineChart}
           label="Opportunités créées"
           value={deals.toLocaleString('fr-FR')}
-          color="from-indigo-500 to-blue-600"
+          color="from-teal-500 to-blue-600"
         />
         <StatCard
           icon={TrendingUp}

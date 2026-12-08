@@ -100,14 +100,14 @@ export interface SocialTopicItem {
   lastSyncedAt?: string | null;
   alerts?: SocialListeningAlertItem[];
   alertConfig?:
-  | {
-    name?: string;
-    watchedMetrics?: string[];
-    sensitivity?: 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL';
-    frequency?: 'DAILY' | 'WEEKLY';
-    recipientEmails?: string[];
-  }
-  | undefined;
+    | {
+        name?: string;
+        watchedMetrics?: string[];
+        sensitivity?: 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL';
+        frequency?: 'DAILY' | 'WEEKLY';
+        recipientEmails?: string[];
+      }
+    | undefined;
   createdAt: string;
 }
 
@@ -136,8 +136,8 @@ interface SocialHubClientProps {
 const FALLBACK_CONFIG = {
   label: 'Social',
   icon: Share2,
-  color: 'text-indigo-600',
-  bg: 'bg-indigo-50',
+  color: 'text-teal-600',
+  bg: 'bg-teal-50',
 };
 
 const PLATFORM_CONFIG: Record<
@@ -147,7 +147,7 @@ const PLATFORM_CONFIG: Record<
   facebook: { label: 'Facebook', icon: Facebook, color: 'text-blue-600', bg: 'bg-blue-50' },
   instagram: { label: 'Instagram', icon: Instagram, color: 'text-pink-600', bg: 'bg-pink-50' },
   twitter: { label: 'Twitter / X', icon: Twitter, color: 'text-sky-600', bg: 'bg-sky-50' },
-  linkedin: { label: 'LinkedIn', icon: Linkedin, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+  linkedin: { label: 'LinkedIn', icon: Linkedin, color: 'text-teal-600', bg: 'bg-teal-50' },
   tiktok: { label: 'TikTok', icon: Music2, color: 'text-slate-900', bg: 'bg-slate-100' },
   youtube: { label: 'YouTube', icon: Youtube, color: 'text-red-600', bg: 'bg-red-50' },
   gmb: {
@@ -292,8 +292,8 @@ export function SocialHubClient({
     setAlertName(existingAlert?.name || topic.alertConfig?.name || `Alerte ${topic.title}`);
     setAlertSensitivity(
       (existingAlert?.sensitivity as 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL') ||
-      (topic.alertConfig?.sensitivity as 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL') ||
-      'BALANCED',
+        (topic.alertConfig?.sensitivity as 'MAJOR_SPIKES' | 'BALANCED' | 'CATCH_ALL') ||
+        'BALANCED',
     );
     setAlertFrequency(existingAlert?.frequency || topic.alertConfig?.frequency || 'DAILY');
     const existingEmail =
@@ -322,22 +322,22 @@ export function SocialHubClient({
         prev.map((t) =>
           t.id === editingAlertTopic.id
             ? {
-              ...t,
-              alertConfig: updatedConfig,
-              alerts: [
-                {
-                  id: t.alerts?.[0]?.id || `alert-${Date.now()}`,
-                  name: updatedConfig.name,
-                  watchedMetrics: updatedConfig.watchedMetrics,
-                  sensitivity: updatedConfig.sensitivity,
-                  frequency: updatedConfig.frequency,
-                  recipientEmails: updatedConfig.recipientEmails,
-                  isActive: true,
-                  lastTriggeredAt: null,
-                  createdAt: new Date().toISOString(),
-                },
-              ],
-            }
+                ...t,
+                alertConfig: updatedConfig,
+                alerts: [
+                  {
+                    id: t.alerts?.[0]?.id || `alert-${Date.now()}`,
+                    name: updatedConfig.name,
+                    watchedMetrics: updatedConfig.watchedMetrics,
+                    sensitivity: updatedConfig.sensitivity,
+                    frequency: updatedConfig.frequency,
+                    recipientEmails: updatedConfig.recipientEmails,
+                    isActive: true,
+                    lastTriggeredAt: null,
+                    createdAt: new Date().toISOString(),
+                  },
+                ],
+              }
             : t,
         ),
       );
@@ -411,11 +411,11 @@ export function SocialHubClient({
         prev.map((t) =>
           t.id === topicId
             ? {
-              ...t,
-              lastMentions: res.result.mentions,
-              sentimentScore: res.result.sentimentScore,
-              lastSyncedAt: new Date().toISOString(),
-            }
+                ...t,
+                lastMentions: res.result.mentions,
+                sentimentScore: res.result.sentimentScore,
+                lastSyncedAt: new Date().toISOString(),
+              }
             : t,
         ),
       );
@@ -577,7 +577,7 @@ export function SocialHubClient({
   return (
     <div className="space-y-6 pb-12">
       {/* ───────────────────────────────────────────────────────────────── */}
-      {/* NOUVEAU TIER 1 : MARKETING TOP NAVIGATION (FAÇON GOHIGHLEVEL)      */}
+      {/* NOUVEAU TIER 1 : MARKETING TOP NAVIGATION (SYNCROLUM V1)      */}
       {/* ───────────────────────────────────────────────────────────────── */}
       <MarketingNav active="social" />
 
@@ -644,10 +644,11 @@ export function SocialHubClient({
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative px-4 py-3 text-xs font-bold whitespace-nowrap transition-all border-b-2 cursor-pointer ${isActive
-                  ? 'border-blue-600 text-blue-600 font-black'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-                  }`}
+                className={`relative px-4 py-3 text-xs font-bold whitespace-nowrap transition-all border-b-2 cursor-pointer ${
+                  isActive
+                    ? 'border-blue-600 text-blue-600 font-black'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                }`}
               >
                 <span>{tab.label}</span>
                 {tab.isBeta && (
@@ -712,15 +713,17 @@ export function SocialHubClient({
                       setPostScheduleDate(`2026-11-${String(dayNum).padStart(2, '0')}T10:00`);
                       setIsNewPostOpen(true);
                     }}
-                    className={`min-h-[90px] p-2 bg-white hover:bg-blue-50/40 transition-colors cursor-pointer flex flex-col justify-between ${isToday ? 'ring-2 ring-blue-600 ring-inset' : ''
-                      }`}
+                    className={`min-h-[90px] p-2 bg-white hover:bg-blue-50/40 transition-colors cursor-pointer flex flex-col justify-between ${
+                      isToday ? 'ring-2 ring-blue-600 ring-inset' : ''
+                    }`}
                   >
                     <div className="flex items-center justify-between">
                       <span
-                        className={`text-[11px] font-bold ${isToday
-                          ? 'w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center'
-                          : 'text-slate-600'
-                          }`}
+                        className={`text-[11px] font-bold ${
+                          isToday
+                            ? 'w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center'
+                            : 'text-slate-600'
+                        }`}
                       >
                         {dayNum}
                       </span>
@@ -730,9 +733,9 @@ export function SocialHubClient({
                       {dayPosts.map((dp) => (
                         <div
                           key={dp.id}
-                          className="p-1 rounded bg-indigo-50 border border-indigo-100 text-[10px] text-indigo-900 truncate font-medium flex items-center gap-1"
+                          className="p-1 rounded bg-teal-50 border border-teal-100 text-[10px] text-slate-900 truncate font-medium flex items-center gap-1"
                         >
-                          <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0" />
                           <span className="truncate">{dp.caption}</span>
                         </div>
                       ))}
@@ -767,10 +770,11 @@ export function SocialHubClient({
                 <button
                   key={f.id}
                   onClick={() => setContentFilter(f.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${contentFilter === f.id
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    contentFilter === f.id
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
                 >
                   {f.label}
                 </button>
@@ -820,12 +824,13 @@ export function SocialHubClient({
                           <span>{pConfig.label}</span>
                         </span>
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${post.status === 'PUBLISHED'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : post.status === 'SCHEDULED'
-                              ? 'bg-blue-100 text-blue-800'
-                              : 'bg-slate-100 text-slate-600'
-                            }`}
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            post.status === 'PUBLISHED'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : post.status === 'SCHEDULED'
+                                ? 'bg-blue-100 text-blue-800'
+                                : 'bg-slate-100 text-slate-600'
+                          }`}
                         >
                           {post.status}
                         </span>
@@ -928,12 +933,13 @@ export function SocialHubClient({
                     </div>
 
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${comment.sentiment === 'POSITIVE'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : comment.sentiment === 'NEGATIVE'
-                          ? 'bg-rose-100 text-rose-800'
-                          : 'bg-slate-100 text-slate-600'
-                        }`}
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                        comment.sentiment === 'POSITIVE'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : comment.sentiment === 'NEGATIVE'
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-slate-100 text-slate-600'
+                      }`}
                     >
                       {comment.sentiment}
                     </span>
@@ -970,9 +976,9 @@ export function SocialHubClient({
                       <button
                         onClick={() => handleAiCommentReply(comment)}
                         disabled={generatingReplyForId === comment.id}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold text-xs transition-colors cursor-pointer"
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                        <Sparkles className="w-3.5 h-3.5 text-teal-600" />
                         <span>
                           {generatingReplyForId === comment.id
                             ? 'Rédaction IA...'
@@ -1069,7 +1075,7 @@ export function SocialHubClient({
             </h3>
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                <span className="text-xs font-bold text-indigo-700">LinkedIn</span>
+                <span className="text-xs font-bold text-teal-700">LinkedIn</span>
                 <div className="text-lg font-black text-slate-900">Mardi & Jeudi • 08:30</div>
                 <p className="text-[11px] text-slate-500">
                   Pic d&apos;engagement professionnel B2B
@@ -1093,7 +1099,7 @@ export function SocialHubClient({
       )}
 
       {/* ───────────────────────────────────────────────────────────────── */}
-      {/* ONGLET 5 : SOCIAL INTELLIGENCE (BETA) — FAÇON GOHIGHLEVEL         */}
+      {/* ONGLET 5 : SOCIAL INTELLIGENCE (BETA) — SYNCROLUM V1         */}
       {/* ───────────────────────────────────────────────────────────────── */}
       {activeTab === 'INTELLIGENCE' && (
         <div className="space-y-6">
@@ -1103,19 +1109,21 @@ export function SocialHubClient({
               <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/60">
                 <button
                   onClick={() => setIntelligenceSubTab('EXPLORE')}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${intelligenceSubTab === 'EXPLORE'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
-                    }`}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    intelligenceSubTab === 'EXPLORE'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
                 >
                   Explore
                 </button>
                 <button
                   onClick={() => setIntelligenceSubTab('TRENDS')}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${intelligenceSubTab === 'TRENDS'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
-                    }`}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    intelligenceSubTab === 'TRENDS'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
                 >
                   Social trends
                 </button>
@@ -1232,7 +1240,7 @@ export function SocialHubClient({
 
                         {/* Orbit icons strictly as Screenshot 4 */}
                         {/* Top: Instagram */}
-                        <span className="absolute -top-1 left-1/2 -translate-x-1/2 p-2 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white shadow-md">
+                        <span className="absolute -top-1 left-1/2 -translate-x-1/2 p-2 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-teal-600 text-white shadow-md">
                           <Instagram className="w-4 h-4" />
                         </span>
 
@@ -1309,7 +1317,7 @@ export function SocialHubClient({
                                     <Twitter className="w-3 h-3" />
                                   </span>
                                   <span
-                                    className="w-5 h-5 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white flex items-center justify-center ring-2 ring-white shadow-xs"
+                                    className="w-5 h-5 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-teal-600 text-white flex items-center justify-center ring-2 ring-white shadow-xs"
                                     title="Instagram"
                                   >
                                     <Instagram className="w-3 h-3" />
@@ -1334,7 +1342,7 @@ export function SocialHubClient({
 
                               <td className="py-3.5 px-4 text-slate-700">
                                 <div className="flex items-center gap-2">
-                                  <span className="w-6 h-6 rounded-full bg-purple-100 text-purple-700 font-bold text-[10px] flex items-center justify-center">
+                                  <span className="w-6 h-6 rounded-full bg-teal-100 text-teal-700 font-bold text-[10px] flex items-center justify-center">
                                     {(topic.createdByName || 'SN').slice(0, 2).toUpperCase()}
                                   </span>
                                   <span className="font-medium text-slate-800">
@@ -1482,7 +1490,7 @@ export function SocialHubClient({
                           <button
                             onClick={() => handleTransformTrendToPost(trend.keyword)}
                             disabled={isGeneratingAiPost}
-                            className="w-full py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white font-bold text-[10px] transition-all flex items-center justify-center gap-1 cursor-pointer"
+                            className="w-full py-1.5 rounded-lg bg-teal-50 hover:bg-teal-600 text-teal-700 hover:text-white font-bold text-[10px] transition-all flex items-center justify-center gap-1 cursor-pointer"
                             title="Transformer cette tendance en post IA optimisé"
                           >
                             <Sparkles className="w-3 h-3" />
@@ -1758,20 +1766,22 @@ export function SocialHubClient({
                     <button
                       type="button"
                       onClick={() => setAlertFrequency('DAILY')}
-                      className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${alertFrequency === 'DAILY'
-                        ? 'border-2 border-blue-600 text-blue-600 bg-blue-50/40 shadow-xs'
-                        : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
-                        }`}
+                      className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        alertFrequency === 'DAILY'
+                          ? 'border-2 border-blue-600 text-blue-600 bg-blue-50/40 shadow-xs'
+                          : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
+                      }`}
                     >
                       Daily
                     </button>
                     <button
                       type="button"
                       onClick={() => setAlertFrequency('WEEKLY')}
-                      className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${alertFrequency === 'WEEKLY'
-                        ? 'border-2 border-blue-600 text-blue-600 bg-blue-50/40 shadow-xs'
-                        : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
-                        }`}
+                      className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        alertFrequency === 'WEEKLY'
+                          ? 'border-2 border-blue-600 text-blue-600 bg-blue-50/40 shadow-xs'
+                          : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
+                      }`}
                     >
                       Weekly
                     </button>
@@ -2028,10 +2038,11 @@ export function SocialHubClient({
                             setSelectedPlatforms([...selectedPlatforms, plat]);
                           }
                         }}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${isSel
-                          ? 'bg-blue-600 text-white shadow-xs'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                          }`}
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          isSel
+                            ? 'bg-blue-600 text-white shadow-xs'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
                         <span>{cfg.label}</span>
@@ -2049,9 +2060,9 @@ export function SocialHubClient({
                     type="button"
                     onClick={handleGeneratePostAi}
                     disabled={isGeneratingAiPost}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold text-[11px] transition-colors cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                    <Sparkles className="w-3.5 h-3.5 text-teal-600" />
                     <span>
                       {isGeneratingAiPost ? 'Optimisation IA...' : 'Améliorer / Rédiger avec l’IA'}
                     </span>
@@ -2160,7 +2171,7 @@ export function SocialHubClient({
                   key: 'linkedin',
                   label: 'LinkedIn (Profil & Page)',
                   icon: Linkedin,
-                  color: 'text-indigo-600',
+                  color: 'text-teal-600',
                 },
                 {
                   key: 'facebook',
