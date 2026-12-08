@@ -1,0 +1,316 @@
+TOTAL mutating routes: 451
+CRITICAL — missing auth entirely: 50
+Auth present but no CSRF marker: 31
+needCsrf:false explicitly set: 225
+
+== CRITICAL — mutating routes with NO auth/csrf and NOT webhook/cron/oauth/public-auth ==
+  [POST] contact/route.ts
+  [POST] public/ai-studio/[slug]/actions/checkout/route.ts
+  [POST] public/ai-studio/[slug]/actions/form-submit/route.ts
+  [POST] public/ai-studio/[slug]/track/route.ts
+  [POST] public/booking/[orgSlug]/route.ts
+  [POST] public/calendars/book/route.ts
+  [POST] public/calendars/cancel/[token]/route.ts
+  [POST] public/calendars/reschedule/[token]/route.ts
+  [POST] public/checkout/route.ts
+  [POST] public/forms/[slug]/submissions/route.ts
+  [POST] public/funnels/checkout/route.ts
+  [POST] public/funnels/optin/route.ts
+  [POST] public/funnels/track/route.ts
+  [POST] public/memberships/progress/route.ts
+  [POST] public/memberships/session/route.ts
+  [POST] public/pay/[publicToken]/route.ts
+  [POST] public/portal/[portalSlug]/communities/[groupSlug]/posts/route.ts
+  [POST] public/portal/[portalSlug]/courses/[courseId]/comments/route.ts
+  [POST] public/portal/[portalSlug]/courses/[courseId]/progress/route.ts
+  [POST] public/portal/[portalSlug]/offers/[offerSlug]/checkout/route.ts
+  [POST] public/testimonials/[orgSlug]/route.ts
+  [POST] public/widget/[widgetId]/route.ts
+  [POST] syncrolum/agency/marketplace/services/route.ts
+  [POST,DELETE] syncrolum/agency/marketplace/[appId]/install/route.ts
+  [PATCH] syncrolum/agency/mobile-app/builder/route.ts
+  [PATCH] syncrolum/agency/mobile-app/config/route.ts
+  [POST] syncrolum/agency/partners/route.ts
+  [POST] syncrolum/agency/prospecting/route.ts
+  [POST] syncrolum/agency/prospecting/[id]/audit/route.ts
+  [POST] syncrolum/agency/prospecting/[id]/convert/route.ts
+  [PUT] syncrolum/agency/reselling/route.ts
+  [POST] syncrolum/agency/saas-plans/route.ts
+  [PATCH,DELETE] syncrolum/agency/saas-plans/[id]/route.ts
+  [PATCH] syncrolum/agency/settings/route.ts
+  [POST] syncrolum/agency/snapshots/route.ts
+  [POST] syncrolum/agency/snapshots/[id]/deploy/route.ts
+  [PATCH,DELETE] syncrolum/agency/snapshots/[id]/route.ts
+  [POST] syncrolum/agency/sub-accounts/route.ts
+  [POST] syncrolum/agency/sub-accounts/[id]/notes/route.ts
+  [PATCH,DELETE] syncrolum/agency/sub-accounts/[id]/route.ts
+  [POST] syncrolum/agency/sub-accounts/[id]/tasks/route.ts
+  [POST] syncrolum/agency/team/route.ts
+  [POST] syncrolum/agency/templates/route.ts
+  [POST] syncrolum/appointments/self-service/route.ts
+  [POST] syncrolum/calendars/public/[slug]/book/route.ts
+  [POST,DELETE] syncrolum/marketplace/apps/[slug]/install/route.ts
+  [POST] syncrolum/onboarding/signup/route.ts
+  [POST] v1/emails/route.ts
+  [POST] webhooks/stripe/connect/route.ts
+  [POST] webhooks/stripe/route.ts
+
+== AUTH present but NO CSRF ==
+  [POST] (clinical) clinical/contacts/route.ts
+  [POST] (clinical) clinical/encounters/route.ts
+  [PATCH] (clinical) clinical/encounters/[id]/route.ts
+  [POST] (clinical) clinical/fhir/audit/route.ts
+  [POST] (clinical) clinical/intake/route.ts
+  [POST] (clinical) clinical/invoices/route.ts
+  [POST,PATCH] (clinical) clinical/opportunities/route.ts
+  [POST] (clinical) clinical/payments/route.ts
+  [POST] (clinical) clinical/payouts/route.ts
+  [POST] (clinical) clinical/prescriptions/route.ts
+  [POST] (?) cron/email-job-purge/route.ts
+  [POST] (?) cron/email-queue-drain/route.ts
+  [POST] (?) cron/order-expiration/route.ts
+  [POST] (?) cron/outbox-drain/route.ts
+  [POST] (?) cron/verification-cleanup/route.ts
+  [POST] (?) cron/webhook-log-purge/route.ts
+  [PATCH] (admin) superadmin/ai-studio/config/route.ts
+  [PATCH] (admin) superadmin/ai-studio/quotas/route.ts
+  [POST,PATCH,DELETE] (admin) superadmin/ai-studio/templates/route.ts
+  [PATCH] (admin) superadmin/ai-studio/tenants/[organizationId]/route.ts
+  [POST] (requireAuth) syncrolum/agency/context/switch/route.ts
+  [POST] (requireAuth) syncrolum/agency/ideas/route.ts
+  [POST] (requireAuth) syncrolum/agency/ideas/[id]/vote/route.ts
+  [POST] (requireAuth) syncrolum/ideas/route.ts
+  [POST] (requireAuth) syncrolum/ideas/[id]/vote/route.ts
+  [POST] (requireAuth) syncrolum/onboarding/complete/route.ts
+  [POST] (requireAuth) syncrolum/onboarding/password/route.ts
+  [POST] (requireAuth) syncrolum/onboarding/resend-otp/route.ts
+  [PATCH] (requireAuth) syncrolum/onboarding/step/route.ts
+  [POST] (requireAuth) syncrolum/onboarding/update-email/route.ts
+  [POST] (requireAuth) syncrolum/onboarding/verify-email/route.ts
+
+== needCsrf:false explicitly ==
+  [POST] syncrolum/affiliates/commissions/route.ts
+  [POST] syncrolum/affiliates/route.ts
+  [POST] syncrolum/ai/agents/route.ts
+  [PATCH,DELETE] syncrolum/ai/agents/[id]/route.ts
+  [POST,DELETE] syncrolum/ai/folders/route.ts
+  [POST,DELETE] syncrolum/ai/knowledge/route.ts
+  [POST] syncrolum/ai/playground/route.ts
+  [PATCH] syncrolum/ai/settings/route.ts
+  [POST] syncrolum/ai-agents/agents/route.ts
+  [PATCH,DELETE] syncrolum/ai-agents/agents/[id]/route.ts
+  [POST] syncrolum/ai-agents/content-ai/route.ts
+  [POST] syncrolum/ai-agents/knowledge-base/sources/route.ts
+  [DELETE] syncrolum/ai-agents/knowledge-base/sources/[id]/route.ts
+  [POST] syncrolum/ai-agents/voice-agents/route.ts
+  [PATCH,DELETE] syncrolum/ai-agents/voice-agents/[id]/route.ts
+  [POST] syncrolum/ai-studio/projects/route.ts
+  [POST] syncrolum/ai-studio/projects/[id]/deploy/preflight/route.ts
+  [POST] syncrolum/ai-studio/projects/[id]/deploy/rollback/route.ts
+  [POST] syncrolum/ai-studio/projects/[id]/deploy/route.ts
+  [POST] syncrolum/ai-studio/projects/[id]/deploy/unpublish/route.ts
+  [POST] syncrolum/ai-studio/projects/[id]/domains/route.ts
+  [DELETE] syncrolum/ai-studio/projects/[id]/domains/[domainId]/route.ts
+  [POST] syncrolum/ai-studio/projects/[id]/domains/[domainId]/verify/route.ts
+  [POST] syncrolum/ai-studio/projects/[id]/integrations/route.ts
+  [PATCH,DELETE] syncrolum/ai-studio/projects/[id]/route.ts
+  [POST] syncrolum/ai-studio/templates/route.ts
+  [POST] syncrolum/app/mobile-app/invite/route.ts
+  [PATCH] syncrolum/app/mobile-app/route.ts
+  [POST] syncrolum/appointments/route.ts
+  [POST] syncrolum/ask-ai/chat/route.ts
+  [POST] syncrolum/ask-ai/conversations/route.ts
+  [DELETE] syncrolum/ask-ai/conversations/[id]/route.ts
+  [POST,DELETE] syncrolum/automations/folders/route.ts
+  [PATCH] syncrolum/automations/global-settings/route.ts
+  [POST] syncrolum/automations/route.ts
+  [POST] syncrolum/automations/workflows/route.ts
+  [PATCH,DELETE] syncrolum/automations/workflows/[id]/route.ts
+  [PUT] syncrolum/booking-settings/route.ts
+  [PUT] syncrolum/brand-board/route.ts
+  [POST] syncrolum/calendar-connections/route.ts
+  [POST,DELETE] syncrolum/calendar-equipment/route.ts
+  [POST] syncrolum/calendar-groups/route.ts
+  [PUT] syncrolum/calendar-preferences/route.ts
+  [POST,DELETE] syncrolum/calendar-rooms/route.ts
+  [POST] syncrolum/calendar-schedules/route.ts
+  [POST,PATCH] syncrolum/calendars/appointments/route.ts
+  [POST,PATCH,DELETE] syncrolum/calendars/groups/route.ts
+  [POST,PATCH,DELETE] syncrolum/calendars/resources/route.ts
+  [POST] syncrolum/calendars/route.ts
+  [POST,PATCH,DELETE] syncrolum/calendars/schedules/route.ts
+  [PUT,DELETE] syncrolum/calendars/[id]/route.ts
+  [POST] syncrolum/campaigns/route.ts
+  [POST] syncrolum/contacts/bulk-actions/route.ts
+  [POST] syncrolum/contacts/companies/route.ts
+  [PATCH,DELETE] syncrolum/contacts/companies/[id]/route.ts
+  [POST] syncrolum/contacts/route.ts
+  [POST] syncrolum/contacts/smart-lists/route.ts
+  [POST] syncrolum/contacts/[id]/documents/route.ts
+  [PATCH,DELETE] syncrolum/contacts/[id]/route.ts
+  [POST] syncrolum/contacts/[id]/timeline/route.ts
+  [POST] syncrolum/conversations/manual-actions/route.ts
+  [PATCH,DELETE] syncrolum/conversations/manual-actions/[id]/route.ts
+  [POST] syncrolum/conversations/route.ts
+  [POST] syncrolum/conversations/snippets/route.ts
+  [POST] syncrolum/conversations/snippets/test-email/route.ts
+  [POST] syncrolum/conversations/threads/route.ts
+  [POST] syncrolum/conversations/threads/[id]/messages/route.ts
+  [PATCH,DELETE] syncrolum/conversations/threads/[id]/route.ts
+  [POST] syncrolum/conversations/trigger-links/route.ts
+  [PATCH,DELETE] syncrolum/conversations/trigger-links/[id]/route.ts
+  [POST] syncrolum/countdowns/route.ts
+  [PATCH] syncrolum/crm/network/route.ts
+  [POST] syncrolum/custom-domains/route.ts
+  [POST] syncrolum/custom-fields/route.ts
+  [POST] syncrolum/dashboards/route.ts
+  [PATCH,DELETE] syncrolum/dashboards/[id]/route.ts
+  [POST] syncrolum/dashboards/[id]/widgets/route.ts
+  [POST] syncrolum/deals/route.ts
+  [PATCH,DELETE] syncrolum/deals/[id]/route.ts
+  [POST,DELETE] syncrolum/emails/api-keys/route.ts
+  [POST] syncrolum/emails/campaigns/route.ts
+  [POST] syncrolum/emails/campaigns/[id]/risk-check/route.ts
+  [PUT,DELETE] syncrolum/emails/campaigns/[id]/route.ts
+  [POST] syncrolum/emails/domains/route.ts
+  [POST] syncrolum/emails/domains/[id]/verify/route.ts
+  [PUT,DELETE] syncrolum/emails/smtp/route.ts
+  [POST] syncrolum/emails/smtp/test/route.ts
+  [POST,DELETE] syncrolum/emails/smtp-credentials/route.ts
+  [POST,DELETE] syncrolum/emails/templates/folders/route.ts
+  [POST] syncrolum/emails/templates/route.ts
+  [PUT,DELETE] syncrolum/emails/templates/[id]/route.ts
+  [POST] syncrolum/forms/route.ts
+  [POST] syncrolum/funnels/route.ts
+  [POST,PATCH,DELETE] syncrolum/funnels/[id]/offers/route.ts
+  [PATCH,DELETE] syncrolum/funnels/[id]/route.ts
+  [POST,PATCH,DELETE] syncrolum/funnels/[id]/steps/route.ts
+  [POST,DELETE] syncrolum/media/connections/route.ts
+  [POST] syncrolum/memberships/communities/route.ts
+  [POST,DELETE] syncrolum/memberships/communities/[id]/channels/route.ts
+  [POST] syncrolum/memberships/communities/[id]/invite/route.ts
+  [POST] syncrolum/memberships/communities/[id]/posts/route.ts
+  [PATCH,DELETE] syncrolum/memberships/communities/[id]/route.ts
+  [POST] syncrolum/memberships/communities/[id]/transfer-ownership/route.ts
+  [POST] syncrolum/memberships/credentials/issued/route.ts
+  [POST] syncrolum/memberships/credentials/templates/route.ts
+  [PATCH,DELETE] syncrolum/memberships/credentials/templates/[id]/route.ts
+  [POST] syncrolum/memberships/marketplace/import/route.ts
+  [POST] syncrolum/memberships/offers/route.ts
+  [PATCH,DELETE] syncrolum/memberships/offers/[id]/route.ts
+  [POST,DELETE] syncrolum/memberships/offers/[id]/upsells/route.ts
+  [POST] syncrolum/memberships/portal/invite/route.ts
+  [POST] syncrolum/memberships/portal/magic-link/route.ts
+  [PATCH] syncrolum/memberships/portal/route.ts
+  [POST] syncrolum/memberships/products/route.ts
+  [POST] syncrolum/memberships/products/[id]/categories/route.ts
+  [PATCH,DELETE] syncrolum/memberships/products/[id]/categories/[categoryId]/route.ts
+  [POST] syncrolum/memberships/products/[id]/lessons/route.ts
+  [POST,PATCH] syncrolum/memberships/products/[id]/lessons/[lessonId]/comments/route.ts
+  [PATCH,DELETE] syncrolum/memberships/products/[id]/lessons/[lessonId]/route.ts
+  [PATCH,DELETE] syncrolum/memberships/products/[id]/route.ts
+  [PUT] syncrolum/messaging/policy/route.ts
+  [POST] syncrolum/opportunities/bulk-actions/route.ts
+  [POST] syncrolum/opportunities/pipelines/route.ts
+  [PATCH,DELETE] syncrolum/opportunities/pipelines/[id]/route.ts
+  [POST] syncrolum/opportunities/route.ts
+  [POST,DELETE] syncrolum/opportunities/saved-views/route.ts
+  [PATCH,DELETE] syncrolum/opportunities/[id]/route.ts
+  [POST] syncrolum/payments/coupons/route.ts
+  [PATCH,DELETE] syncrolum/payments/coupons/[id]/route.ts
+  [POST] syncrolum/payments/integrations/route.ts
+  [DELETE] syncrolum/payments/integrations/[provider]/route.ts
+  [POST] syncrolum/payments/invoices/route.ts
+  [PATCH,DELETE] syncrolum/payments/invoices/[id]/route.ts
+  [POST] syncrolum/payments/invoices/[id]/send/route.ts
+  [POST] syncrolum/payments/payment-links/route.ts
+  [PATCH,DELETE] syncrolum/payments/payment-links/[id]/route.ts
+  [POST] syncrolum/payments/products/import-csv/route.ts
+  [POST] syncrolum/payments/products/route.ts
+  [POST] syncrolum/payments/products/[id]/duplicate/route.ts
+  [PATCH,DELETE] syncrolum/payments/products/[id]/route.ts
+  [POST] syncrolum/payments/subscriptions/route.ts
+  [PATCH] syncrolum/payments/subscriptions/[id]/route.ts
+  [POST] syncrolum/payments/transactions/route.ts
+  [POST] syncrolum/products/route.ts
+  [PATCH,DELETE] syncrolum/products/[id]/route.ts
+  [POST,DELETE] syncrolum/reports/ads/connections/route.ts
+  [POST] syncrolum/reputation/competitors/route.ts
+  [PATCH] syncrolum/reputation/gbp/route.ts
+  [PATCH] syncrolum/reputation/listings/route.ts
+  [POST] syncrolum/reputation/requests/route.ts
+  [POST] syncrolum/reputation/reviews/route.ts
+  [PATCH] syncrolum/reputation/settings/route.ts
+  [POST] syncrolum/reputation/templates/route.ts
+  [POST] syncrolum/reputation/widgets/route.ts
+  [PATCH,DELETE] syncrolum/reputation/widgets/[id]/route.ts
+  [POST,DELETE] syncrolum/service-menus/route.ts
+  [PATCH] syncrolum/settings/business-profile/route.ts
+  [PATCH] syncrolum/settings/business-profile/unsubscribe/route.ts
+  [POST,DELETE] syncrolum/settings/custom-fields/folders/route.ts
+  [POST] syncrolum/settings/custom-fields/reorder/route.ts
+  [POST,PATCH,DELETE] syncrolum/settings/custom-fields/route.ts
+  [POST,DELETE] syncrolum/settings/custom-values/folders/route.ts
+  [POST,PATCH,DELETE] syncrolum/settings/custom-values/route.ts
+  [POST,DELETE] syncrolum/settings/domains/route.ts
+  [POST] syncrolum/settings/domains/[id]/verify/route.ts
+  [PUT,DELETE] syncrolum/settings/integrations/route.ts
+  [PATCH] syncrolum/settings/objects/opportunities/route.ts
+  [PATCH] syncrolum/settings/phone/advanced/route.ts
+  [POST] syncrolum/settings/phone/caller-ids/route.ts
+  [DELETE] syncrolum/settings/phone/caller-ids/[id]/route.ts
+  [POST] syncrolum/settings/phone/caller-ids/[id]/verify/route.ts
+  [POST] syncrolum/settings/phone/numbers/route.ts
+  [PATCH,DELETE] syncrolum/settings/phone/numbers/[id]/route.ts
+  [POST] syncrolum/settings/phone/pools/route.ts
+  [DELETE] syncrolum/settings/phone/pools/[id]/route.ts
+  [POST] syncrolum/settings/phone/regulatory/route.ts
+  [DELETE] syncrolum/settings/phone/regulatory/[id]/route.ts
+  [POST] syncrolum/settings/pipelines/route.ts
+  [PATCH,DELETE] syncrolum/settings/pipelines/[id]/route.ts
+  [POST] syncrolum/settings/profile/password/route.ts
+  [PATCH] syncrolum/settings/profile/route.ts
+  [POST,DELETE] syncrolum/settings/redirects/route.ts
+  [POST,PATCH,DELETE] syncrolum/settings/scoring/route.ts
+  [POST] syncrolum/settings/staff/route.ts
+  [POST] syncrolum/settings/staff/[id]/copy-permissions/route.ts
+  [PATCH,DELETE] syncrolum/settings/staff/[id]/route.ts
+  [POST] syncrolum/sites/blogs/route.ts
+  [POST] syncrolum/sites/blogs/[id]/posts/route.ts
+  [PATCH,DELETE] syncrolum/sites/blogs/[id]/posts/[postId]/route.ts
+  [PATCH,DELETE] syncrolum/sites/blogs/[id]/route.ts
+  [POST] syncrolum/sites/chat-widgets/route.ts
+  [PATCH,DELETE] syncrolum/sites/chat-widgets/[id]/route.ts
+  [POST] syncrolum/sites/domains/route.ts
+  [PATCH,DELETE] syncrolum/sites/domains/[id]/route.ts
+  [POST] syncrolum/sites/folders/route.ts
+  [POST] syncrolum/sites/pages/[pageId]/products/route.ts
+  [PATCH,DELETE] syncrolum/sites/pages/[pageId]/route.ts
+  [POST] syncrolum/sites/projects/route.ts
+  [PATCH,DELETE] syncrolum/sites/projects/[id]/route.ts
+  [POST] syncrolum/sites/qr-codes/route.ts
+  [POST] syncrolum/sites/route.ts
+  [POST] syncrolum/sites/templates/route.ts
+  [POST] syncrolum/sites/[id]/pages/route.ts
+  [PATCH,DELETE] syncrolum/sites/[id]/pages/[pageId]/route.ts
+  [PATCH,DELETE] syncrolum/sites/[id]/route.ts
+  [POST] syncrolum/smart-lists/route.ts
+  [PATCH,DELETE] syncrolum/smart-lists/[id]/route.ts
+  [POST] syncrolum/sms-providers/route.ts
+  [PUT] syncrolum/sms-routing/route.ts
+  [POST] syncrolum/snapshots/route.ts
+  [PATCH,DELETE] syncrolum/snapshots/[id]/route.ts
+  [POST] syncrolum/snippets/route.ts
+  [POST] syncrolum/social/comments/route.ts
+  [POST] syncrolum/social/intelligence/topics/route.ts
+  [POST] syncrolum/social/topics/route.ts
+  [PATCH,DELETE] syncrolum/social/topics/[id]/route.ts
+  [POST] syncrolum/social/topics/[id]/sync/route.ts
+  [POST] syncrolum/social/trends/ai-post/route.ts
+  [POST] syncrolum/social-posts/route.ts
+  [PATCH,DELETE] syncrolum/social-posts/[id]/route.ts
+  [POST] syncrolum/tasks/route.ts
+  [POST] syncrolum/testimonials/route.ts
+  [POST] syncrolum/trigger-links/route.ts
+  [PATCH,DELETE] syncrolum/trigger-links/[id]/route.ts
+  [POST,PATCH] workspaces/route.ts
