@@ -3,14 +3,14 @@ export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { sendAppointmentNotification } from '@/lib/syncrolum/calendar/calendar-notifications';
+import { verifyCronSecret } from '@/lib/server/cron/auth';
 
 export async function GET(req: NextRequest): Promise<Response> {
-  const authHeader = req.headers.get('authorization');
-  const cronSecret = process.env.CRON_SECRET;
-
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-    return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 });
-  }
+  // Fix E-01 (voir .planning/AUDIT_SECURITE.md) : fail-closed si CRON_SECRET
+  // absent — l'ancien `if (cronSecret && ...)` ouvrait l'endpoint à tous
+  // les visiteurs si l'env var n'était pas définie.
+  const unauthorized = verifyCronSecret(req);
+  if (unauthorized) return unauthorized;
 
   const now = new Date();
   const in23h = new Date(now.getTime() + 23 * 60 * 60 * 1000);
