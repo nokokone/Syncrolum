@@ -1,9 +1,11 @@
 // GET, POST, PATCH, DELETE /api/superadmin/ai-studio/templates
+/* eslint-disable @typescript-eslint/no-explicit-any -- Prisma Json columns typed as any in generated client. */
 export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireSuperadmin } from '@/lib/server/middleware';
+import { verifyCsrf } from '@/lib/server/auth';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { prisma } from '@/lib/server/prisma';
 import { OFFICIAL_AI_STUDIO_TEMPLATES } from '@/lib/ai-studio/templates/official-templates-seed';
@@ -42,6 +44,9 @@ const CreateOfficialTemplateSchema = z.object({
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
+    // Fix E-03b : CSRF double-submit obligatoire sur mutation superadmin.
+    const csrf = verifyCsrf(req);
+    if (csrf) return csrf;
     const auth = await requireSuperadmin(req.headers.get('authorization'));
     if (auth instanceof NextResponse) return auth;
 
@@ -54,7 +59,8 @@ export async function POST(req: NextRequest): Promise<Response> {
       );
     }
 
-    const { title, slug, category, type, description, designDna, pages, files, isFeatured } = parsed.data;
+    const { title, slug, category, type, description, designDna, pages, files, isFeatured } =
+      parsed.data;
 
     const template = await prisma.aIStudioTemplate.create({
       data: {
@@ -87,6 +93,9 @@ const UpdateOfficialTemplateSchema = z.object({
 export async function PATCH(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
+    // Fix E-03b : CSRF double-submit obligatoire sur mutation superadmin.
+    const csrf = verifyCsrf(req);
+    if (csrf) return csrf;
     const auth = await requireSuperadmin(req.headers.get('authorization'));
     if (auth instanceof NextResponse) return auth;
 
@@ -118,6 +127,9 @@ export async function PATCH(req: NextRequest): Promise<Response> {
 export async function DELETE(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
+    // Fix E-03b : CSRF double-submit obligatoire sur mutation superadmin.
+    const csrf = verifyCsrf(req);
+    if (csrf) return csrf;
     const auth = await requireSuperadmin(req.headers.get('authorization'));
     if (auth instanceof NextResponse) return auth;
 

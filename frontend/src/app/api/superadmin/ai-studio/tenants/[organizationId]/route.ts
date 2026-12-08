@@ -1,9 +1,11 @@
 // PATCH /api/superadmin/ai-studio/tenants/[organizationId]
+/* eslint-disable @typescript-eslint/no-explicit-any -- Prisma Json columns typed as any in generated client. */
 export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireSuperadmin } from '@/lib/server/middleware';
+import { verifyCsrf } from '@/lib/server/auth';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { prisma } from '@/lib/server/prisma';
 
@@ -20,6 +22,9 @@ export async function PATCH(
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
+    // Fix E-03b : CSRF double-submit obligatoire sur mutation superadmin.
+    const csrf = verifyCsrf(req);
+    if (csrf) return csrf;
     const auth = await requireSuperadmin(req.headers.get('authorization'));
     if (auth instanceof NextResponse) return auth;
 
@@ -53,8 +58,12 @@ export async function PATCH(
       update: {
         ...(updates.isEnabled !== undefined ? { isEnabled: updates.isEnabled } : {}),
         ...(updates.bonusCredits !== undefined ? { bonusCredits: updates.bonusCredits } : {}),
-        ...(updates.suspendedReason !== undefined ? { suspendedReason: updates.suspendedReason } : {}),
-        ...(updates.customQuotas !== undefined ? { customQuotasJson: updates.customQuotas as any } : {}),
+        ...(updates.suspendedReason !== undefined
+          ? { suspendedReason: updates.suspendedReason }
+          : {}),
+        ...(updates.customQuotas !== undefined
+          ? { customQuotasJson: updates.customQuotas as any }
+          : {}),
       },
       create: {
         organizationId,

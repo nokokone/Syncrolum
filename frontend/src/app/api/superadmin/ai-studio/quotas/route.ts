@@ -4,6 +4,7 @@ export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireSuperadmin } from '@/lib/server/middleware';
+import { verifyCsrf } from '@/lib/server/auth';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { prisma } from '@/lib/server/prisma';
 import { ensurePlanQuotasSeeded } from '@/lib/ai-studio/governance/quota-enforcer';
@@ -39,6 +40,9 @@ const UpdatePlanQuotaSchema = z.object({
 export async function PATCH(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
+    // Fix E-03b : CSRF double-submit obligatoire sur mutation superadmin.
+    const csrf = verifyCsrf(req);
+    if (csrf) return csrf;
     const auth = await requireSuperadmin(req.headers.get('authorization'));
     if (auth instanceof NextResponse) return auth;
 
@@ -59,11 +63,19 @@ export async function PATCH(req: NextRequest): Promise<Response> {
         ...(updates.label !== undefined ? { label: updates.label } : {}),
         ...(updates.monthlyCredits !== undefined ? { monthlyCredits: updates.monthlyCredits } : {}),
         ...(updates.maxProjects !== undefined ? { maxProjects: updates.maxProjects } : {}),
-        ...(updates.maxPublishedPages !== undefined ? { maxPublishedPages: updates.maxPublishedPages } : {}),
-        ...(updates.maxCustomDomains !== undefined ? { maxCustomDomains: updates.maxCustomDomains } : {}),
+        ...(updates.maxPublishedPages !== undefined
+          ? { maxPublishedPages: updates.maxPublishedPages }
+          : {}),
+        ...(updates.maxCustomDomains !== undefined
+          ? { maxCustomDomains: updates.maxCustomDomains }
+          : {}),
         ...(updates.maxStorageMb !== undefined ? { maxStorageMb: updates.maxStorageMb } : {}),
-        ...(updates.maxCollaborators !== undefined ? { maxCollaborators: updates.maxCollaborators } : {}),
-        ...(updates.isAiStudioIncluded !== undefined ? { isAiStudioIncluded: updates.isAiStudioIncluded } : {}),
+        ...(updates.maxCollaborators !== undefined
+          ? { maxCollaborators: updates.maxCollaborators }
+          : {}),
+        ...(updates.isAiStudioIncluded !== undefined
+          ? { isAiStudioIncluded: updates.isAiStudioIncluded }
+          : {}),
       },
       create: {
         planKey: planKey.toUpperCase(),
