@@ -1,0 +1,3358 @@
+{
+  "screens": [
+    {
+      "name": "projects/16290983329560346363/screens/node_015abcf678a540bdb88285a8c9a38d5d",
+      "title": "11 — Application Mobile & Marque Blanche : Assistant Assets Visuels (Étape 1)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_015abcf678a540bdb88285a8c9a38d5d",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_04f89cbdd6de450db7032825b1bca414",
+      "title": "08 — Sites & Funnels : Paramètres SEO, Domaine & Tracking",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_04f89cbdd6de450db7032825b1bca414",
+        "mimeType": "text/html"
+      },
+      "width": "1306",
+      "height": "1310",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_053a760dafb842dcbae735260b424494",
+      "title": "04 — Gestion des Sous-Comptes : Modale Nouveau Sous-Compte & Attribution Snapshot",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_053a760dafb842dcbae735260b424494",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1488",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_063f53c24d3d4d548741be81c91199a5",
+      "title": "04 — Gestion des Sous-Comptes : Modale Créer un Sous-Compte & Attribution Snapshot",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_063f53c24d3d4d548741be81c91199a5",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_06450b2902ba4788b2bf344ac2cfe4c3",
+      "title": "12 — Idées & Roadmap : Portail de Fonctionnalités & Kanban (Vue Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_06450b2902ba4788b2bf344ac2cfe4c3",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1523",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_09c112a8ef08450baf88617a923f8b0d",
+      "title": "32 — Espace Admin Locataire : Modale d'Édition de la Matrice RBAC (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_09c112a8ef08450baf88617a923f8b0d",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_0c2a98acb68a42d8b8a49628a7901169",
+      "title": "05 — Paiements : Règlement Direct Wave Mobile Money (750 000 XOF) (/pay/inv-89412)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_0c2a98acb68a42d8b8a49628a7901169",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1102",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_0cc967eb5ce64b4a8c79f9a676171731",
+      "title": "04 — Snapshots : Modale Création d'un Snapshot depuis un Sous-Compte Source",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_0cc967eb5ce64b4a8c79f9a676171731",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_0ce738d377744441ab90f5a1bdeebdc4",
+      "title": "03 — Checkout Stripe Connect : Forfait Enterprise Custom (Simulation Live)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_0ce738d377744441ab90f5a1bdeebdc4",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1315",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_0f6f1564a6a04cf4bf04082abcc39b61",
+      "title": "07 — Automations & Workflow Studio (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_0f6f1564a6a04cf4bf04082abcc39b61",
+        "mimeType": "text/html"
+      },
+      "width": "1519",
+      "height": "1382",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_0ff0f5014c9146ea8d90829804649064",
+      "title": "14 — Paramètres : Profil d'Entreprise & Paramètres Généraux (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_0ff0f5014c9146ea8d90829804649064",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1612",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_1004405b7923461aabfdd2088fe82b65",
+      "title": "05 — Dossier Médical Patient 360° : Mme KOUASSI Adjoua Blandine (#ADM-2024-9109)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_1004405b7923461aabfdd2088fe82b65",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1933",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_11218b4b73214b91b78bfa4709ba3b83",
+      "title": "08 — Médiathèque : Modale Téléverser des Fichiers (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_11218b4b73214b91b78bfa4709ba3b83",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_122669b5f6044cc1b72fc330e05d0ff3",
+      "title": "05 — Paiements : Encaissements Stripe & Mobile Money (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_122669b5f6044cc1b72fc330e05d0ff3",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_12d2ca10cd7645c6b41f77f17cbf5630",
+      "title": "05 — Facturation Médicale : Facture Finale & Reçu de Prise en Charge Ascoma Santé (Mme KOUASSI Adjoua Blandine)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_12d2ca10cd7645c6b41f77f17cbf5630",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1739",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_13f868177f1d45aa9138dadc6199c39a",
+      "title": "06 — Marketing : Modèles & Templates d'Emails (15) (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_13f868177f1d45aa9138dadc6199c39a",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1750",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_1542f412dbf748b786febd5aa6372b9f",
+      "title": "08 — Sites & Funnels : Salle WebRTC en Direct — Session Stratégique B2B",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_1542f412dbf748b786febd5aa6372b9f",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1064",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_17796cc3854f42feafb2d7bfb1ce425a",
+      "title": "06 — Marketing de Réseau & Duplication Hub (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_17796cc3854f42feafb2d7bfb1ce425a",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1170",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_17a3c70c642a4ffa931d9e2163d8074e",
+      "title": "05 — CRM Opportunités & Soins : Dossier M. Koffi Marc Clôturé & Facturé (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_17a3c70c642a4ffa931d9e2163d8074e",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1393",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_190fcd7249964b5db932934e84d477a4",
+      "title": "06 — Marketing : Modèles & Templates d'Emails (14) (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_190fcd7249964b5db932934e84d477a4",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2129",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_1a6573c72d7c4d9c9f56a3a0d7cbfa06",
+      "title": "08 — Sites & Funnels : Salle WebRTC — Modale Paramètres Avancés Audio & Vidéo",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_1a6573c72d7c4d9c9f56a3a0d7cbfa06",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1403",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_1dac64c8742642cf97d76f1dc4cbc914",
+      "title": "06 — Formations : Communautés & Salons de Discussion (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_1dac64c8742642cf97d76f1dc4cbc914",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1420",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_1e7d4408f39641eea052956efe0785b6",
+      "title": "13 — Rapports & Attribution : Vue Dédiée TikTok Ads (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_1e7d4408f39641eea052956efe0785b6",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2061",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_1ecd18ce97f44610a0c9982a0a265032",
+      "title": "05 — Paiements : Export du Grand Livre des Payouts & Archives Scellées eIDAS (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_1ecd18ce97f44610a0c9982a0a265032",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_1f12a88f38ed409aab77c1a8b1a5a897",
+      "title": "09 — Syncrolum AI Studio & Universal App Builder Hub",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_1f12a88f38ed409aab77c1a8b1a5a897",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1816",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_1f92243bd7d4484b8b2e621c56a4d4f2",
+      "title": "07 — Automations : Règle de Relance Spectateurs Décrochage Vidéo 50% (Plateau Technique)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_1f92243bd7d4484b8b2e621c56a4d4f2",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1928",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_1fa74771de0444e090cbff561d810723",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Bon de Commande 2 Étapes (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_1fa74771de0444e090cbff561d810723",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2624",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_20681e3550da489d96317a7d812ec7da",
+      "title": "08 — Sites & Funnels : Modale Sélection des Templates de Pages (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_20681e3550da489d96317a7d812ec7da",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1210",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_20dd78e180ad4448a0b34597ea683b87",
+      "title": "05 — Facturation Médicale : Encaissement Validé Wave (9 000 XOF) & Reçu Soldé (Mme KOUASSI)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_20dd78e180ad4448a0b34597ea683b87",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1810",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_214f932d48d242468c8439327f0413dd",
+      "title": "04 — Snapshots & Modèles de Déploiement Client (Espace Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_214f932d48d242468c8439327f0413dd",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1900",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_21a611f80e54476f87f670b97f88e8b3",
+      "title": "13 — Réputation & Avis : Modale Création de Widget (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_21a611f80e54476f87f670b97f88e8b3",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_21a7e4ac7d39441fb01aca038c7a2941",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Modale Édition des Scripts de Tracking & Pixels (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_21a7e4ac7d39441fb01aca038c7a2941",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1572",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_21eb691dfbd14beaa35b1497b60afdf5",
+      "title": "06 — Marketing : Éditeur de Template — Succès Envoi Email de Test SMTP (Direction Médicale)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_21eb691dfbd14beaa35b1497b60afdf5",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "6912",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_250df4e6c0214edba600283ed56f7abd",
+      "title": "05 — Calendriers & Rendez-vous : Modale Étape 3 — Formulaire & Confirmation (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_250df4e6c0214edba600283ed56f7abd",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_25ae7fd084334966b4dba8b7aeeec40c",
+      "title": "05 — Calendriers & Rendez-vous (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_25ae7fd084334966b4dba8b7aeeec40c",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1083",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_25cca6082c05451a8282793bbbfe8682",
+      "title": "11 — Application Mobile & Marque Blanche (Vue Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_25cca6082c05451a8282793bbbfe8682",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1157",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_281c959000814d70b616ee9f43b0398d",
+      "title": "07 — Automations : Règle de Relance & Priorisation VIP (Complétion Vidéo 100%)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_281c959000814d70b616ee9f43b0398d",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2272",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_2828ea5a9aa14c61ae650c52542d818c",
+      "title": "03 — Configurateur de Revente SaaS & Abonnements (Espace Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_2828ea5a9aa14c61ae650c52542d818c",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1956",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_2a3ade379a1643c4ae5d0a0184723c15",
+      "title": "06 — Formations : Studio d'Édition — Maîtriser la Prospection & Closing (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_2a3ade379a1643c4ae5d0a0184723c15",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1530",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_2b83f0c548a9444c80231917dc22152c",
+      "title": "01 — Tableau de bord Sous-Compte : Rendu Liens Application Mobile (Vue Client)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_2b83f0c548a9444c80231917dc22152c",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1276",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_2e7e7b7bc6c14961890641cf377db995",
+      "title": "06 — Marketing : Planning Hebdomadaire Calendrier Éditorial (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_2e7e7b7bc6c14961890641cf377db995",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1256",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_2fafee50db114cb685d2f43e345a0342",
+      "title": "05 — Dossier Médical Patient 360° : M. Koffi Marc (#RDV-2024-8841)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_2fafee50db114cb685d2f43e345a0342",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2113",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_31f989ea512a4fc1b704580930ddbb9c",
+      "title": "12 — Marketplace : Bibliothèque de Modèles & Snapshots Tiers (Vue Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_31f989ea512a4fc1b704580930ddbb9c",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1604",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_32d5ffb955274554bbca9071362d64d8",
+      "title": "08 — Sites & Funnels : Salle WebRTC & Visioconférence Sécurisée (/cal/demo-confirmation)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_32d5ffb955274554bbca9071362d64d8",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1403",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_33782277ad814da6805e2cab6c57ffeb",
+      "title": "33 — Console Super Admin : Registre Complet des Locataires (Tenants Management)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_33782277ad814da6805e2cab6c57ffeb",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1535",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_33dc6166eb5e41e0ba46caa1007d0ffe",
+      "title": "04 — Prospection : Fiche Prospect Détaillée & Variables d'Audit (Garage Mécanique Express Pro)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_33dc6166eb5e41e0ba46caa1007d0ffe",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2247",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_354fe48bfe5e4a4585acabf7fd4db434",
+      "title": "06 — Marketing : Modale Créer & Programmer un Post — Dimanche 17 Nov. (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_354fe48bfe5e4a4585acabf7fd4db434",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_37c5c026e6ee4524b2a61f20d2653e02",
+      "title": "35 — Console Super Admin : Modale Kill Switch d'Urgence (Génération Vidéo IA)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_37c5c026e6ee4524b2a61f20d2653e02",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1322",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_38ed51e0524844558fcd41d0326bdca8",
+      "title": "04 — Snapshots : Modale des Variables Globales Agence (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_38ed51e0524844558fcd41d0326bdca8",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_3ccfeccc7d204475a7bf818938b419d8",
+      "title": "09 — Syncrolum AI Studio & Vibe Coding IDE",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_3ccfeccc7d204475a7bf818938b419d8",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_3d5058326d1947a6bc73c3155e3ada4e",
+      "title": "11 — Application Mobile & Marque Blanche : Compilation CI/CD & TestFlight (Étape 4)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_3d5058326d1947a6bc73c3155e3ada4e",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_3d5dddeaf637450cbcfdec1b3cbff136",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Upsell Mastermind 1-Click (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_3d5dddeaf637450cbcfdec1b3cbff136",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "3593",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_3ef3cca2ab0640e69e7e3615cd42f325",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Étape 3 : Confirmation & Consignes de RDV (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_3ef3cca2ab0640e69e7e3615cd42f325",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1572",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_3fd56d286a704cfc9fe1875fd99c5307",
+      "title": "04 — Prospection : Modale Convertir le Prospect Audité en Nouveau Sous-Compte Client (Garage Mécanique Express Pro)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_3fd56d286a704cfc9fe1875fd99c5307",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_40a0139ffae74dc883a8cf823a23d7e4",
+      "title": "01 — Tableau de bord Sous-Compte : Clinique Médicale Abidjan Nord (Post-Déploiement)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_40a0139ffae74dc883a8cf823a23d7e4",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1363",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_40b46a6e844e4ce19d7d5d4fd08c576e",
+      "title": "03 — Configurateur SaaS : Multiplicateurs Appliqués à la Flotte (48 Sous-Comptes)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_40b46a6e844e4ce19d7d5d4fd08c576e",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2128",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_410f1643b85448b39e1ff3b269018f91",
+      "title": "03 — Configurateur SaaS : Modale d'Ajustement des Barèmes de Refacturation (Rebilling Télécoms & IA)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_410f1643b85448b39e1ff3b269018f91",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_4112bb6bcda444abbe4df504bc5f19d7",
+      "title": "12 — Marketplace : Déploiement Terminé 100 % & Succès (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_4112bb6bcda444abbe4df504bc5f19d7",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_411a2a8fa62c4cb2857af54a32565e29",
+      "title": "08 — Médiathèque : Aperçu Vidéo Plein Écran (Visite Virtuelle MP4)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_411a2a8fa62c4cb2857af54a32565e29",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_413ddeb3a86449e0afb581c3b63c83fa",
+      "title": "32 — Espace Admin Locataire : Gouvernance des Modules, Matrice RBAC & Configuration Réseau MLM",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_413ddeb3a86449e0afb581c3b63c83fa",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1948",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_42de71b6b12f49698bd1442cc80b19a9",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Upsell Mastermind 1-Click (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_42de71b6b12f49698bd1442cc80b19a9",
+        "mimeType": "text/html"
+      },
+      "width": "1294",
+      "height": "1979",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_43607dcee57643b0b2d69f1ac6e24a0b",
+      "title": "08 — Sites & Funnels : PageBuilder Studio (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_43607dcee57643b0b2d69f1ac6e24a0b",
+        "mimeType": "text/html"
+      },
+      "width": "1295",
+      "height": "1310",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_4473755f83bc4780a50466e9466965bf",
+      "title": "06 — Formations : Programmer un Rappel WhatsApp Automatique à J+2 (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_4473755f83bc4780a50466e9466965bf",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1713",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_44a3dc6b1fbe4c9abacebd6e44e036e5",
+      "title": "04 — Prospection : Modale Convertir le Prospect Audité en Nouveau Sous-Compte Client (Garage Mécanique Express Pro)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_44a3dc6b1fbe4c9abacebd6e44e036e5",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_44b60f065e2e4892916e9f9e6a654aba",
+      "title": "06 — Marketing : Éditeur de Template Email MJML & Drag-and-drop (Conseil Santé Hebdo)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_44b60f065e2e4892916e9f9e6a654aba",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "7944",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_46d9fe02f53b42cda8488016fb343b0b",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Entonnoir Prise de RDV Médical (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_46d9fe02f53b42cda8488016fb343b0b",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1812",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_48bb2004985b4f158e994ad1468bc24b",
+      "title": "05 — Paiements : Modale Déclencher un Virement Manuel Immédiat (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_48bb2004985b4f158e994ad1468bc24b",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_495cd213cde04c4bb161aefb937d63fe",
+      "title": "06 — Formations : Studio d'Édition — Configuration des Questions 2 à 8 du Quiz (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_495cd213cde04c4bb161aefb937d63fe",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2427",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_49fe1489a29845e5bbfa2c2b8e65ed04",
+      "title": "04 — Snapshots : Exécution & Progression en Temps Réel du Déploiement (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_49fe1489a29845e5bbfa2c2b8e65ed04",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_4ae5ba3c98204fd6990062f92c840fd4",
+      "title": "01 — Launchpad : Modale Connexion WhatsApp Business API & SMS (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_4ae5ba3c98204fd6990062f92c840fd4",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_4b071c5d455c43478d5a4aae7ecc9f50",
+      "title": "05 — Calendriers & Rendez-vous : Types de Calendriers (4) & Liens Publics (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_4b071c5d455c43478d5a4aae7ecc9f50",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1155",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_4c76f689be4c41b59f80eec071095bec",
+      "title": "06 — Conversations WhatsApp & Ordonnance Émise : M. Koffi Marc (#RDV-2024-8841)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_4c76f689be4c41b59f80eec071095bec",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1156",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_4db50580221d4af486e4983e2346ace3",
+      "title": "08 — Sites & Funnels : Prévisualisation Live — Confirmation de RDV Médical (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_4db50580221d4af486e4983e2346ace3",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1957",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_4ee650c71bf244219dcd49d56650aedb",
+      "title": "10 — Téléphonie & Conformité Réglementaire (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_4ee650c71bf244219dcd49d56650aedb",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1282",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_517fef6a29d54e8d8d4f8fa5b3b70fca",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Étape 2 : Questionnaire d'Antécédents & Fiche Patient (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_517fef6a29d54e8d8d4f8fa5b3b70fca",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2432",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_521112745f87405ab22e8d3486f4a815",
+      "title": "34 — Console Super Admin : Owner Vault & Root Security",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_521112745f87405ab22e8d3486f4a815",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2037",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_52be67d5b20546f88df09edbab55ed6a",
+      "title": "05 — Calendriers & Rendez-vous : Modale Étape 4 — Rappels WhatsApp & SMS (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_52be67d5b20546f88df09edbab55ed6a",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_54374946cbb64f71a9e1c5ca79562309",
+      "title": "12 — Marketplace : Modale d'Inspection & Aperçu du Snapshot Clinique v4.2",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_54374946cbb64f71a9e1c5ca79562309",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_544ceaae14444b09836d584fc8952f6d",
+      "title": "10 — Téléphonie : Numéro Activé dans l'Inventaire Principal (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_544ceaae14444b09836d584fc8952f6d",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1425",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_548494d1b41b49b1a2ecfede3c84eba5",
+      "title": "05 — Calendriers : Confirmation Instantanée de Rendez-vous (/cal/audit-croissance/confirmation)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_548494d1b41b49b1a2ecfede3c84eba5",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1353",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_54e8c242f43d4f0c888f8e2af1874e53",
+      "title": "01 — Site Public : Landing Page Haute Conversion (Syncrolum OS V2)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_54e8c242f43d4f0c888f8e2af1874e53",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "9128",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_55b0773ca0a84589baadbd4f218040ce",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Downsell Mastermind 1-Click (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_55b0773ca0a84589baadbd4f218040ce",
+        "mimeType": "text/html"
+      },
+      "width": "1291",
+      "height": "1552",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_5710eae0acc64811a41551dcdccc3aaa",
+      "title": "05 — CRM Opportunités & Pipeline Kanban (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_5710eae0acc64811a41551dcdccc3aaa",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_585b9c6aadee4c3086587998a83b5472",
+      "title": "04 — Snapshots : Modale Déployer sur un Sous-Compte (Cliniques & Santé)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_585b9c6aadee4c3086587998a83b5472",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1396",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_5aecdc6471d34b90a485d45254d3bc69",
+      "title": "05 — Ordonnance Médicale Sécurisée : Mme KOUASSI Adjoua Blandine (#ORD-2024-10518)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_5aecdc6471d34b90a485d45254d3bc69",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2319",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_5b875b7c775a434e929e38d6eadbe77b",
+      "title": "33 — Console Super Admin : Command Center Global",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_5b875b7c775a434e929e38d6eadbe77b",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1620",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_5c5f9f3c6d1541999465369a270fb6fe",
+      "title": "13 — Réputation & Avis : Configuration Relance Automatique J+3 (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_5c5f9f3c6d1541999465369a270fb6fe",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_5f53e549a2a146c38964592f409c9568",
+      "title": "05 — Paiements : Configuration des Virements Automatiques vers le Compte Principal",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_5f53e549a2a146c38964592f409c9568",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_5f6c2d3736dc4035816e787ebe4420d3",
+      "title": "01 — Launchpad & Checklist d'activation du sous-compte (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_5f6c2d3736dc4035816e787ebe4420d3",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1177",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_615e883de9fa402fb94453a7b30f5a56",
+      "title": "13 — Réputation & Avis : Widget Activé & Script Final d'Intégration",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_615e883de9fa402fb94453a7b30f5a56",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_61f69ec8c22647f8a879f5dafbbee3bc",
+      "title": "06 — Marketing : Modale Étape 2 — Clés DNS Générées (send.clinique-abidjan-nord.ci)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_61f69ec8c22647f8a879f5dafbbee3bc",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_62540fe7730146ce8a89e620e9596a8b",
+      "title": "06 — Formations : Espace Membre Apprenant — Quiz Interactif Leçon 2.6 (/portal/courses/closing-b2b/quiz-2-6)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_62540fe7730146ce8a89e620e9596a8b",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1207",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_6285a24ae8774e7d9adb4a9027133789",
+      "title": "05 — CRM Consultations & Soins : Modale Nouvelle Admission & Triage Patient (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_6285a24ae8774e7d9adb4a9027133789",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_630772e93fbc4aba8ca355c86856b44e",
+      "title": "01 — Site Public : Landing Page Haute Conversion (Syncrolum OS V2)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_630772e93fbc4aba8ca355c86856b44e",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "9054",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_6381683f0c784935a98d2f67cc0382c1",
+      "title": "06 — Formations : Studio d'Édition — Nouveau Quiz Interactif Module 2 (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_6381683f0c784935a98d2f67cc0382c1",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1692",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_63ea2cab827146a2ab96c7bb02198a0b",
+      "title": "13 — Réputation & Avis : Centre de Réputation & Avis (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_63ea2cab827146a2ab96c7bb02198a0b",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2237",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_640f120f49774c39b77901e80c70ca4a",
+      "title": "06 — Formations : Liste Complète & Audit des Membres Inscrits (214) (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_640f120f49774c39b77901e80c70ca4a",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1115",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_64ae81183aac43d39bf98aabb25aadc9",
+      "title": "08 — Médiathèque : Téléversement Terminé & Grille Actualisée (Syncrolum™)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_64ae81183aac43d39bf98aabb25aadc9",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1571",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_65eff96eb83a454b95ec8a078b5a9cea",
+      "title": "06 — Marketing : Créer une Nouvelle Séquence d'Emails Automatisée (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_65eff96eb83a454b95ec8a078b5a9cea",
+        "mimeType": "text/html"
+      },
+      "width": "1453",
+      "height": "2510",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_671886deb2dc42b0886e1a5e259c180a",
+      "title": "06 — Formations : Programmer un Rappel d'Échéance Automatique à J+2 (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_671886deb2dc42b0886e1a5e259c180a",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2131",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_67538daf9d904ae7b5a6a700a4f2df39",
+      "title": "06 — Marketing : Planning Hebdomadaire Actualisé (Dimanche 17 Nov. Programmé)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_67538daf9d904ae7b5a6a700a4f2df39",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1485",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_686615d2966c4fb7817a4984262e8214",
+      "title": "06 — Marketing : Séquences Automatisées (6) (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_686615d2966c4fb7817a4984262e8214",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2055",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_6874ecf473604b47863acd6f2d799899",
+      "title": "05 — Calendriers : Types de Calendriers (3) & Intégration iframe (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_6874ecf473604b47863acd6f2d799899",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1102",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_6962dad4d4da468495afc2cb9a01ea5f",
+      "title": "06 — Marketing : Journal d'Exécution en Direct de la Séquence (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_6962dad4d4da468495afc2cb9a01ea5f",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1707",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_6a35ed56dff44070b03765c0a771eee0",
+      "title": "08 — Sites & Funnels : Liste Globale des Tunnels (Tableau de bord Funnels)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_6a35ed56dff44070b03765c0a771eee0",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1210",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_6ac2df0c524349cdbede2aaab14c826c",
+      "title": "08 — Sites & Funnels : Prévisualisation Live du Parcours Prospect (Réservation ➔ Redirection 2s ➔ Confirmation WebRTC)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_6ac2df0c524349cdbede2aaab14c826c",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1088",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_6badd90838d24986ae8cf0ffe7ccf33a",
+      "title": "06 — Marketing : Logs d'Infrastructure SMTP & Historique des Requêtes DNS (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_6badd90838d24986ae8cf0ffe7ccf33a",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1760",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_6c1ebba357ac4c7093fd0ce8d16a2b62",
+      "title": "08 — Sites & Funnels : Liste Globale des Tunnels (Tableau de bord Funnels)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_6c1ebba357ac4c7093fd0ce8d16a2b62",
+        "mimeType": "text/html"
+      },
+      "width": "1292",
+      "height": "2236",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_6d046036bb254db28773757d6bfd4c3e",
+      "title": "03 — Configurateur SaaS : Nouveaux Barèmes Appliqués aux 28 Sous-Comptes (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_6d046036bb254db28773757d6bfd4c3e",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1470",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_6dee7ceba3d64c25819dbf5da9aa0ca3",
+      "title": "06 — Formations : Hub Espaces Membres & LMS (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_6dee7ceba3d64c25819dbf5da9aa0ca3",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1267",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_7372faee88034dfd8f7a9e1ac5d09090",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Intégration Widget Mur de la Preuve (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_7372faee88034dfd8f7a9e1ac5d09090",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1164",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_739d97614cea42f2b7aeb3e64069d652",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Intégration Widget Calendrier & Prise de RDV iframe (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_739d97614cea42f2b7aeb3e64069d652",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1430",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_74136151c5624be0a66817cf832301b2",
+      "title": "13 — Rapports & Attribution : Modale Connexion TikTok Business Center (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_74136151c5624be0a66817cf832301b2",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_748f3d457a924f73808e1daf1ea72ef6",
+      "title": "05 — Calendriers & Rendez-vous : Modale Créer un Nouveau Calendrier (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_748f3d457a924f73808e1daf1ea72ef6",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1083",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_75057e1d2aaa455ea20033c5cb973eb3",
+      "title": "31 — Espace Admin Locataire : Vue d'Ensemble & Smart Setup",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_75057e1d2aaa455ea20033c5cb973eb3",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1505",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_763fde7a37e846f99681138bdeb286c6",
+      "title": "06 — Marketing : Graphique de Flux (Waterfall) de la Séquence (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_763fde7a37e846f99681138bdeb286c6",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2290",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_77642be456f749b99dac5c546db90eda",
+      "title": "13 — Réputation & Avis : Modale Demande d'Avis (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_77642be456f749b99dac5c546db90eda",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1603",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_785e089baad640798da453debd8120ea",
+      "title": "06 — Formations : Forfait Abonnement Mensuel Récurrent Ajouté (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_785e089baad640798da453debd8120ea",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2308",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_78929aa555094e01899b2d7165e394a9",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Salle VSL Masterclass (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_78929aa555094e01899b2d7165e394a9",
+        "mimeType": "text/html"
+      },
+      "width": "1289",
+      "height": "2257",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_792208c6026a4ee0a3631bca164a0e4c",
+      "title": "13 — Rapports & Attribution : Comparatif ROAS Multi-Canaux (Facebook & Google Ads)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_792208c6026a4ee0a3631bca164a0e4c",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1957",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_7b8d7cb80f8b440cb919b91f7fc1dea9",
+      "title": "14 — Paramètres : Journal d'Audit RBAC & Traçabilité des Permissions",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_7b8d7cb80f8b440cb919b91f7fc1dea9",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1715",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_7bd4a84275104d29b7ffceb7adaecf60",
+      "title": "04 — Prospection : Modale d'Inspection & Téléchargement du Rapport d'Audit PDF (Clinique Dentaire Plateau Santé)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_7bd4a84275104d29b7ffceb7adaecf60",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_7bf3e8782ef94436ad3338a21c8a64c0",
+      "title": "05 — Consultation en cours : M. Koffi Marc dans le Box 04 (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_7bf3e8782ef94436ad3338a21c8a64c0",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1934",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_7d224c1d1cd249929a29076d92da2762",
+      "title": "08 — Sites & Funnels : Salle WebRTC en Direct — Onglet Documents Partagés",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_7d224c1d1cd249929a29076d92da2762",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1064",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_8171e53cbd1947e2852a3554fa88727d",
+      "title": "14 — Paramètres : Champ « Groupe Sanguin » Enregistré & Intégré au Tableau (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_8171e53cbd1947e2852a3554fa88727d",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1375",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_81f90f08b69a4cac904175a282a89c47",
+      "title": "06 — Formations : Modale Nouveau Salon & Communauté (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_81f90f08b69a4cac904175a282a89c47",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_82b269a818c543c69a9e92c2387fb533",
+      "title": "03 — Configurateur SaaS : Modale Multiplicateurs de Rebilling Télécoms & IA",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_82b269a818c543c69a9e92c2387fb533",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1968",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_830aa990ce2f4267a2cc2a63c26c272c",
+      "title": "13 — Rapports : Télémétrie & Conversions Vidéo (Visite Virtuelle Plateau Technique)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_830aa990ce2f4267a2cc2a63c26c272c",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2037",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_833ccf0369f6451ea21551e1c5f954d0",
+      "title": "06 — Formations : Salon Cercle Élite — Notification d'Annonce Automatique Quiz 2.6 Publiée (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_833ccf0369f6451ea21551e1c5f954d0",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2108",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_85091f5e2aa3482dbadb24dd59c5b896",
+      "title": "05 — Paiements : Modale Nouvelle Facture & Passerelles de Paiement (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_85091f5e2aa3482dbadb24dd59c5b896",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_856f35f2cb654675911b9b4b383815d8",
+      "title": "04 — Prospection : Campagne de Démarchage Automatisée (34 Fiches Non Revendiquées)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_856f35f2cb654675911b9b4b383815d8",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1783",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_86374d97280e4e6a8de0730ca3625177",
+      "title": "04 — Gestion des Sous-Comptes Clients (Espace Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_86374d97280e4e6a8de0730ca3625177",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1488",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_8676268cee664712b736a18e8a91187c",
+      "title": "04 — Prospection & Audit Digital Local (Vue Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_8676268cee664712b736a18e8a91187c",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1234",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_8768c71d2e4340a08d322a5bfe51e0c9",
+      "title": "06 — Marketing : Journal d'Exécution en Direct de la Séquence (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_8768c71d2e4340a08d322a5bfe51e0c9",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1777",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_88497592a7164051ac324db17f83c361",
+      "title": "05 — Paiements : Bordereau de Virement RTGS Exécuté & Scellé eIDAS (#BOR-91049-SGCI)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_88497592a7164051ac324db17f83c361",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1478",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_8a17a362ab694ad18a2803367805761e",
+      "title": "06 — Formations : Studio d'Édition — Modifications Publiées & Synchronisées en Direct (Questions 2 à 8) (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_8a17a362ab694ad18a2803367805761e",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2697",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_8ac6a654f52248eb88a951a1f9f0a75d",
+      "title": "14 — Paramètres : Modale Nouveau Champ Personnalisé (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_8ac6a654f52248eb88a951a1f9f0a75d",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1359",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_8b49a4fc26db4f829fb06dabda0344e1",
+      "title": "11 — Application Mobile & Marque Blanche : Comptes Développeurs Stores (Étape 3)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_8b49a4fc26db4f829fb06dabda0344e1",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_8b889b3f40ae4934b63a1d962f4cf407",
+      "title": "00 — Design System & UI Component Library",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_8b889b3f40ae4934b63a1d962f4cf407",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2530",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_8cddd05b9f61416ea784cec84e9975aa",
+      "title": "12 — Marketplace : Applications & Intégrations Hub (Vue Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_8cddd05b9f61416ea784cec84e9975aa",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_8d2f10bc2f1e4692b164e1d0b6b67cd0",
+      "title": "05 — CRM Contacts & Smart Lists (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_8d2f10bc2f1e4692b164e1d0b6b67cd0",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_8e7829323a604a4f81cea616e200c0c5",
+      "title": "35 — Console Super Admin : Kill Switch Actif (Génération Vidéo IA Neutralisée)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_8e7829323a604a4f81cea616e200c0c5",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2009",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_8f353815b0014a3bae11e34d7f2bf0fa",
+      "title": "06 — Conversations WhatsApp & Ordonnance Émise : Mme KOUASSI Adjoua Blandine (#ADM-2024-9109)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_8f353815b0014a3bae11e34d7f2bf0fa",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1165",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_8f932642e8b0438ab1efb48558889b91",
+      "title": "01 — Tableau de bord Sous-Compte (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_8f932642e8b0438ab1efb48558889b91",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_8ff6779ea45441bba5d13496d143798f",
+      "title": "06 — Marketing : Planificateur Social & Calendrier Éditorial Multi-Réseaux (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_8ff6779ea45441bba5d13496d143798f",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1572",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_900b8ac138c34acbb83ec7111e48851b",
+      "title": "12 — Partenaires : Modale Postuler comme Partenaire Certifié (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_900b8ac138c34acbb83ec7111e48851b",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2008",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_9044e30019a047cb99d0c50431382e65",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Intégration Checkout Stripe & Wave",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_9044e30019a047cb99d0c50431382e65",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1173",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_906d8b8678a64970823ec6277c7b4708",
+      "title": "03 — Configurateur SaaS : Forfait Enterprise Custom Synchronisé (Stripe Connect)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_906d8b8678a64970823ec6277c7b4708",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_90bca4b53db04fccad9625d7984a0d7f",
+      "title": "12 — Marketplace : Exécution & Progression en Temps Réel du Snapshot Clinique",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_90bca4b53db04fccad9625d7984a0d7f",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_918b45137a18487ab3f757e873d49077",
+      "title": "06 — Marketing : Email Services & Relais SMTP Dédié (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_918b45137a18487ab3f757e873d49077",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1606",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_91c4a1a46b49423fa9c865ec21cfafa6",
+      "title": "12 — Idées & Roadmap : Modale Soumettre une Idée de Fonctionnalité (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_91c4a1a46b49423fa9c865ec21cfafa6",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_93b2d1937e1f47f5842604d00e646e59",
+      "title": "05 — CRM Consultations & Soins : Patiente Adjoua Blandine en Salle d'Attente (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_93b2d1937e1f47f5842604d00e646e59",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1819",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_93b44c3964544cdab18a42ab80702842",
+      "title": "06 — Marketing : File d'attente (Queue) des Publications Programmées (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_93b44c3964544cdab18a42ab80702842",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1795",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_93e175577911446b8fb6d9bd5f9be65c",
+      "title": "02 — Auth & Onboarding : Assistant Interactif 10 Étapes (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_93e175577911446b8fb6d9bd5f9be65c",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_9417c1ae3d8b47aba24f7b54a9a9e77b",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Intégration Checkout Stripe & Wave",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_9417c1ae3d8b47aba24f7b54a9a9e77b",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1164",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_95623f29af4344d19d2b72cd02f5fb71",
+      "title": "05 — Facturation Médicale : Rapport de Caisse Actualisé (2 494 000 XOF)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_95623f29af4344d19d2b72cd02f5fb71",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1949",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_95c94c1f2e424ada89728bb41c86c2eb",
+      "title": "05 — Calendriers & Rendez-vous : Modale Étape 2 — Disponibilités & Horaires (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_95c94c1f2e424ada89728bb41c86c2eb",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_963526867a554ea2b1d3f4b1d9b40d12",
+      "title": "05 — Dossier Médical Patient 360° : Mise à jour en Direct Post-Soumission de Formulaire (Groupe Sanguin O+)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_963526867a554ea2b1d3f4b1d9b40d12",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1420",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_963ad2c830ba477fa1cf73f0f33e9dd9",
+      "title": "11 — Application Mobile & Marque Blanche : Comptes Développeurs Stores (Étape 3)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_963ad2c830ba477fa1cf73f0f33e9dd9",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1339",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_98e69715c35b4a70a321fbbd77e4fb82",
+      "title": "12 — Idées & Roadmap : Journal des mises à jour (Changelog v2.4) (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_98e69715c35b4a70a321fbbd77e4fb82",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2268",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_9ae82fa4ae6342fb89fdec80a7cd7328",
+      "title": "06 — Marketing : Nouvelle Campagne Email Liée au Post Social (Dimanche 17 Nov.)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_9ae82fa4ae6342fb89fdec80a7cd7328",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1963",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_9b62f2c40e774a759e937c4db618d69f",
+      "title": "06 — Marketing : Créer un Template d'Email à partir de Zéro (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_9b62f2c40e774a759e937c4db618d69f",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1107",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_9b93c39590ca4cc3a9b33505d575e8e7",
+      "title": "06 — Arbre Généalogique & Commissions (Marketing de Réseau)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_9b93c39590ca4cc3a9b33505d575e8e7",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1486",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_9c1d4263de70491fb127f10eb59de0bd",
+      "title": "06 — Marketing : Nouvelle Campagne Email (Template Consultation Spécialiste & Diagnostic)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_9c1d4263de70491fb127f10eb59de0bd",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2585",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_9cfa8b124cf04cf3b4e6365987872ca4",
+      "title": "12 — Marketplace : Applications Installées & Déploiement par Sous-Compte (Vue Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_9cfa8b124cf04cf3b4e6365987872ca4",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1531",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_9dfe485c774143a4988d42df0be31067",
+      "title": "05 — Ordonnance Médicale : Dossier de Preuve Probatoire Complet (.ZIP eIDAS)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_9dfe485c774143a4988d42df0be31067",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_9ec1411d23d842ee8a3f80c4bc5809a0",
+      "title": "03 — Configurateur SaaS : Modale d'Édition du Forfait Pro Élite (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_9ec1411d23d842ee8a3f80c4bc5809a0",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1080",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_a1569ab2e7be4430a0d535da3f376420",
+      "title": "05 — Ordonnance Médicale : Double Praticien Certifié en PDF eIDAS (M. Koffi Marc)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_a1569ab2e7be4430a0d535da3f376420",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2251",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_a27e23d3217d40ffa95f95780cc29868",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Redirection Automatique Post-Réservation",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_a27e23d3217d40ffa95f95780cc29868",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1542",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_a29586a0711f43e0a2f3e722c5d7d1fd",
+      "title": "32 — Espace Admin Locataire : Modale d'Ajustement des Commissions MLM (5 Niveaux)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_a29586a0711f43e0a2f3e722c5d7d1fd",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1948",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_a35edef0bea54f26b6b840fd7f197c85",
+      "title": "06 — Marketing : Liste Globale des Campagnes Email (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_a35edef0bea54f26b6b840fd7f197c85",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1337",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_a3802a4bd2334f3fa74ab9bbd897beee",
+      "title": "13 — Réputation & Avis : Alerte d'Urgence WhatsApp (Avis Négatif < 3 Étoiles)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_a3802a4bd2334f3fa74ab9bbd897beee",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2012",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_a41a9e8df60d42a6b5e3f6644940c81f",
+      "title": "05 — Paiements : Journal d'Audit des Virements Bancaires Exécutés & Payouts (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_a41a9e8df60d42a6b5e3f6644940c81f",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1360",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_a46a642abbf7476b8ae7cbb66c85da4e",
+      "title": "12 — Idées & Roadmap : Tableaux d'idées (Vote libre) (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_a46a642abbf7476b8ae7cbb66c85da4e",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1734",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_a5dd76c80e734e9db676a94d4b006695",
+      "title": "12 — Partenaires & Éducation SaaS (Vue Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_a5dd76c80e734e9db676a94d4b006695",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2008",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_a63600c616da4f00b3f0003f22b4cf6c",
+      "title": "04 — Gestion des Sous-Comptes Clients (Espace Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_a63600c616da4f00b3f0003f22b4cf6c",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2118",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_a68f1976ae1449848584953f7bc21a3b",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Insertion du Champ « Groupe Sanguin » dans le Formulaire Patient",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_a68f1976ae1449848584953f7bc21a3b",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1755",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_a970d93531ab439090cdcd6d1695c116",
+      "title": "32 — Espace Admin Locataire : Matrice RBAC Enregistrée & Appliquée au Rôle Sales Manager",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_a970d93531ab439090cdcd6d1695c116",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1554",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_aa08a55eaa214375943447bde08fc5f1",
+      "title": "05 — Dossier Médical Patient : Audit & Payload JSON HL7 FHIR (Groupe Sanguin O+)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_aa08a55eaa214375943447bde08fc5f1",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_afba3c8fcbff42d8acef839b316709f2",
+      "title": "08 — Sites & Funnels : Salle WebRTC en Direct — Signature Électronique eIDAS du Contrat Cadre",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_afba3c8fcbff42d8acef839b316709f2",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_b1160a82bb8d406e95552bffff21d525",
+      "title": "08 — Sites & Funnels : Entonnoir Public Publié & Visite Virtuelle Active (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_b1160a82bb8d406e95552bffff21d525",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1857",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_b1169c9fe78746ab9911b9ea7759079c",
+      "title": "03 — Configurateur SaaS : Forfait Professionnel Synchronisé (Stripe Connect)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_b1169c9fe78746ab9911b9ea7759079c",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1401",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_b2e9e184b2ee4384823f3877a890ceab",
+      "title": "06 — Marketing : Éditeur de Template — Modale Envoi Email de Test SMTP (Direction Médicale)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_b2e9e184b2ee4384823f3877a890ceab",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "6682",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_b51c48d2b276438dbfb5cd61e291db11",
+      "title": "08 — Médiathèque & Stockage de Fichiers (Syncrolum™)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_b51c48d2b276438dbfb5cd61e291db11",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1085",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_b5bf48fa8cc748f8ac6943f4104137f0",
+      "title": "05 — CRM Opportunités & Soins : Pipeline des Consultations Médicales (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_b5bf48fa8cc748f8ac6943f4104137f0",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1414",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_b71a70b1afe04c968fa61c4353957693",
+      "title": "13 — Rapports & Attribution : Données TikTok Ads Actualisées (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_b71a70b1afe04c968fa61c4353957693",
+        "mimeType": "text/html"
+      },
+      "width": "1315",
+      "height": "2068",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_be7c1babc49243918284f156f95b49f5",
+      "title": "14 — Paramètres : Mon Personnel & Permissions Enregistrées (Tableau Complet)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_be7c1babc49243918284f156f95b49f5",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1080",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_c09cc1c3290f46748886fca68e9030d9",
+      "title": "05 — Facturation Médicale : Rapport de Clôture Journalière de la Caisse (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_c09cc1c3290f46748886fca68e9030d9",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1808",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_c2f6850ceb324484ba203d236f7df95b",
+      "title": "06 — Capture Link-in-Bio, Webinaires Evergreen & Social Studio (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_c2f6850ceb324484ba203d236f7df95b",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1700",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_c842c40f4c454bfbae18ee16bd3bffad",
+      "title": "06 — Marketing : Modale Créer & Programmer un Post Social (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_c842c40f4c454bfbae18ee16bd3bffad",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_c8a363df3fd94750900a2d81ddcb57af",
+      "title": "04 — Snapshots : Déploiement Terminé 100 % & Succès (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_c8a363df3fd94750900a2d81ddcb57af",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_c973942586f9444e95f2c1dc543737b8",
+      "title": "05 — Facturation Médicale : Facture Finale & Reçu de Prise en Charge Ascoma Santé (M. Koffi Marc)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_c973942586f9444e95f2c1dc543737b8",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1585",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_caa98525c6c8434d9785a0b3827cf0b2",
+      "title": "12 — Marketplace : Volet de Déploiement Flotte SasPay & Commissions (Vue Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_caa98525c6c8434d9785a0b3827cf0b2",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1047",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_cb3f02a00c8e422887353c7d29cb96fa",
+      "title": "05 — Paiements : Registre des Transactions Actualisé & Réconcilié (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_cb3f02a00c8e422887353c7d29cb96fa",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1244",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_cb62430437a84907921adcf7150be4fa",
+      "title": "06 — Assistant Closing IA & Sprints d'Équipe (Marketing de Réseau)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_cb62430437a84907921adcf7150be4fa",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1339",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_cc0d9ec357ce4a3bbb7ce955e09a5579",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Confirmation & Accès Merci (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_cc0d9ec357ce4a3bbb7ce955e09a5579",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1953",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_ccdc28f128b244e6a913ab466318c3c8",
+      "title": "11 — Application Mobile & Marque Blanche : Configuration Couleurs & Thème (Étape 2)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_ccdc28f128b244e6a913ab466318c3c8",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1533",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_cd2ef9fe5272494cbb2ac6fb158b6ff9",
+      "title": "08 — Médiathèque & Stockage de Fichiers (Syncrolum™)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_cd2ef9fe5272494cbb2ac6fb158b6ff9",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1211",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_cd6926e4185d453993a8c77771c83421",
+      "title": "12 — Partenaires & Éducation SaaS (Vue Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_cd6926e4185d453993a8c77771c83421",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2081",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_cdfd6e5f484047e2a60c1243969b57b0",
+      "title": "14 — Paramètres : Mon Personnel & Gestion Granulaire des Permissions (RBAC)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_cdfd6e5f484047e2a60c1243969b57b0",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1080",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_d0773ba6d9a942338ba34568b5f28f08",
+      "title": "06 — Formations : Espace Membre Apprenant — Maîtriser la Prospection & Closing (/portal/courses/closing-b2b)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_d0773ba6d9a942338ba34568b5f28f08",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2116",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_d2587958b1a24dc0a4f0105cad038ed1",
+      "title": "03 — Configurateur SaaS : Modale d'Édition du Forfait Professionnel (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_d2587958b1a24dc0a4f0105cad038ed1",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_d2aa44ed2c754a4b85daa8915f332c98",
+      "title": "14 — Paramètres : Champs & Valeurs Personnalisées (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_d2aa44ed2c754a4b85daa8915f332c98",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1359",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_d2c5b927f8dc4cfc8bac000c8e18b0c7",
+      "title": "06 — Formations : Configurer un Nouveau Modèle de Certificat eIDAS (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_d2c5b927f8dc4cfc8bac000c8e18b0c7",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1941",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_d38253d7aece414c827a2d95383361a6",
+      "title": "02 — Auth : Inscription & Connexion Split-View Ivoire (Syncrolum OS V2)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_d38253d7aece414c827a2d95383361a6",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_d5f8ef94e4da45bfbf04868c631e95a5",
+      "title": "05 — Facturation Médicale : Procès-Verbal de Clôture Scellé en PDF eIDAS (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_d5f8ef94e4da45bfbf04868c631e95a5",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2015",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_d655ba2e9e004d4c93a2ab99baca3db4",
+      "title": "05 — Calendriers : Prévisualisation Publique — Session Stratégique & Audit Croissance (/cal/audit-croissance)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_d655ba2e9e004d4c93a2ab99baca3db4",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1105",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_d6c44528183b4fa292fc3f271f6c5223",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Intégration Vidéo Visite Virtuelle (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_d6c44528183b4fa292fc3f271f6c5223",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1140",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_d7643442beb74984a837f274d4d6a961",
+      "title": "08 — Sites & Funnels : Split-Testing A/B & Statistiques de Conversion",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_d7643442beb74984a837f274d4d6a961",
+        "mimeType": "text/html"
+      },
+      "width": "1304",
+      "height": "3162",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_d7afd4d463984c50a0fbd88322f2dcc8",
+      "title": "12 — Marketplace : Modale Déploiement Groupé (Bulk) sur 48 Sous-Comptes",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_d7afd4d463984c50a0fbd88322f2dcc8",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_d856778417f646b6bb612f7493e54b2d",
+      "title": "08 — Sites & Funnels : Modale Création de Tunnel & Choix de Modèle (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_d856778417f646b6bb612f7493e54b2d",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1210",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_d8f79bb4b08d4c208536ad30dc5884cd",
+      "title": "06 — Conversations & Rappels WhatsApp des Patients (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_d8f79bb4b08d4c208536ad30dc5884cd",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1056",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_da0c065507964e609920074f704498a9",
+      "title": "08 — Sites & Funnels : PageBuilder Studio — Pack Webinaire SaaS (5 Étapes Pré-remplies)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_da0c065507964e609920074f704498a9",
+        "mimeType": "text/html"
+      },
+      "width": "1270",
+      "height": "2112",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_db49980a7c034f088a8c37b82be0d84b",
+      "title": "13 — Réputation & Avis : Centre de Réputation & Avis (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_db49980a7c034f088a8c37b82be0d84b",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1603",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_db4f3b0830074531ad7ce078bc6940af",
+      "title": "02 — Tableau de bord Agence (Vue Master)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_db4f3b0830074531ad7ce078bc6940af",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1290",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_db589023a6dc468a9807e5f238edea5d",
+      "title": "09 — Syncrolum AI Agents",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_db589023a6dc468a9807e5f238edea5d",
+        "mimeType": "text/html"
+      },
+      "width": "1325",
+      "height": "1685",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_dc3eed5ede2d40f28c974e77caa1f061",
+      "title": "06 — Marketing : Éditeur de Séquence — Ajustement des Messages WhatsApp (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_dc3eed5ede2d40f28c974e77caa1f061",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2729",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_dd5e8bc43b5c4c4f8e2b9d3d73369c76",
+      "title": "03 — Configurateur SaaS : Forfaits, Stripe Connect & Refacturation (Vue Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_dd5e8bc43b5c4c4f8e2b9d3d73369c76",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1296",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_dd9b4873832840d1bc309538eaa12cbe",
+      "title": "04 — Snapshots d'Agence & Déploiement 1-Clic (Vue Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_dd9b4873832840d1bc309538eaa12cbe",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1396",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_de7d9aab99504374a0aa55d091a446b9",
+      "title": "06 — Formations : Paramètres de Tarification & Accès (Stripe / Wave) (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_de7d9aab99504374a0aa55d091a446b9",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1774",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_ded3a7388081483e9da5bfdd43eee8e6",
+      "title": "05 — Ordonnance Médicale Sécurisée : M. Koffi Marc (#RDV-2024-8841)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_ded3a7388081483e9da5bfdd43eee8e6",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1647",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_df0479c58c81493b85925dd4e15b71a2",
+      "title": "03 — Configurateur de Revente SaaS & Abonnements (Espace Agence)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_df0479c58c81493b85925dd4e15b71a2",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1968",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_df15f2797f8c43fcbd3953d2787a05b7",
+      "title": "06 — Marketing : Domaines DNS (SPF/DKIM) & Enregistrements SMTP (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_df15f2797f8c43fcbd3953d2787a05b7",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1421",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_dfb4792681174e14bfe7295a34578b5b",
+      "title": "13 — Rapports & Attribution (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_dfb4792681174e14bfe7295a34578b5b",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1066",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_e125e1826e264ff08cc9a60e8c97c235",
+      "title": "12 — Marketplace : Fiche Détaillée SasPay & Commissionnement",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_e125e1826e264ff08cc9a60e8c97c235",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1735",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_e26dd507b1894e8193619c417a558c1b",
+      "title": "32 — Espace Admin Locataire : Gouvernance des Modules, Matrice RBAC & Configuration Réseau MLM",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_e26dd507b1894e8193619c417a558c1b",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1949",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_e28ce53e56394a219e284d3590bbf376",
+      "title": "06 — Marketing : Modale Ajouter un Domaine d'Envoi (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_e28ce53e56394a219e284d3590bbf376",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_e429b1fb4e0d49ebaaa0450e2229e91d",
+      "title": "06 — Formations : Salon Actif Créé — Cercle Élite : Prospection & Closing B2B (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_e429b1fb4e0d49ebaaa0450e2229e91d",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1612",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_e453de59b1e2458cbe89d9294a6162da",
+      "title": "13 — Rapports & Attribution (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_e453de59b1e2458cbe89d9294a6162da",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1391",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_e50eab2937904b049514117057118af2",
+      "title": "10 — Téléphonie : Modale d'Achat d'un Nouveau Numéro Local (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_e50eab2937904b049514117057118af2",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_e5d58055af444ecb95f549ca9077ab74",
+      "title": "06 — Formations : Studio d'Édition — Modifications Publiées & Synchronisées en Direct (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_e5d58055af444ecb95f549ca9077ab74",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1816",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_e635a347ca1143bfba615e3d8a008533",
+      "title": "35 — Console Super Admin : Gouvernance des Modules, Tenant 360° & Owner Vault",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_e635a347ca1143bfba615e3d8a008533",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1322",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_e70182c69ded4ee7b2f2282dd007cad1",
+      "title": "08 — Sites & Funnels : Salle WebRTC en Direct — Onglet Chat Sécurisé",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_e70182c69ded4ee7b2f2282dd007cad1",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1064",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_e8b540fad2994f8892997d05333c260b",
+      "title": "01 — Launchpad : Étape WhatsApp Validée & Checklist Actualisée (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_e8b540fad2994f8892997d05333c260b",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1102",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_e8e66d235015410a99a4e642dd302fa6",
+      "title": "05 — Traçabilité Médicale : Journal d'Audit Global des Soumissions HL7 FHIR & DMP",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_e8e66d235015410a99a4e642dd302fa6",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1568",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_e98f260880ea497c9da3a384f3f2cc17",
+      "title": "10 — Téléphonie : Création du Pool de Call Tracking (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_e98f260880ea497c9da3a384f3f2cc17",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2867",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_e9f18a09165840a7b100b068c35de28a",
+      "title": "09 — Syncrolum AI Studio : Studio Interactif & Prévisualisation en Direct",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_e9f18a09165840a7b100b068c35de28a",
+        "mimeType": "text/html"
+      },
+      "width": "1484",
+      "height": "1026",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_eb39ff5b4d52486f87a7efcd434cc9dd",
+      "title": "12 — Marketplace : Déploiement du Snapshot sur Sous-Compte (Clinique Abidjan Nord)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_eb39ff5b4d52486f87a7efcd434cc9dd",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_ed9d59a6e0be460a8c6ce6374ee9ada9",
+      "title": "09 — Syncrolum AI Studio : Catalogue de Modèles & Formats d'Applications",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_ed9d59a6e0be460a8c6ce6374ee9ada9",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1783",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_efdb5b7c3501408cb3677e3a15ef165d",
+      "title": "09 — Syncrolum AI Studio : Studio Interactif & Prévisualisation en Direct",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_efdb5b7c3501408cb3677e3a15ef165d",
+        "mimeType": "text/html"
+      },
+      "width": "1473",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_f0fa3b736b2c427692992e1fa530177f",
+      "title": "06 — Marketing : Rapport de Délivrabilité Mail-Tester 10/10 (send.clinique-abidjan-nord.ci)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_f0fa3b736b2c427692992e1fa530177f",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2051",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_f1f2064ddb024c9a896517ed73c34140",
+      "title": "32 — Espace Admin Locataire : Modale d'Édition de la Matrice RBAC (Rôle Marketer Growth)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_f1f2064ddb024c9a896517ed73c34140",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_f587e6c7c17d47b9acac3597ad852eb5",
+      "title": "06 — Marketing : Campagnes Email & Planificateur Social (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_f587e6c7c17d47b9acac3597ad852eb5",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1110",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_f8b35fee87e141c58bd319ad5db7fe66",
+      "title": "06 — Conversations WhatsApp : Mme KOUASSI Adjoua Blandine (#ADM-2024-9109)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_f8b35fee87e141c58bd319ad5db7fe66",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "2316",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_f8d5a46c1eec4dabadb141381bb3191e",
+      "title": "04 — Prospection : Modale Convertir le Prospect Audité en Nouveau Sous-Compte Client (Clinique Dentaire Plateau Santé)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_f8d5a46c1eec4dabadb141381bb3191e",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_f8f91e2a0aca491c958dcc2bcf3d97c2",
+      "title": "02 — Auth & Onboarding : Inscription & Connexion Multi-Tenant (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_f8f91e2a0aca491c958dcc2bcf3d97c2",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_f928cbc901104c05a8af45151693faeb",
+      "title": "03 — Configurateur SaaS : Simulation d'Impact Financier & MRR Agence (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_f928cbc901104c05a8af45151693faeb",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1875",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_f95fd599d5bc4153b72c45add55381a0",
+      "title": "05 — Paiements : Reçu de Paiement Soldé Scellé eIDAS — Règlement Wave Mobile Money (750 000 XOF) (/pay/inv-89412/receipt)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_f95fd599d5bc4153b72c45add55381a0",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1552",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_f9f2d9d1134c45a6ba852ffcb32e79d4",
+      "title": "13 — Rapports & Attribution : Vue Dédiée Google Ads (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_f9f2d9d1134c45a6ba852ffcb32e79d4",
+        "mimeType": "text/html"
+      },
+      "width": "1635",
+      "height": "2765",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_fa1745d018d74d1698ce94c6f7ca4290",
+      "title": "05 — Calendriers : Formulaire de Coordonnées & Qualification (/cal/audit-croissance)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_fa1745d018d74d1698ce94c6f7ca4290",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1492",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_fb95d1958c994f30a2e3b872c74a66d5",
+      "title": "06 — Formations : Salon Cercle Élite — Annonce Automatique Publiée en Direct (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_fb95d1958c994f30a2e3b872c74a66d5",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1752",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_fbcaa73f485a48e09464016cf9663a7f",
+      "title": "13 — Réputation & Avis : Format Mur de la Preuve (Grille)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_fbcaa73f485a48e09464016cf9663a7f",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_fc2bfa1cce444db3ac5b15d6a3e3dc8e",
+      "title": "33 — Console Super Admin : Modale Relance Groupée WhatsApp/SMS (Locataires Impayés)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_fc2bfa1cce444db3ac5b15d6a3e3dc8e",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1535",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_fd4355be54b2445c9690e363245351b2",
+      "title": "02 — Auth & Onboarding : Étape 8 — Configuration des Canaux (WhatsApp, SMS & Télécoms)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_fd4355be54b2445c9690e363245351b2",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_fdd35f334bc44102bcd41cf77bde23b3",
+      "title": "06 — Marketing : Planning Mensuel Calendrier Éditorial (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_fdd35f334bc44102bcd41cf77bde23b3",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1299",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_fddc5a0e3ae442a9a2854176ccd63a59",
+      "title": "06 — Formations : Modale Créer une Nouvelle Formation (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_fddc5a0e3ae442a9a2854176ccd63a59",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_fe8b27bc1782419da2ec9b027cf8298a",
+      "title": "03 — Configurateur SaaS : Modale d'Édition du Forfait Enterprise Custom (Syncrolum)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_fe8b27bc1782419da2ec9b027cf8298a",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/16290983329560346363/screens/node_ff27f005c2b04604bd92d5067e0c45bb",
+      "title": "05 — Paiements : Facture Émise & Lien de Paiement Généré (/pay/inv-89412)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/16290983329560346363/files/node_ff27f005c2b04604bd92d5067e0c45bb",
+        "mimeType": "text/html"
+      },
+      "width": "1280",
+      "height": "1024",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    }
+  ]
+}

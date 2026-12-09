@@ -302,8 +302,8 @@ export default function AgencyDashboardPage() {
               <svg viewBox="0 0 700 240" className="h-full w-full overflow-visible">
                 <defs>
                   <linearGradient id="areaSaasGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0D9488" stopOpacity="0.25" />
-                    <stop offset="100%" stopColor="#0D9488" stopOpacity="0.0" />
+                    <stop offset="0%" stopColor="#1FD67A" stopOpacity="0.25" />
+                    <stop offset="100%" stopColor="#1FD67A" stopOpacity="0.0" />
                   </linearGradient>
                   <linearGradient id="areaUsageGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#10B981" stopOpacity="0.2" />
@@ -345,7 +345,7 @@ export default function AgencyDashboardPage() {
                 <path
                   d="M 60 190 Q 180 180, 300 150 T 540 85 T 660 38"
                   fill="none"
-                  stroke="#0D9488"
+                  stroke="#1FD67A"
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
@@ -364,13 +364,13 @@ export default function AgencyDashboardPage() {
                 <path
                   d="M 60 198 Q 180 190, 300 168 T 540 115 T 660 65"
                   fill="none"
-                  stroke="#1E293B"
+                  stroke="#1F2B26"
                   strokeWidth="2"
                   strokeLinecap="round"
                 />
 
                 {/* Points X sur Nov 2026 */}
-                <circle cx="660" cy="38" r="5" fill="#0D9488" stroke="#FFFFFF" strokeWidth="2" />
+                <circle cx="660" cy="38" r="5" fill="#1FD67A" stroke="#FFFFFF" strokeWidth="2" />
                 <circle cx="660" cy="135" r="4" fill="#10B981" stroke="#FFFFFF" strokeWidth="2" />
 
                 {/* Axe X Mois */}
@@ -393,7 +393,7 @@ export default function AgencyDashboardPage() {
                   x="660"
                   y="228"
                   fontSize="10"
-                  fill="#0F172A"
+                  fill="#0E1512"
                   fontWeight="bold"
                   textAnchor="middle"
                 >
@@ -402,7 +402,7 @@ export default function AgencyDashboardPage() {
               </svg>
 
               {/* Tooltip Hover Nov 2026 */}
-              <div className="absolute right-4 top-2 bg-[#0F172A] text-white p-2.5 rounded-lg shadow-lg text-[11px] leading-tight border border-slate-700 pointer-events-none z-10">
+              <div className="absolute right-4 top-2 bg-[#0E1512] text-white p-2.5 rounded-lg shadow-lg text-[11px] leading-tight border border-slate-700 pointer-events-none z-10">
                 <div className="font-bold text-white flex items-center justify-between gap-3">
                   <span>Nov 2026 :</span>
                   <span className="text-teal-400 font-mono">4 850 000 XOF</span>
