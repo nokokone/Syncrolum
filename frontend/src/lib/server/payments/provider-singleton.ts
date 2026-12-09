@@ -1,91 +1,151 @@
-// Lazy-initialized Bictorys provider + module-level CircuitBreaker (D-PAY-02 + Pitfall 7).
+// Lazy-initialized PaymentProvider singleton + module-level CircuitBreaker.
+//
+// V5.5 §Saspay rollout — this module now routes between two providers
+// selected by `process.env.PAYMENT_PROVIDER`:
+//
+//   - `bictorys` (default, legacy) — Wave / Orange Money / Free Money
+//     via api.bictorys.com. Kept wired for backward-compat.
+//   - `saspay` (v1 target per .planning/SASPAY_BRIEF.md) — Mobile Money
+//     + card + crypto via api.saspay.me.
 //
 // Why lazy?
-//   `createBictorysProvider({...})` throws synchronously if any of
-//   BICTORYS_API_URL / BICTORYS_API_KEY / BICTORYS_WEBHOOK_SECRET is missing
-//   (see bictorys.ts:165-171). Calling it at module top-level inside a route
-//   would crash the route-module on import — every POST /api/orders would
-//   then return 500 with no useful error.
+//   Each factory throws synchronously if its env is missing. Calling a
+//   factory at module top-level would crash the route-module on import,
+//   so every POST /api/orders would return 500 with no useful error.
+//   `getProvider()` instead constructs on first call, caches the handle,
+//   and throws `PaymentProviderUnconfiguredError` (503 at the route) if
+//   env is missing. The cache key is tied to the active provider so a
+//   test can `vi.stubEnv('PAYMENT_PROVIDER', 'saspay')` and get a fresh
+//   handle on the next call (via __resetProviderSingleton).
 //
-//   This module instead exposes `getProvider()` which constructs the provider
-//   on first call, caches it for subsequent calls, and throws a typed
-//   `PaymentProviderUnconfiguredError` if env is missing. The route catches
-//   that error and returns a clean 503 PAYMENT_PROVIDER_UNCONFIGURED.
+// Why a single shared CircuitBreaker, still?
+//   Breaker state is per-remote. We rename the breaker when the active
+//   provider changes so Redis state does NOT bleed from `bictorys.charge`
+//   to `saspay.charge`. The thresholds stay identical (D-PAY-02).
 //
-// Why a single shared CircuitBreaker?
-//   The breaker holds failure-counter state. Re-instantiating it per request
-//   would defeat its purpose. Sharing it at module scope is by design.
+// Breaker name discipline:
+//   - `bictorys.charge` — when PAYMENT_PROVIDER=bictorys (default).
+//   - `saspay.charge`   — when PAYMENT_PROVIDER=saspay.
+//   The RedisCircuitBreaker keys off this name; two different names mean
+//   two independent counter sets in Redis. The counts on the old name
+//   stay in Redis after the switch (they expire naturally via
+//   `windowMs`). No manual clean-up needed.
 //
-//   V5 §F-S5 — this singleton now wraps the state in Upstash Redis via
-//   `RedisCircuitBreaker`, so OPEN state is shared across pods and
-//   survives a cold start. When UPSTASH_REDIS_REST_URL/TOKEN are absent
-//   (dev, CI, tests without Redis), the Redis-backed class transparently
-//   delegates to the in-memory `CircuitBreaker` with the same thresholds
-//   — single-instance semantics then, as before.
-//
-// CircuitBreakerOptions: the `cooldownMs` property name is verified against
-// circuit-breaker.ts:27 ("OPEN→HALF_OPEN cooldown in ms. Default 60 000.").
-// Earlier docs sometimes called this `openMs`; the actual exported option is
+// CircuitBreakerOptions: `cooldownMs` (verified against circuit-breaker.ts
+// line 27). Earlier docs sometimes said `openMs`; the actual option is
 // `cooldownMs`.
 import 'server-only';
 import {
   createBictorysProvider,
   type BictorysProviderHandle,
 } from '@/lib/server/payments/bictorys';
+import { createSaspayProvider, type SaspayProviderHandle } from '@/lib/server/payments/saspay';
 import { RedisCircuitBreaker } from '@/lib/server/payments/circuit-breaker-redis';
 import { redis } from '@/lib/server/redis';
 
 /**
- * Thrown by `getProvider()` when BICTORYS_API_URL, BICTORYS_API_KEY, or
- * BICTORYS_WEBHOOK_SECRET is missing/empty. The orders route should catch
- * this `instanceof` and return 503 PAYMENT_PROVIDER_UNCONFIGURED.
+ * Thrown by `getProvider()` when the active provider's env is missing
+ * or empty. Callers (orders route, public checkout…) should catch
+ * `instanceof` and return 503 PAYMENT_PROVIDER_UNCONFIGURED.
  */
 export class PaymentProviderUnconfiguredError extends Error {
-  constructor() {
+  constructor(message?: string) {
     super(
-      'Payment provider not configured (BICTORYS_API_URL/_API_KEY/_WEBHOOK_SECRET missing or empty)',
+      message ?? 'Payment provider not configured (missing env for the active PAYMENT_PROVIDER)',
     );
     this.name = 'PaymentProviderUnconfiguredError';
   }
 }
 
-let _provider: BictorysProviderHandle | null = null;
+export type ActivePaymentProvider = BictorysProviderHandle | SaspayProviderHandle;
+
+type ProviderKind = 'bictorys' | 'saspay';
+
+function resolveActiveKind(): ProviderKind {
+  const raw = (process.env.PAYMENT_PROVIDER ?? 'bictorys').toLowerCase().trim();
+  if (raw === 'saspay') return 'saspay';
+  // Default + any unrecognized value fall back to bictorys — the legacy
+  // provider that ships pre-configured. Unrecognized values are silent
+  // here on purpose: logging on every `getProvider()` call would be
+  // spammy, and the CI-level env-shape tripwire is the right place to
+  // enforce typo detection.
+  return 'bictorys';
+}
+
+let _provider: ActivePaymentProvider | null = null;
+let _cachedKind: ProviderKind | null = null;
 
 /**
- * Lazy-init singleton accessor. First call reads `process.env`, constructs
- * the Bictorys provider, and caches the handle. Subsequent calls reuse the
- * cached instance. Throws `PaymentProviderUnconfiguredError` if any required
- * env var is missing — the route translates that to 503.
+ * Lazy-init singleton accessor. First call reads `process.env`, picks a
+ * provider from PAYMENT_PROVIDER (default `bictorys`), constructs it,
+ * and caches the handle until `__resetProviderSingleton()` is called or
+ * the active kind changes.
  */
-export function getProvider(): BictorysProviderHandle {
-  if (_provider) return _provider;
+export function getProvider(): ActivePaymentProvider {
+  const kind = resolveActiveKind();
+  if (_provider && _cachedKind === kind) return _provider;
 
+  if (kind === 'saspay') {
+    const url = process.env.SASPAY_API_URL ?? '';
+    const key = process.env.SASPAY_API_KEY ?? '';
+    const webhookSecret = process.env.SASPAY_WEBHOOK_SECRET ?? '';
+    if (!url || !key || !webhookSecret) {
+      throw new PaymentProviderUnconfiguredError(
+        'Saspay not configured (SASPAY_API_URL/_API_KEY/_WEBHOOK_SECRET missing or empty)',
+      );
+    }
+    const chargeFlowRaw = (process.env.SASPAY_CHARGE_FLOW ?? '').toLowerCase().trim();
+    const chargeFlow: 'softpay' | 'checkout' =
+      chargeFlowRaw === 'checkout' ? 'checkout' : 'softpay';
+    _provider = createSaspayProvider({
+      SASPAY_API_URL: url,
+      SASPAY_API_KEY: key,
+      SASPAY_WEBHOOK_SECRET: webhookSecret,
+      SASPAY_CHARGE_FLOW: chargeFlow,
+      ...(process.env.SASPAY_DEFAULT_NETWORK
+        ? { SASPAY_DEFAULT_NETWORK: process.env.SASPAY_DEFAULT_NETWORK }
+        : {}),
+      ...(process.env.SASPAY_DEFAULT_COUNTRY
+        ? { SASPAY_DEFAULT_COUNTRY: process.env.SASPAY_DEFAULT_COUNTRY }
+        : {}),
+    });
+    _cachedKind = 'saspay';
+    return _provider;
+  }
+
+  // bictorys (default)
   const url = process.env.BICTORYS_API_URL ?? '';
   const key = process.env.BICTORYS_API_KEY ?? '';
   const webhookSecret = process.env.BICTORYS_WEBHOOK_SECRET ?? '';
-
   if (!url || !key || !webhookSecret) {
-    throw new PaymentProviderUnconfiguredError();
+    throw new PaymentProviderUnconfiguredError(
+      'Bictorys not configured (BICTORYS_API_URL/_API_KEY/_WEBHOOK_SECRET missing or empty)',
+    );
   }
-
   _provider = createBictorysProvider({
     BICTORYS_API_URL: url,
     BICTORYS_API_KEY: key,
     BICTORYS_WEBHOOK_SECRET: webhookSecret,
   });
+  _cachedKind = 'bictorys';
   return _provider;
 }
 
 /**
  * Module-level CircuitBreaker — multi-pod safe when Upstash is
  * configured (V5 §F-S5), otherwise identical single-instance behavior.
- * D-PAY-02 hard-codes the thresholds:
+ * The breaker `name` is derived from the ACTIVE provider at import
+ * time: switching PAYMENT_PROVIDER between pods causes two independent
+ * counter sets in Redis, which is the correct behavior (a Bictorys
+ * outage does not open the Saspay breaker and vice-versa).
+ *
+ * D-PAY-02 thresholds:
  *   - failureThreshold = 5 failures within
  *   - windowMs = 30 000 (30s rolling window)
  *   - cooldownMs = 60 000 (open → half-open delay)
  */
 export const breaker = new RedisCircuitBreaker({
-  name: 'bictorys.charge',
+  name: `${resolveActiveKind()}.charge`,
   failureThreshold: 5,
   windowMs: 30_000,
   cooldownMs: 60_000,
@@ -93,12 +153,13 @@ export const breaker = new RedisCircuitBreaker({
 });
 
 /**
- * Test-only escape hatch — clears the cached provider so a test can mutate
- * `process.env.BICTORYS_*` and re-trigger lazy init. Never call this from
- * application code.
+ * Test-only escape hatch — clears the cached provider so a test can
+ * mutate env (PAYMENT_PROVIDER, BICTORYS_*, SASPAY_*) and re-trigger
+ * lazy init. Never call this from application code.
  *
  * @internal
  */
 export function __resetProviderSingleton(): void {
   _provider = null;
+  _cachedKind = null;
 }
