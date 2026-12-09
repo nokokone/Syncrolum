@@ -10,6 +10,8 @@ import {
   writeCache,
 } from '@/lib/upstashCache';
 import { requireUserAndOrg } from '@/app/api/syncrolum/_helpers';
+import { createLogger } from '@/lib/server/logger';
+const log = createLogger();
 
 export const runtime = 'nodejs';
 
@@ -114,7 +116,7 @@ export async function GET(req: NextRequest) {
           orderBy: [{ isFavorite: 'desc' }, { lastUsedAt: 'desc' }],
         });
       } catch (dbErr) {
-        console.warn('WorkspaceAccount DB findMany fallback:', dbErr);
+        log.warn('WorkspaceAccount DB findMany fallback:', { dbErr: dbErr });
       }
     }
 
@@ -125,7 +127,7 @@ export async function GET(req: NextRequest) {
     await writeCache(cacheKey, accounts, CACHE_TTL_SECONDS.workspaces);
     return NextResponse.json({ accounts, cached: false });
   } catch (error) {
-    console.error('GET /api/workspaces error:', error);
+    log.error('GET /api/workspaces error:', { err: error });
     return NextResponse.json(
       { error: 'Impossible de charger les comptes et sous-comptes.' },
       { status: 500 },
@@ -168,7 +170,7 @@ export async function POST(req: NextRequest) {
           },
         });
       } catch (dbErr) {
-        console.warn('WorkspaceAccount DB create fallback:', dbErr);
+        log.warn('WorkspaceAccount DB create fallback:', { dbErr: dbErr });
       }
     }
 
@@ -193,7 +195,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ account: created }, { status: 201 });
   } catch (error) {
-    console.error('POST /api/workspaces error:', error);
+    log.error('POST /api/workspaces error:', { err: error });
     return NextResponse.json(
       { error: 'Erreur lors de la création du sous-compte.' },
       { status: 500 },
@@ -230,7 +232,7 @@ export async function PATCH(req: NextRequest) {
           },
         });
       } catch (dbErr) {
-        console.warn('WorkspaceAccount DB update fallback:', dbErr);
+        log.warn('WorkspaceAccount DB update fallback:', { dbErr: dbErr });
       }
     }
 
@@ -260,7 +262,7 @@ export async function PATCH(req: NextRequest) {
 
     return NextResponse.json({ account: updated });
   } catch (error) {
-    console.error('PATCH /api/workspaces error:', error);
+    log.error('PATCH /api/workspaces error:', { err: error });
     return NextResponse.json({ error: 'Erreur lors de la mise à jour.' }, { status: 500 });
   }
 }

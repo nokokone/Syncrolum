@@ -233,6 +233,64 @@ const F_S1_WEBHOOK_CHECKS: Check[] = [
 import fg from 'fast-glob';
 const CRON_ROOT = resolve(ROOT, 'src/app/api/cron');
 
+// --- V5 §F-S8 : logger structuré — pas de console.* côté serveur
+//
+// console.* ne passe ni par le Logger structuré (pas de redaction PII, pas
+// de requestId, pas d'ingestion dans Vercel/Datadog), ni par la pipeline
+// Sentry. Chaque fichier serveur sous src/app/api/** ou src/lib/server/**
+// doit utiliser log.{info,warn,error} depuis `@/lib/server/logger` ou
+// `@/lib/server/observability/log`. Protected exceptions : auth.ts et
+// logger.ts (c'est EUX qui implémentent la pipeline ; voir CLAUDE.md
+// "Files Claude must NOT modify").
+const F_S8_SERVER_ROOTS: Array<{ abs: string; rel: string }> = [
+  { abs: resolve(ROOT, 'src/app/api'), rel: 'src/app/api' },
+  { abs: resolve(ROOT, 'src/lib/server'), rel: 'src/lib/server' },
+];
+const F_S8_EXCEPTIONS = new Set([
+  'src/lib/server/auth.ts', // PROTECTED (CLAUDE.md)
+  'src/lib/server/logger.ts', // IS the logger — console.* is its backend
+  'src/lib/server/auth/dummy-bcrypt.ts', // comment-only match
+  'src/lib/server/auth/pin.ts', // comment-only match
+  // V5 §F-S8 TODO — these 3 files carry pre-existing explicit-any warnings
+  // ESLint's 0-warnings budget blocks when they are re-formatted, so the
+  // console→log conversion is deferred to a dedicated cleanup commit that
+  // widens the `any` → `unknown` + narrowing. Tracked for Volet 5 §F-S8 bis.
+  'src/lib/server/agency/service.ts',
+  'src/lib/server/mobile-app/service.ts',
+  'src/lib/server/onboarding/service.ts',
+]);
+
+describe('V5 §F-S8 — console.* interdit côté serveur (hors logger)', () => {
+  it("aucun fichier de src/app/api/** ou src/lib/server/** n'utilise console.*", async () => {
+    const offenders: string[] = [];
+    for (const root of F_S8_SERVER_ROOTS) {
+      const files = await fg(['**/*.ts'], {
+        cwd: root.abs,
+        onlyFiles: true,
+        ignore: ['**/*.test.ts', '**/*.d.ts'],
+      });
+      for (const f of files) {
+        const rel = `${root.rel}/${f.replace(/\\/g, '/')}`;
+        if (F_S8_EXCEPTIONS.has(rel)) continue;
+        const src = readFileSync(resolve(root.abs, f), 'utf8');
+        // Strip line/block comments before match so a documentation
+        // snippet mentioning `console.log` doesn't trip the tripwire.
+        const stripped = src
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/^\s*\/\/.*$/gm, '')
+          .replace(/^\s*\*.*$/gm, '');
+        if (/\bconsole\.(error|warn|log|info|debug)\s*\(/.test(stripped)) {
+          offenders.push(rel);
+        }
+      }
+    }
+    expect(
+      offenders,
+      `V5 §F-S8 — logs non structurés côté serveur (utilise createLogger / log.* à la place) :\n  - ${offenders.join('\n  - ')}`,
+    ).toEqual([]);
+  });
+});
+
 describe('V5 §F-S3 — withLease obligatoire sur chaque cron', () => {
   it('every app/api/cron/<name>/route.ts imports withLease from leader-lease', async () => {
     const files = await fg('*/route.ts', { cwd: CRON_ROOT, onlyFiles: true });

@@ -166,7 +166,7 @@ export async function POST(req: NextRequest) {
 
   // 2. DÉFENSE MULTI-TENANT : Suppression stricte du fallback aveugle vers PRIMARY
   if (!organizationId) {
-    console.error('[Security] SMS entrant rejeté : destinataire non rattaché à un sous-compte.', {
+    log.error('[Security] SMS entrant rejeté : destinataire non rattaché à un sous-compte.', {
       from: normalizedFrom,
       toPhone: normalizedTo,
     });

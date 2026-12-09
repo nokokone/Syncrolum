@@ -6,6 +6,8 @@ import { sendAppointmentNotification } from '@/lib/syncrolum/calendar/calendar-n
 import { verifyCronSecret } from '@/lib/server/cron/auth';
 import { withLease } from '@/lib/server/leader-lease';
 import { redis } from '@/lib/server/redis';
+import { createLogger } from '@/lib/server/logger';
+const log = createLogger();
 
 export async function GET(req: NextRequest): Promise<Response> {
   // Fix E-01 (voir .planning/AUDIT_SECURITE.md) : fail-closed si CRON_SECRET
@@ -68,7 +70,7 @@ async function runCalendarReminders(): Promise<{
       const res = await sendAppointmentNotification(appt.id, 'REMINDER_H24');
       if (res.success) h24Sent++;
     } catch (err) {
-      console.warn(`[Cron Calendar Reminders] Erreur H-24 pour RDV ${appt.id}:`, err);
+      log.warn(`[Cron Calendar Reminders] Erreur H-24 pour RDV ${appt.id}:`, { err: err });
     }
   }
 
@@ -87,7 +89,7 @@ async function runCalendarReminders(): Promise<{
       const res = await sendAppointmentNotification(appt.id, 'REMINDER_H1');
       if (res.success) h1Sent++;
     } catch (err) {
-      console.warn(`[Cron Calendar Reminders] Erreur H-1 pour RDV ${appt.id}:`, err);
+      log.warn(`[Cron Calendar Reminders] Erreur H-1 pour RDV ${appt.id}:`, { err: err });
     }
   }
 
@@ -115,7 +117,7 @@ async function runCalendarReminders(): Promise<{
         followUpSent++;
       }
     } catch (err) {
-      console.warn(`[Cron Calendar Reminders] Erreur follow-up pour RDV ${appt.id}:`, err);
+      log.warn(`[Cron Calendar Reminders] Erreur follow-up pour RDV ${appt.id}:`, { err: err });
     }
   }
 

@@ -6,6 +6,8 @@ import { invalidateCacheKeys, readCache, writeCache } from '@/lib/upstashCache';
 import { INTELLIGENCE_CACHE_KEYS, INTELLIGENCE_CACHE_TTL_SECONDS } from '@/lib/upstashCache';
 import { INITIAL_ALERT_RULES, INITIAL_TRACKED_TOPICS } from '@/data/socialPlannerMockData';
 import { requireUserAndOrg, userHasOrgAccess } from '@/app/api/syncrolum/_helpers';
+import { createLogger } from '@/lib/server/logger';
+const log = createLogger();
 
 export const runtime = 'nodejs';
 
@@ -107,7 +109,7 @@ export async function GET(req: NextRequest) {
         topics = dbTopics || [];
         alerts = dbAlerts || [];
       } catch (dbErr) {
-        console.warn('TrackedTopic/AlertRule DB findMany fallback:', dbErr);
+        log.warn('TrackedTopic/AlertRule DB findMany fallback:', { dbErr: dbErr });
       }
     }
 
@@ -128,7 +130,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ topics, alerts, cached: false });
   } catch (error) {
-    console.error('GET /api/social/intelligence-and-alerts error:', error);
+    log.error('GET /api/social/intelligence-and-alerts error:', { err: error });
     return NextResponse.json(
       { error: 'Erreur lors du chargement de la veille et des alertes.' },
       { status: 500 },
@@ -177,7 +179,7 @@ export async function POST(req: NextRequest) {
           },
         });
       } catch (dbErr) {
-        console.warn('TrackedTopic DB create fallback:', dbErr);
+        log.warn('TrackedTopic DB create fallback:', { dbErr: dbErr });
       }
     }
 
@@ -202,7 +204,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ topic }, { status: 201 });
   } catch (error) {
-    console.error('POST /api/social/intelligence-and-alerts error:', error);
+    log.error('POST /api/social/intelligence-and-alerts error:', { err: error });
     return NextResponse.json({ error: 'Erreur lors de l’ajout du sujet.' }, { status: 500 });
   }
 }
@@ -224,7 +226,7 @@ export async function PATCH(req: NextRequest) {
       try {
         existing = await prisma.alertRule.findUnique({ where: { id } });
       } catch (dbErr) {
-        console.warn('AlertRule DB findUnique fallback:', dbErr);
+        log.warn('AlertRule DB findUnique fallback:', { dbErr: dbErr });
       }
     }
     if (!existing) {
@@ -254,7 +256,7 @@ export async function PATCH(req: NextRequest) {
           },
         });
       } catch (dbErr) {
-        console.warn('AlertRule DB update fallback:', dbErr);
+        log.warn('AlertRule DB update fallback:', { dbErr: dbErr });
       }
     }
 
@@ -288,7 +290,7 @@ export async function PATCH(req: NextRequest) {
 
     return NextResponse.json({ alert });
   } catch (error) {
-    console.error('PATCH /api/social/intelligence-and-alerts error:', error);
+    log.error('PATCH /api/social/intelligence-and-alerts error:', { err: error });
     return NextResponse.json(
       { error: 'Erreur lors de la mise à jour de l’alerte.' },
       { status: 500 },

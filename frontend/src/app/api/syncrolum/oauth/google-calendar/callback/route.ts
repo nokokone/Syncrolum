@@ -6,6 +6,8 @@ import {
   exchangeGoogleCalendarCode,
   encryptCalendarToken,
 } from '@/lib/syncrolum/calendar/google-calendar';
+import { createLogger } from '@/lib/server/logger';
+const log = createLogger();
 
 export async function GET(req: NextRequest): Promise<Response> {
   const { searchParams } = new URL(req.url);
@@ -71,7 +73,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 
     return NextResponse.redirect(`${baseUrl}/app/calendar?tab=connections&status=google_connected`);
   } catch (err) {
-    console.error('[Google Calendar OAuth Callback] Erreur:', err);
+    log.error('[Google Calendar OAuth Callback] Erreur:', { err: err });
     return NextResponse.redirect(
       `${baseUrl}/app/calendar?tab=connections&error=oauth_exchange_failed`,
     );

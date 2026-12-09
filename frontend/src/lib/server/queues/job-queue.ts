@@ -22,6 +22,8 @@
  */
 import type { Redis } from '@upstash/redis';
 import { randomBytes } from 'node:crypto';
+import { createLogger } from '@/lib/server/logger';
+const log = createLogger();
 
 export interface QueueJob<T> {
   id: string;
@@ -258,7 +260,7 @@ export class JobQueue<T> {
         if (this.onDeadLetter) {
           await this.onDeadLetter(updated, err);
         } else {
-          console.warn(
+          log.warn(
             `[JobQueue:${this.mainKey}] dropping job ${updated.id} after ${updated.attempts} attempts (no onDeadLetter handler)`,
             { lastError: err instanceof Error ? err.message : String(err) },
           );

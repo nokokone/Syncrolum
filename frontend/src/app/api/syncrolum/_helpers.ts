@@ -11,6 +11,8 @@ import { cookies } from 'next/headers';
 import { prisma } from '@/lib/server/prisma';
 import { requireAuth } from '@/lib/server/middleware';
 import { verifyCsrf } from '@/lib/server/auth';
+import { createLogger } from '@/lib/server/logger';
+const log = createLogger();
 
 const COOKIE_PREFIX = process.env.COOKIE_PREFIX || 'syncrolum';
 const ACTIVE_ORG_COOKIE = `${COOKIE_PREFIX}-active-org`;
@@ -67,7 +69,7 @@ export async function requireUserAndOrg(
   const method = req.method.toUpperCase();
   const isMutation = method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS';
   if (isMutation && !needCsrf) {
-    console.error(
+    log.error(
       `[requireUserAndOrg] CSRF_BYPASS_DISALLOWED on ${method} ${req.nextUrl?.pathname ?? ''} — mutations may not pass needCsrf:false.`,
     );
     return NextResponse.json(

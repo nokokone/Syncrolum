@@ -11,6 +11,8 @@ import {
 } from '@/lib/upstashCache';
 import { INITIAL_SOCIAL_POSTS } from '@/data/socialPlannerMockData';
 import { requireUserAndOrg, userHasOrgAccess } from '@/app/api/syncrolum/_helpers';
+import { createLogger } from '@/lib/server/logger';
+const log = createLogger();
 
 export const runtime = 'nodejs';
 
@@ -97,7 +99,7 @@ export async function GET(req: NextRequest) {
           orderBy: [{ createdAt: 'desc' }],
         });
       } catch (dbErr) {
-        console.warn('SocialPost DB findMany fallback:', dbErr);
+        log.warn('SocialPost DB findMany fallback:', { dbErr: dbErr });
       }
     }
 
@@ -110,7 +112,7 @@ export async function GET(req: NextRequest) {
     await writeCache(cacheKey, posts, CACHE_TTL_SECONDS.socialPosts);
     return NextResponse.json({ posts, cached: false });
   } catch (error) {
-    console.error('GET /api/social/posts error:', error);
+    log.error('GET /api/social/posts error:', { err: error });
     return NextResponse.json(
       { error: 'Erreur lors du chargement des publications.' },
       { status: 500 },
@@ -169,7 +171,7 @@ export async function POST(req: NextRequest) {
           },
         });
       } catch (dbErr) {
-        console.warn('SocialPost DB create fallback:', dbErr);
+        log.warn('SocialPost DB create fallback:', { dbErr: dbErr });
       }
     }
 
@@ -204,7 +206,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ post: created }, { status: 201 });
   } catch (error) {
-    console.error('POST /api/social/posts error:', error);
+    log.error('POST /api/social/posts error:', { err: error });
     return NextResponse.json(
       { error: 'Erreur lors de la création de la publication.' },
       { status: 500 },
@@ -231,7 +233,7 @@ export async function PATCH(req: NextRequest) {
           where: { OR: [{ id }, { externalCode: id }] },
         });
       } catch (dbErr) {
-        console.warn('SocialPost DB findFirst fallback:', dbErr);
+        log.warn('SocialPost DB findFirst fallback:', { dbErr: dbErr });
       }
     }
     if (!existing) {
@@ -263,7 +265,7 @@ export async function PATCH(req: NextRequest) {
           },
         });
       } catch (dbErr) {
-        console.warn('SocialPost DB update fallback:', dbErr);
+        log.warn('SocialPost DB update fallback:', { dbErr: dbErr });
       }
     }
 
@@ -298,7 +300,7 @@ export async function PATCH(req: NextRequest) {
 
     return NextResponse.json({ post: updated });
   } catch (error) {
-    console.error('PATCH /api/social/posts error:', error);
+    log.error('PATCH /api/social/posts error:', { err: error });
     return NextResponse.json(
       { error: 'Erreur lors de la mise à jour de la publication.' },
       { status: 500 },
@@ -323,7 +325,7 @@ export async function DELETE(req: NextRequest) {
           where: { OR: [{ id }, { externalCode: id }] },
         });
       } catch (dbErr) {
-        console.warn('SocialPost DB findFirst fallback:', dbErr);
+        log.warn('SocialPost DB findFirst fallback:', { dbErr: dbErr });
       }
     }
     if (!existing) {
@@ -344,7 +346,7 @@ export async function DELETE(req: NextRequest) {
       try {
         deleted = await prisma.socialPost.delete({ where: { id } });
       } catch (dbErr) {
-        console.warn('SocialPost DB delete fallback:', dbErr);
+        log.warn('SocialPost DB delete fallback:', { dbErr: dbErr });
       }
     }
 
@@ -361,7 +363,7 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ deletedId: id });
   } catch (error) {
-    console.error('DELETE /api/social/posts error:', error);
+    log.error('DELETE /api/social/posts error:', { err: error });
     return NextResponse.json({ error: 'Erreur lors de la suppression.' }, { status: 500 });
   }
 }

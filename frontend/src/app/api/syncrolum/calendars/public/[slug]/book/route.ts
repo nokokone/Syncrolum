@@ -7,6 +7,8 @@ import { makeRequestContext, withRequestContext } from '@/lib/server/observabili
 import { getProvider, breaker } from '@/lib/server/payments/provider-singleton';
 import { sendAppointmentNotification } from '@/lib/syncrolum/calendar/calendar-notifications';
 import { generateGoogleMeetLink } from '@/lib/syncrolum/calendar/google-calendar';
+import { createLogger } from '@/lib/server/logger';
+const log = createLogger();
 
 const BookAppointmentSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -225,7 +227,7 @@ export async function POST(
           paymentUrl = chargeResult.paymentUrl;
         }
       } catch (err) {
-        console.warn('[Calendar Public Book] Erreur initiation paiement Bictorys:', err);
+        log.warn('[Calendar Public Book] Erreur initiation paiement Bictorys:', { err: err });
       }
     }
 
