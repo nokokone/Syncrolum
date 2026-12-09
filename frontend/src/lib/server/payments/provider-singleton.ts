@@ -13,10 +13,15 @@
 //   that error and returns a clean 503 PAYMENT_PROVIDER_UNCONFIGURED.
 //
 // Why a single shared CircuitBreaker?
-//   The breaker holds in-memory failure-counter state. Re-instantiating it
-//   per request would defeat its purpose. Sharing it at module scope is by
-//   design — see CLAUDE.md "single-instance only" note for the in-memory
-//   breaker. For multi-pod deployments swap for a Redis-backed variant.
+//   The breaker holds failure-counter state. Re-instantiating it per request
+//   would defeat its purpose. Sharing it at module scope is by design.
+//
+//   V5 §F-S5 — this singleton now wraps the state in Upstash Redis via
+//   `RedisCircuitBreaker`, so OPEN state is shared across pods and
+//   survives a cold start. When UPSTASH_REDIS_REST_URL/TOKEN are absent
+//   (dev, CI, tests without Redis), the Redis-backed class transparently
+//   delegates to the in-memory `CircuitBreaker` with the same thresholds
+//   — single-instance semantics then, as before.
 //
 // CircuitBreakerOptions: the `cooldownMs` property name is verified against
 // circuit-breaker.ts:27 ("OPEN→HALF_OPEN cooldown in ms. Default 60 000.").
@@ -27,7 +32,8 @@ import {
   createBictorysProvider,
   type BictorysProviderHandle,
 } from '@/lib/server/payments/bictorys';
-import { CircuitBreaker } from '@/lib/server/payments/circuit-breaker';
+import { RedisCircuitBreaker } from '@/lib/server/payments/circuit-breaker-redis';
+import { redis } from '@/lib/server/redis';
 
 /**
  * Thrown by `getProvider()` when BICTORYS_API_URL, BICTORYS_API_KEY, or
@@ -71,17 +77,19 @@ export function getProvider(): BictorysProviderHandle {
 }
 
 /**
- * Module-level CircuitBreaker — single-instance only per CLAUDE.md.
+ * Module-level CircuitBreaker — multi-pod safe when Upstash is
+ * configured (V5 §F-S5), otherwise identical single-instance behavior.
  * D-PAY-02 hard-codes the thresholds:
  *   - failureThreshold = 5 failures within
  *   - windowMs = 30 000 (30s rolling window)
  *   - cooldownMs = 60 000 (open → half-open delay)
  */
-export const breaker = new CircuitBreaker({
+export const breaker = new RedisCircuitBreaker({
   name: 'bictorys.charge',
   failureThreshold: 5,
   windowMs: 30_000,
   cooldownMs: 60_000,
+  redis,
 });
 
 /**
