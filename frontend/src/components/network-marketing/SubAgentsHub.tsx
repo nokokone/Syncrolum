@@ -1,7 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { CardSkeleton, SkeletonBlock, TableSkeleton } from '@/components/brand/IvorySkeletons';
+import type {
+  SubAgentDTO,
+  SubAgentsJournalResponse,
+} from '@/app/api/syncrolum/subagents/journal/route';
 import {
   Activity,
   ArrowLeft,
@@ -40,6 +45,41 @@ type AgentStatus = 'active' | 'onboarding' | 'kit-delivered' | 'late';
 
 export function SubAgentsHub({ locale, userName, orgName }: SubAgentsHubProps) {
   const [statusFilter, setStatusFilter] = useState<AgentStatus | 'all'>('all');
+  const [serverAgents, setServerAgents] = useState<AgentRow[] | null>(null);
+  const [serverKpis, setServerKpis] = useState<SubAgentsJournalResponse['kpis'] | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/syncrolum/subagents/journal', {
+          credentials: 'same-origin',
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as SubAgentsJournalResponse;
+        if (cancelled) return;
+        setServerAgents(data.agents.map(mapDtoToAgentRow));
+        setServerKpis(data.kpis);
+      } catch {
+        if (!cancelled) {
+          setServerAgents([]);
+          setServerKpis(null);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Pick a non-empty source: real agents if any, otherwise curated demo.
+  const agents = useMemo<AgentRow[]>(() => {
+    if (serverAgents && serverAgents.length > 0) return serverAgents;
+    return DEMO_AGENTS;
+  }, [serverAgents]);
 
   const counts = useMemo(() => {
     const base: Record<AgentStatus, number> = {
@@ -48,14 +88,25 @@ export function SubAgentsHub({ locale, userName, orgName }: SubAgentsHubProps) {
       'kit-delivered': 0,
       late: 0,
     };
-    for (const a of AGENTS) base[a.status]++;
+    for (const a of agents) base[a.status]++;
     return base;
-  }, []);
+  }, [agents]);
 
   const filtered = useMemo(() => {
-    if (statusFilter === 'all') return AGENTS;
-    return AGENTS.filter((a) => a.status === statusFilter);
-  }, [statusFilter]);
+    if (statusFilter === 'all') return agents;
+    return agents.filter((a) => a.status === statusFilter);
+  }, [statusFilter, agents]);
+
+  // KPI values: prefer server totals when real data is present, otherwise
+  // curated demo numbers that match DEMO_AGENTS.
+  const hasRealData = Boolean(serverAgents && serverAgents.length > 0);
+  const kpiActive =
+    hasRealData && serverKpis ? `${serverKpis.activeCount} / ${serverKpis.totalAgents}` : '9 / 12';
+  const kpiKits =
+    hasRealData && serverKpis ? `${serverKpis.kitsDelivered} / ${serverKpis.kitsTotal}` : '11 / 12';
+  const kpiShops = hasRealData && serverKpis ? String(serverKpis.certifiedShops) : '7';
+  const kpiVolume =
+    hasRealData && serverKpis ? serverKpis.posVolumeFcfa.toLocaleString('fr-FR') : '8 400 000';
 
   return (
     <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
@@ -66,41 +117,76 @@ export function SubAgentsHub({ locale, userName, orgName }: SubAgentsHubProps) {
           aria-label="Indicateurs déploiement sous-agents"
           className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
         >
-          <AgentsKpi
-            icon={Users}
-            label="Sous-agents actifs · cluster Yopougon"
-            value="9 / 12"
-            hint="Synchronisation ARTCI en direct"
-            valueTone="signature"
-          />
-          <AgentsKpi
-            icon={Package}
-            label="Kits PLV livrés"
-            value="11 / 12"
-            hint="RezoLogistics · Hub Plateau → Angré"
-          />
-          <AgentsKpi
-            icon={Store}
-            label="Boutiques certifiées"
-            value="7"
-            hint="Badge Or + sceau holographique"
-          />
-          <AgentsKpi
-            icon={Activity}
-            label="Volume Smart POS · 30 j"
-            value="8 400 000"
-            hint="FCFA · 650 transactions MoMo/Wave"
-          />
+          {loading ? (
+            <>
+              <CardSkeleton lines={2} />
+              <CardSkeleton lines={2} />
+              <CardSkeleton lines={2} />
+              <CardSkeleton lines={2} />
+            </>
+          ) : (
+            <>
+              <AgentsKpi
+                icon={Users}
+                label="Sous-agents actifs · cluster Yopougon"
+                value={kpiActive}
+                hint={
+                  hasRealData
+                    ? 'Dérivé des contacts ACTIF / LEADER'
+                    : 'Synchronisation ARTCI en direct'
+                }
+                valueTone="signature"
+              />
+              <AgentsKpi
+                icon={Package}
+                label="Kits PLV livrés"
+                value={kpiKits}
+                hint={
+                  hasRealData
+                    ? 'Dérivé du statut déploiement'
+                    : 'RezoLogistics · Hub Plateau → Angré'
+                }
+              />
+              <AgentsKpi
+                icon={Store}
+                label="Boutiques certifiées"
+                value={kpiShops}
+                hint="Badge Or + sceau holographique"
+              />
+              <AgentsKpi
+                icon={Activity}
+                label="Volume Smart POS · 30 j"
+                value={hasRealData && kpiVolume === '0' ? '—' : kpiVolume}
+                hint="FCFA · 650 transactions MoMo/Wave"
+              />
+            </>
+          )}
         </section>
 
         <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1.4fr_1fr]">
-          <AgentsTableCard
-            filtered={filtered}
-            statusFilter={statusFilter}
-            setStatusFilter={setStatusFilter}
-            counts={counts}
-          />
-          <HubCoordinationPanel locale={locale} />
+          {loading ? (
+            <>
+              <div
+                className="rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF] p-5"
+                style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
+                aria-busy
+              >
+                <SkeletonBlock className="mb-3 h-5 w-48" />
+                <TableSkeleton rows={6} />
+              </div>
+              <CardSkeleton lines={6} />
+            </>
+          ) : (
+            <>
+              <AgentsTableCard
+                filtered={filtered}
+                statusFilter={statusFilter}
+                setStatusFilter={setStatusFilter}
+                counts={counts}
+              />
+              <HubCoordinationPanel locale={locale} />
+            </>
+          )}
         </section>
 
         <section>
@@ -796,7 +882,73 @@ interface AgentRow {
   avatarClass: string;
 }
 
-const AGENTS: AgentRow[] = [
+/* -----------------------------------------------------------------------
+   Server → UI adapter — maps a SubAgentDTO (from the API) to the richer
+   AgentRow shape the table renders. Fields the server doesn't carry yet
+   (zone, posVolume formatted string, avatarClass palette) get derived
+   defaults from the DTO. The mapper stays pure for testability.
+   ----------------------------------------------------------------------- */
+
+function flagFromPhone(phone: string | null): string {
+  if (!phone) return '🌍';
+  const n = phone.replace(/\s/g, '');
+  if (n.startsWith('+225')) return '🇨🇮';
+  if (n.startsWith('+221')) return '🇸🇳';
+  if (n.startsWith('+223')) return '🇲🇱';
+  if (n.startsWith('+226')) return '🇧🇫';
+  if (n.startsWith('+237')) return '🇨🇲';
+  if (n.startsWith('+243')) return '🇨🇩';
+  if (n.startsWith('+229')) return '🇧🇯';
+  if (n.startsWith('+228')) return '🇹🇬';
+  if (n.startsWith('+227')) return '🇳🇪';
+  if (n.startsWith('+224')) return '🇬🇳';
+  return '🌍';
+}
+
+function initialsFromName(name: string): string {
+  const parts = name
+    .split(/\s+/)
+    .filter((p) => p.length > 0)
+    .slice(0, 2);
+  if (parts.length === 0) return 'XX';
+  return parts.map((p) => p[0]!.toUpperCase()).join('');
+}
+
+function avatarClassForStatus(status: AgentStatus): string {
+  switch (status) {
+    case 'active':
+      return 'bg-[#1FD67A]/14 text-[#0B5D35]';
+    case 'kit-delivered':
+      return 'bg-[#E3DDD2] text-[#0E1512]';
+    case 'onboarding':
+      return 'bg-[#0072CE]/14 text-[#0072CE]';
+    case 'late':
+      return 'bg-[#DC2626]/14 text-[#DC2626]';
+  }
+}
+
+function formatVolumeFcfa(v: number): string {
+  if (v <= 0) return '—';
+  return `${v.toLocaleString('fr-FR')} FCFA`;
+}
+
+function mapDtoToAgentRow(dto: SubAgentDTO): AgentRow {
+  return {
+    id: dto.id,
+    name: dto.name,
+    flag: flagFromPhone(dto.phone),
+    initials: initialsFromName(dto.name),
+    zone: dto.zoneHint ?? 'Yopougon · cluster RezoBrain',
+    shopId: dto.shopId,
+    kitDelivered: dto.kitDelivered,
+    posTx: dto.posTx,
+    posVolume: formatVolumeFcfa(dto.posVolumeFcfa),
+    status: dto.status,
+    avatarClass: avatarClassForStatus(dto.status),
+  };
+}
+
+const DEMO_AGENTS: AgentRow[] = [
   {
     id: 'a-moussa',
     name: 'Moussa Camara',
