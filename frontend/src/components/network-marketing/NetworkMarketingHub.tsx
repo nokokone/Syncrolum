@@ -554,7 +554,7 @@ function QuickLinksCard({ locale }: { locale: string }) {
       label: 'CRM & Kanban prospects',
       tag: 'Pipeline',
       hint: '24 nouveaux contacts à relancer',
-      href: `/${locale}/app/network-marketing?legacy=true&tab=overview`,
+      href: `/${locale}/app/network-marketing/crm`,
       count: '24',
     },
     {
