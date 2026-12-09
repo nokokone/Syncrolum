@@ -592,7 +592,7 @@ function QuickLinksCard({ locale }: { locale: string }) {
       label: 'Historique RezoPay & retraits',
       tag: 'Portefeuille',
       hint: 'Suivi des commissions, retraits Wave / Orange / MTN',
-      href: `/${locale}/app/network-marketing?legacy=true&tab=commissions`,
+      href: `/${locale}/app/network-marketing/wallet`,
     },
   ];
   return (
