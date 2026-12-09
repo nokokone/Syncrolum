@@ -40,6 +40,7 @@ import {
   type BictorysProviderHandle,
 } from '@/lib/server/payments/bictorys';
 import { createSaspayProvider, type SaspayProviderHandle } from '@/lib/server/payments/saspay';
+import { createStripeProvider, type StripeProviderHandle } from '@/lib/server/payments/stripe';
 import { RedisCircuitBreaker } from '@/lib/server/payments/circuit-breaker-redis';
 import { redis } from '@/lib/server/redis';
 
@@ -57,13 +58,17 @@ export class PaymentProviderUnconfiguredError extends Error {
   }
 }
 
-export type ActivePaymentProvider = BictorysProviderHandle | SaspayProviderHandle;
+export type ActivePaymentProvider =
+  | BictorysProviderHandle
+  | SaspayProviderHandle
+  | StripeProviderHandle;
 
-type ProviderKind = 'bictorys' | 'saspay';
+type ProviderKind = 'bictorys' | 'saspay' | 'stripe';
 
 function resolveActiveKind(): ProviderKind {
   const raw = (process.env.PAYMENT_PROVIDER ?? 'bictorys').toLowerCase().trim();
   if (raw === 'saspay') return 'saspay';
+  if (raw === 'stripe') return 'stripe';
   // Default + any unrecognized value fall back to bictorys — the legacy
   // provider that ships pre-configured. Unrecognized values are silent
   // here on purpose: logging on every `getProvider()` call would be
@@ -84,6 +89,27 @@ let _cachedKind: ProviderKind | null = null;
 export function getProvider(): ActivePaymentProvider {
   const kind = resolveActiveKind();
   if (_provider && _cachedKind === kind) return _provider;
+
+  if (kind === 'stripe') {
+    const key = process.env.STRIPE_SECRET_KEY ?? '';
+    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET ?? '';
+    if (!key || !webhookSecret) {
+      throw new PaymentProviderUnconfiguredError(
+        'Stripe not configured (STRIPE_SECRET_KEY/_WEBHOOK_SECRET missing or empty)',
+      );
+    }
+    const toleranceRaw = Number(process.env.STRIPE_WEBHOOK_TOLERANCE_SECONDS ?? '');
+    _provider = createStripeProvider({
+      STRIPE_SECRET_KEY: key,
+      STRIPE_WEBHOOK_SECRET: webhookSecret,
+      ...(process.env.STRIPE_API_URL ? { STRIPE_API_URL: process.env.STRIPE_API_URL } : {}),
+      ...(Number.isFinite(toleranceRaw) && toleranceRaw > 0
+        ? { STRIPE_WEBHOOK_TOLERANCE_SECONDS: toleranceRaw }
+        : {}),
+    });
+    _cachedKind = 'stripe';
+    return _provider;
+  }
 
   if (kind === 'saspay') {
     const url = process.env.SASPAY_API_URL ?? '';
