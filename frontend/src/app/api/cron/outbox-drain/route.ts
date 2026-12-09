@@ -34,6 +34,7 @@ import { getEmailQueue } from '@/lib/server/queues/email-queue-singleton';
 import { redis } from '@/lib/server/redis';
 import { prisma } from '@/lib/server/prisma';
 import { createLogger } from '@/lib/server/logger';
+import { emitMetric } from '@/lib/server/metrics';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 
 const log = createLogger();
@@ -82,6 +83,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         dead: result.dead,
         requestId: ctx.requestId,
       });
+      // V5 §F-S7 — tick metrics.
+      emitMetric('outbox.processed', result.processed);
+      if (result.dead > 0) emitMetric('outbox.dead', result.dead);
+      if (result.failed > 0) emitMetric('outbox.failed', result.failed);
     });
 
     return NextResponse.json(

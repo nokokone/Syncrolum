@@ -25,6 +25,7 @@ import { paymentEventSchema, processClinicalPaymentEvent } from '@/lib/clinical/
 import { resolveLocation, serializeBigInt } from '@/lib/clinical/api-helpers';
 import { log } from '@/lib/server/observability/log';
 import { captureRouteError } from '@/lib/server/sentry';
+import { emitMetric } from '@/lib/server/metrics';
 
 const SIGNATURE_HEADER = process.env.LOT5_PAYMENT_WEBHOOK_SIG_HEADER || 'x-webhook-signature';
 
@@ -138,6 +139,8 @@ export async function POST(req: NextRequest) {
   // 5. Traitement idempotent (upsert par (locationId, transactionRef)).
   try {
     const result = await processClinicalPaymentEvent(validation.data, location);
+    // V5 §F-S7 — webhook outcome metric.
+    emitMetric('webhook.verified', 1, { provider: 'lot5' });
     return NextResponse.json({ success: true, data: serializeBigInt(result) });
   } catch (err) {
     log.error('lot5.payments.webhook.processing_failed', {

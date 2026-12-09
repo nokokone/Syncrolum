@@ -30,6 +30,7 @@ import { redis } from '@/lib/server/redis';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { log } from '@/lib/server/observability/log';
 import { captureRouteError, captureRouteMessage } from '@/lib/server/sentry';
+import { emitMetric } from '@/lib/server/metrics';
 
 const DEFAULT_THRESHOLD = 10;
 const LEASE_TTL_MS = 120_000;
@@ -60,6 +61,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         total = topKinds.reduce((acc, r) => acc + r.count, 0);
 
         log.info('cron.outbox-dead-audit', { total, threshold, topKinds });
+        // V5 §F-S7 — daily DEAD backlog metric, one event per tick.
+        emitMetric('outbox.dead_24h', total);
 
         if (total > threshold) {
           captureRouteMessage(

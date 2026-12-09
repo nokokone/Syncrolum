@@ -22,6 +22,7 @@ import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { log } from '@/lib/server/observability/log';
 import { captureRouteError } from '@/lib/server/sentry';
+import { emitMetric } from '@/lib/server/metrics';
 import { verifyStripeSignature } from '@/lib/syncrolum/billing/stripe-client';
 import {
   processOrderPaymentSuccess,
@@ -173,6 +174,8 @@ export async function POST(req: NextRequest): Promise<Response> {
       return NextResponse.json({ error: 'PROCESSING_FAILED' }, { status: 500 });
     }
 
+    // V5 §F-S7 — webhook outcome metric.
+    emitMetric('webhook.verified', 1, { provider: 'stripe-connect', eventType: event.type });
     return NextResponse.json({ ok: true });
   });
 }

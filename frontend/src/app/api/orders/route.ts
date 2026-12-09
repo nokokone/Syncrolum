@@ -45,6 +45,7 @@ import { requireAuth } from '@/lib/server/middleware';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { prisma } from '@/lib/server/prisma';
 import { CircuitOpenError } from '@/lib/server/payments/circuit-breaker';
+import { emitMetric } from '@/lib/server/metrics';
 import {
   breaker,
   getProvider,
@@ -300,6 +301,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         },
       });
 
+      // V5 §F-S7 — Vercel Observability metric.
+      emitMetric('order.created', 1, {
+        currency: order.currency,
+        provider: 'bictorys',
+      });
+
       return NextResponse.json(
         {
           id: order.id,
@@ -310,6 +317,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       );
     } catch (err) {
       if (err instanceof CircuitOpenError) {
+        // V5 §F-S7 — surface circuit-open to Observability.
+        emitMetric('order.circuit_open', 1, { provider: 'bictorys' });
         // Mark FAILED so a retry with the same Idempotency-Key correctly
         // replays the adverse outcome (Pitfall 3) instead of returning 200
         // with an empty paymentUrl.

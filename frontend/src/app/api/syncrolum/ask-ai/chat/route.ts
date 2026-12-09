@@ -9,6 +9,7 @@ import { enforceOrgRateLimit } from '@/lib/server/middleware/rate-limit-by-orgid
 import { processAskAiPrompt } from '@/lib/syncrolum/ai/ask-ai-engine';
 import { executeAskAiTool } from '@/lib/syncrolum/ai/ask-ai-tools';
 import { recordAiUsageAndDebitWallet } from '@/lib/syncrolum/ai/ai-billing';
+import { emitMetric } from '@/lib/server/metrics';
 
 const ChatSchema = z
   .object({
@@ -147,6 +148,11 @@ export async function POST(req: NextRequest): Promise<Response> {
         ? `Exécution outil Copilote : ${toolExecuted}`
         : 'Inférence Syncrolum Ask AI Copilote',
     });
+
+    // V5 §F-S7 — AI request metrics (keep cardinality low: no org id).
+    emitMetric('ai.request', 1, { tool: toolExecuted ?? 'chat' });
+    emitMetric('ai.latency_ms', latencyMs, { tool: toolExecuted ?? 'chat' });
+    emitMetric('ai.tokens', promptTokens + completionTokens, { tool: toolExecuted ?? 'chat' });
 
     return NextResponse.json({
       ok: true,
