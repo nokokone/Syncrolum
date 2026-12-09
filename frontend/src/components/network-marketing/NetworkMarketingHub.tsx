@@ -585,7 +585,7 @@ function QuickLinksCard({ locale }: { locale: string }) {
       label: 'Station RezoBrain IA',
       tag: 'IA closing',
       hint: 'Téléprompteur, scripts par pays, synthèse vocale',
-      href: `/${locale}/app/network-marketing?legacy=true&tab=duplication`,
+      href: `/${locale}/app/network-marketing/station`,
     },
     {
       icon: Wallet,
