@@ -40,3 +40,4 @@ frontend/.playwright/
 # Stitch MCP downloads — references only, re-fetchable via mcp__stitch tools
 # Summaries (CATALOG.md, MAPPING_v1_to_v2.md, screens-index.json) ARE committed.
 .planning/stitch/screens/
+.planning/stitch-mlm/screens/

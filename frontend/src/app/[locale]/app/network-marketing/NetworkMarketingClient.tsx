@@ -17,7 +17,7 @@ import {
   Layers,
   FileText,
   Search,
-  Sparkles,
+  Zap,
   ShieldCheck,
   UserPlus,
   Smartphone,
@@ -897,7 +897,7 @@ export function NetworkMarketingClient({
         {[
           { id: 'overview', label: 'Vue d’ensemble & Rangs', icon: Award },
           { id: 'genealogy', label: 'Arbre & Généalogie Réseau', icon: GitBranch },
-          { id: 'duplication', label: 'Duplication MLM (Tunnels & IA)', icon: Sparkles },
+          { id: 'duplication', label: 'Duplication MLM (Tunnels & IA)', icon: Zap },
           { id: 'commissions', label: 'Commissions & Primes', icon: DollarSign },
           { id: 'tools', label: 'Tunnels & Outils d’Équipe', icon: BookOpen },
         ].map((tab) => {

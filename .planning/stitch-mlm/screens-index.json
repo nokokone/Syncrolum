@@ -1,0 +1,1388 @@
+{
+  "screens": [
+    {
+      "name": "projects/2630449953727894197/screens/14602661325822962245",
+      "title": "RezoFlowWebinarRoom (1).jsx",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/files/14602661325822962858",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/14602661325822962858:download",
+        "mimeType": "text/javascript"
+      },
+      "screenType": "DOCUMENT"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/14602661325822963471",
+      "title": "RezoFlowCrmKanban (1).jsx",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/files/14602661325822959988",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/14602661325822959988:download",
+        "mimeType": "text/javascript"
+      },
+      "screenType": "DOCUMENT"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/14602661325822960601",
+      "title": "RezoFlowCheckout (1).jsx",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/files/14602661325822961214",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/14602661325822961214:download",
+        "mimeType": "text/javascript"
+      },
+      "screenType": "DOCUMENT"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/9c6a230efb2744b5ab9805ea09d4043f",
+      "title": "RezoFlow — CRM & Suivi des Prospects",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/9c6a230efb2744b5ab9805ea09d4043f/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_000660105d951f17023bc0d3ac38596d:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/9c6a230efb2744b5ab9805ea09d4043f/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/9c6a230efb2744b5ab9805ea09d4043f:download",
+        "mimeType": "text/html"
+      },
+      "width": "3584",
+      "height": "2798",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/2ad1f764a58142b79900f5a87bac5551",
+      "title": "RezoFlow — Salle de Webinaire Interactive",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/2ad1f764a58142b79900f5a87bac5551/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_000660106f26822105f13844421310c2:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/2ad1f764a58142b79900f5a87bac5551/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/2ad1f764a58142b79900f5a87bac5551:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2858",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/0bcc42746120479f940527b420a0a384",
+      "title": "RezoFlow — Checkout Mobile Money",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/0bcc42746120479f940527b420a0a384/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_000660108218e0e80968932ccb05471d:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/0bcc42746120479f940527b420a0a384/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/0bcc42746120479f940527b420a0a384:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2530",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/7da7b14c0a8440a081d17195286fd997",
+      "title": "RezoFlow — Gestion des Packs & Licences",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/7da7b14c0a8440a081d17195286fd997/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006601096b4d03905f13844421310c2:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/7da7b14c0a8440a081d17195286fd997/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/7da7b14c0a8440a081d17195286fd997:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3646",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/83e64fc16eef4d408c1e9cd67ed209b2",
+      "title": "RezoFlow — Création de Pack (Modale détaillée)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/83e64fc16eef4d408c1e9cd67ed209b2/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_000660109ec7582805f13844421310c2:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/83e64fc16eef4d408c1e9cd67ed209b2/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/83e64fc16eef4d408c1e9cd67ed209b2:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3646",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/49fad591cd394b8e8a687465299019d0",
+      "title": "RezoFlow — Création de Pack (Étape 4 : Livrables & Déclencheurs IA)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/49fad591cd394b8e8a687465299019d0/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_00066010a3d140c90479f252a304234d:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/49fad591cd394b8e8a687465299019d0/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/49fad591cd394b8e8a687465299019d0:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3646",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/47ccc3c88d614802944cd5238aa25c8d",
+      "title": "RezoFlow — Notification Push Mobile Money (Filleul)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/47ccc3c88d614802944cd5238aa25c8d/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_00066010afc2cc5b023bc0d3ac38596d:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/47ccc3c88d614802944cd5238aa25c8d/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/47ccc3c88d614802944cd5238aa25c8d:download",
+        "mimeType": "text/html"
+      },
+      "width": "780",
+      "height": "2844",
+      "deviceType": "MOBILE",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/bdd2b25eb384459e8cbeae9860193736",
+      "title": "RezoFlow — Reçu SMS & Activation Compte Filleul",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/bdd2b25eb384459e8cbeae9860193736/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_00066010cb4e9d7e04e750f48209890b:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/bdd2b25eb384459e8cbeae9860193736/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/bdd2b25eb384459e8cbeae9860193736:download",
+        "mimeType": "text/html"
+      },
+      "width": "780",
+      "height": "2616",
+      "deviceType": "MOBILE",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/80653a8e2b04449ca67f057231c0aba0",
+      "title": "RezoBrainStation (TSX Production)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/80653a8e2b04449ca67f057231c0aba0/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/80653a8e2b04449ca67f057231c0aba0:download",
+        "mimeType": "text/plain"
+      },
+      "width": "0",
+      "height": "0",
+      "deviceType": "DESKTOP",
+      "screenType": "DOCUMENT"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/8b20484a3fa0402e9d1ddd0e47313127",
+      "title": "RezoFlow — Station RezoBrain IA",
+      "screenshot": {
+        "name": "projects/2630449953727894197/files/14319913840196964270",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/14319913840196964270:download",
+        "mimeType": "image/jpeg"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/files/2328285624404314955",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/2328285624404314955:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2270",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/66fa9c2372d4410ebcd78275b72836ff",
+      "title": "RezoFlow — Modale Studio Vocal & Téléprompteur IA",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/66fa9c2372d4410ebcd78275b72836ff/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006601ddbde1421023bf3a40625024d:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/66fa9c2372d4410ebcd78275b72836ff/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/66fa9c2372d4410ebcd78275b72836ff:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2436",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/3d8b289e0f224498a68e47e920a02464",
+      "title": "RezoFlow — Simulation Synthèse Vocale IA (Serge & Aïcha)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/3d8b289e0f224498a68e47e920a02464/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006601de0a8249609689c0898246180:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/3d8b289e0f224498a68e47e920a02464/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/3d8b289e0f224498a68e47e920a02464:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2436",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/7b0d1b31128942469def8aa57be621e7",
+      "title": "RezoFlow — Simulation Synthèse Vocale IA (Aïcha de Dakar Active)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/7b0d1b31128942469def8aa57be621e7/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006601de5bf99bd044f7920fd20ae29:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/7b0d1b31128942469def8aa57be621e7/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/7b0d1b31128942469def8aa57be621e7:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2436",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/2757cdb354b6402d9c5c3163723c0e89",
+      "title": "RezoFlow — Script Audio IA : Objection Manque de Temps",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/2757cdb354b6402d9c5c3163723c0e89/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006601dec3340a1023be12a283b7347:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/2757cdb354b6402d9c5c3163723c0e89/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/2757cdb354b6402d9c5c3163723c0e89:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2048",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/c42cb2fe04a6471fa53a9b9cf00945ee",
+      "title": "RezoFlow — Studio Vocal IA avec Langues Locales (Wolof, Dioula, Baoulé)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/c42cb2fe04a6471fa53a9b9cf00945ee/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006601df1b3009d044f48a41603ecb7:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/c42cb2fe04a6471fa53a9b9cf00945ee/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/c42cb2fe04a6471fa53a9b9cf00945ee:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2048",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/88a5445ca7124df2904d6bd6d7843186",
+      "title": "RezoFlow — Simulation Note Vocale en Dioula / Bambara",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/88a5445ca7124df2904d6bd6d7843186/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006601e00a91c8005f11732b21f87e1:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/88a5445ca7124df2904d6bd6d7843186/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/88a5445ca7124df2904d6bd6d7843186:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2048",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/8cbd5ef7ca4d4ec4bf3316d179d9b2a2",
+      "title": "RezoFlow — Simulation Note Vocale en Baoulé (Bouaké / Yamoussoukro)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/8cbd5ef7ca4d4ec4bf3316d179d9b2a2/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006601e09b59b2a04e75191fc153fe6:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/8cbd5ef7ca4d4ec4bf3316d179d9b2a2/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/8cbd5ef7ca4d4ec4bf3316d179d9b2a2:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2048",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/a820e21f6d674ab685d433625f51df91",
+      "title": "Three.js",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/a820e21f6d674ab685d433625f51df91/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/a820e21f6d674ab685d433625f51df91:download",
+        "mimeType": "text/html"
+      },
+      "width": "512",
+      "height": "512",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/af55e386ba66452590caf91568abffb5",
+      "title": "Three.js",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/af55e386ba66452590caf91568abffb5/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/af55e386ba66452590caf91568abffb5:download",
+        "mimeType": "text/html"
+      },
+      "width": "512",
+      "height": "512",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/4ccc47816a2a454d8809844c6fbbe09a",
+      "title": "RezoFlow — Simulation Note Vocale en Fon (Bénin) & Mooré (Burkina)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/4ccc47816a2a454d8809844c6fbbe09a/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006601e17da164b05fda50e7d16ade1:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/4ccc47816a2a454d8809844c6fbbe09a/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/4ccc47816a2a454d8809844c6fbbe09a:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2048",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/e0c970de98fc4880b76d001c7f0bd57d",
+      "title": "Three.js",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/e0c970de98fc4880b76d001c7f0bd57d/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/e0c970de98fc4880b76d001c7f0bd57d:download",
+        "mimeType": "text/html"
+      },
+      "width": "512",
+      "height": "512",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/2175a40adda64d17b182e945af1ada1c",
+      "title": "RezoFlow — Simulation Note Vocale en Lingala (RDC / Congo) & Éwé (Togo)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/2175a40adda64d17b182e945af1ada1c/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006601e1dfe139505f11732b21f87e1:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/2175a40adda64d17b182e945af1ada1c/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/2175a40adda64d17b182e945af1ada1c:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2048",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/b9c118f003294b05bb88bc7b0b2e8d50",
+      "title": "Scripts de Closing WhatsApp (+243 RDC Lingala & +228 Togo Éwé)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/b9c118f003294b05bb88bc7b0b2e8d50/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/b9c118f003294b05bb88bc7b0b2e8d50:download",
+        "mimeType": "text/markdown"
+      },
+      "width": "0",
+      "height": "0",
+      "deviceType": "DESKTOP",
+      "screenType": "DOCUMENT"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/d0359c546d9e4e1fa027f37591dd1b8c",
+      "title": "Scripts de Closing WhatsApp Cameroun (+237 Français & Pidgin)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/d0359c546d9e4e1fa027f37591dd1b8c/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/d0359c546d9e4e1fa027f37591dd1b8c:download",
+        "mimeType": "text/markdown"
+      },
+      "width": "0",
+      "height": "0",
+      "deviceType": "DESKTOP",
+      "screenType": "DOCUMENT"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/f601845076044c319d562557e64224f8",
+      "title": "Scripts de Closing WhatsApp (+241 Gabon & +224 Guinée)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/f601845076044c319d562557e64224f8/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/f601845076044c319d562557e64224f8:download",
+        "mimeType": "text/plain"
+      },
+      "width": "0",
+      "height": "0",
+      "deviceType": "DESKTOP",
+      "screenType": "DOCUMENT"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/c301fe9d9eaa48138446aa5a50c2d55d",
+      "title": "Scripts de Closing WhatsApp (+223 Mali & +227 Niger)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/c301fe9d9eaa48138446aa5a50c2d55d/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/c301fe9d9eaa48138446aa5a50c2d55d:download",
+        "mimeType": "text/markdown"
+      },
+      "width": "0",
+      "height": "0",
+      "deviceType": "DESKTOP",
+      "screenType": "DOCUMENT"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/092e98d2c8614548bd5f0573ead91fa8",
+      "title": "Three.js",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/092e98d2c8614548bd5f0573ead91fa8/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/092e98d2c8614548bd5f0573ead91fa8:download",
+        "mimeType": "text/html"
+      },
+      "width": "512",
+      "height": "512",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/b8419c99d4914250822d0b0ccb680dd9",
+      "title": "RezoFlow — Simulation Note Vocale au Mali (+223) & Niger (+227)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/b8419c99d4914250822d0b0ccb680dd9/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006601e3c3a18c809688d3fb20da5fe:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/b8419c99d4914250822d0b0ccb680dd9/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/b8419c99d4914250822d0b0ccb680dd9:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2048",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/e6868cef8ab44312aa4c6729578ca568",
+      "title": "RezoFlow — Simulation Note Vocale au Cameroun (+237) & Gabon (+241)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/e6868cef8ab44312aa4c6729578ca568/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006601e4d0024df044f7fecbb24a1a0:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/e6868cef8ab44312aa4c6729578ca568/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/e6868cef8ab44312aa4c6729578ca568:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3424",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/057935f18d814f7a99c2c81787f38191",
+      "title": "Three.js",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/057935f18d814f7a99c2c81787f38191/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/057935f18d814f7a99c2c81787f38191:download",
+        "mimeType": "text/html"
+      },
+      "width": "512",
+      "height": "512",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/02046fa65aa94852b04eaf8ab6b6ff56",
+      "title": "Scripts de Closing WhatsApp Côte d'Ivoire (+225 Wave & Orange Money)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/02046fa65aa94852b04eaf8ab6b6ff56/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/02046fa65aa94852b04eaf8ab6b6ff56:download",
+        "mimeType": "text/markdown"
+      },
+      "width": "0",
+      "height": "0",
+      "deviceType": "DESKTOP",
+      "screenType": "DOCUMENT"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/a79411341b964fa3b6f6400cabacfd7f",
+      "title": "DialectVoiceSelector (13 Pays / Régions avec Côte d'Ivoire en Tête)",
+      "screenshot": {},
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/a79411341b964fa3b6f6400cabacfd7f/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/a79411341b964fa3b6f6400cabacfd7f:download",
+        "mimeType": "text/plain"
+      },
+      "width": "0",
+      "height": "0",
+      "deviceType": "DESKTOP",
+      "screenType": "DOCUMENT"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/15ca2796e7734573a35ac6fff9e813a7",
+      "title": "RezoFlow — Simulation Note Vocale en Côte d'Ivoire (+225 Wave & Orange)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/files/1194899654604505927",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/1194899654604505927:download",
+        "mimeType": "image/jpeg"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/files/8054173778390029044",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/8054173778390029044:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2836",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/fa58fa56d49c47319c09f99548c28384",
+      "title": "RezoFlow — Station RezoBrain IA (Prospect Chaud : Awa Diallo)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/fa58fa56d49c47319c09f99548c28384/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_000660223d25c84d023bf3a40625024d:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/fa58fa56d49c47319c09f99548c28384/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/fa58fa56d49c47319c09f99548c28384:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2522",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/f708c8ae5b4045e8afc37efe9fe26b49",
+      "title": "RezoFlow — Notification de Paiement Reçu & Commission (Awa Diallo)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/f708c8ae5b4045e8afc37efe9fe26b49/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602251bec5c4023bc1980e0fe6ec:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/f708c8ae5b4045e8afc37efe9fe26b49/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/f708c8ae5b4045e8afc37efe9fe26b49:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2312",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/c58fb10c8ebe4faca54ef36d6bc5d753",
+      "title": "RezoFlow — Virement Immédiat vers Wave CI (Serge Kouassi)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/c58fb10c8ebe4faca54ef36d6bc5d753/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_00066022a56c3c5005f13ed2532a9ef7:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/c58fb10c8ebe4faca54ef36d6bc5d753/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/c58fb10c8ebe4faca54ef36d6bc5d753:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2310",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/0fc27b7c95874f7ca342f733f171c4a6",
+      "title": "RezoFlow — Historique des Retraits & Portefeuille RezoPay",
+      "screenshot": {
+        "name": "projects/2630449953727894197/files/4033730970552678853",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/4033730970552678853:download",
+        "mimeType": "image/jpeg"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/files/7255490030877816120",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/7255490030877816120:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2818",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/0a33044f1d4e4ae5a21abaf47b0f7643",
+      "title": "RezoFlow — Nouveau Retrait Instantané RezoPay",
+      "screenshot": {
+        "name": "projects/2630449953727894197/files/15198575852785570100",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/15198575852785570100:download",
+        "mimeType": "image/jpeg"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/files/1218889401033957614",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/1218889401033957614:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2412",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/ef186dc875c74d28b291a974f0895acd",
+      "title": "RezoFlow — Confirmation de Virement Immédiat (195 000 FCFA Wave CI)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/ef186dc875c74d28b291a974f0895acd/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602cfd3a22da0479c7776407281c:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/ef186dc875c74d28b291a974f0895acd/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/ef186dc875c74d28b291a974f0895acd:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2724",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/29f38f5406e04184889f170482e45306",
+      "title": "RezoFlow — Reçu Officiel Grand Format (195 000 FCFA Wave CI)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/29f38f5406e04184889f170482e45306/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602d0472fa470479c7776407281c:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/29f38f5406e04184889f170482e45306/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/29f38f5406e04184889f170482e45306:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3784",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/153f4854da024935bd18f16060d9f5dd",
+      "title": "RezoFlow — Tableau de Bord RezoPay & Portefeuille",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/153f4854da024935bd18f16060d9f5dd/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602d12158cfa0356c61ab706c842:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/153f4854da024935bd18f16060d9f5dd/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/153f4854da024935bd18f16060d9f5dd:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3282",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/f65bc228ad4d4110b8d2c278c8d83250",
+      "title": "RezoFlow — Détail de la Commission en Attente (45 000 FCFA)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/f65bc228ad4d4110b8d2c278c8d83250/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602d1c03a6ce05f110f32a332f33:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/f65bc228ad4d4110b8d2c278c8d83250/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/f65bc228ad4d4110b8d2c278c8d83250:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3088",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/b8ebad8ffc604e12a633989a819033bf",
+      "title": "RezoFlow — Rappel WhatsApp & Déblocage Immédiat (Julien Mercier)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/b8ebad8ffc604e12a633989a819033bf/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602d261c6a1204e75191fc153fe6:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/b8ebad8ffc604e12a633989a819033bf/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/b8ebad8ffc604e12a633989a819033bf:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2486",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/288bb81b39694870ad3c41e895a6f126",
+      "title": "RezoFlow — Confirmation Paiement Julien Mercier (+25 000 FCFA Débloqués)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/288bb81b39694870ad3c41e895a6f126/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602d31f578420968a1ba17085950:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/288bb81b39694870ad3c41e895a6f126/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/288bb81b39694870ad3c41e895a6f126:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3090",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/e92f90844ab04277b34b093f7d2ef6b5",
+      "title": "RezoFlow — Message de Bienvenue WhatsApp Envoyé (Julien Mercier)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/e92f90844ab04277b34b093f7d2ef6b5/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602d39d5472805f11732b21f87e1:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/e92f90844ab04277b34b093f7d2ef6b5/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/e92f90844ab04277b34b093f7d2ef6b5:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2270",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/51acd1b6ab6b4221a63473ddcdba3d18",
+      "title": "RezoFlow — Arbre Réseau & Position de Julien Mercier",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/51acd1b6ab6b4221a63473ddcdba3d18/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602d471269230479c7776407281c:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/51acd1b6ab6b4221a63473ddcdba3d18/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/51acd1b6ab6b4221a63473ddcdba3d18:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3598",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/fb0734afc8534f5c9d3b757d1f54d93f",
+      "title": "RezoFlow — Nouveau Prospect (Modale d'Ajout CRM & Score IA)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/fb0734afc8534f5c9d3b757d1f54d93f/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602db7c849dc023be12a283b7347:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/fb0734afc8534f5c9d3b757d1f54d93f/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/fb0734afc8534f5c9d3b757d1f54d93f:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2048",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/259d5d79cd8f43f6bd6bb2f14cf4c605",
+      "title": "RezoFlow — CRM & Kanban (Moussa Camara Ajouté avec Succès)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/259d5d79cd8f43f6bd6bb2f14cf4c605/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602dcbf1d6ad023bc1980e0fe6ec:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/259d5d79cd8f43f6bd6bb2f14cf4c605/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/259d5d79cd8f43f6bd6bb2f14cf4c605:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3412",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/688eee6f08ed4002a9016732a060bd7e",
+      "title": "RezoFlow — Envoi Supports de Présentation (Vidéo, PowerPoint & PDF) — Moussa Camara",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/688eee6f08ed4002a9016732a060bd7e/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602ddbc6097e05f13a797f3a473a:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/688eee6f08ed4002a9016732a060bd7e/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/688eee6f08ed4002a9016732a060bd7e:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2728",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/ce0e30a49ad7415197abe17f8ea3d2bd",
+      "title": "RezoFlow — Alerte En Direct : Moussa Camara Visionne la Vidéo",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/ce0e30a49ad7415197abe17f8ea3d2bd/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602de621c96104e75191fc153fe6:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/ce0e30a49ad7415197abe17f8ea3d2bd/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/ce0e30a49ad7415197abe17f8ea3d2bd:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2812",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/ce56f317f74c439189f203a9bca74feb",
+      "title": "RezoFlow — Appel VoIP en Direct & Téléprompteur IA (Moussa Camara)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/ce56f317f74c439189f203a9bca74feb/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602deed8d30a09688747333be849:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/ce56f317f74c439189f203a9bca74feb/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/ce56f317f74c439189f203a9bca74feb:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2854",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/e1a8c39122924607bc93c356ae7002a3",
+      "title": "RezoFlow — Récapitulatif d'Appel CRM & Synthèse IA (Moussa Camara)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/e1a8c39122924607bc93c356ae7002a3/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602df99c756105f13a797f3a473a:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/e1a8c39122924607bc93c356ae7002a3/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/e1a8c39122924607bc93c356ae7002a3:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3600",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/837a07f63eed46faa7b83d942dc22d6b",
+      "title": "RezoFlow — CRM & Kanban (Statut Actualisé : Moussa Camara 95/100 Closing Imminent)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/837a07f63eed46faa7b83d942dc22d6b/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602e088758d709688747333be849:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/837a07f63eed46faa7b83d942dc22d6b/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/837a07f63eed46faa7b83d942dc22d6b:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3340",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/6e7d227715c441dd83115cfb203c646b",
+      "title": "RezoFlow — Onboarding des 12 Sous-Agents Marchands (Moussa Camara — Yopougon)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/6e7d227715c441dd83115cfb203c646b/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602e171f72f709688d3fb20da5fe:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/6e7d227715c441dd83115cfb203c646b/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/6e7d227715c441dd83115cfb203c646b:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "4716",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/ffc07f3d42fb40d6bccf161a3ab05329",
+      "title": "RezoFlow — Confirmation & Suivi de l'Activation Groupée (12 Sous-Agents Yopougon)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/ffc07f3d42fb40d6bccf161a3ab05329/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602e257455ee05f11732b21f87e1:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/ffc07f3d42fb40d6bccf161a3ab05329/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/ffc07f3d42fb40d6bccf161a3ab05329:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "4596",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/59dae99a16564a6cbe86d81d3f22c559",
+      "title": "RezoFlow — Relance WhatsApp des 3 Sous-Agents Retardataires (Yopougon)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/59dae99a16564a6cbe86d81d3f22c559/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602e377c6f45023bdbe6b00c93ca:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/59dae99a16564a6cbe86d81d3f22c559/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/59dae99a16564a6cbe86d81d3f22c559:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2588",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/18cfc5412965426896509ac9c7ee8576",
+      "title": "RezoFlow — Validation Immédiate & Activation Terminée (Habib Touré — Yopougon)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/18cfc5412965426896509ac9c7ee8576/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602e4924756b05f110f32a332f33:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/18cfc5412965426896509ac9c7ee8576/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/18cfc5412965426896509ac9c7ee8576:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2928",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/b93305b8879a4458a47ebd87205325c6",
+      "title": "RezoFlow — Message de Bienvenue & Félicitations WhatsApp (Habib Touré)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/b93305b8879a4458a47ebd87205325c6/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602e59feed89023be12a283b7347:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/b93305b8879a4458a47ebd87205325c6/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/b93305b8879a4458a47ebd87205325c6:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2632",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/3cd3849b1bda4027afd0b0a4b7bd491d",
+      "title": "RezoFlow — Salle de Webinaire en Direct & Closing Flash",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/3cd3849b1bda4027afd0b0a4b7bd491d/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602e638e748205f13ed2532a9ef7:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/3cd3849b1bda4027afd0b0a4b7bd491d/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/3cd3849b1bda4027afd0b0a4b7bd491d:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2588",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/cb49489bacb749d288b50d880de7a3ea",
+      "title": "RezoFlow — Relance WhatsApp des Participants Indécis du Webinaire",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/cb49489bacb749d288b50d880de7a3ea/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602e6d09f04205f11732b21f87e1:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/cb49489bacb749d288b50d880de7a3ea/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/cb49489bacb749d288b50d880de7a3ea:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3598",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/be113bc73ada4242a555eca5835557fc",
+      "title": "RezoFlow — Broadcast WhatsApp en Direct : 48 Messages en Cours d'Acheminement",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/be113bc73ada4242a555eca5835557fc/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602e76802db40479c7776407281c:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/be113bc73ada4242a555eca5835557fc/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/be113bc73ada4242a555eca5835557fc:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3140",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/ead3d5f95c814ab48e98a10813986523",
+      "title": "RezoFlow — SMS Flash de Secours GSM : 3 Prospects Récupérés",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/ead3d5f95c814ab48e98a10813986523/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602e7f541443044f4a1e88289b8b:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/ead3d5f95c814ab48e98a10813986523/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/ead3d5f95c814ab48e98a10813986523:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3266",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/8b0cc8e25ec74432bb598c4463fa6204",
+      "title": "RezoFlow — Tableau de Bord RezoPay (Encaissements Webinaire Actualisés)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/8b0cc8e25ec74432bb598c4463fa6204/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602e8840b6f0023bdbe6b00c93ca:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/8b0cc8e25ec74432bb598c4463fa6204/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/8b0cc8e25ec74432bb598c4463fa6204:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3942",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/ce41c04a13bb490384905eac1401990a",
+      "title": "RezoFlow — CRM & Kanban (Avancement des Prospects Actualisé)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/ce41c04a13bb490384905eac1401990a/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602e940d58b7023be12a283b7347:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/ce41c04a13bb490384905eac1401990a/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/ce41c04a13bb490384905eac1401990a:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3520",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/49fe47e7978743d7b5bbda2aaaf5fbe8",
+      "title": "RezoFlow — Relance 1-Clic Lacina Fofana (Acompte 40 000 FCFA Wave CI)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/49fe47e7978743d7b5bbda2aaaf5fbe8/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602e9c32411405f110f32a332f33:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/49fe47e7978743d7b5bbda2aaaf5fbe8/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/49fe47e7978743d7b5bbda2aaaf5fbe8:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3004",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/ea2416536fa947ce98f7c4706f70daf7",
+      "title": "RezoFlow — Tableau de Bord RezoPay (Commission Lacina Fofana Créditée)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/ea2416536fa947ce98f7c4706f70daf7/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602ea8190a8005f11732b21f87e1:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/ea2416536fa947ce98f7c4706f70daf7/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/ea2416536fa947ce98f7c4706f70daf7:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3932",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/af26700db10849af94aa8d4fedee9cc3",
+      "title": "RezoFlow — UnifiedInbox (Boîte de réception unifiée & RezoBrain)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/af26700db10849af94aa8d4fedee9cc3/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602eafc823b605fda50e7d16ade1:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/af26700db10849af94aa8d4fedee9cc3/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/af26700db10849af94aa8d4fedee9cc3:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3580",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/7abf177663494e49b35a02c778afca6a",
+      "title": "RezoFlow — Boîte de Réception Unifiée & Chat RezoBrain",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/7abf177663494e49b35a02c778afca6a/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602eb51bfb9d023be12a283b7347:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/7abf177663494e49b35a02c778afca6a/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/7abf177663494e49b35a02c778afca6a:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2048",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/c7d89013e06d492b89aefcb9148a6dc7",
+      "title": "RezoFlow — Boîte de Réception (Lien Wave & MoMo Envoyé à Koffi)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/c7d89013e06d492b89aefcb9148a6dc7/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602ec125b0d705f110f32a332f33:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/c7d89013e06d492b89aefcb9148a6dc7/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/c7d89013e06d492b89aefcb9148a6dc7:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2048",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/4ecaad287ee74b9f9751ef0be6a062e3",
+      "title": "RezoFlow — Boîte de Réception (Note Vocale Envoyée à Koffi Kouamé)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/4ecaad287ee74b9f9751ef0be6a062e3/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602ec9ab761c05f110f32a332f33:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/4ecaad287ee74b9f9751ef0be6a062e3/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/4ecaad287ee74b9f9751ef0be6a062e3:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3036",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/44e57aa413074031a88ccb5212374151",
+      "title": "RezoFlow — Message de Bienvenue & Onboarding Programmé (Koffi Kouamé)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/44e57aa413074031a88ccb5212374151/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602ed6a8595705f13ed2532a9ef7:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/44e57aa413074031a88ccb5212374151/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/44e57aa413074031a88ccb5212374151:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2634",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/5f8810b89e0c4f12a2ac574fecb8796a",
+      "title": "RezoFlow — Appel VoIP en Direct & Onboarding Terminal (Koffi Kouamé)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/5f8810b89e0c4f12a2ac574fecb8796a/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602ee0f955e1044f4a1e88289b8b:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/5f8810b89e0c4f12a2ac574fecb8796a/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/5f8810b89e0c4f12a2ac574fecb8796a:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2288",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/177fe79d98d3453d9247379f935665cc",
+      "title": "RezoFlow — Déploiement Kit PLV & Affiches Boutique (Koffi Kouamé — Cocody Angré)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/screens/177fe79d98d3453d9247379f935665cc/fileEntries/screenshot",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/screenshot_0006602eed67057b05f110f32a332f33:download",
+        "mimeType": "image/png"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/screens/177fe79d98d3453d9247379f935665cc/fileEntries/html",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/177fe79d98d3453d9247379f935665cc:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "4126",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/acd0f70200394383aeefcd63bf014c7e",
+      "title": "RezoFlow — Confirmation Réception & Pose Kit PLV (Koffi Kouamé — Cocody Angré)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/files/13856294780880148842",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/13856294780880148842:download",
+        "mimeType": "image/jpeg"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/files/10536129005602330485",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/10536129005602330485:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3384",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/cadb266312be4eb9ad1a7d82c039d22c",
+      "title": "RezoFlow — Campagne SMS Flash Géolocalisée (350 Riverains — Cocody Angré)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/files/15601888087514341272",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/15601888087514341272:download",
+        "mimeType": "image/jpeg"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/files/3462273825503027266",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/3462273825503027266:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3800",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/3d52546396a2429384ab0d1ab4cfcb55",
+      "title": "RezoFlow — Moniteur de Transactions en Direct (Smart POS Koffi Kouamé)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/files/8524865797400847550",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/8524865797400847550:download",
+        "mimeType": "image/jpeg"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/files/17987516090962047573",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/17987516090962047573:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3140",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/28665cac5e504d83b9ba14de043873cc",
+      "title": "RezoFlow — Message de Félicitations WhatsApp Envoyé (Koffi Kouamé)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/files/5466046242669094828",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/5466046242669094828:download",
+        "mimeType": "image/jpeg"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/files/11730061665234688481",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/11730061665234688481:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "2992",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    },
+    {
+      "name": "projects/2630449953727894197/screens/e4c913ed413248f0878c81c445dae10c",
+      "title": "RezoFlow — Solde & Commissions RezoPay (Serge Kouassi)",
+      "screenshot": {
+        "name": "projects/2630449953727894197/files/5466046242669093486",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/5466046242669093486:download",
+        "mimeType": "image/jpeg"
+      },
+      "htmlCode": {
+        "name": "projects/2630449953727894197/files/712601414325302340",
+        "downloadUrl": "https://stitch.googleapis.com/v1/projects/2630449953727894197/files/712601414325302340:download",
+        "mimeType": "text/html"
+      },
+      "width": "2560",
+      "height": "3418",
+      "deviceType": "DESKTOP",
+      "screenType": "DESIGN"
+    }
+  ]
+}

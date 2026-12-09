@@ -2,18 +2,22 @@ import { setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { getCurrentUser, getCurrentOrg } from '@/lib/syncrolum/current-user';
 import { prisma } from '@/lib/server/prisma';
+import { createLogger } from '@/lib/server/logger';
+import { NetworkMarketingHub } from '@/components/network-marketing/NetworkMarketingHub';
 import { NetworkMarketingClient } from './NetworkMarketingClient';
 import type { LeaderSnapshotItem } from '../duplication/DuplicationClient';
+
+const log = createLogger();
 
 export default async function NetworkMarketingPage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; legacy?: string }>;
 }) {
   const { locale } = await params;
-  const { tab } = await searchParams;
+  const { tab, legacy } = await searchParams;
   setRequestLocale(locale);
 
   const user = await getCurrentUser();
@@ -21,6 +25,24 @@ export default async function NetworkMarketingPage({
 
   const org = await getCurrentOrg(user.id);
   if (!org) redirect(`/${locale}/app/onboarding`);
+
+  // Nouveau Hub charter v2 par défaut. L'ancien NetworkMarketingClient
+  // reste accessible via `?legacy=true` ou tout `?tab=…` explicite, le
+  // temps que ses sous-onglets (généalogie, duplication, tools) soient
+  // également refaits aux prochaines vagues.
+  const useLegacy = legacy === 'true' || typeof tab === 'string';
+
+  if (!useLegacy) {
+    return (
+      <NetworkMarketingHub
+        locale={locale}
+        orgName={org.name}
+        orgSlug={org.slug}
+        userName={user.name || 'Leader'}
+        legacyHref={`/${locale}/app/network-marketing?legacy=true`}
+      />
+    );
+  }
 
   let initialSnapshots: LeaderSnapshotItem[] = [];
   let availableAssets = {
@@ -66,7 +88,10 @@ export default async function NetworkMarketingPage({
       coursesCount,
     };
   } catch (err) {
-    console.error('[NetworkMarketingPage] Error loading snapshots:', err);
+    log.error('[network-marketing/page] Failed to load leader snapshots', {
+      err: err instanceof Error ? err.message : String(err),
+      orgId: org.id,
+    });
   }
 
   return (
