@@ -1,7 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { SkeletonBlock } from '@/components/brand/IvorySkeletons';
+import type { PackDTO, PacksCatalogueResponse } from '@/app/api/syncrolum/packs/catalogue/route';
 import {
   Activity,
   ArrowLeft,
@@ -50,6 +52,46 @@ export interface PacksLicensesHubProps {
 export function PacksLicensesHub({ locale, userName, orgName }: PacksLicensesHubProps) {
   const [wizardOpen, setWizardOpen] = useState<boolean>(false);
   const [simVolume, setSimVolume] = useState<number>(42);
+  const [serverPacks, setServerPacks] = useState<PackRow[] | null>(null);
+  const [serverKpis, setServerKpis] = useState<PacksCatalogueResponse['kpis'] | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/syncrolum/packs/catalogue', {
+          credentials: 'same-origin',
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as PacksCatalogueResponse;
+        if (cancelled) return;
+        setServerPacks(data.packs.map(mapDtoToPackRow));
+        setServerKpis(data.kpis);
+      } catch {
+        if (!cancelled) {
+          setServerPacks([]);
+          setServerKpis(null);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const packs = useMemo<PackRow[]>(() => {
+    if (serverPacks && serverPacks.length > 0) return serverPacks;
+    return DEMO_PACKS;
+  }, [serverPacks]);
+
+  const hasRealData = Boolean(serverPacks && serverPacks.length > 0);
+  const kpiActive = hasRealData && serverKpis ? String(serverKpis.activeCount) : '4';
+  const kpiVolume =
+    hasRealData && serverKpis ? serverKpis.grossVolumeFcfa.toLocaleString('fr-FR') : '12 450 000';
+  const kpiSales = hasRealData && serverKpis ? String(serverKpis.totalSales) : '166';
 
   return (
     <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
@@ -68,20 +110,22 @@ export function PacksLicensesHub({ locale, userName, orgName }: PacksLicensesHub
           <PacksKpi
             icon={Package}
             label="Packs actifs"
-            value="4"
-            hint="Tous visibles sur la page publique"
+            value={kpiActive}
+            hint={
+              hasRealData ? 'Catalogue serveur synchronisé' : 'Tous visibles sur la page publique'
+            }
           />
           <PacksKpi
             icon={Activity}
             label="Volume des ventes · mois"
-            value="12 450 000"
-            hint="FCFA · +27% vs n-1"
+            value={kpiVolume}
+            hint={hasRealData ? 'FCFA · dérivé du catalogue × ventes' : 'FCFA · +27% vs n-1'}
             valueTone="signature"
           />
           <PacksKpi
             icon={TrendingUp}
             label="Débit d'adhésion · 30 j"
-            value="166"
+            value={kpiSales}
             hint="Pack Pro représente 72 %"
           />
           <PacksKpi
@@ -93,7 +137,7 @@ export function PacksLicensesHub({ locale, userName, orgName }: PacksLicensesHub
         </section>
 
         <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1.4fr_1fr]">
-          <PacksTableCard locale={locale} />
+          <PacksTableCard locale={locale} packs={packs} loading={loading} />
           <ConversionByCountryCard />
         </section>
 
@@ -234,7 +278,15 @@ function PacksKpi({ icon: Icon, label, value, hint, valueTone }: PacksKpiProps) 
    Packs table
    ======================================================================= */
 
-function PacksTableCard({ locale }: { locale: string }) {
+function PacksTableCard({
+  locale,
+  packs,
+  loading,
+}: {
+  locale: string;
+  packs: PackRow[];
+  loading: boolean;
+}) {
   return (
     <article
       className="overflow-hidden rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF]"
@@ -271,75 +323,108 @@ function PacksTableCard({ locale }: { locale: string }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E3DDD2]/70">
-            {PACKS.map((p) => (
-              <tr key={p.id}>
-                <td className="px-5 py-3">
-                  <div className="flex items-center gap-3">
-                    <span
-                      aria-hidden
-                      className={cx(
-                        'flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] font-mono text-[11px] font-bold',
-                        p.tierClass,
-                      )}
-                    >
-                      {p.monogram}
-                    </span>
-                    <div>
-                      <p className="text-sm font-semibold text-[#0E1512]">{p.name}</p>
-                      <p className="mt-0.5 text-[11px] text-[#6E7A74]">{p.pitch}</p>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-5 py-3 font-mono tabular-nums text-[#0E1512]">
-                  <span className="text-sm font-semibold">{p.price}</span>
-                  <span className="ml-1 text-[10px] text-[#6E7A74]">FCFA</span>
-                </td>
-                <td className="px-5 py-3 font-mono text-xs text-[#4A5550]">
-                  <span className="rounded-full bg-[#1FD67A]/14 px-2 py-0.5 tabular-nums text-[#0B5D35]">
-                    {p.commissionPct}%
-                  </span>
-                  <span className="ml-1 text-[10px]">· {p.commissionAmount} FCFA</span>
-                </td>
-                <td className="px-5 py-3 font-mono text-sm tabular-nums text-[#0E1512]">
-                  {p.sales}
-                </td>
-                <td className="px-5 py-3">
-                  <span
-                    className={cx(
-                      'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest',
-                      p.status === 'active'
-                        ? 'border-[#1FD67A]/40 bg-[#1FD67A]/14 text-[#0B5D35]'
-                        : p.status === 'draft'
-                          ? 'border-[#D97706]/40 bg-[#FFFBEB] text-[#92400E]'
-                          : 'border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550]',
-                    )}
-                  >
-                    <span
-                      className={cx(
-                        'h-1.5 w-1.5 rounded-full',
-                        p.status === 'active'
-                          ? 'bg-[#1FD67A]'
+            {loading
+              ? Array.from({ length: 4 }).map((_, i) => (
+                  <tr key={`pack-skeleton-${i}`} aria-busy>
+                    <td className="px-5 py-3">
+                      <div className="flex items-center gap-3">
+                        <SkeletonBlock className="h-10 w-10 rounded-[12px]" />
+                        <div className="flex-1 space-y-1.5">
+                          <SkeletonBlock className="h-3.5 w-40" />
+                          <SkeletonBlock className="h-3 w-56" />
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-3">
+                      <SkeletonBlock className="h-4 w-16" />
+                    </td>
+                    <td className="px-5 py-3">
+                      <SkeletonBlock className="h-4 w-20" />
+                    </td>
+                    <td className="px-5 py-3">
+                      <SkeletonBlock className="h-4 w-8" />
+                    </td>
+                    <td className="px-5 py-3">
+                      <SkeletonBlock className="h-5 w-20 rounded-full" />
+                    </td>
+                    <td className="px-5 py-3">
+                      <div className="flex items-center justify-end gap-1">
+                        <SkeletonBlock className="h-6 w-6 rounded-[10px]" />
+                        <SkeletonBlock className="h-6 w-6 rounded-[10px]" />
+                        <SkeletonBlock className="h-6 w-6 rounded-[10px]" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              : packs.map((p) => (
+                  <tr key={p.id}>
+                    <td className="px-5 py-3">
+                      <div className="flex items-center gap-3">
+                        <span
+                          aria-hidden
+                          className={cx(
+                            'flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] font-mono text-[11px] font-bold',
+                            p.tierClass,
+                          )}
+                        >
+                          {p.monogram}
+                        </span>
+                        <div>
+                          <p className="text-sm font-semibold text-[#0E1512]">{p.name}</p>
+                          <p className="mt-0.5 text-[11px] text-[#6E7A74]">{p.pitch}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-3 font-mono tabular-nums text-[#0E1512]">
+                      <span className="text-sm font-semibold">{p.price}</span>
+                      <span className="ml-1 text-[10px] text-[#6E7A74]">FCFA</span>
+                    </td>
+                    <td className="px-5 py-3 font-mono text-xs text-[#4A5550]">
+                      <span className="rounded-full bg-[#1FD67A]/14 px-2 py-0.5 tabular-nums text-[#0B5D35]">
+                        {p.commissionPct}%
+                      </span>
+                      <span className="ml-1 text-[10px]">· {p.commissionAmount} FCFA</span>
+                    </td>
+                    <td className="px-5 py-3 font-mono text-sm tabular-nums text-[#0E1512]">
+                      {p.sales}
+                    </td>
+                    <td className="px-5 py-3">
+                      <span
+                        className={cx(
+                          'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest',
+                          p.status === 'active'
+                            ? 'border-[#1FD67A]/40 bg-[#1FD67A]/14 text-[#0B5D35]'
+                            : p.status === 'draft'
+                              ? 'border-[#D97706]/40 bg-[#FFFBEB] text-[#92400E]'
+                              : 'border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550]',
+                        )}
+                      >
+                        <span
+                          className={cx(
+                            'h-1.5 w-1.5 rounded-full',
+                            p.status === 'active'
+                              ? 'bg-[#1FD67A]'
+                              : p.status === 'draft'
+                                ? 'bg-[#D97706]'
+                                : 'bg-[#6E7A74]',
+                          )}
+                        />
+                        {p.status === 'active'
+                          ? 'Actif'
                           : p.status === 'draft'
-                            ? 'bg-[#D97706]'
-                            : 'bg-[#6E7A74]',
-                      )}
-                    />
-                    {p.status === 'active'
-                      ? 'Actif'
-                      : p.status === 'draft'
-                        ? 'Brouillon'
-                        : 'Archivé'}
-                  </span>
-                </td>
-                <td className="px-5 py-3">
-                  <div className="flex items-center justify-end gap-1">
-                    <RowAction icon={Eye} label="Aperçu public" />
-                    <RowAction icon={Pencil} label="Éditer" />
-                    <RowAction icon={Copy} label="Dupliquer" />
-                  </div>
-                </td>
-              </tr>
-            ))}
+                            ? 'Brouillon'
+                            : 'Archivé'}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3">
+                      <div className="flex items-center justify-end gap-1">
+                        <RowAction icon={Eye} label="Aperçu public" />
+                        <RowAction icon={Pencil} label="Éditer" />
+                        <RowAction icon={Copy} label="Dupliquer" />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
           </tbody>
         </table>
       </div>
@@ -993,7 +1078,47 @@ interface PackRow {
   tierClass: string;
 }
 
-const PACKS: PackRow[] = [
+/* -----------------------------------------------------------------------
+   Server → UI adapter — maps a PackDTO (from the API catalogue) to the
+   richer PackRow shape the table renders. The server carries numeric
+   prices + commissions in integer FCFA; the mapper formats them with
+   fr-FR grouping and derives the tier-coloured monogram class. Stays
+   pure for testability.
+   ----------------------------------------------------------------------- */
+
+function tierClassForPack(tier: PackDTO['tier']): string {
+  switch (tier) {
+    case 'starter':
+      return 'bg-[#E3DDD2] text-[#0E1512]';
+    case 'pro':
+      return 'bg-[#1FD67A]/14 text-[#0B5D35]';
+    case 'elite':
+      return 'bg-[#0E1512] text-[#1FD67A]';
+    case 'seasonal':
+      return 'bg-[#FFFBEB] text-[#92400E]';
+  }
+}
+
+function formatFcfa(v: number): string {
+  return v.toLocaleString('fr-FR');
+}
+
+function mapDtoToPackRow(dto: PackDTO): PackRow {
+  return {
+    id: dto.id,
+    name: dto.name,
+    pitch: dto.pitch,
+    price: formatFcfa(dto.priceFcfa),
+    commissionPct: dto.commissionPct,
+    commissionAmount: formatFcfa(dto.commissionAmountFcfa),
+    sales: dto.sales,
+    status: dto.status,
+    monogram: dto.monogram,
+    tierClass: tierClassForPack(dto.tier),
+  };
+}
+
+const DEMO_PACKS: PackRow[] = [
   {
     id: 'p-starter',
     name: 'Starter Terrain',
