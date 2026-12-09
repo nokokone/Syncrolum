@@ -6,6 +6,7 @@ import {
   BarChart3,
   Check,
   ChevronRight,
+  CreditCard,
   Download,
   ExternalLink,
   GitBranch,
@@ -593,6 +594,13 @@ function QuickLinksCard({ locale }: { locale: string }) {
       tag: 'Portefeuille',
       hint: 'Suivi des commissions, retraits Wave / Orange / MTN',
       href: `/${locale}/app/network-marketing/wallet`,
+    },
+    {
+      icon: CreditCard,
+      label: 'Checkout Mobile Money',
+      tag: 'Pack Pro · 75 000 FCFA',
+      hint: 'Wave / Orange / MTN / Moov · reçu SMS & email',
+      href: `/${locale}/app/network-marketing/checkout`,
     },
   ];
   return (
