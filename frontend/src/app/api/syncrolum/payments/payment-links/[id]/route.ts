@@ -1,9 +1,15 @@
 export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
+import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../../_helpers';
+
+const UpdatePaymentLinkSchema = z.object({
+  active: z.boolean().optional(),
+  title: z.string().trim().min(1).max(200).optional(),
+});
 
 export async function PATCH(
   req: NextRequest,
@@ -23,11 +29,15 @@ export async function PATCH(
     }
 
     const body = await req.json().catch(() => ({}));
+    const parsed = UpdatePaymentLinkSchema.safeParse(body);
+    if (!parsed.success) {
+      return jsonError('INVALID_INPUT', 400, parsed.error.issues[0]?.message);
+    }
     const updated = await prisma.paymentLink.update({
       where: { id },
       data: {
-        active: body.active !== undefined ? Boolean(body.active) : existing.active,
-        title: body.title || existing.title,
+        active: parsed.data.active !== undefined ? parsed.data.active : existing.active,
+        title: parsed.data.title ?? existing.title,
       },
     });
 

@@ -1,9 +1,14 @@
 export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
+import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../../_helpers';
+
+const UpdateCouponSchema = z.object({
+  active: z.boolean().optional(),
+});
 
 export async function PATCH(
   req: NextRequest,
@@ -23,10 +28,14 @@ export async function PATCH(
     }
 
     const body = await req.json().catch(() => ({}));
+    const parsed = UpdateCouponSchema.safeParse(body);
+    if (!parsed.success) {
+      return jsonError('INVALID_INPUT', 400, parsed.error.issues[0]?.message);
+    }
     const updated = await prisma.paymentCoupon.update({
       where: { id },
       data: {
-        active: body.active !== undefined ? Boolean(body.active) : existing.active,
+        active: parsed.data.active !== undefined ? parsed.data.active : existing.active,
       },
     });
 
