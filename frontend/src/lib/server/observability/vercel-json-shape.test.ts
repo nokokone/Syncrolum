@@ -36,11 +36,11 @@ describe('vercel.json schema (CRON-07, D-20)', () => {
     expect(existsSync(VERCEL_JSON)).toBe(true);
   });
 
-  it('declares exactly 14 cron schedules (Volet 5 §F-S2: 8 canonical + 6 réactivés)', () => {
+  it('declares exactly 15 cron schedules (V5 §F-S2 6 réactivés + §F-S4 outbox-dead-audit)', () => {
     if (!existsSync(VERCEL_JSON)) return; // skip silently when RED-by-design
     const cfg = JSON.parse(readFileSync(VERCEL_JSON, 'utf8')) as VercelConfig;
     expect(cfg.crons).toBeDefined();
-    expect(cfg.crons!.length).toBe(14);
+    expect(cfg.crons!.length).toBe(15);
   });
 
   it('every cron path matches /^\\/api\\/cron\\/[a-z-]+$/ and schedule is valid 5-field cron', () => {
@@ -66,7 +66,7 @@ describe('vercel.json schema (CRON-07, D-20)', () => {
     }
   });
 
-  it('declares schedules for the 14 canonical crons (Phase 5 + Volet 5 §F-S2)', () => {
+  it('declares schedules for the 15 canonical crons (Phase 5 + Volet 5 §F-S2 + §F-S4)', () => {
     if (!existsSync(VERCEL_JSON)) return;
     const cfg = JSON.parse(readFileSync(VERCEL_JSON, 'utf8')) as VercelConfig;
     const paths = (cfg.crons ?? []).map((c) => c.path).sort();
@@ -78,6 +78,7 @@ describe('vercel.json schema (CRON-07, D-20)', () => {
       '/api/cron/email-job-purge',
       '/api/cron/email-queue-drain',
       '/api/cron/order-expiration',
+      '/api/cron/outbox-dead-audit',
       '/api/cron/outbox-drain',
       '/api/cron/social-intelligence',
       '/api/cron/social-listening',
