@@ -8,6 +8,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { waitUntil } from '@vercel/functions';
 import { prisma } from '@/lib/server/prisma';
 import { log } from '@/lib/server/observability/log';
+import { captureRouteError } from '@/lib/server/sentry';
 import { normalizeE164, detectCountry } from '@/lib/syncrolum/sms/country';
 import { ConversationalAIAgent } from '@/lib/syncrolum/ai/agent-service';
 
@@ -229,6 +230,12 @@ export async function POST(req: NextRequest) {
       (err) => {
         log.error(`[Webhook] Échec du traitement IA en arrière-plan pour org ${organizationId}:`, {
           err: err instanceof Error ? err.message : String(err),
+          contactId: contact.id,
+        });
+        captureRouteError(err, {
+          route: 'POST /api/webhooks/sms (background AI)',
+          provider: 'sms',
+          organizationId,
           contactId: contact.id,
         });
       },

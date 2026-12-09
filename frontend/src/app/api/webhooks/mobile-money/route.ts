@@ -27,6 +27,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { log } from '@/lib/server/observability/log';
+import { captureRouteError } from '@/lib/server/sentry';
 import {
   processOrderPaymentSuccess,
   processOrderPaymentFailure,
@@ -214,6 +215,11 @@ export async function POST(req: NextRequest): Promise<Response> {
       }
       const msg = err instanceof Error ? err.message : String(err);
       log.error('mobile_money.webhook.processing_failed', { externalRef, error: msg });
+      captureRouteError(err, {
+        route: 'POST /api/webhooks/mobile-money',
+        provider: 'mobile-money',
+        externalRef,
+      });
       return NextResponse.json({ error: 'PROCESSING_FAILED' }, { status: 500 });
     }
 

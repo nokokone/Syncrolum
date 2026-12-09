@@ -24,6 +24,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { paymentEventSchema, processClinicalPaymentEvent } from '@/lib/clinical/payments-processor';
 import { resolveLocation, serializeBigInt } from '@/lib/clinical/api-helpers';
 import { log } from '@/lib/server/observability/log';
+import { captureRouteError } from '@/lib/server/sentry';
 
 const SIGNATURE_HEADER = process.env.LOT5_PAYMENT_WEBHOOK_SIG_HEADER || 'x-webhook-signature';
 
@@ -135,6 +136,22 @@ export async function POST(req: NextRequest) {
   }
 
   // 5. Traitement idempotent (upsert par (locationId, transactionRef)).
-  const result = await processClinicalPaymentEvent(validation.data, location);
-  return NextResponse.json({ success: true, data: serializeBigInt(result) });
+  try {
+    const result = await processClinicalPaymentEvent(validation.data, location);
+    return NextResponse.json({ success: true, data: serializeBigInt(result) });
+  } catch (err) {
+    log.error('lot5.payments.webhook.processing_failed', {
+      transactionRef: validation.data.transactionRef,
+      error: err instanceof Error ? err.message : String(err),
+    });
+    captureRouteError(err, {
+      route: 'POST /api/webhooks/lot5/payments',
+      provider: 'lot5',
+      transactionRef: validation.data.transactionRef,
+    });
+    return NextResponse.json(
+      { success: false, error: { code: 'PROCESSING_FAILED', message: 'Traitement échoué.' } },
+      { status: 500 },
+    );
+  }
 }

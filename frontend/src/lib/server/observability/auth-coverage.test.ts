@@ -182,6 +182,57 @@ function findMutationBypasses(src: string): Array<{ method: string; line: number
   return bypasses;
 }
 
+// --- V5 §F-S1 : captureRouteError sur les webhooks critiques
+//
+// Les webhooks payments & SMS sont la surface où un 500 silencieux coûte
+// vraiment cher : paiement non réconcilié, événement Stripe perdu, SMS
+// inbound avalé. Cette tripwire exige que chaque webhook qui n'est PAS
+// construit via la factory PROTECTED createWebhookHandler (qui aura son
+// propre hook à part) appelle captureRouteError dans son chemin 500.
+const F_S1_WEBHOOK_CHECKS: Check[] = [
+  {
+    path: 'src/app/api/webhooks/stripe/route.ts',
+    must: /captureRouteError/,
+    reason: 'V5 §F-S1 — stripe webhook doit capturer PROCESSING_FAILED dans Sentry.',
+  },
+  {
+    path: 'src/app/api/webhooks/stripe/connect/route.ts',
+    must: /captureRouteError/,
+    reason: 'V5 §F-S1 — stripe/connect webhook doit capturer PROCESSING_FAILED dans Sentry.',
+  },
+  {
+    path: 'src/app/api/webhooks/mobile-money/route.ts',
+    must: /captureRouteError/,
+    reason: 'V5 §F-S1 — mobile-money webhook doit capturer PROCESSING_FAILED dans Sentry.',
+  },
+  {
+    path: 'src/app/api/webhooks/lot5/payments/route.ts',
+    must: /captureRouteError/,
+    reason: 'V5 §F-S1 — lot5/payments webhook doit capturer PROCESSING_FAILED dans Sentry.',
+  },
+  {
+    path: 'src/app/api/webhooks/sms/route.ts',
+    must: /captureRouteError/,
+    reason: 'V5 §F-S1 — SMS webhook (background AI) doit capturer les échecs dans Sentry.',
+  },
+  {
+    path: 'src/lib/server/sentry.ts',
+    must: /scope\.setTag\('requestId'/,
+    reason:
+      'V5 §F-S1 — captureRouteError doit enrichir Sentry avec requestId pour pivot logs↔events.',
+  },
+];
+
+describe('V5 §F-S1 — Sentry capture sur webhooks critiques', () => {
+  for (const check of F_S1_WEBHOOK_CHECKS) {
+    it(`${check.path} ${check.reason}`, () => {
+      const abs = resolve(ROOT, check.path);
+      const src = readFileSync(abs, 'utf8');
+      expect(check.must.test(src), `${check.path} — ${check.reason}`).toBe(true);
+    });
+  }
+});
+
 describe('V4 §M-01-b — CSRF exhaustif sur /api/syncrolum/*', () => {
   const syncrolumRoot = resolve(ROOT, 'src/app/api/syncrolum');
   const files = walkRoutes(syncrolumRoot);

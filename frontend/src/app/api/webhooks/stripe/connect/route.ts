@@ -21,6 +21,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { log } from '@/lib/server/observability/log';
+import { captureRouteError } from '@/lib/server/sentry';
 import { verifyStripeSignature } from '@/lib/syncrolum/billing/stripe-client';
 import {
   processOrderPaymentSuccess,
@@ -163,6 +164,12 @@ export async function POST(req: NextRequest): Promise<Response> {
       }
       const msg = err instanceof Error ? err.message : String(err);
       log.error('stripe.connect.processing_failed', { eventId: event.id, error: msg });
+      captureRouteError(err, {
+        route: 'POST /api/webhooks/stripe/connect',
+        provider: 'stripe',
+        eventId: event.id,
+        eventType: event.type,
+      });
       return NextResponse.json({ error: 'PROCESSING_FAILED' }, { status: 500 });
     }
 

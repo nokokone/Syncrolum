@@ -20,6 +20,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { log } from '@/lib/server/observability/log';
+import { captureRouteError } from '@/lib/server/sentry';
 import {
   verifyStripeSignature,
   planFromPriceId,
@@ -126,7 +127,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     const verified = verifyStripeSignature(rawBuf, sigHeader);
     if (!verified.ok) {
       log.warn('stripe.webhook.verify_failed', { error: verified.error });
-      return NextResponse.json({ error: 'Signature invalide', reason: verified.error }, { status: 401 });
+      return NextResponse.json(
+        { error: 'Signature invalide', reason: verified.error },
+        { status: 401 },
+      );
     }
 
     // 2. Parse (safe now that HMAC is verified).
@@ -165,7 +169,10 @@ export async function POST(req: NextRequest): Promise<Response> {
               };
               const orderId = sessionObj?.metadata?.orderId || sessionObj?.client_reference_id;
               if (orderId) {
-                log.info('stripe.webhook.sub_account_order_paid', { orderId, sessionId: sessionObj.id });
+                log.info('stripe.webhook.sub_account_order_paid', {
+                  orderId,
+                  sessionId: sessionObj.id,
+                });
                 await processOrderPaymentSuccess(tx, {
                   orderId,
                   gatewayRef: sessionObj.id,
@@ -244,6 +251,12 @@ export async function POST(req: NextRequest): Promise<Response> {
       }
       const msg = err instanceof Error ? err.message : String(err);
       log.error('stripe.webhook.processing_failed', { eventId: event.id, error: msg });
+      captureRouteError(err, {
+        route: 'POST /api/webhooks/stripe',
+        provider: 'stripe',
+        eventId: event.id,
+        eventType: event.type,
+      });
       return NextResponse.json({ error: 'PROCESSING_FAILED' }, { status: 500 });
     }
 
