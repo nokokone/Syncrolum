@@ -16,6 +16,7 @@ import {
   Phone,
   ShieldCheck,
   Smartphone,
+  Store,
   Target,
   TrendingUp,
   Trophy,
@@ -609,6 +610,13 @@ function QuickLinksCard({ locale }: { locale: string }) {
       tag: '4 packs actifs',
       hint: 'Prix, commissions, livrables, déclencheurs IA post-achat',
       href: `/${locale}/app/network-marketing/packs`,
+    },
+    {
+      icon: Store,
+      label: 'Sous-agents marchands · terrain',
+      tag: 'Hub Yopougon',
+      hint: '12 sous-agents · kits PLV · Smart POS · bordereau ARTCI',
+      href: `/${locale}/app/network-marketing/subagents`,
     },
   ];
   return (
