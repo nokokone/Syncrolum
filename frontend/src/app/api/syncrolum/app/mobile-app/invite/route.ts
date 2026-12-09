@@ -10,7 +10,7 @@ const InviteSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const auth = await requireUserAndOrg(req, { needCsrf: false });
+  const auth = await requireUserAndOrg(req, { needCsrf: true });
   if (auth instanceof NextResponse) return auth;
 
   let body: unknown;
@@ -31,7 +31,10 @@ export async function POST(req: NextRequest) {
   try {
     const result = await sendMobileAppInvitations(auth.organizationId, parsed.data.memberIds);
     return NextResponse.json(result);
-  } catch (err: any) {
-    return jsonError(err?.message || 'Erreur lors de l’envoi des invitations', 400);
+  } catch (err: unknown) {
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) || 'Erreur lors de l’envoi des invitations',
+      400,
+    );
   }
 }

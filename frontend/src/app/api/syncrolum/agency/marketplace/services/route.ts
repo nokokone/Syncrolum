@@ -23,16 +23,20 @@ export async function GET(req: NextRequest) {
   try {
     const data = await getAgencyServiceOffers();
     return NextResponse.json(data);
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err?.message || 'Erreur lors du chargement des offres de services.' },
+      {
+        error:
+          (err instanceof Error ? err.message : undefined) ||
+          'Erreur lors du chargement des offres de services.',
+      },
       { status: 500 },
     );
   }
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAgencyAccess(req, { needCsrf: false });
+  const auth = await requireAgencyAccess(req, { needCsrf: true });
   if (auth instanceof NextResponse) return auth;
 
   let body: unknown;
@@ -53,9 +57,13 @@ export async function POST(req: NextRequest) {
   try {
     const order = await createServiceOrderRequest(auth.agencyId, parsed.data);
     return NextResponse.json({ success: true, order });
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err?.message || 'Erreur lors de la soumission de la demande.' },
+      {
+        error:
+          (err instanceof Error ? err.message : undefined) ||
+          'Erreur lors de la soumission de la demande.',
+      },
       { status: 400 },
     );
   }

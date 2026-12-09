@@ -22,16 +22,20 @@ export async function GET(req: NextRequest) {
   try {
     const data = await getAgencyMobileAppConfig(auth.agencyId);
     return NextResponse.json(data);
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err?.message || 'Erreur lors de la récupération de la configuration mobile' },
+      {
+        error:
+          (err instanceof Error ? err.message : undefined) ||
+          'Erreur lors de la récupération de la configuration mobile',
+      },
       { status: 500 },
     );
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const auth = await requireAgencyAccess(req, { needCsrf: false });
+  const auth = await requireAgencyAccess(req, { needCsrf: true });
   if (auth instanceof NextResponse) return auth;
 
   let body: unknown;
@@ -52,9 +56,13 @@ export async function PATCH(req: NextRequest) {
   try {
     const result = await updateAgencyMobileAppConfig(auth.agencyId, parsed.data);
     return NextResponse.json({ success: true, ...result });
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err?.message || 'Erreur lors de la mise à jour de la configuration mobile' },
+      {
+        error:
+          (err instanceof Error ? err.message : undefined) ||
+          'Erreur lors de la mise à jour de la configuration mobile',
+      },
       { status: 500 },
     );
   }

@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const ctxReq = makeRequestContext(req.headers);
   return withRequestContext(ctxReq, async () => {
-    const ctx = await requireUserAndOrg(req, { needCsrf: false });
+    const ctx = await requireUserAndOrg(req, { needCsrf: true });
     if (ctx instanceof NextResponse) return ctx;
 
     const { id } = await params;

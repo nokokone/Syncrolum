@@ -24,7 +24,7 @@ export async function PATCH(req: NextRequest): Promise<Response> {
     const auth = await requireAuth();
     if (auth instanceof NextResponse) return auth;
 
-    const resolved = await requireUserAndOrg(req, { needCsrf: false });
+    const resolved = await requireUserAndOrg(req, { needCsrf: true });
     if (resolved instanceof NextResponse) return resolved;
     const userId = auth.user.sub;
 

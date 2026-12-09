@@ -19,13 +19,17 @@ export async function GET(req: NextRequest) {
   try {
     const info = await getSubAccountMobileAppInfo(auth.organizationId);
     return NextResponse.json(info);
-  } catch (err: any) {
-    return jsonError(err?.message || 'Erreur lors de la récupération des infos mobiles', 500);
+  } catch (err: unknown) {
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) ||
+        'Erreur lors de la récupération des infos mobiles',
+      500,
+    );
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const auth = await requireUserAndOrg(req, { needCsrf: false });
+  const auth = await requireUserAndOrg(req, { needCsrf: true });
   if (auth instanceof NextResponse) return auth;
 
   let body: unknown;
@@ -49,7 +53,11 @@ export async function PATCH(req: NextRequest) {
       parsed.data.autoInviteNewUsers,
     );
     return NextResponse.json({ success: true, settings: updated });
-  } catch (err: any) {
-    return jsonError(err?.message || 'Erreur lors de la mise à jour des paramètres', 500);
+  } catch (err: unknown) {
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) ||
+        'Erreur lors de la mise à jour des paramètres',
+      500,
+    );
   }
 }

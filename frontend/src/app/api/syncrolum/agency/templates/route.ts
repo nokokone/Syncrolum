@@ -37,16 +37,20 @@ export async function GET(req: NextRequest) {
       agencyId: auth.agencyId,
     });
     return NextResponse.json(data);
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err?.message || 'Erreur lors de la récupération des modèles.' },
+      {
+        error:
+          (err instanceof Error ? err.message : undefined) ||
+          'Erreur lors de la récupération des modèles.',
+      },
       { status: 500 },
     );
   }
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAgencyAccess(req, { needCsrf: false });
+  const auth = await requireAgencyAccess(req, { needCsrf: true });
   if (auth instanceof NextResponse) return auth;
 
   let body: unknown;
@@ -67,9 +71,13 @@ export async function POST(req: NextRequest) {
   try {
     const template = await createTemplateLibraryItem(auth.agencyId, parsed.data);
     return NextResponse.json({ success: true, template });
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err?.message || 'Erreur lors de la création du modèle.' },
+      {
+        error:
+          (err instanceof Error ? err.message : undefined) ||
+          'Erreur lors de la création du modèle.',
+      },
       { status: 400 },
     );
   }

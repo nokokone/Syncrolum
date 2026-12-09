@@ -3,10 +3,7 @@ export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireAgencyAccess } from '@/lib/server/agency/auth';
-import {
-  getPartnerProfiles,
-  createPartnerJobRequest,
-} from '@/lib/server/marketplace/service';
+import { getPartnerProfiles, createPartnerJobRequest } from '@/lib/server/marketplace/service';
 
 const CreateJobSchema = z.object({
   partnerId: z.string().optional().nullable(),
@@ -28,16 +25,20 @@ export async function GET(req: NextRequest) {
   try {
     const data = await getPartnerProfiles({ tier, industry, search });
     return NextResponse.json(data);
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err?.message || 'Erreur lors du chargement de l’annuaire partenaires.' },
+      {
+        error:
+          (err instanceof Error ? err.message : undefined) ||
+          'Erreur lors du chargement de l’annuaire partenaires.',
+      },
       { status: 500 },
     );
   }
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAgencyAccess(req, { needCsrf: false });
+  const auth = await requireAgencyAccess(req, { needCsrf: true });
   if (auth instanceof NextResponse) return auth;
 
   let body: unknown;
@@ -58,9 +59,13 @@ export async function POST(req: NextRequest) {
   try {
     const job = await createPartnerJobRequest(auth.agencyId, parsed.data);
     return NextResponse.json({ success: true, job });
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: err?.message || 'Erreur lors de la création de la mission.' },
+      {
+        error:
+          (err instanceof Error ? err.message : undefined) ||
+          'Erreur lors de la création de la mission.',
+      },
       { status: 400 },
     );
   }
