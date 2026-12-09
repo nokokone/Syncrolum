@@ -260,6 +260,44 @@ const F_S8_EXCEPTIONS = new Set([
   'src/lib/server/onboarding/service.ts',
 ]);
 
+// --- V5 §F-S6 : enforceOrgRateLimit obligatoire sur les surfaces SMS/email send
+//
+// Un token API volé qui déclenche des SMS WaSender ou des emails Resend sans
+// plafond par organisation = bombe tarifaire. L'audit §F-S6 a listé les
+// routes qui doivent appeler enforceOrgRateLimit(auth.organizationId,
+// 'sms'|'email'). Cette tripwire les verrouille.
+const F_S6_CHECKS: Array<{ path: string; bucket: 'sms' | 'email'; reason: string }> = [
+  {
+    path: 'src/app/api/syncrolum/conversations/threads/[id]/messages/route.ts',
+    bucket: 'sms', // SMS + WhatsApp share sms bucket; EMAIL branch also present
+    reason: 'POST messages (SMS + WhatsApp + EMAIL) doit plafonner le sous-compte.',
+  },
+  {
+    path: 'src/app/api/syncrolum/conversations/snippets/test-email/route.ts',
+    bucket: 'email',
+    reason: 'Envoi test email doit plafonner le sous-compte (boucle test = coût Resend).',
+  },
+  {
+    path: 'src/app/api/syncrolum/emails/campaigns/[id]/send/route.ts',
+    bucket: 'email',
+    reason: 'Trigger de campagne doit plafonner le sous-compte (token volé = 1000 campagnes/min).',
+  },
+];
+
+describe('V5 §F-S6 — enforceOrgRateLimit sur SMS/email send', () => {
+  for (const check of F_S6_CHECKS) {
+    it(`${check.path} ${check.reason}`, () => {
+      const abs = resolve(ROOT, check.path);
+      const src = readFileSync(abs, 'utf8');
+      expect(/enforceOrgRateLimit\s*\(/.test(src), check.reason).toBe(true);
+      // The messages route uses both buckets; otherwise the bucket name must appear.
+      if (!check.path.endsWith('/threads/[id]/messages/route.ts')) {
+        expect(src.includes(`'${check.bucket}'`), `bucket '${check.bucket}' attendu`).toBe(true);
+      }
+    });
+  }
+});
+
 describe('V5 §F-S8 — console.* interdit côté serveur (hors logger)', () => {
   it("aucun fichier de src/app/api/** ou src/lib/server/** n'utilise console.*", async () => {
     const offenders: string[] = [];

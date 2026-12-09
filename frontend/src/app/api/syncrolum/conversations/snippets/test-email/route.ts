@@ -6,6 +6,7 @@ import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../../_helpers';
 import { enqueueOutbox } from '@/lib/server/outbox';
+import { enforceOrgRateLimit } from '@/lib/server/middleware/rate-limit-by-orgid';
 
 const TestEmailSnippetSchema = z.object({
   toEmail: z.string().trim().email('Adresse email du destinataire invalide'),
@@ -19,6 +20,11 @@ export async function POST(req: NextRequest): Promise<Response> {
   return withRequestContext(ctx, async () => {
     const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
+
+    // V5 §F-S6 — per-org 'email' bucket pour couper un script qui envoie
+    // en boucle un email de test (coût Resend + risque réputation domaine).
+    const limited = await enforceOrgRateLimit(auth.organizationId, 'email');
+    if (limited) return limited;
 
     const json = await req.json().catch(() => null);
     const parsed = TestEmailSnippetSchema.safeParse(json);

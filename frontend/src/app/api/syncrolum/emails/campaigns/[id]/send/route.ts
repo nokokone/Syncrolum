@@ -5,12 +5,18 @@ import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '@/app/api/syncrolum/_helpers';
 import { smartSendEmailWithFailover } from '@/lib/syncrolum/email/smart-failover-router';
+import { enforceOrgRateLimit } from '@/lib/server/middleware/rate-limit-by-orgid';
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
     const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
+
+    // V5 §F-S6 — per-org 'email' bucket pour borner le trigger de campagne.
+    // Un token API volé qui déclencherait 1000 campagnes/min = bombe facture.
+    const limited = await enforceOrgRateLimit(auth.organizationId, 'email');
+    if (limited) return limited;
 
     const { id } = await params;
     const campaign = await prisma.emailCampaign.findFirst({

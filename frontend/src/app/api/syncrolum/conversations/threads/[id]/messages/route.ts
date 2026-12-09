@@ -8,6 +8,7 @@ import { makeRequestContext, withRequestContext } from '@/lib/server/observabili
 import { requireUserAndOrg, jsonError } from '../../../../_helpers';
 import { sendSmsForOrg } from '@/lib/syncrolum/sms/dispatcher';
 import { enqueueOutbox } from '@/lib/server/outbox';
+import { enforceOrgRateLimit } from '@/lib/server/middleware/rate-limit-by-orgid';
 
 const CreateMessageSchema = z.object({
   channel: z.enum(['SMS', 'WHATSAPP', 'EMAIL', 'INTERNAL']),
@@ -129,6 +130,18 @@ export async function POST(
     }
 
     const data = parsed.data;
+
+    // V5 §F-S6 — per-org rate-limit on cost-externalized channels.
+    // SMS + WhatsApp share the 'sms' bucket (both metered by WaSender /
+    // mobile operators); EMAIL lives in its own bucket; INTERNAL messages
+    // stay unbilled → no limit.
+    if (data.channel === 'SMS' || data.channel === 'WHATSAPP') {
+      const limited = await enforceOrgRateLimit(auth.organizationId, 'sms');
+      if (limited) return limited;
+    } else if (data.channel === 'EMAIL') {
+      const limited = await enforceOrgRateLimit(auth.organizationId, 'email');
+      if (limited) return limited;
+    }
 
     // Fetch user details for variable interpolation
     const user = await prisma.user.findUnique({
