@@ -562,7 +562,7 @@ function QuickLinksCard({ locale }: { locale: string }) {
       label: 'Arbre réseau & généalogie',
       tag: 'Downline',
       hint: '142 filleuls répartis sur 6 niveaux',
-      href: `/${locale}/app/network-marketing?legacy=true&tab=genealogy`,
+      href: `/${locale}/app/network-marketing/tree`,
       count: '142',
     },
     {
