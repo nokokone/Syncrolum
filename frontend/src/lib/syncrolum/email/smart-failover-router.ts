@@ -6,6 +6,7 @@ import { assertSafeSmtpHost } from './anti-ssrf';
 import { injectEmailTrackingAndUnsubscribe } from './email-tracking';
 import { checkWarmupQuota } from './warmup-guard';
 import { dispatchEmailWebhookEvent } from './webhook-dispatcher';
+import { incrementUsage } from '@/lib/server/usage';
 import type { SendTransactionalEmailInput, SendTransactionalEmailResult } from './email-engine';
 
 export async function smartSendEmailWithFailover(
@@ -172,6 +173,9 @@ export async function smartSendEmailWithFailover(
         subject,
       });
 
+      // V5.5 §F-C1 — fire-and-forget: count one per recipient, swallows errors.
+      void incrementUsage(organizationId, 'email', toList.length);
+
       return {
         id: initialLog.id,
         from: effectiveFrom,
@@ -231,6 +235,9 @@ export async function smartSendEmailWithFailover(
           recipientEmail: primaryRecipient,
           subject,
         });
+
+        // V5.5 §F-C1 — fire-and-forget: count one per recipient.
+        void incrementUsage(organizationId, 'email', toList.length);
 
         return {
           id: initialLog.id,

@@ -7,6 +7,7 @@ import { prisma } from '@/lib/server/prisma';
 import { requireUserAndOrg, jsonError } from '@/app/api/syncrolum/_helpers';
 import { enforceOrgRateLimit } from '@/lib/server/middleware/rate-limit-by-orgid';
 import { storeMediaBuffer } from '@/lib/server/media/storage';
+import { incrementUsage } from '@/lib/server/usage';
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB max
 
@@ -148,6 +149,15 @@ export async function POST(req: NextRequest) {
 
   if (createdAssets.length === 0 && errors.length > 0) {
     return jsonError('UPLOAD_FAILED', 400, errors.join(' ; '));
+  }
+
+  // V5.5 §F-C1 — fire-and-forget: sum stored bytes across the batch.
+  const totalBytes = createdAssets.reduce(
+    (acc, a) => acc + (typeof a.sizeBytes === 'number' ? a.sizeBytes : 0),
+    0,
+  );
+  if (totalBytes > 0) {
+    void incrementUsage(auth.organizationId, 'upload_bytes', totalBytes);
   }
 
   return NextResponse.json(

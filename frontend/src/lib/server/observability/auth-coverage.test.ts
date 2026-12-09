@@ -260,6 +260,46 @@ const F_S8_EXCEPTIONS = new Set([
   'src/lib/server/onboarding/service.ts',
 ]);
 
+// --- V5.5 §F-C1 : incrementUsage branché sur les surfaces de coût
+//
+// Les 4 call-sites qui comptent dans OrganizationUsage doivent tous
+// importer et appeler incrementUsage. Une régression silencieuse ici
+// produit un dashboard "coût par sous-compte" qui sous-compte la
+// consommation réelle — la pire forme de bug de facturation.
+const F_C1_CHECKS: Array<{ path: string; bucket: string }> = [
+  {
+    path: 'src/lib/syncrolum/email/smart-failover-router.ts',
+    bucket: "'email'",
+  },
+  {
+    path: 'src/lib/syncrolum/sms/dispatcher.ts',
+    bucket: "'sms'",
+  },
+  {
+    path: 'src/lib/syncrolum/ai/ai-billing.ts',
+    bucket: "'ai_tokens'",
+  },
+  {
+    path: 'src/app/api/syncrolum/media/upload/route.ts',
+    bucket: "'upload_bytes'",
+  },
+];
+
+describe('V5.5 §F-C1 — incrementUsage sur les call-sites de coût', () => {
+  for (const check of F_C1_CHECKS) {
+    it(`${check.path} appelle incrementUsage(…, ${check.bucket}, …)`, () => {
+      const abs = resolve(ROOT, check.path);
+      const src = readFileSync(abs, 'utf8');
+      expect(/incrementUsage\s*\(/.test(src), `incrementUsage introuvable dans ${check.path}`).toBe(
+        true,
+      );
+      expect(src.includes(check.bucket), `bucket ${check.bucket} attendu dans ${check.path}`).toBe(
+        true,
+      );
+    });
+  }
+});
+
 // --- V5 §F-S6 : enforceOrgRateLimit obligatoire sur les surfaces SMS/email send
 //
 // Un token API volé qui déclenche des SMS WaSender ou des emails Resend sans

@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/server/prisma';
 import { log } from '@/lib/server/observability/log';
+import { incrementUsage } from '@/lib/server/usage';
 import { decryptCredentials } from './crypto';
 import { detectCountry, normalizeE164 } from './country';
 import { requireProvider } from './registry';
@@ -217,6 +218,9 @@ export async function sendSmsForOrg(input: {
           },
         }),
       ]);
+
+      // V5.5 §F-C1 — fire-and-forget: 1 SMS = 1 unit in the 'sms' bucket.
+      void incrementUsage(input.organizationId, 'sms', 1);
 
       return {
         ok: true,

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/server/prisma';
+import { incrementUsage } from '@/lib/server/usage';
 
 export interface RecordAiBillingParams {
   organizationId: string;
@@ -96,6 +97,11 @@ export async function recordAiUsageAndDebitWallet(
         },
       });
     }
+
+    // V5.5 §F-C1 — per-tenant usage counter: ai_tokens += totalTokens.
+    // AiUsageLog already stores rich rows per-call; OrganizationUsage is
+    // the aggregated counter the admin dashboard / cost reports read.
+    void incrementUsage(organizationId, 'ai_tokens', totalTokens);
 
     return {
       success: true,
