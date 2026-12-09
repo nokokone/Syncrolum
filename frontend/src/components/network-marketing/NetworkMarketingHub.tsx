@@ -570,7 +570,7 @@ function QuickLinksCard({ locale }: { locale: string }) {
       label: 'Webinaires & closing live',
       tag: 'Évènements',
       hint: '3 webinaires programmés cette semaine',
-      href: `/${locale}/app/network-marketing?legacy=true&tab=tools`,
+      href: `/${locale}/app/network-marketing/webinars`,
       count: '3',
     },
     {
