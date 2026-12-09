@@ -58,6 +58,27 @@ export async function requireUserAndOrg(
   req: NextRequest,
   { needCsrf = true }: { needCsrf?: boolean } = {},
 ): Promise<{ userId: string; organizationId: string } | NextResponse> {
+  // V4 §M-01-c — garde-fou: on refuse de désarmer CSRF sur une méthode
+  // mutante, même quand un dev explicite `needCsrf: false`. Si une route
+  // doit vraiment appliquer une logique CSRF personnalisée, elle doit
+  // appeler verifyCsrf(req) elle-même en amont. Cette garde renvoie un
+  // 500 serveur (code stable `CSRF_BYPASS_DISALLOWED`) + log ERROR pour
+  // être catché en dev/CI avant la prod.
+  const method = req.method.toUpperCase();
+  const isMutation = method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS';
+  if (isMutation && !needCsrf) {
+    console.error(
+      `[requireUserAndOrg] CSRF_BYPASS_DISALLOWED on ${method} ${req.nextUrl?.pathname ?? ''} — mutations may not pass needCsrf:false.`,
+    );
+    return NextResponse.json(
+      {
+        error: 'CSRF_BYPASS_DISALLOWED',
+        message:
+          'Server misconfiguration: a mutating handler attempted to disable CSRF. Report this as a bug.',
+      },
+      { status: 500 },
+    );
+  }
   if (needCsrf) {
     const csrf = verifyCsrf(req);
     if (csrf) return csrf;
@@ -101,7 +122,7 @@ export { userHasOrgAccess, ACTIVE_ORG_COOKIE };
 export function jsonError(
   codeOrStatus: string | number,
   statusOrMessage?: number | string,
-  messageOrDetails?: any,
+  messageOrDetails?: unknown,
 ): NextResponse {
   if (typeof codeOrStatus === 'number') {
     const status = codeOrStatus;
@@ -122,7 +143,13 @@ export function jsonError(
   }
   const code = codeOrStatus;
   const status = typeof statusOrMessage === 'number' ? statusOrMessage : 400;
-  return NextResponse.json({ error: code, message: (typeof messageOrDetails === 'string' ? messageOrDetails : undefined) ?? code }, { status });
+  return NextResponse.json(
+    {
+      error: code,
+      message: (typeof messageOrDetails === 'string' ? messageOrDetails : undefined) ?? code,
+    },
+    { status },
+  );
 }
 
 // Build a Prisma `data` object with ONLY the keys explicitly present in the

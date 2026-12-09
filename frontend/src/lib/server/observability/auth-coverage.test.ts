@@ -135,3 +135,75 @@ describe('auth-coverage tripwire (I-01)', () => {
     });
   }
 });
+
+// --- V4 §M-01-b : CSRF exhaustif sur toutes les mutations /api/syncrolum/*
+//
+// Volet 4 a mis fin au trou béant où 151 handlers POST/PATCH/PUT/DELETE
+// désactivaient la double-submit CSRF via requireUserAndOrg(req,
+// { needCsrf: false }) sans verifyCsrf() compensatoire. Cette tripwire
+// scanne récursivement /api/syncrolum/** et échoue CI si une PR ultérieure
+// réintroduit ce motif.
+//
+// Règle: dans un bloc `export async function (POST|PATCH|PUT|DELETE)(...)`,
+// on exige qu'il N'Y AIT PAS `needCsrf: false` SAUF si le même bloc appelle
+// aussi `verifyCsrf(` (défense en profondeur explicite). Les GET restent
+// libres de passer `needCsrf: false`.
+import { readdirSync, statSync } from 'node:fs';
+
+function walkRoutes(dir: string): string[] {
+  const out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const p = resolve(dir, name);
+    const s = statSync(p);
+    if (s.isDirectory()) out.push(...walkRoutes(p));
+    else if (name === 'route.ts') out.push(p);
+  }
+  return out;
+}
+
+function findMutationBypasses(src: string): Array<{ method: string; line: number }> {
+  const bypasses: Array<{ method: string; line: number }> = [];
+  const lines = src.split('\n');
+  const methodRe = /export\s+async\s+function\s+(POST|PATCH|PUT|DELETE)\s*\(/;
+  const starts: Array<{ method: string; line: number; start: number }> = [];
+  for (let i = 0; i < lines.length; i++) {
+    const m = methodRe.exec(lines[i]!);
+    if (m) starts.push({ method: m[1]!, line: i + 1, start: i });
+  }
+  for (let i = 0; i < starts.length; i++) {
+    const end = i + 1 < starts.length ? starts[i + 1]!.start : lines.length;
+    const body = lines.slice(starts[i]!.start, end).join('\n');
+    const hasBypass = /needCsrf\s*:\s*false/.test(body);
+    const hasCompensating = /verifyCsrf\s*\(/.test(body);
+    if (hasBypass && !hasCompensating) {
+      bypasses.push({ method: starts[i]!.method, line: starts[i]!.line });
+    }
+  }
+  return bypasses;
+}
+
+describe('V4 §M-01-b — CSRF exhaustif sur /api/syncrolum/*', () => {
+  const syncrolumRoot = resolve(ROOT, 'src/app/api/syncrolum');
+  const files = walkRoutes(syncrolumRoot);
+
+  it('aucun handler mutant ne désarme CSRF sans verifyCsrf() compensatoire', () => {
+    const offenders: string[] = [];
+    for (const f of files) {
+      const src = readFileSync(f, 'utf8');
+      const b = findMutationBypasses(src);
+      for (const hit of b) {
+        offenders.push(
+          `${f.replace(/\\/g, '/').replace(ROOT.replace(/\\/g, '/'), '')} ${hit.method}@L${hit.line}`,
+        );
+      }
+    }
+    expect(
+      offenders,
+      offenders.length > 0
+        ? `CSRF régressé sur ces mutations:\n  ${offenders.join('\n  ')}\n` +
+            `Corriger en passant { needCsrf: true } à requireUserAndOrg (défaut), ` +
+            `ou en appelant verifyCsrf(req) explicitement au début du handler.`
+        : 'OK',
+    ).toEqual([]);
+  });
+});
