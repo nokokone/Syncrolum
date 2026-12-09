@@ -11,6 +11,7 @@ import {
   ExternalLink,
   GitBranch,
   Globe,
+  Layers,
   MessageSquare,
   Phone,
   ShieldCheck,
@@ -601,6 +602,13 @@ function QuickLinksCard({ locale }: { locale: string }) {
       tag: 'Pack Pro · 75 000 FCFA',
       hint: 'Wave / Orange / MTN / Moov · reçu SMS & email',
       href: `/${locale}/app/network-marketing/checkout`,
+    },
+    {
+      icon: Layers,
+      label: 'Packs & Licences · back-office',
+      tag: '4 packs actifs',
+      hint: 'Prix, commissions, livrables, déclencheurs IA post-achat',
+      href: `/${locale}/app/network-marketing/packs`,
     },
   ];
   return (
