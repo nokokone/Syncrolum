@@ -132,6 +132,125 @@
     color: #0E1512 !important;
   }
 
+  /* === Extensions charter (Vague C — Super Admin pages) ===
+     Couvre les nuances teal/emerald/slate résiduelles qu'utilisent les
+     dashboards Stitch v1 non encore réécrits. Ces règles rendent les
+     pages platform/* (Super Admin) visuellement charter v2 sans
+     toucher à leur code source. */
+
+  /* Text slate — ink hierarchy (600/700 = secondary, 800/900 = primary) */
+  .text-slate-600,
+  .text-slate-700 {
+    color: #4A5550 !important;
+  }
+
+  .text-slate-800,
+  .text-slate-900 {
+    color: #0E1512 !important;
+  }
+
+  .text-slate-200,
+  .text-slate-300 {
+    color: #E3DDD2 !important;
+  }
+
+  /* Bg slate — surface hierarchy */
+  .bg-slate-200,
+  .bg-slate-300 {
+    background-color: #E3DDD2 !important;
+  }
+
+  .bg-slate-400,
+  .bg-slate-500 {
+    background-color: #9AA6A0 !important;
+  }
+
+  .bg-slate-600,
+  .bg-slate-700 {
+    background-color: #4A5550 !important;
+  }
+
+  /* Border slate — full ink scale */
+  .border-slate-300,
+  .border-slate-400 {
+    border-color: #E3DDD2 !important;
+  }
+
+  .border-slate-500,
+  .border-slate-600 {
+    border-color: #4A5550 !important;
+  }
+
+  .border-slate-900 {
+    border-color: #1F2B26 !important;
+  }
+
+  /* Teal/Emerald 100 surface pales → signature green tint */
+  .bg-teal-100,
+  .bg-emerald-100,
+  .bg-teal-200\/50,
+  .bg-emerald-200\/50 {
+    background-color: rgba(31, 214, 122, 0.14) !important;
+  }
+
+  /* Teal/Emerald 500/400 flats → signature green */
+  .bg-teal-400,
+  .bg-teal-500,
+  .bg-emerald-400,
+  .bg-emerald-500 {
+    background-color: #1FD67A !important;
+    color: #0E1512 !important;
+  }
+
+  /* Teal/Emerald 500/600 text → signature green ink */
+  .text-teal-500,
+  .text-teal-600,
+  .text-emerald-500,
+  .text-emerald-600 {
+    color: #0B5D35 !important;
+  }
+
+  /* Teal/Emerald borders 400/500/600 → signature green accent */
+  .border-teal-400,
+  .border-teal-500,
+  .border-teal-600,
+  .border-emerald-400,
+  .border-emerald-500,
+  .border-emerald-600 {
+    border-color: #1FD67A !important;
+  }
+
+  /* Focus rings (accessibility) → ink on light, signature green on dark */
+  .ring-teal-400,
+  .ring-teal-500,
+  .ring-teal-600,
+  .ring-emerald-400,
+  .ring-emerald-500,
+  .ring-emerald-600 {
+    --tw-ring-color: #1FD67A !important;
+  }
+
+  .ring-slate-200,
+  .ring-slate-300 {
+    --tw-ring-color: #E3DDD2 !important;
+  }
+
+  .ring-slate-800,
+  .ring-slate-900 {
+    --tw-ring-color: #1F2B26 !important;
+  }
+
+  /* Divide (horizontal / vertical table separators) */
+  .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+  .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #E3DDD2 !important;
+  }
+
+  .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+  .divide-slate-700 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #1F2B26 !important;
+  }
+
   /* Désactivation visuelle des spinners ronds classiques au profit des squelettes */
   .animate-spin {
     animation: none !important;
