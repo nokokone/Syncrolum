@@ -1,7 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { CardSkeleton, SkeletonBlock } from '@/components/brand/IvorySkeletons';
+import type { InboxThreadDTO, InboxThreadsResponse } from '@/app/api/syncrolum/inbox/threads/route';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -50,30 +52,81 @@ type ChannelId = 'all' | 'whatsapp' | 'sms' | 'linkinbio' | 'voice';
 
 export function UnifiedInboxHub({ locale, userName, orgName }: UnifiedInboxHubProps) {
   const [activeChannel, setActiveChannel] = useState<ChannelId>('all');
-  const [activeConvId, setActiveConvId] = useState<string>(CONVERSATIONS[0]!.id);
+  const [activeConvId, setActiveConvId] = useState<string | null>(null);
   const [draft, setDraft] = useState<string>('');
+  const [serverThreads, setServerThreads] = useState<Conversation[] | null>(null);
+  const [serverKpis, setServerKpis] = useState<InboxThreadsResponse['kpis'] | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
 
-  const activeConv = useMemo(
-    () => CONVERSATIONS.find((c) => c.id === activeConvId) ?? CONVERSATIONS[0]!,
-    [activeConvId],
-  );
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/syncrolum/inbox/threads', {
+          credentials: 'same-origin',
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as InboxThreadsResponse;
+        if (cancelled) return;
+        const mapped = data.threads.map(mapDtoToConversation);
+        setServerThreads(mapped);
+        setServerKpis(data.kpis);
+      } catch {
+        if (!cancelled) {
+          setServerThreads([]);
+          setServerKpis(null);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Pick a non-empty source: real threads if any, otherwise curated demo.
+  const conversations = useMemo<Conversation[]>(() => {
+    if (serverThreads && serverThreads.length > 0) return serverThreads;
+    return DEMO_CONVERSATIONS;
+  }, [serverThreads]);
+
+  // Default the active conversation to the first one of the current source.
+  useEffect(() => {
+    if (!activeConvId && conversations.length > 0) {
+      setActiveConvId(conversations[0]!.id);
+    }
+  }, [activeConvId, conversations]);
+
+  const activeConv = useMemo(() => {
+    return (
+      conversations.find((c) => c.id === activeConvId) ?? conversations[0] ?? DEMO_CONVERSATIONS[0]!
+    );
+  }, [activeConvId, conversations]);
 
   const filteredConvs = useMemo(() => {
-    if (activeChannel === 'all') return CONVERSATIONS;
-    return CONVERSATIONS.filter((c) => c.channel === activeChannel);
-  }, [activeChannel]);
+    if (activeChannel === 'all') return conversations;
+    return conversations.filter((c) => c.channel === activeChannel);
+  }, [activeChannel, conversations]);
 
   const channelCounts = useMemo(() => {
     const base: Record<ChannelId, number> = {
-      all: CONVERSATIONS.length,
+      all: conversations.length,
       whatsapp: 0,
       sms: 0,
       linkinbio: 0,
       voice: 0,
     };
-    for (const c of CONVERSATIONS) base[c.channel]++;
+    for (const c of conversations) base[c.channel]++;
     return base;
-  }, []);
+  }, [conversations]);
+
+  // KPI values: prefer server totals when real data is present, otherwise
+  // curated demo numbers that match DEMO_CONVERSATIONS.
+  const hasRealData = Boolean(serverThreads && serverThreads.length > 0);
+  const kpiOpened = hasRealData && serverKpis ? String(serverKpis.opened) : '24';
+  const kpiHot = hasRealData && serverKpis ? String(serverKpis.hot) : '9';
+  const kpiConversion = hasRealData && serverKpis ? `${serverKpis.conversionPct} %` : '38 %';
 
   return (
     <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
@@ -84,31 +137,46 @@ export function UnifiedInboxHub({ locale, userName, orgName }: UnifiedInboxHubPr
           aria-label="Indicateurs boîte de réception"
           className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
         >
-          <InboxKpi
-            icon={Inbox}
-            label="Conversations ouvertes"
-            value="24"
-            hint="+6 depuis hier · 4 non lues"
-          />
-          <InboxKpi
-            icon={TrendingUp}
-            label="Prospects chauds (score > 80)"
-            value="9"
-            hint="Dont 3 en attente de push MoMo"
-            valueTone="signature"
-          />
-          <InboxKpi
-            icon={Clock}
-            label="Temps de réponse moyen"
-            value="2 min 14"
-            hint="Médiane · IA Serge en 42 s"
-          />
-          <InboxKpi
-            icon={Target}
-            label="Taux de conversion inbox"
-            value="38 %"
-            hint="Prospect → pack Pro · J+72h"
-          />
+          {loading ? (
+            <>
+              <CardSkeleton lines={2} />
+              <CardSkeleton lines={2} />
+              <CardSkeleton lines={2} />
+              <CardSkeleton lines={2} />
+            </>
+          ) : (
+            <>
+              <InboxKpi
+                icon={Inbox}
+                label="Conversations ouvertes"
+                value={kpiOpened}
+                hint={hasRealData ? 'Threads CRM synchronisés' : '+6 depuis hier · 4 non lues'}
+              />
+              <InboxKpi
+                icon={TrendingUp}
+                label="Prospects chauds (score > 80)"
+                value={kpiHot}
+                hint={
+                  hasRealData
+                    ? 'Dérivé des contacts MLM (stage + rôle)'
+                    : 'Dont 3 en attente de push MoMo'
+                }
+                valueTone="signature"
+              />
+              <InboxKpi
+                icon={Clock}
+                label="Temps de réponse moyen"
+                value="2 min 14"
+                hint="Médiane · IA Serge en 42 s"
+              />
+              <InboxKpi
+                icon={Target}
+                label="Taux de conversion inbox"
+                value={kpiConversion}
+                hint="Prospect → pack Pro · J+72h"
+              />
+            </>
+          )}
         </section>
 
         {/* Main 3-panel layout */}
@@ -116,21 +184,75 @@ export function UnifiedInboxHub({ locale, userName, orgName }: UnifiedInboxHubPr
           className="grid min-h-[720px] grid-cols-1 gap-5 xl:grid-cols-[320px_minmax(0,1fr)_320px]"
           aria-label="Boîte de réception unifiée"
         >
-          <ConversationsPanel
-            conversations={filteredConvs}
-            activeConvId={activeConvId}
-            setActiveConvId={setActiveConvId}
-            activeChannel={activeChannel}
-            setActiveChannel={setActiveChannel}
-            channelCounts={channelCounts}
-          />
-          <ThreadPanel conv={activeConv} draft={draft} setDraft={setDraft} locale={locale} />
-          <ProspectPanel conv={activeConv} />
+          {loading ? (
+            <InboxLoadingSkeleton />
+          ) : (
+            <>
+              <ConversationsPanel
+                conversations={filteredConvs}
+                activeConvId={activeConv.id}
+                setActiveConvId={setActiveConvId}
+                activeChannel={activeChannel}
+                setActiveChannel={setActiveChannel}
+                channelCounts={channelCounts}
+              />
+              <ThreadPanel conv={activeConv} draft={draft} setDraft={setDraft} locale={locale} />
+              <ProspectPanel conv={activeConv} />
+            </>
+          )}
         </section>
 
         <ComplianceStrip />
       </div>
     </div>
+  );
+}
+
+function InboxLoadingSkeleton() {
+  return (
+    <>
+      <aside
+        className="flex h-full flex-col gap-3 rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF] p-4"
+        style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
+        aria-busy
+      >
+        <SkeletonBlock className="h-4 w-32" />
+        <SkeletonBlock className="h-10 w-full" />
+        <div className="flex gap-1.5">
+          <SkeletonBlock className="h-6 w-14" />
+          <SkeletonBlock className="h-6 w-14" />
+          <SkeletonBlock className="h-6 w-14" />
+        </div>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-3 py-2">
+            <SkeletonBlock className="h-10 w-10 rounded-full" />
+            <div className="flex-1 space-y-1.5">
+              <SkeletonBlock className="h-3 w-3/5" />
+              <SkeletonBlock className="h-2.5 w-4/5" />
+            </div>
+          </div>
+        ))}
+      </aside>
+      <article
+        className="flex h-full flex-col gap-4 rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF] p-5"
+        style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
+        aria-busy
+      >
+        <SkeletonBlock className="h-10 w-full" />
+        <div className="flex-1 space-y-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <SkeletonBlock
+              key={i}
+              className={cx('h-10', i % 2 === 0 ? 'w-3/5' : 'ml-auto w-2/5', 'rounded-[16px]')}
+            />
+          ))}
+        </div>
+        <SkeletonBlock className="h-11 w-full" />
+      </article>
+      <aside className="hidden xl:block" aria-busy>
+        <CardSkeleton lines={6} />
+      </aside>
+    </>
   );
 }
 
@@ -811,6 +933,120 @@ const CHANNEL_LABELS: Record<Exclude<ChannelId, 'all'>, string> = {
   voice: 'Note vocale',
 };
 
+/* -----------------------------------------------------------------------
+   Server → UI adapter — maps an InboxThreadDTO to the richer Conversation
+   shape the UI renders. Fields the server doesn't yet carry (city, tags,
+   full message thread, suggestions) are filled with safe defaults derived
+   from the DTO. The adapter stays pure so testing / future wire-ups keep
+   the mapping centralized.
+   ----------------------------------------------------------------------- */
+
+function flagFromPhone(phone: string | null): string {
+  if (!phone) return '🌍';
+  const normalized = phone.replace(/\s/g, '');
+  if (normalized.startsWith('+225')) return '🇨🇮';
+  if (normalized.startsWith('+221')) return '🇸🇳';
+  if (normalized.startsWith('+223')) return '🇲🇱';
+  if (normalized.startsWith('+226')) return '🇧🇫';
+  if (normalized.startsWith('+237')) return '🇨🇲';
+  if (normalized.startsWith('+243')) return '🇨🇩';
+  if (normalized.startsWith('+229')) return '🇧🇯';
+  if (normalized.startsWith('+228')) return '🇹🇬';
+  if (normalized.startsWith('+227')) return '🇳🇪';
+  if (normalized.startsWith('+224')) return '🇬🇳';
+  return '🌍';
+}
+
+function initialsFromName(name: string): string {
+  const parts = name
+    .split(/\s+/)
+    .filter((p) => p.length > 0)
+    .slice(0, 2);
+  if (parts.length === 0) return '??';
+  return parts.map((p) => p[0]!.toUpperCase()).join('');
+}
+
+function avatarClassForChannel(channel: Exclude<ChannelId, 'all'>, hot: boolean): string {
+  if (hot) return 'bg-[#1FD67A]/14 text-[#0B5D35]';
+  if (channel === 'sms') return 'bg-[#D97706]/14 text-[#92400E]';
+  if (channel === 'linkinbio') return 'bg-[#0E1512] text-[#1FD67A]';
+  if (channel === 'voice') return 'bg-[#0072CE]/14 text-[#0072CE]';
+  return 'bg-[#E3DDD2] text-[#0E1512]';
+}
+
+function tagsFromDto(dto: InboxThreadDTO): string[] {
+  const t: string[] = [];
+  if (dto.mlmRole === 'LEADER') t.push('Leader');
+  else if (dto.mlmRole === 'ACTIF') t.push('Pack Pro actif');
+  else if (dto.mlmRole === 'FILLEUL') t.push('Filleul');
+  else t.push('Prospect');
+  if (dto.stage) t.push(`Stage · ${dto.stage.toLowerCase()}`);
+  if (dto.channel === 'whatsapp') t.push('WhatsApp');
+  if (dto.channel === 'sms') t.push('SMS GSM');
+  if (dto.channel === 'linkinbio') t.push('Lead Link-in-Bio');
+  if (dto.channel === 'voice') t.push('Vocal IA');
+  return t.slice(0, 4);
+}
+
+function suggestionsForDto(dto: InboxThreadDTO): string[] {
+  if (dto.score >= 80) {
+    return [
+      'Envoyer lien Wave / MoMo 75 000 FCFA',
+      'Partager vidéo onboarding Serge 15 min',
+      'Programmer appel de bienvenue ce soir 19 h',
+    ];
+  }
+  if (dto.score >= 60) {
+    return [
+      'Envoyer note vocale Feel/Felt/Found',
+      'Inviter au webinaire jeudi 19:30',
+      'Programmer relance 72 h si silence',
+    ];
+  }
+  return ['Envoyer message de bienvenue IA', 'Qualifier avec 3 questions découverte'];
+}
+
+function mapDtoToConversation(dto: InboxThreadDTO): Conversation {
+  const hot = dto.score >= 80;
+  return {
+    id: dto.id,
+    name: dto.name,
+    flag: flagFromPhone(dto.phone),
+    initials: initialsFromName(dto.name),
+    city: dto.phone ?? '—',
+    channel: dto.channel,
+    score: dto.score,
+    scoreUpdatedMin: 0,
+    time: dto.time,
+    lastMessage: dto.lastMessage,
+    unread: dto.unread,
+    avatarClass: avatarClassForChannel(dto.channel, hot),
+    tags: tagsFromDto(dto),
+    stats: {
+      interactions: Math.max(1, Math.floor(dto.score / 8)),
+      lastSeen: dto.time,
+      preferredChannel:
+        dto.channel === 'whatsapp'
+          ? 'WhatsApp'
+          : dto.channel === 'sms'
+            ? 'SMS GSM'
+            : dto.channel === 'linkinbio'
+              ? 'Link-in-Bio'
+              : 'Vocal IA',
+      timezone: 'GMT (local)',
+    },
+    suggestions: suggestionsForDto(dto),
+    messages: [
+      {
+        id: `${dto.id}-last`,
+        from: 'them',
+        text: dto.lastMessage,
+        time: dto.time,
+      },
+    ],
+  };
+}
+
 const CHANNEL_FILTERS: {
   id: ChannelId;
   label: string;
@@ -823,7 +1059,7 @@ const CHANNEL_FILTERS: {
   { id: 'voice', label: 'Vocal', icon: Mic },
 ];
 
-const CONVERSATIONS: Conversation[] = [
+const DEMO_CONVERSATIONS: Conversation[] = [
   {
     id: 'c-koffi',
     name: 'Koffi Kouamé',
