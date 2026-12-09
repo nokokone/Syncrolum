@@ -27,7 +27,7 @@ pnpm workspace — run from repo root unless noted. The root `package.json` is a
 |---|---|
 | Dev (Next.js on :3000, Turbopack) | `pnpm dev` |
 | Build | `pnpm build` |
-| Apply Prisma schema (dev iteration) | `pnpm db:push` |
+| Apply Prisma schema (dev iteration, ⚠ see below) | `pnpm db:push` |
 | Versioned migrations | `pnpm db:migrate:dev` (local) / `pnpm db:migrate:deploy` (CI/prod) |
 | Migration status | `pnpm db:migrate:status` |
 | Open Prisma Studio (:5555) | `pnpm db:studio` |
@@ -43,6 +43,8 @@ pnpm workspace — run from repo root unless noted. The root `package.json` is a
 Integration tests are deferred (no formal harness in v1) — `pnpm smoke:auth` provides a manual UAT script for the auth happy path against a running `pnpm dev`. See README.
 
 **Before committing:** `pnpm format && pnpm lint && pnpm typecheck && pnpm test` — must all pass.
+
+**⚠ Schema evolution — do NOT use `pnpm db:push`.** `DocumentChunk.tsv` is a PostgreSQL `GENERATED ALWAYS AS (...) STORED` column (full-text search `tsvector`). Prisma 5's `Unsupported("tsvector")` has no syntax for GENERATED expressions, so `db push` sees a phantom default on `tsv` and issues `ALTER COLUMN tsv DROP DEFAULT`, which PostgreSQL refuses (generated columns don't have droppable defaults). The DB's generation is documented at [frontend/prisma/sql/document-chunk-tsv.sql](frontend/prisma/sql/document-chunk-tsv.sql); apply it on any fresh DB with `pnpm exec prisma db execute --schema prisma/schema.prisma --file prisma/sql/document-chunk-tsv.sql`. For schema changes: write a migration file in `prisma/migrations/NN_<name>/migration.sql`, apply it manually (or via `prisma migrate deploy` once the CI pipeline is wired), then `prisma migrate resolve --applied NN_<name>` to record it in `_prisma_migrations`. The `OrganizationUsage` migration (V5.5 §F-C1) is the reference for this pattern.
 
 ## High-level architecture
 

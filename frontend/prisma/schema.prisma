@@ -2246,13 +2246,31 @@ model KnowledgeDocument {
 }
 
 model DocumentChunk {
-  id          String @id @default(uuid())
+  id          String   @id @default(uuid())
   document_id String
-  content     String @db.Text
+  content     String   @db.Text
+  // Ordinal of this chunk within its parent document, 0-indexed.
+  chunk_index Int      @default(0)
+  // Approximate token count — used by the AI billing path and by the
+  // retrieval layer to budget context windows.
+  token_count Int      @default(0)
+  // Ingestion time, server default so bulk inserts don't need to set it.
+  created_at  DateTime @default(now()) @db.Timestamp(6)
 
-  // Type natif pgvector (768 dimensions) non encore standardisé par Prisma :
+  // Type natif pgvector (768 dimensions) non encore standardisé par Prisma.
   embedding Unsupported("vector(768)")
-  tsv       Unsupported("tsvector")?
+
+  // `tsv` is a PostgreSQL GENERATED column, maintained by the DB itself.
+  //   GENERATED ALWAYS AS to_tsvector('french', COALESCE(content, ''))
+  // Prisma 5's `Unsupported("tsvector")` has no syntax for GENERATED
+  // ALWAYS AS, so `prisma db push` tries to drop the expression and
+  // fails (Postgres rejects it). The generation lives in a sibling SQL
+  // file — see `prisma/sql/document-chunk-tsv.sql` — and must be re-
+  // applied by hand on a fresh DB after the table is created. Schema
+  // evolution on DocumentChunk MUST go through
+  // `prisma db execute --file …` (raw SQL), not `prisma db push`, until
+  // Prisma gains native GENERATED-column support.
+  tsv Unsupported("tsvector")?
 
   document KnowledgeDocument @relation(fields: [document_id], references: [id], onDelete: Cascade)
 
