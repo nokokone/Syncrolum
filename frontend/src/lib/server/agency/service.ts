@@ -1,6 +1,46 @@
 import 'server-only';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
+import { createLogger } from '@/lib/server/logger';
 import crypto from 'crypto';
+
+const log = createLogger();
+
+// Narrow shape of a captured snapshot asset payload. The snapshot is stored
+// as `Json` in Prisma so the compiler sees `JsonValue` — we re-type it here
+// so the deploy step gets autocomplete on the fields it reads. Unknown
+// shapes still fall through the Array.isArray guards below.
+interface SnapshotAssetsPayload {
+  pipelines?: Array<{
+    name: string;
+    stages?: Array<{ name: string; position?: number | null }>;
+  }>;
+  forms?: unknown[];
+  customFields?: unknown[];
+  triggerLinks?: unknown[];
+  snippets?: unknown[];
+  capturedAt?: string;
+}
+
+// Payload the route handler forwards when editing a sub-account. All fields
+// are optional; the caller sends only the ones the user actually changed.
+export interface UpdateAgencySubAccountPayload {
+  name?: string | undefined;
+  legalName?: string | null | undefined;
+  businessNiche?: string | undefined;
+  phone?: string | null | undefined;
+  website?: string | null | undefined;
+  address?: string | null | undefined;
+  city?: string | undefined;
+  country?: string | undefined;
+  userLimit?: number | undefined;
+  contactLimit?: number | undefined;
+  rebillingEnabled?: boolean | undefined;
+  enabledFeatures?: Prisma.InputJsonValue | undefined;
+  calendarSettings?: Prisma.InputJsonValue | undefined;
+  callSettings?: Prisma.InputJsonValue | undefined;
+  dedupSettings?: Prisma.InputJsonValue | undefined;
+}
 
 // ============================================================================
 // 1. CONTEXT SWITCHING
@@ -81,8 +121,6 @@ export async function getAgencyDashboardData(agencyId: string) {
 
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-  const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
 
   // Sub-accounts count
   const allSubAccounts = await prisma.organization.findMany({
@@ -175,7 +213,7 @@ export async function listAgencySubAccounts(
 ) {
   const { search, showAgencyOwn = true, status, sortBy = 'createdAt' } = options;
 
-  const where: any = {
+  const where: Prisma.OrganizationWhereInput = {
     agencyId,
   };
 
@@ -196,7 +234,7 @@ export async function listAgencySubAccounts(
     ];
   }
 
-  let orderBy: any = { createdAt: 'desc' };
+  let orderBy: Prisma.OrganizationOrderByWithRelationInput = { createdAt: 'desc' };
   if (sortBy === 'name') orderBy = { name: 'asc' };
   if (sortBy === 'lastLoginAt') orderBy = { lastLoginAt: 'desc' };
 
@@ -313,7 +351,7 @@ export async function createAgencySubAccount(
   });
 
   // Seed default pipeline
-  const defaultPipeline = await prisma.pipeline.create({
+  await prisma.pipeline.create({
     data: {
       organizationId: organization.id,
       name: 'Tunnel de Vente Principal',
@@ -363,7 +401,12 @@ export async function createAgencySubAccount(
         'OVERWRITE',
       );
     } catch (e) {
-      console.error('Failed to auto-deploy snapshot to sub-account:', e);
+      log.error('agency.subaccount.snapshot_deploy_failed', {
+        agencyId,
+        organizationId: organization.id,
+        snapshotId: payload.snapshotId,
+        err: e instanceof Error ? e.message : String(e),
+      });
     }
   }
 
@@ -404,32 +447,37 @@ export async function getAgencySubAccountDetail(agencyId: string, subAccountId: 
 export async function updateAgencySubAccount(
   agencyId: string,
   subAccountId: string,
-  payload: any,
+  payload: UpdateAgencySubAccountPayload,
 ) {
   const subAccount = await prisma.organization.findFirst({
     where: { id: subAccountId, agencyId },
+    select: { id: true },
   });
   if (!subAccount) throw new Error('Sous-compte introuvable');
 
+  // Build a sparse update: only include fields the caller actually set, so
+  // we never overwrite a nullable column with its own existing null (which
+  // Prisma rejects for Json fields — they need `Prisma.JsonNull` instead).
+  const data: Prisma.OrganizationUpdateInput = {};
+  if (payload.name !== undefined) data.name = payload.name;
+  if (payload.legalName !== undefined) data.legalName = payload.legalName;
+  if (payload.businessNiche !== undefined) data.businessNiche = payload.businessNiche;
+  if (payload.phone !== undefined) data.phone = payload.phone;
+  if (payload.website !== undefined) data.website = payload.website;
+  if (payload.address !== undefined) data.address = payload.address;
+  if (payload.city !== undefined) data.city = payload.city;
+  if (payload.country !== undefined) data.country = payload.country;
+  if (payload.userLimit !== undefined) data.userLimit = payload.userLimit;
+  if (payload.contactLimit !== undefined) data.contactLimit = payload.contactLimit;
+  if (payload.rebillingEnabled !== undefined) data.rebillingEnabled = payload.rebillingEnabled;
+  if (payload.enabledFeatures !== undefined) data.enabledFeatures = payload.enabledFeatures;
+  if (payload.calendarSettings !== undefined) data.calendarSettings = payload.calendarSettings;
+  if (payload.callSettings !== undefined) data.callSettings = payload.callSettings;
+  if (payload.dedupSettings !== undefined) data.dedupSettings = payload.dedupSettings;
+
   return prisma.organization.update({
     where: { id: subAccountId },
-    data: {
-      name: payload.name !== undefined ? payload.name : subAccount.name,
-      legalName: payload.legalName !== undefined ? payload.legalName : subAccount.legalName,
-      businessNiche: payload.businessNiche !== undefined ? payload.businessNiche : subAccount.businessNiche,
-      phone: payload.phone !== undefined ? payload.phone : subAccount.phone,
-      website: payload.website !== undefined ? payload.website : subAccount.website,
-      address: payload.address !== undefined ? payload.address : subAccount.address,
-      city: payload.city !== undefined ? payload.city : subAccount.city,
-      country: payload.country !== undefined ? payload.country : subAccount.country,
-      userLimit: payload.userLimit !== undefined ? payload.userLimit : subAccount.userLimit,
-      contactLimit: payload.contactLimit !== undefined ? payload.contactLimit : subAccount.contactLimit,
-      rebillingEnabled: payload.rebillingEnabled !== undefined ? payload.rebillingEnabled : subAccount.rebillingEnabled,
-      enabledFeatures: payload.enabledFeatures !== undefined ? payload.enabledFeatures : subAccount.enabledFeatures,
-      calendarSettings: payload.calendarSettings !== undefined ? payload.calendarSettings : subAccount.calendarSettings,
-      callSettings: payload.callSettings !== undefined ? payload.callSettings : subAccount.callSettings,
-      dedupSettings: payload.dedupSettings !== undefined ? payload.dedupSettings : subAccount.dedupSettings,
-    },
+    data,
   });
 }
 
@@ -437,7 +485,7 @@ export async function performSubAccountAction(
   agencyId: string,
   subAccountId: string,
   action: 'PAUSE' | 'RESUME' | 'TRANSFER' | 'MARK_AS_AGENCY_OWN' | 'DELETE',
-  payload?: any,
+  _payload?: unknown,
 ) {
   const subAccount = await prisma.organization.findFirst({
     where: { id: subAccountId, agencyId },
@@ -510,7 +558,7 @@ export async function createSubAccountNote(
 // ============================================================================
 
 export async function listAgencySnapshots(agencyId: string, category?: string) {
-  const where: any = {
+  const where: Prisma.AccountSnapshotWhereInput = {
     OR: [{ agencyId }, { category: 'TEMPLATE' }],
   };
   if (category && category !== 'ALL') {
@@ -537,7 +585,10 @@ export async function listAgencySnapshots(agencyId: string, category?: string) {
     deploymentsCount: s._count.deployments,
     createdAt: s.createdAt,
     updatedAt: s.updatedAt,
-    assetsCount: Object.keys((s.assetsPayload as any) || {}).length,
+    assetsCount:
+      s.assetsPayload && typeof s.assetsPayload === 'object' && !Array.isArray(s.assetsPayload)
+        ? Object.keys(s.assetsPayload as Record<string, unknown>).length
+        : 0,
   }));
 }
 
@@ -608,8 +659,11 @@ export async function deploySnapshotToSubAccounts(
   });
   if (!snapshot) throw new Error('Snapshot introuvable');
 
-  const assets = (snapshot.assetsPayload as any) || {};
-  const results = [];
+  const assets: SnapshotAssetsPayload =
+    snapshot.assetsPayload && typeof snapshot.assetsPayload === 'object'
+      ? (snapshot.assetsPayload as SnapshotAssetsPayload)
+      : {};
+  const results: Array<{ targetOrgId: string; success: boolean; error?: string }> = [];
 
   for (const targetOrgId of targetOrganizationIds) {
     const deployment = await prisma.snapshotDeployment.create({
@@ -625,7 +679,7 @@ export async function deploySnapshotToSubAccounts(
     try {
       // Deploy pipelines if selected
       if (selectedAssets.includes('all') || selectedAssets.includes('pipelines')) {
-        for (const pipe of assets.pipelines || []) {
+        for (const pipe of assets.pipelines ?? []) {
           const existing = await prisma.pipeline.findFirst({
             where: { organizationId: targetOrgId, name: pipe.name },
           });
@@ -636,9 +690,12 @@ export async function deploySnapshotToSubAccounts(
                 organizationId: targetOrgId,
                 name: pipe.name,
                 stages: {
-                  create: (pipe.stages || []).map((s: any) => ({
+                  // PipelineStage.position is required and @@unique with
+                  // pipelineId; fall back to the array index to keep writes
+                  // ordered when the snapshot omits positions.
+                  create: (pipe.stages ?? []).map((s, idx) => ({
                     name: s.name,
-                    order: s.order,
+                    position: s.position ?? idx,
                   })),
                 },
               },
@@ -654,21 +711,22 @@ export async function deploySnapshotToSubAccounts(
           status: 'COMPLETED',
           summary: {
             deployedAt: new Date().toISOString(),
-            pipelinesCount: (assets.pipelines || []).length,
+            pipelinesCount: (assets.pipelines ?? []).length,
           },
         },
       });
 
       results.push({ targetOrgId, success: true });
-    } catch (err: any) {
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
       await prisma.snapshotDeployment.update({
         where: { id: deployment.id },
         data: {
           status: 'FAILED',
-          summary: { error: err.message },
+          summary: { error: message },
         },
       });
-      results.push({ targetOrgId, success: false, error: err.message });
+      results.push({ targetOrgId, success: false, error: message });
     }
   }
 
@@ -700,13 +758,13 @@ export async function createSaasPlan(
     currency?: string | undefined;
     userLimit?: number | undefined;
     contactLimit?: number | undefined;
-    features: any;
+    features: Prisma.InputJsonValue;
     snapshotId?: string | undefined;
     trialDays?: number | undefined;
     complimentaryCreditsCents?: number | undefined;
     creditMode?: 'ONE_TIME' | 'RECURRING' | undefined;
     rolloverCredits?: boolean | undefined;
-    rebillingMarkups?: any;
+    rebillingMarkups?: Prisma.InputJsonValue | undefined;
     isDefault?: boolean | undefined;
   },
 ) {
@@ -743,7 +801,11 @@ export async function createSaasPlan(
   });
 }
 
-export async function updateSaasPlan(agencyId: string, planId: string, payload: any) {
+export async function updateSaasPlan(
+  agencyId: string,
+  planId: string,
+  payload: Prisma.SaasPlanUpdateInput,
+) {
   return prisma.saasPlan.update({
     where: { id: planId },
     data: payload,
@@ -762,15 +824,40 @@ export async function deleteSaasPlan(agencyId: string, planId: string) {
 
 export const RESELLING_SERVICES = [
   { key: 'WHATSAPP', name: 'WhatsApp Business API', wholesale: 10, unit: 'par message' },
-  { key: 'PROSPECTING', name: 'Génération de Leads & B2B Search', wholesale: 50, unit: 'par lead enrichi' },
-  { key: 'BRANDED_APP', name: 'Application Mobile Marque Blanche', wholesale: 15000, unit: 'par mois' },
+  {
+    key: 'PROSPECTING',
+    name: 'Génération de Leads & B2B Search',
+    wholesale: 50,
+    unit: 'par lead enrichi',
+  },
+  {
+    key: 'BRANDED_APP',
+    name: 'Application Mobile Marque Blanche',
+    wholesale: 15000,
+    unit: 'par mois',
+  },
   { key: 'LISTINGS', name: 'Gestion des Annuaires & Avis', wholesale: 25000, unit: 'par mois' },
   { key: 'WORDPRESS', name: 'Hébergement WordPress Infogéré', wholesale: 10000, unit: 'par site' },
   { key: 'AI_EMPLOYEE', name: 'Agents Conversationnels IA', wholesale: 20000, unit: 'par agent' },
   { key: 'SEO', name: 'Suivi de Positionnement SEO Local', wholesale: 15000, unit: 'par mois' },
-  { key: 'WORKFLOW_PRO', name: 'Moteur d’Automatisations Avancé', wholesale: 5000, unit: 'par mois' },
-  { key: 'DEDICATED_IP', name: 'IP Dédiée Email Délivrabilité', wholesale: 25000, unit: 'par mois' },
-  { key: 'AD_MANAGER', name: 'Gestionnaire Multi-Ads Automatisé', wholesale: 30000, unit: 'par mois' },
+  {
+    key: 'WORKFLOW_PRO',
+    name: 'Moteur d’Automatisations Avancé',
+    wholesale: 5000,
+    unit: 'par mois',
+  },
+  {
+    key: 'DEDICATED_IP',
+    name: 'IP Dédiée Email Délivrabilité',
+    wholesale: 25000,
+    unit: 'par mois',
+  },
+  {
+    key: 'AD_MANAGER',
+    name: 'Gestionnaire Multi-Ads Automatisé',
+    wholesale: 30000,
+    unit: 'par mois',
+  },
 ];
 
 export async function getAgencyResellingConfigs(agencyId: string, organizationId?: string) {
@@ -816,7 +903,10 @@ export async function updateAgencyResellingConfigs(
       where: {
         agencyId_organizationId_serviceKey: {
           agencyId,
-          organizationId: organizationId || (null as any),
+          // Prisma typing requires a string in the compound key, but the
+          // underlying column is nullable — `null` reaches the DB intact,
+          // matching the row when the config is agency-wide (no org).
+          organizationId: organizationId ?? (null as unknown as string),
           serviceKey: c.serviceKey,
         },
       },
@@ -848,7 +938,7 @@ export async function updateAgencyResellingConfigs(
 // ============================================================================
 
 export async function listProspectAccounts(agencyId: string, search?: string) {
-  const where: any = { agencyId };
+  const where: Prisma.ProspectAccountWhereInput = { agencyId };
   if (search && search.trim()) {
     where.OR = [
       { businessName: { contains: search.trim(), mode: 'insensitive' } },
@@ -910,7 +1000,7 @@ export async function createProspectAccount(
 export async function generateMarketingAuditReport(
   agencyId: string,
   prospectId: string,
-  websiteUrl?: string,
+  _websiteUrl?: string,
 ) {
   const prospect = await prisma.prospectAccount.findFirst({
     where: { id: prospectId, agencyId },
@@ -1001,7 +1091,8 @@ export const DEFAULT_MARKETPLACE_APPS = [
   {
     name: 'WhatsApp Cloud API Pro',
     slug: 'whatsapp-cloud-api',
-    description: 'Messagerie instantanée bidirectionnelle, relances automatiques et campagnes broadcast sécurisées.',
+    description:
+      'Messagerie instantanée bidirectionnelle, relances automatiques et campagnes broadcast sécurisées.',
     category: 'Communication',
     collection: 'Populaire',
     developerPriceCents: 0,
@@ -1011,7 +1102,8 @@ export const DEFAULT_MARKETPLACE_APPS = [
   {
     name: 'SyncroBot AI Employee',
     slug: 'syncrobot-ai-employee',
-    description: 'Agent IA autonome capable de répondre aux prospects, qualifier les besoins et réserver les rendez-vous 24/7.',
+    description:
+      'Agent IA autonome capable de répondre aux prospects, qualifier les besoins et réserver les rendez-vous 24/7.',
     category: 'Intelligence Artificielle',
     collection: 'Essentiel',
     developerPriceCents: 15000,
@@ -1021,7 +1113,8 @@ export const DEFAULT_MARKETPLACE_APPS = [
   {
     name: 'Google Business Profile Sync',
     slug: 'google-business-sync',
-    description: 'Synchronisation instantanée des avis, messages, horaires et publications sur Google Maps.',
+    description:
+      'Synchronisation instantanée des avis, messages, horaires et publications sur Google Maps.',
     category: 'SEO & Visibilité',
     collection: 'Essentiel',
     developerPriceCents: 0,
@@ -1031,7 +1124,8 @@ export const DEFAULT_MARKETPLACE_APPS = [
   {
     name: 'Wave & Orange Money Checkout',
     slug: 'mobile-money-africa',
-    description: 'Paiements directs en XOF, GNF et FCFA sans carte bancaire avec réconciliation automatique.',
+    description:
+      'Paiements directs en XOF, GNF et FCFA sans carte bancaire avec réconciliation automatique.',
     category: 'Paiements',
     collection: 'Populaire',
     developerPriceCents: 5000,
@@ -1076,7 +1170,9 @@ export async function installMarketplaceApp(
       appId_agencyId_organizationId: {
         appId,
         agencyId,
-        organizationId: organizationId || (null as any),
+        // Nullable column; Prisma's compound-key type expects a string so
+        // we reinterpret null to satisfy the shape without changing the SQL.
+        organizationId: organizationId ?? (null as unknown as string),
       },
     },
     update: {
@@ -1105,7 +1201,7 @@ export async function getAgencySettings(agencyId: string) {
   return agency;
 }
 
-export async function updateAgencySettings(agencyId: string, payload: any) {
+export async function updateAgencySettings(agencyId: string, payload: Prisma.AgencyUpdateInput) {
   return prisma.agency.update({
     where: { id: agencyId },
     data: payload,
@@ -1154,7 +1250,7 @@ export async function getAgencyTeam(agencyId: string) {
 // ============================================================================
 
 export async function listFeatureIdeas(board?: string, status?: string) {
-  const where: any = {};
+  const where: Prisma.FeatureIdeaWhereInput = {};
   if (board && board !== 'ALL') where.board = board;
   if (status && status !== 'ALL') where.status = status;
 

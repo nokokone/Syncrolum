@@ -1,7 +1,11 @@
 import 'server-only';
 
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
 import { createMailer } from '@/lib/server/email';
+import { createLogger } from '@/lib/server/logger';
+
+const log = createLogger();
 
 export interface UpdateAgencyMobileConfigInput {
   showDownloadLinkToClients?: boolean | undefined;
@@ -10,17 +14,21 @@ export interface UpdateAgencyMobileConfigInput {
   customAndroidUrl?: string | null | undefined;
 }
 
+// menuOrder / storeProfile are stored as `Json?` in Prisma: use Prisma's own
+// JSON-value type so the shape stays agnostic to how the caller composes the
+// blob. The route handler validates the exact shape with zod before it gets
+// here — the service is the dumb persistence layer.
 export interface UpdateWhiteLabelDraftInput {
   appName?: string | undefined;
   primaryColor?: string | undefined;
   iconLightUrl?: string | null | undefined;
   iconDarkUrl?: string | null | undefined;
   splashScreenUrl?: string | null | undefined;
-  menuOrder?: any | undefined;
+  menuOrder?: Prisma.InputJsonValue | undefined;
   selectedPlan?: 'MONTHLY' | 'QUARTERLY' | undefined;
   paymentStatus?: 'PENDING' | 'PAID' | undefined;
   paymentProvider?: 'STRIPE' | 'SASPAY' | undefined;
-  storeProfile?: any | undefined;
+  storeProfile?: Prisma.InputJsonValue | undefined;
   currentStep?: number | undefined;
   submit?: boolean | undefined;
 }
@@ -60,7 +68,7 @@ export async function updateAgencyMobileAppConfig(
   // Ensure config exists
   await getAgencyMobileAppConfig(agencyId);
 
-  const updateData: any = {};
+  const updateData: Prisma.AgencyMobileAppConfigUpdateInput = {};
   if (input.showDownloadLinkToClients !== undefined) {
     updateData.showDownloadLinkToClients = input.showDownloadLinkToClients;
   }
@@ -109,7 +117,8 @@ export async function getWhiteLabelAppDraft(agencyId: string) {
         ],
         storeProfile: {
           shortDescription: 'Gérez votre activité et vos clients partout avec vous.',
-          fullDescription: 'Application mobile CRM tout-en-un avec messagerie centralisée, suivi des opportunités et gestion de calendrier.',
+          fullDescription:
+            'Application mobile CRM tout-en-un avec messagerie centralisée, suivi des opportunités et gestion de calendrier.',
           supportEmail: 'support@syncrolum.com',
           privacyPolicyUrl: 'https://syncrolum.com/privacy',
           appleDeveloperId: '',
@@ -130,12 +139,13 @@ export async function updateWhiteLabelAppDraft(
   await getWhiteLabelAppDraft(agencyId);
   await getAgencyMobileAppConfig(agencyId);
 
-  const draftData: any = {};
+  const draftData: Prisma.WhiteLabelAppDraftUpdateInput = {};
   if (input.appName !== undefined) draftData.appName = input.appName.trim();
   if (input.primaryColor !== undefined) draftData.primaryColor = input.primaryColor.trim();
   if (input.iconLightUrl !== undefined) draftData.iconLightUrl = input.iconLightUrl?.trim() || null;
   if (input.iconDarkUrl !== undefined) draftData.iconDarkUrl = input.iconDarkUrl?.trim() || null;
-  if (input.splashScreenUrl !== undefined) draftData.splashScreenUrl = input.splashScreenUrl?.trim() || null;
+  if (input.splashScreenUrl !== undefined)
+    draftData.splashScreenUrl = input.splashScreenUrl?.trim() || null;
   if (input.menuOrder !== undefined) draftData.menuOrder = input.menuOrder;
   if (input.selectedPlan !== undefined) draftData.selectedPlan = input.selectedPlan;
   if (input.paymentStatus !== undefined) draftData.paymentStatus = input.paymentStatus;
@@ -152,7 +162,7 @@ export async function updateWhiteLabelAppDraft(
   });
 
   // Update builder status on AgencyMobileAppConfig
-  const configUpdate: any = {};
+  const configUpdate: Prisma.AgencyMobileAppConfigUpdateInput = {};
   if (input.currentStep !== undefined) {
     configUpdate.builderCurrentStep = input.currentStep;
   }
@@ -330,10 +340,7 @@ export async function updateSubAccountMobileSettings(
   });
 }
 
-export async function sendMobileAppInvitations(
-  organizationId: string,
-  memberIds: string[],
-) {
+export async function sendMobileAppInvitations(organizationId: string, memberIds: string[]) {
   if (!memberIds || memberIds.length === 0) {
     throw new Error('Veuillez sélectionner au moins un membre de l’équipe.');
   }
@@ -416,10 +423,16 @@ export async function sendMobileAppInvitations(
           html: emailHtml,
         });
       } catch (err) {
-        console.warn(`[MobileAppInvite] Failed to send email to ${m.user.email}:`, err);
+        log.warn('mobile-app.invite.email_failed', {
+          recipient: m.user.email,
+          err: err instanceof Error ? err.message : String(err),
+        });
       }
     } else {
-      console.log(`[MobileAppInvite] Simulated email to ${m.user.email} (${emailSubject})`);
+      log.info('mobile-app.invite.email_simulated', {
+        recipient: m.user.email,
+        subject: emailSubject,
+      });
     }
   }
 

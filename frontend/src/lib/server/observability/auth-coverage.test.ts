@@ -251,13 +251,6 @@ const F_S8_EXCEPTIONS = new Set([
   'src/lib/server/logger.ts', // IS the logger — console.* is its backend
   'src/lib/server/auth/dummy-bcrypt.ts', // comment-only match
   'src/lib/server/auth/pin.ts', // comment-only match
-  // V5 §F-S8 TODO — these 3 files carry pre-existing explicit-any warnings
-  // ESLint's 0-warnings budget blocks when they are re-formatted, so the
-  // console→log conversion is deferred to a dedicated cleanup commit that
-  // widens the `any` → `unknown` + narrowing. Tracked for Volet 5 §F-S8 bis.
-  'src/lib/server/agency/service.ts',
-  'src/lib/server/mobile-app/service.ts',
-  'src/lib/server/onboarding/service.ts',
 ]);
 
 // --- V5.5 §F-C1 : incrementUsage branché sur les surfaces de coût

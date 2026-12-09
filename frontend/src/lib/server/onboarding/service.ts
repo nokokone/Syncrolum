@@ -2,9 +2,28 @@ import 'server-only';
 
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
-import { createAccessToken, createRefreshToken, setAuthCookies, setCsrfCookie } from '@/lib/server/auth';
+import {
+  createAccessToken,
+  createRefreshToken,
+  setAuthCookies,
+  setCsrfCookie,
+} from '@/lib/server/auth';
 import { createMailer } from '@/lib/server/email';
+import { createLogger } from '@/lib/server/logger';
+
+const log = createLogger();
+
+/**
+ * Pulls `key` from a loose `Record<string, unknown>` as a trimmed string, or
+ * returns undefined when absent / not a string. The onboarding flow lets the
+ * caller send any JSON — we only trust values whose shape we can prove here.
+ */
+function pickString(data: Record<string, unknown>, key: string): string | undefined {
+  const v = data[key];
+  return typeof v === 'string' ? v : undefined;
+}
 
 export function generateSlug(text: string): string {
   const clean = text
@@ -366,34 +385,50 @@ export async function updateOnboardingEmail(userId: string, newEmail: string) {
   return { success: true, email: cleanEmail };
 }
 
-export async function updateOnboardingStepData(userId: string, step: number, data: Record<string, any>) {
+export async function updateOnboardingStepData(
+  userId: string,
+  step: number,
+  data: Record<string, unknown>,
+) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { id: true, onboardingStep: true },
   });
   if (!user) throw new Error('Utilisateur introuvable');
 
-  const updateData: Record<string, any> = {};
+  const updateData: Prisma.OnboardingProfileUpdateInput = {};
 
   if (step === 3 && data.phone !== undefined) {
-    updateData.phone = data.phone?.trim() || null;
+    const phone = pickString(data, 'phone');
+    updateData.phone = phone?.trim() || null;
   } else if (step === 4) {
-    if (data.billingAddress !== undefined) updateData.billingAddress = data.billingAddress.trim();
-    if (data.billingCountry !== undefined) updateData.billingCountry = data.billingCountry.trim();
-    if (data.billingState !== undefined) updateData.billingState = data.billingState.trim();
-    if (data.billingCity !== undefined) updateData.billingCity = data.billingCity.trim();
-    if (data.billingZip !== undefined) updateData.billingZip = data.billingZip.trim();
+    const addr = pickString(data, 'billingAddress');
+    const country = pickString(data, 'billingCountry');
+    const state = pickString(data, 'billingState');
+    const city = pickString(data, 'billingCity');
+    const zip = pickString(data, 'billingZip');
+    if (addr !== undefined) updateData.billingAddress = addr.trim();
+    if (country !== undefined) updateData.billingCountry = country.trim();
+    if (state !== undefined) updateData.billingState = state.trim();
+    if (city !== undefined) updateData.billingCity = city.trim();
+    if (zip !== undefined) updateData.billingZip = zip.trim();
   } else if (step === 5 && data.usageType !== undefined) {
-    updateData.usageType = data.usageType;
+    const usageType = pickString(data, 'usageType');
+    if (usageType !== undefined) updateData.usageType = usageType;
   } else if (step === 6 && data.plansToResell !== undefined) {
     updateData.plansToResell = Boolean(data.plansToResell);
   } else if (step === 7) {
-    if (data.industryCategory !== undefined) updateData.industryCategory = data.industryCategory;
-    if (data.industrySubcategory !== undefined) updateData.industrySubcategory = data.industrySubcategory;
+    const cat = pickString(data, 'industryCategory');
+    const subcat = pickString(data, 'industrySubcategory');
+    if (cat !== undefined) updateData.industryCategory = cat;
+    if (subcat !== undefined) updateData.industrySubcategory = subcat;
   } else if (step === 8 && data.customerCountRange !== undefined) {
-    updateData.customerCountRange = data.customerCountRange;
+    const range = pickString(data, 'customerCountRange');
+    if (range !== undefined) updateData.customerCountRange = range;
   } else if (step === 9 && Array.isArray(data.primaryFocus)) {
-    updateData.primaryFocus = data.primaryFocus;
+    updateData.primaryFocus = (data.primaryFocus as unknown[]).filter(
+      (s): s is string => typeof s === 'string',
+    );
   }
 
   if (Object.keys(updateData).length > 0) {
@@ -636,10 +671,12 @@ async function sendOtpEmail(to: string, code: string, name?: string) {
     try {
       const mailer = createMailer({ RESEND_API_KEY: apiKey, EMAIL_FROM: from });
       await mailer.send({ to, subject, html });
-    } catch (err: any) {
-      console.warn('[Syncrolum Onboarding] Failed to send email via Resend, falling back to log:', err?.message);
+    } catch (err) {
+      log.warn('onboarding.otp.email_failed', {
+        err: err instanceof Error ? err.message : String(err),
+      });
     }
   } else {
-    console.log(`[Syncrolum Dev Email] OTP for ${to}: ${code}`);
+    log.info('onboarding.otp.email_simulated', { recipient: to, code });
   }
 }
