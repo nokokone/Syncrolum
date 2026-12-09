@@ -578,9 +578,9 @@ function QuickLinksCard({ locale }: { locale: string }) {
     {
       icon: MessageSquare,
       label: 'Boîte de réception unifiée',
-      tag: 'Inbox',
-      hint: 'WhatsApp · SMS · Email · Voix en un seul fil',
-      href: `/${locale}/app/inbox`,
+      tag: 'Inbox RezoBrain',
+      hint: 'WhatsApp · SMS · Link-in-Bio · scoring IA',
+      href: `/${locale}/app/network-marketing/inbox`,
     },
     {
       icon: Smartphone,
