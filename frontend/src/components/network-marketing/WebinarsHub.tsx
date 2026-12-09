@@ -25,6 +25,11 @@ import {
   Zap,
 } from 'lucide-react';
 import { BUTTON_CLASSES, LABEL_CLASSES, PILL_CLASSES, cx } from '@/config/syncrolumDesignSystem';
+import { SkeletonBlock } from '@/components/brand/IvorySkeletons';
+import type {
+  UpcomingWebinarDTO,
+  WebinarsUpcomingResponse,
+} from '@/app/api/syncrolum/webinars/upcoming/route';
 
 /* =======================================================================
    Public API
@@ -39,6 +44,8 @@ export interface WebinarsHubProps {
 export function WebinarsHub({ locale, userName, orgName }: WebinarsHubProps) {
   const [secondsLeft, setSecondsLeft] = useState<number>(14 * 60 + 36);
   const [sessionSeconds, setSessionSeconds] = useState<number>(42 * 60 + 18);
+  const [serverUpcoming, setServerUpcoming] = useState<UpcomingWebinar[] | null>(null);
+  const [upcomingLoading, setUpcomingLoading] = useState<boolean>(true);
 
   // Tick down the flash offer countdown + live session timer
   useEffect(() => {
@@ -48,6 +55,34 @@ export function WebinarsHub({ locale, userName, orgName }: WebinarsHubProps) {
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  // Fetch real upcoming webinars from the API.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/syncrolum/webinars/upcoming', {
+          credentials: 'same-origin',
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as WebinarsUpcomingResponse;
+        if (cancelled) return;
+        setServerUpcoming(data.upcoming.map(mapDtoToUpcomingWebinar));
+      } catch {
+        if (!cancelled) setServerUpcoming([]);
+      } finally {
+        if (!cancelled) setUpcomingLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const upcoming = useMemo<UpcomingWebinar[]>(() => {
+    if (serverUpcoming && serverUpcoming.length > 0) return serverUpcoming;
+    return DEMO_UPCOMING;
+  }, [serverUpcoming]);
 
   const timer = useMemo(() => formatCountdown(secondsLeft), [secondsLeft]);
   const sessionTimer = useMemo(() => formatCountdown(sessionSeconds), [sessionSeconds]);
@@ -101,7 +136,7 @@ export function WebinarsHub({ locale, userName, orgName }: WebinarsHubProps) {
         </section>
 
         <section>
-          <UpcomingWebinarsCard locale={locale} />
+          <UpcomingWebinarsCard locale={locale} upcoming={upcoming} loading={upcomingLoading} />
         </section>
 
         <section>
@@ -556,7 +591,15 @@ function BroadcastRow({
    Upcoming webinars
    ======================================================================= */
 
-function UpcomingWebinarsCard({ locale }: { locale: string }) {
+function UpcomingWebinarsCard({
+  locale,
+  upcoming,
+  loading,
+}: {
+  locale: string;
+  upcoming: UpcomingWebinar[];
+  loading: boolean;
+}) {
   return (
     <article
       className="overflow-hidden rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF]"
@@ -578,60 +621,88 @@ function UpcomingWebinarsCard({ locale }: { locale: string }) {
           <ArrowUpRight className="h-3 w-3" />
         </Link>
       </div>
-      <ul className="grid grid-cols-1 gap-3 p-5 md:grid-cols-3">
-        {UPCOMING.map((w) => (
-          <li key={w.id}>
-            <div className="flex h-full flex-col gap-3 rounded-[16px] border border-[#E3DDD2] bg-[#FFFFFF] p-4">
+      {loading ? (
+        <ul
+          className="grid grid-cols-1 gap-3 p-5 md:grid-cols-3"
+          aria-busy
+          aria-label="Chargement des webinaires"
+        >
+          {Array.from({ length: 3 }).map((_, i) => (
+            <li
+              key={i}
+              className="flex h-full flex-col gap-3 rounded-[16px] border border-[#E3DDD2] bg-[#FFFFFF] p-4"
+            >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-[#6E7A74]">
-                  {w.weekday} · {w.time}
-                </span>
-                <span
-                  className={cx(
-                    'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest',
-                    w.badge.tone === 'signature'
-                      ? 'border-[#1FD67A]/40 bg-[#1FD67A]/14 text-[#0B5D35]'
-                      : w.badge.tone === 'danger'
-                        ? 'border-[#DC2626]/40 bg-[#FEF2F2] text-[#DC2626]'
-                        : 'border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550]',
-                  )}
-                >
-                  {w.badge.label}
-                </span>
+                <SkeletonBlock className="h-3 w-28" />
+                <SkeletonBlock className="h-5 w-20 rounded-full" />
               </div>
-              <div>
-                <p className="text-sm font-semibold text-[#0E1512]">{w.title}</p>
-                <p className="mt-0.5 text-[11px] text-[#4A5550]">{w.subtitle}</p>
+              <div className="space-y-1.5">
+                <SkeletonBlock className="h-4 w-4/5" />
+                <SkeletonBlock className="h-3 w-3/5" />
               </div>
-              <div className="mt-auto flex items-center justify-between text-[11px] text-[#6E7A74]">
-                <span className="inline-flex items-center gap-1 font-mono">
-                  <Users className="h-3 w-3" strokeWidth={1.5} />
-                  {w.confirmed} / {w.capacity}
-                </span>
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1 rounded-[10px] border border-[#E3DDD2] bg-[#FAF8F4] px-2 py-1 font-mono text-[10px] text-[#0E1512] transition hover:border-[#1FD67A] hover:text-[#0B5D35]"
-                >
-                  Détails
-                  <ArrowUpRight className="h-3 w-3" />
-                </button>
+              <div className="mt-auto flex items-center justify-between">
+                <SkeletonBlock className="h-3 w-16" />
+                <SkeletonBlock className="h-6 w-16 rounded-[10px]" />
               </div>
-            </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="grid grid-cols-1 gap-3 p-5 md:grid-cols-3">
+          {upcoming.map((w) => (
+            <li key={w.id}>
+              <div className="flex h-full flex-col gap-3 rounded-[16px] border border-[#E3DDD2] bg-[#FFFFFF] p-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#6E7A74]">
+                    {w.weekday} · {w.time}
+                  </span>
+                  <span
+                    className={cx(
+                      'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest',
+                      w.badge.tone === 'signature'
+                        ? 'border-[#1FD67A]/40 bg-[#1FD67A]/14 text-[#0B5D35]'
+                        : w.badge.tone === 'danger'
+                          ? 'border-[#DC2626]/40 bg-[#FEF2F2] text-[#DC2626]'
+                          : 'border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550]',
+                    )}
+                  >
+                    {w.badge.label}
+                  </span>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-[#0E1512]">{w.title}</p>
+                  <p className="mt-0.5 text-[11px] text-[#4A5550]">{w.subtitle}</p>
+                </div>
+                <div className="mt-auto flex items-center justify-between text-[11px] text-[#6E7A74]">
+                  <span className="inline-flex items-center gap-1 font-mono">
+                    <Users className="h-3 w-3" strokeWidth={1.5} />
+                    {w.confirmed} / {w.capacity}
+                  </span>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 rounded-[10px] border border-[#E3DDD2] bg-[#FAF8F4] px-2 py-1 font-mono text-[10px] text-[#0E1512] transition hover:border-[#1FD67A] hover:text-[#0B5D35]"
+                  >
+                    Détails
+                    <ArrowUpRight className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            </li>
+          ))}
+          <li>
+            <button
+              type="button"
+              className="flex h-full min-h-[180px] w-full flex-col items-center justify-center gap-2 rounded-[16px] border border-dashed border-[#E3DDD2] bg-[#FAF8F4] p-4 text-xs text-[#4A5550] transition hover:border-[#1FD67A] hover:text-[#0B5D35]"
+            >
+              <Plus className="h-5 w-5" strokeWidth={1.5} />
+              <span className="font-medium">Programmer un nouveau webinaire</span>
+              <span className="font-mono text-[10px] uppercase tracking-widest">
+                Jusqu&apos;à 500 participants
+              </span>
+            </button>
           </li>
-        ))}
-        <li>
-          <button
-            type="button"
-            className="flex h-full min-h-[180px] w-full flex-col items-center justify-center gap-2 rounded-[16px] border border-dashed border-[#E3DDD2] bg-[#FAF8F4] p-4 text-xs text-[#4A5550] transition hover:border-[#1FD67A] hover:text-[#0B5D35]"
-          >
-            <Plus className="h-5 w-5" strokeWidth={1.5} />
-            <span className="font-medium">Programmer un nouveau webinaire</span>
-            <span className="font-mono text-[10px] uppercase tracking-widest">
-              Jusqu&apos;à 500 participants
-            </span>
-          </button>
-        </li>
-      </ul>
+        </ul>
+      )}
     </article>
   );
 }
@@ -860,7 +931,44 @@ interface UpcomingWebinar {
   badge: { label: string; tone: 'signature' | 'neutral' | 'danger' };
 }
 
-const UPCOMING: UpcomingWebinar[] = [
+/* -----------------------------------------------------------------------
+   Server → UI adapter — maps an UpcomingWebinarDTO (from the API) to the
+   UpcomingWebinar shape the card renders. Badge tone is derived from
+   capacity-fill ratio and campaign status so the UI stays coherent even
+   when a team just names the webinar without setting a badge.
+   ----------------------------------------------------------------------- */
+
+function badgeForDto(dto: UpcomingWebinarDTO): {
+  label: string;
+  tone: 'signature' | 'neutral' | 'danger';
+} {
+  const fill = dto.capacity > 0 ? dto.confirmed / dto.capacity : 0;
+  if (dto.status === 'DRAFT') {
+    return { label: 'Brouillon', tone: 'neutral' };
+  }
+  if (fill >= 0.8) {
+    return { label: 'Priorité haute', tone: 'danger' };
+  }
+  if (fill >= 0.4) {
+    return { label: 'Signature Teranga', tone: 'signature' };
+  }
+  return { label: 'Terrain', tone: 'neutral' };
+}
+
+function mapDtoToUpcomingWebinar(dto: UpcomingWebinarDTO): UpcomingWebinar {
+  return {
+    id: dto.id,
+    weekday: dto.weekday,
+    time: dto.time,
+    title: dto.title,
+    subtitle: dto.subtitle || '—',
+    confirmed: dto.confirmed,
+    capacity: dto.capacity,
+    badge: badgeForDto(dto),
+  };
+}
+
+const DEMO_UPCOMING: UpcomingWebinar[] = [
   {
     id: 'u-1',
     weekday: 'Mercredi 11 déc.',
