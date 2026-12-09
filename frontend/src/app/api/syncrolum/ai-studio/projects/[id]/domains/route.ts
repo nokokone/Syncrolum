@@ -16,10 +16,7 @@ const AddDomainSchema = z.object({
   hostname: z.string().min(3).max(120),
 });
 
-export async function GET(
-  req: NextRequest,
-  props: { params: Promise<{ id: string }> }
-) {
+export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
     try {
@@ -39,20 +36,21 @@ export async function GET(
         success: true,
         domains: domains.map(mapDomainToDTO),
       });
-    } catch (err: any) {
-      return jsonError(err.message || 'Erreur lors de la récupération des domaines', 500);
+    } catch (err: unknown) {
+      return jsonError(
+        (err instanceof Error ? err.message : undefined) ||
+          'Erreur lors de la récupération des domaines',
+        500,
+      );
     }
   });
 }
 
-export async function POST(
-  req: NextRequest,
-  props: { params: Promise<{ id: string }> }
-) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
     try {
-      const auth = await requireUserAndOrg(req, { needCsrf: false });
+      const auth = await requireUserAndOrg(req, { needCsrf: true });
       if (auth instanceof NextResponse) {
         return auth;
       }
@@ -79,7 +77,7 @@ export async function POST(
         return jsonError(
           quotaCheck.errorCode || 'QUOTA_EXCEEDED',
           quotaCheck.errorCode === 'TENANT_SUSPENDED' ? 403 : 402,
-          quotaCheck.reason || 'Quota de domaines personnalisés dépassé.'
+          quotaCheck.reason || 'Quota de domaines personnalisés dépassé.',
         );
       }
 
@@ -117,8 +115,11 @@ export async function POST(
         domain: mapDomainToDTO(createdDomain),
         message: 'Domaine ajouté. Veuillez configurer les enregistrements DNS indiqués.',
       });
-    } catch (err: any) {
-      return jsonError(err.message || "Erreur lors de l'ajout du domaine", 500);
+    } catch (err: unknown) {
+      return jsonError(
+        (err instanceof Error ? err.message : undefined) || "Erreur lors de l'ajout du domaine",
+        500,
+      );
     }
   });
 }

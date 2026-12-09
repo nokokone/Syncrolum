@@ -24,7 +24,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     const channel = url.searchParams.get('channel');
     const search = url.searchParams.get('search')?.trim().toLowerCase() || '';
 
-    const where: any = {
+    const where: Record<string, unknown> = {
       organizationId: auth.organizationId,
     };
 
@@ -70,7 +70,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const body = await req.json().catch(() => null);

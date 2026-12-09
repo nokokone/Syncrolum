@@ -6,7 +6,6 @@ import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../_helpers';
 import { AgentExecutionEngine } from '@/lib/syncrolum/ai/execution-engine';
-import { KnowledgeRetrievalService } from '@/lib/syncrolum/ai/rag-retrieval';
 
 const PlaygroundSchema = z.object({
   agentId: z.string().min(1),
@@ -24,7 +23,7 @@ const PlaygroundSchema = z.object({
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const resolved = await requireUserAndOrg(req, { needCsrf: false });
+    const resolved = await requireUserAndOrg(req, { needCsrf: true });
     if (resolved instanceof NextResponse) return resolved;
 
     const json = await req.json().catch(() => null);

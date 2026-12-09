@@ -91,7 +91,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const resolved = await requireUserAndOrg(req, { needCsrf: false });
+    const resolved = await requireUserAndOrg(req, { needCsrf: true });
     if (resolved instanceof NextResponse) return resolved;
 
     const json = await req.json().catch(() => null);
@@ -177,7 +177,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 export async function DELETE(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const resolved = await requireUserAndOrg(req, { needCsrf: false });
+    const resolved = await requireUserAndOrg(req, { needCsrf: true });
     if (resolved instanceof NextResponse) return resolved;
 
     const url = new URL(req.url);

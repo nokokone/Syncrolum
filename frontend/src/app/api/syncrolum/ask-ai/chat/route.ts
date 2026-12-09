@@ -30,7 +30,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
     // Garde-Fou 2 : Sécurité Multi-Tenant Stricte (auth.organizationId et auth.userId serveur)
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     // Fix E-06 : rate-limit per org sur les invocations AI (coût externalisé).

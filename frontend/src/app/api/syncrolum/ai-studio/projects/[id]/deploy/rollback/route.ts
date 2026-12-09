@@ -10,14 +10,11 @@ const RollbackSchema = z.object({
   deploymentId: z.string().min(1, 'Identifiant de déploiement obligatoire'),
 });
 
-export async function POST(
-  req: NextRequest,
-  props: { params: Promise<{ id: string }> }
-) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
     try {
-      const auth = await requireUserAndOrg(req, { needCsrf: false });
+      const auth = await requireUserAndOrg(req, { needCsrf: true });
       if (auth instanceof NextResponse) {
         return auth;
       }
@@ -44,8 +41,11 @@ export async function POST(
         deployment: restoredDeployment,
         message: `Version v${restoredDeployment.versionNumber} restaurée avec succès !`,
       });
-    } catch (err: any) {
-      return jsonError(err.message || 'Erreur lors du rollback', 400);
+    } catch (err: unknown) {
+      return jsonError(
+        (err instanceof Error ? err.message : undefined) || 'Erreur lors du rollback',
+        400,
+      );
     }
   });
 }

@@ -27,7 +27,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     const type = url.searchParams.get('type') || '';
     const assignedToId = url.searchParams.get('assignedToId') || '';
 
-    const where: any = {
+    const where: Record<string, unknown> = {
       organizationId: auth.organizationId,
     };
 
@@ -71,9 +71,15 @@ export async function GET(req: NextRequest): Promise<Response> {
     });
 
     const [pendingCount, completedCount, skippedCount] = await Promise.all([
-      prisma.manualActionItem.count({ where: { organizationId: auth.organizationId, status: 'PENDING' } }),
-      prisma.manualActionItem.count({ where: { organizationId: auth.organizationId, status: 'COMPLETED' } }),
-      prisma.manualActionItem.count({ where: { organizationId: auth.organizationId, status: 'SKIPPED' } }),
+      prisma.manualActionItem.count({
+        where: { organizationId: auth.organizationId, status: 'PENDING' },
+      }),
+      prisma.manualActionItem.count({
+        where: { organizationId: auth.organizationId, status: 'COMPLETED' },
+      }),
+      prisma.manualActionItem.count({
+        where: { organizationId: auth.organizationId, status: 'SKIPPED' },
+      }),
     ]);
 
     return NextResponse.json({
@@ -91,7 +97,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const body = await req.json().catch(() => null);

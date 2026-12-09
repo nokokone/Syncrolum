@@ -5,14 +5,11 @@ import { makeRequestContext, withRequestContext } from '@/lib/server/observabili
 import { requireUserAndOrg, jsonError } from '../../../../../_helpers';
 import { unpublishProject } from '@/lib/ai-studio/deployment-engine';
 
-export async function POST(
-  req: NextRequest,
-  props: { params: Promise<{ id: string }> }
-) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
     try {
-      const auth = await requireUserAndOrg(req, { needCsrf: false });
+      const auth = await requireUserAndOrg(req, { needCsrf: true });
       if (auth instanceof NextResponse) {
         return auth;
       }
@@ -26,8 +23,11 @@ export async function POST(
       });
 
       return NextResponse.json(result);
-    } catch (err: any) {
-      return jsonError(err.message || 'Erreur lors de la dépublication', 500);
+    } catch (err: unknown) {
+      return jsonError(
+        (err instanceof Error ? err.message : undefined) || 'Erreur lors de la dépublication',
+        500,
+      );
     }
   });
 }

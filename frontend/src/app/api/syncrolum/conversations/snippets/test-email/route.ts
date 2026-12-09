@@ -10,14 +10,14 @@ import { enqueueOutbox } from '@/lib/server/outbox';
 const TestEmailSnippetSchema = z.object({
   toEmail: z.string().trim().email('Adresse email du destinataire invalide'),
   fromEmail: z.string().trim().email().optional().nullable(),
-  subject: z.string().trim().min(1, 'L\'objet de l\'email est obligatoire'),
-  body: z.string().trim().min(1, 'Le corps de l\'email est obligatoire'),
+  subject: z.string().trim().min(1, "L'objet de l'email est obligatoire"),
+  body: z.string().trim().min(1, "Le corps de l'email est obligatoire"),
 });
 
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const json = await req.json().catch(() => null);
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       return jsonError('INVALID_INPUT', 400, parsed.error.issues[0]?.message);
     }
 
-    const { toEmail, fromEmail, subject, body } = parsed.data;
+    const { toEmail, subject, body } = parsed.data;
 
     try {
       const formattedHtml = `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #1e293b;">
@@ -68,8 +68,12 @@ export async function POST(req: NextRequest): Promise<Response> {
       }
 
       return NextResponse.json({ success: true, message: 'Email de test envoyé avec succès' });
-    } catch (err: any) {
-      return jsonError('SEND_FAILED', 500, err?.message || 'Échec de l\'envoi de l\'email de test');
+    } catch (err: unknown) {
+      return jsonError(
+        'SEND_FAILED',
+        500,
+        (err instanceof Error ? err.message : undefined) || "Échec de l'envoi de l'email de test",
+      );
     }
   });
 }

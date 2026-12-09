@@ -10,7 +10,12 @@ import { assertSafePublicUrl } from '@/lib/syncrolum/ai/parsers/web-parser';
 const CreateTriggerLinkSchema = z.object({
   name: z.string().trim().min(1, 'Le nom est obligatoire').max(100),
   destinationUrl: z.string().trim().url('URL de destination invalide'),
-  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-_]+$/, 'Slug alphanumérique uniquement').optional(),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9-_]+$/, 'Slug alphanumérique uniquement')
+    .optional(),
   description: z.string().trim().max(500).optional().nullable(),
 });
 
@@ -35,7 +40,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     const url = new URL(req.url);
     const search = url.searchParams.get('search')?.trim().toLowerCase() || '';
 
-    const where: any = {
+    const where: Record<string, unknown> = {
       organizationId: auth.organizationId,
     };
 
@@ -64,7 +69,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const body = await req.json().catch(() => null);
@@ -77,8 +82,12 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     try {
       assertSafePublicUrl(destinationUrl);
-    } catch (err: any) {
-      return jsonError('UNSAFE_URL', 400, err?.message || 'URL non autorisée');
+    } catch (err: unknown) {
+      return jsonError(
+        'UNSAFE_URL',
+        400,
+        (err instanceof Error ? err.message : undefined) || 'URL non autorisée',
+      );
     }
 
     let finalSlug = parsed.data.slug || generateSlug(name);

@@ -24,7 +24,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     const assignedToId = url.searchParams.get('assignedToId') || '';
     const sort = url.searchParams.get('sort') || 'latest'; // latest | oldest
 
-    const where: any = {
+    const where: Record<string, unknown> = {
       organizationId: auth.organizationId,
     };
 
@@ -57,9 +57,10 @@ export async function GET(req: NextRequest): Promise<Response> {
       ];
     }
 
-    const orderBy: any = sort === 'oldest'
-      ? [{ lastMessageAt: 'asc' }, { updatedAt: 'asc' }]
-      : [{ lastMessageAt: 'desc' }, { updatedAt: 'desc' }];
+    const orderBy: Array<Record<string, 'asc' | 'desc'>> =
+      sort === 'oldest'
+        ? [{ lastMessageAt: 'asc' }, { updatedAt: 'asc' }]
+        : [{ lastMessageAt: 'desc' }, { updatedAt: 'desc' }];
 
     const threads = await prisma.conversationThread.findMany({
       where,
@@ -93,10 +94,18 @@ export async function GET(req: NextRequest): Promise<Response> {
     // Counts for tabs
     const [unreadTotal, starredTotal, allTotal] = await Promise.all([
       prisma.conversationThread.count({
-        where: { organizationId: auth.organizationId, unreadCount: { gt: 0 }, status: { not: 'ARCHIVED' } },
+        where: {
+          organizationId: auth.organizationId,
+          unreadCount: { gt: 0 },
+          status: { not: 'ARCHIVED' },
+        },
       }),
       prisma.conversationThread.count({
-        where: { organizationId: auth.organizationId, isStarred: true, status: { not: 'ARCHIVED' } },
+        where: {
+          organizationId: auth.organizationId,
+          isStarred: true,
+          status: { not: 'ARCHIVED' },
+        },
       }),
       prisma.conversationThread.count({
         where: { organizationId: auth.organizationId, status: { not: 'ARCHIVED' } },
@@ -117,7 +126,7 @@ export async function GET(req: NextRequest): Promise<Response> {
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const body = await req.json().catch(() => null);

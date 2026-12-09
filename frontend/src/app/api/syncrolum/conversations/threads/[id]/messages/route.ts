@@ -24,7 +24,14 @@ const CreateMessageSchema = z.object({
 
 function interpolateVariables(
   text: string,
-  contact: { id: string; firstName?: string | null; lastName?: string | null; email?: string | null; phone?: string | null; company?: string | null },
+  contact: {
+    id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    company?: string | null;
+  },
   user: { name?: string | null; email?: string | null },
   triggerLinks: Array<{ slug: string; id: string }>,
   appUrl: string,
@@ -36,7 +43,7 @@ function interpolateVariables(
   const email = contact.email || '';
   const phone = contact.phone || '';
   const company = contact.company || '';
-  const userName = user.name || 'L\'équipe';
+  const userName = user.name || "L'équipe";
 
   result = result
     .replace(/\{\{contact\.name\}\}/gi, fullName)
@@ -102,7 +109,7 @@ export async function POST(
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireUserAndOrg(req, { needCsrf: true });
     if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;
@@ -202,11 +209,16 @@ export async function POST(
       }
     }
 
-    const fromAddr: string | null = data.fromAddress ?? (data.direction === 'OUTBOUND' ? user?.email ?? null : thread.contact.email ?? null);
-    const toAddr: string | null = data.toAddress ?? (data.direction === 'OUTBOUND' ? thread.contact.email ?? null : null);
+    const fromAddr: string | null =
+      data.fromAddress ??
+      (data.direction === 'OUTBOUND' ? (user?.email ?? null) : (thread.contact.email ?? null));
+    const toAddr: string | null =
+      data.toAddress ?? (data.direction === 'OUTBOUND' ? (thread.contact.email ?? null) : null);
     const sentByUserId: string | null = data.direction !== 'INBOUND' ? auth.userId : null;
     const schedAt: Date | null = data.scheduledAt ? new Date(data.scheduledAt) : null;
-    const attJson: Prisma.InputJsonValue = (data.attachmentsJson ? JSON.parse(JSON.stringify(data.attachmentsJson)) : []) as Prisma.InputJsonValue;
+    const attJson: Prisma.InputJsonValue = (
+      data.attachmentsJson ? JSON.parse(JSON.stringify(data.attachmentsJson)) : []
+    ) as Prisma.InputJsonValue;
 
     const message = await prisma.conversationMessage.create({
       data: {
@@ -234,7 +246,7 @@ export async function POST(
     });
 
     // Update conversation thread metadata
-    const updateData: any = {
+    const updateData: Record<string, unknown> = {
       lastMessageAt: new Date(),
       lastMessagePreview: interpolatedBody.slice(0, 150),
       lastChannel: data.channel,
@@ -250,9 +262,12 @@ export async function POST(
       data: updateData,
     });
 
-    return NextResponse.json({
-      message,
-      thread: updatedThread,
-    }, { status: 201 });
+    return NextResponse.json(
+      {
+        message,
+        thread: updatedThread,
+      },
+      { status: 201 },
+    );
   });
 }

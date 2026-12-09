@@ -5,25 +5,22 @@ import { z } from 'zod';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../../../_helpers';
 import { checkTenantQuota } from '@/lib/ai-studio/governance/quota-enforcer';
-import {
-  publishProject,
-  getProjectDeployments,
-} from '@/lib/ai-studio/deployment-engine';
+import { publishProject, getProjectDeployments } from '@/lib/ai-studio/deployment-engine';
 
 const PublishBodySchema = z.object({
   publicSlug: z
     .string()
     .min(2, 'Le slug public doit contenir au moins 2 caractères')
     .max(60, 'Le slug public ne peut pas dépasser 60 caractères')
-    .regex(/^[a-zA-Z0-9\-_]+$/, 'Le slug ne peut contenir que des lettres, chiffres, tirets et underscores')
+    .regex(
+      /^[a-zA-Z0-9\-_]+$/,
+      'Le slug ne peut contenir que des lettres, chiffres, tirets et underscores',
+    )
     .optional(),
   force: z.boolean().optional(),
 });
 
-export async function GET(
-  req: NextRequest,
-  props: { params: Promise<{ id: string }> }
-) {
+export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
     try {
@@ -40,20 +37,21 @@ export async function GET(
         success: true,
         ...data,
       });
-    } catch (err: any) {
-      return jsonError(err.message || 'Erreur lors de la récupération des déploiements', 500);
+    } catch (err: unknown) {
+      return jsonError(
+        (err instanceof Error ? err.message : undefined) ||
+          'Erreur lors de la récupération des déploiements',
+        500,
+      );
     }
   });
 }
 
-export async function POST(
-  req: NextRequest,
-  props: { params: Promise<{ id: string }> }
-) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
     try {
-      const auth = await requireUserAndOrg(req, { needCsrf: false });
+      const auth = await requireUserAndOrg(req, { needCsrf: true });
       if (auth instanceof NextResponse) {
         return auth;
       }
@@ -77,7 +75,7 @@ export async function POST(
         return jsonError(
           quotaCheck.errorCode || 'QUOTA_EXCEEDED',
           quotaCheck.errorCode === 'TENANT_SUSPENDED' ? 403 : 402,
-          quotaCheck.reason || 'Quota de publications AI Studio dépassé.'
+          quotaCheck.reason || 'Quota de publications AI Studio dépassé.',
         );
       }
 
@@ -94,8 +92,12 @@ export async function POST(
         deployment: result.deployment,
         preflight: result.preflight,
       });
-    } catch (err: any) {
-      return jsonError(err.message || 'Erreur lors de la publication du projet', 400);
+    } catch (err: unknown) {
+      return jsonError(
+        (err instanceof Error ? err.message : undefined) ||
+          'Erreur lors de la publication du projet',
+        400,
+      );
     }
   });
 }
