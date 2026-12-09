@@ -21,9 +21,54 @@
 @layer utilities {
 
   .bg-slate-50,
+  .bg-slate-100,
+  .bg-ink-50,
+  .bg-ink-100,
   .bg-\[\#F8FAFC\],
+  .bg-\[\#F1F5F9\],
   .bg-\[\#faf8ff\] {
     background-color: #F4F1EA !important;
+  }
+
+  /* Legacy "slate-900 shell" → charter dark panel #0E1512. Keeps Super
+     Admin surfaces visually consistent even if a dashboard forgets to
+     update. */
+  .bg-slate-900,
+  .bg-ink-900,
+  .bg-\[\#0F172A\],
+  .bg-\[\#0B1120\] {
+    background-color: #0E1512 !important;
+  }
+
+  .bg-slate-800,
+  .bg-ink-800,
+  .bg-\[\#1E293B\] {
+    background-color: #151F1B !important;
+  }
+
+  .border-slate-800,
+  .border-ink-800,
+  .border-slate-700 {
+    border-color: #1F2B26 !important;
+  }
+
+  .text-slate-100,
+  .text-ink-100,
+  .text-ink-50 {
+    color: #F4F1EA !important;
+  }
+
+  .text-slate-400,
+  .text-slate-500,
+  .text-ink-400,
+  .text-ink-500 {
+    color: #9AA6A0 !important;
+  }
+
+  .text-teal-400,
+  .text-emerald-400,
+  .text-cyan-400 {
+    color: #1FD67A !important;
   }
 
   .bg-teal-600,
@@ -90,6 +135,69 @@
   /* Désactivation visuelle des spinners ronds classiques au profit des squelettes */
   .animate-spin {
     animation: none !important;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Syncrolum charter — reusable utility classes                     */
+  /* ---------------------------------------------------------------- */
+
+  /* Dark "strategic panel" — used on the right side of auth split view,
+     feature callouts, pricing hero. Pair with the inline radial-gradient
+     dot style exported from syncrolumDesignSystem.panelStrategicStyle. */
+  .panel-strategic {
+    background-color: #0E1512;
+    color: #F4F1EA;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  /* Mono-uppercase eyebrow label — used above form inputs, section
+     headings, nav groups. 10px/tracking-widest/mono. */
+  .label-eyebrow {
+    display: block;
+    font-family: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #4A5550;
+  }
+
+  /* Page shell — ivory canvas. Apply on the outermost div of any auth,
+     public or app page that is not already inside a dashboard layout. */
+  .shell-ivory {
+    min-height: 100vh;
+    background-color: #F4F1EA;
+    color: #0E1512;
+  }
+
+  /* Signature CTA shadow — the green-tinted drop that gives primary
+     buttons their lift. Kept as a utility because Tailwind can't express
+     the exact rgba offset cleanly. */
+  .shadow-cta {
+    box-shadow: 0 8px 20px -6px rgba(31, 214, 122, 0.55);
+  }
+
+  /* Shell shadow for the large auth/marketing cards. */
+  .shadow-shell {
+    box-shadow: 0 24px 60px -20px rgba(14, 21, 18, 0.12);
+  }
+
+  /* Mono pill (uppercase tracked) — status badges, "beta", "live". */
+  .pill-mono {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-family: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 }
 
@@ -334,8 +442,9 @@ html[lang="ar"] body {
 
 .input:focus {
   outline: none;
-  border-color: var(--color-brand-500);
-  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+  /* Charter: focus ring stays monochrome ink, NOT the legacy cyan brand-500. */
+  border-color: #0E1512;
+  box-shadow: 0 0 0 3px rgba(14, 21, 18, 0.08);
 }
 
 .card {

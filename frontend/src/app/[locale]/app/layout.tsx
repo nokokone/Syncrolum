@@ -44,7 +44,7 @@ export default async function AppLayout({
   return (
     <AskAiProvider>
       <WorkspaceProvider initialAccountId={initialAccountId}>
-        <div className="flex h-screen bg-ink-50">
+        <div className="flex h-screen bg-[#F4F1EA] text-[#0E1512]">
           <Sidebar />
           <div className="flex min-w-0 flex-1 flex-col">
             <TopBar userName={user?.name ?? user?.email ?? null} />

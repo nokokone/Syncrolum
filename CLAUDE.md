@@ -133,6 +133,38 @@ If a change is genuinely required in any of these, surface a brief "I am about t
 - Cookies stay `httpOnly` + `Secure` (prod) + `SameSite=Lax`.
 - Sentry init stays in [frontend/instrumentation.ts](frontend/instrumentation.ts) `register()` — do not move it into a route module (the hook fires before app code, route imports do not).
 
+## Charte Syncrolum (v2) — appliquée partout
+
+La charte v2 ("Ivoire & Sombre Verdâtre") est le design system officiel de cette fork. **Source de vérité** : [frontend/src/config/syncrolumDesignSystem.ts](frontend/src/config/syncrolumDesignSystem.ts) + [frontend/src/styles/syncrolum-brand.css](frontend/src/styles/syncrolum-brand.css) + [frontend/src/app/globals.css](frontend/src/app/globals.css). Nouveau composant / page → **lire ces 3 fichiers avant** d'inventer une classe ou une couleur.
+
+**Palette (jamais d'autre) :**
+- Canvas : `#F4F1EA` (ivoire) · Shell : `#F9F7F2` · Elevated ivoire : `#FAF8F4`
+- Dark panel : `#0E1512` · Elevated dark : `#151F1B` · Border dark : `#1F2B26`
+- Signature green : `#1FD67A` · hover `#19BE6B` · tint `rgba(31,214,122,0.14)` · ink `#0B5D35`
+- Ink : `#0E1512` (primary) · `#4A5550` (secondary) · `#6E7A74` (muted) · `#9AA6A0` (placeholder / on-dark muted)
+- Borders : `#E3DDD2` (ivoire)
+
+**Radii :** 24px (shell), 20px (strategic panel), 12px (controls : boutons/inputs), 10px (pills), full (badges circulaires).
+
+**Typographie :** Inter sans · JetBrains Mono pour eyebrows (10px uppercase tracking-widest) et microcopy. Jamais d'eyebrow sans mono.
+
+**Shells (fond + texte à forcer) :**
+- `admin/*` → `bg-[#F4F1EA] text-[#0E1512]` (ivoire)
+- `agency/*` → `bg-[#F4F1EA] text-[#0E1512]` (ivoire)
+- `app/*` (tenant) → `bg-[#F4F1EA] text-[#0E1512]` (ivoire)
+- `platform/*` (Super Admin) → `bg-[#0E1512] text-[#F4F1EA]` + radial-gradient dot pattern (strategic panel)
+- `(auth)/*` → canvas ivoire géré par `IvoryAuthSplitView`
+
+**Primitives Tailwind presets** à utiliser (import depuis `syncrolumDesignSystem.ts`) : `BUTTON_CLASSES.{primary|secondary|ghost|destructive|darkPanel}`, `INPUT_CLASSES.{base|withLeadingIcon|withTrailingIcon|textarea|select}`, `LABEL_CLASSES.{eyebrow|inline|helper|error}`, `CARD_CLASSES.{base|elevated|shell|muted}`, `PILL_CLASSES.{signature|neutral|onDark|danger|warning}`, `PANEL_CLASSES.strategic` + `panelStrategicStyle`, `SHELL_CLASSES.{page|contentColumn|splitGrid}`.
+
+**Utilities CSS** (globales, dans `globals.css`) : `.panel-strategic`, `.label-eyebrow`, `.shell-ivory`, `.shadow-cta`, `.shadow-shell`, `.pill-mono`.
+
+**Legacy overrides** : `globals.css` force les classes Tailwind legacy (`bg-slate-50`, `bg-slate-900`, `bg-teal-600`, `bg-emerald-600`, `text-teal-400`…) vers la palette Syncrolum en `!important` — les 100+ composants qui n'ont pas été réécrits héritent automatiquement du look. **Ne pas s'en remettre** pour un nouveau composant : utilise directement les tokens charter.
+
+**CTA — une seule par vue.** Signature green `#1FD67A` avec son drop-shadow vert `shadow-[0_8px_20px_-6px_rgba(31,214,122,0.55)]`. Deux CTA primaires sur la même vue = bug de design, promouvoir l'une en `secondary`.
+
+**Focus ring :** `#0E1512` (ink) sur fond ivoire, `#1FD67A/60` sur fond dark panel. Jamais cyan/teal brand-500 (c'est le legacy du starter avant la charte).
+
 ## Design system — fully swappable (no UI shipped)
 
 The starter is **headless on purpose**. Touchpoints if a fork wants a specific design:
