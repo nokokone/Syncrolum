@@ -4,6 +4,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { smartSendEmailWithFailover } from '@/lib/syncrolum/email/smart-failover-router';
 import { verifyCronSecret } from '@/lib/server/cron/auth';
+import { withLease } from '@/lib/server/leader-lease';
+import { redis } from '@/lib/server/redis';
 
 export async function GET(req: NextRequest): Promise<Response> {
   // Fix E-01 (voir .planning/AUDIT_SECURITE.md) : fail-closed si CRON_SECRET
@@ -12,6 +14,23 @@ export async function GET(req: NextRequest): Promise<Response> {
   const unauthorized = verifyCronSecret(req);
   if (unauthorized) return unauthorized;
 
+  // V5 §F-S3 — lease pour éviter la double-exécution en multi-region
+  // (double-envoi = spam campagnes, tolérance zéro).
+  let leased = false;
+  let outcome = {
+    success: true as const,
+    triggeredCampaignsCount: 0,
+    sentRecipientsCount: 0,
+    processedAt: new Date().toISOString(),
+  };
+  await withLease(redis ?? undefined, 'email-campaigns', 300_000, async () => {
+    leased = true;
+    outcome = await runEmailCampaigns();
+  });
+  return NextResponse.json({ ...outcome, leased });
+}
+
+async function runEmailCampaigns() {
   const now = new Date();
   let triggeredCampaignsCount = 0;
   let sentRecipientsCount = 0;
@@ -144,10 +163,10 @@ export async function GET(req: NextRequest): Promise<Response> {
     }
   }
 
-  return NextResponse.json({
-    success: true,
+  return {
+    success: true as const,
     triggeredCampaignsCount,
     sentRecipientsCount,
     processedAt: now.toISOString(),
-  });
+  };
 }

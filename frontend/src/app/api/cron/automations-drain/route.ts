@@ -15,6 +15,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { log } from '@/lib/server/observability/log';
 import { verifyCronSecret } from '@/lib/server/cron/auth';
+import { withLease } from '@/lib/server/leader-lease';
+import { redis } from '@/lib/server/redis';
 import { drainAutomations } from '@/lib/syncrolum/automations';
 
 export async function GET(req: NextRequest): Promise<Response> {
@@ -23,8 +25,12 @@ export async function GET(req: NextRequest): Promise<Response> {
     const unauthorized = verifyCronSecret(req);
     if (unauthorized) return unauthorized;
 
-    const result = await drainAutomations(50);
-    log.info('cron.automations-drain', result);
-    return NextResponse.json({ ok: true, ...result });
+    // V5 §F-S3 — lease pour éviter la double-exécution en multi-region.
+    let result: Awaited<ReturnType<typeof drainAutomations>> | null = null;
+    await withLease(redis ?? undefined, 'automations-drain', 60_000, async () => {
+      result = await drainAutomations(50);
+      log.info('cron.automations-drain', result);
+    });
+    return NextResponse.json({ ok: true, leased: result !== null, ...(result ?? {}) });
   });
 }

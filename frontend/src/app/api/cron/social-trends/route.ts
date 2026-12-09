@@ -6,6 +6,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { log } from '@/lib/server/observability/log';
 import { verifyCronSecret } from '@/lib/server/cron/auth';
+import { withLease } from '@/lib/server/leader-lease';
+import { redis } from '@/lib/server/redis';
 import { collectSocialTrends } from '@/lib/syncrolum/social/trends-collector';
 
 export async function GET(req: NextRequest): Promise<Response> {
@@ -14,8 +16,12 @@ export async function GET(req: NextRequest): Promise<Response> {
     const unauthorized = verifyCronSecret(req);
     if (unauthorized) return unauthorized;
 
-    const result = await collectSocialTrends();
-    log.info('cron.social-trends', result);
-    return NextResponse.json({ ok: true, ...result });
+    // V5 §F-S3 — lease pour éviter des collectes redondantes (coût API).
+    let result: Awaited<ReturnType<typeof collectSocialTrends>> | null = null;
+    await withLease(redis ?? undefined, 'social-trends', 1_200_000, async () => {
+      result = await collectSocialTrends();
+      log.info('cron.social-trends', result);
+    });
+    return NextResponse.json({ ok: true, leased: result !== null, ...(result ?? {}) });
   });
 }

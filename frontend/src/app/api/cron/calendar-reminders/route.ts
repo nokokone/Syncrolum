@@ -4,6 +4,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { sendAppointmentNotification } from '@/lib/syncrolum/calendar/calendar-notifications';
 import { verifyCronSecret } from '@/lib/server/cron/auth';
+import { withLease } from '@/lib/server/leader-lease';
+import { redis } from '@/lib/server/redis';
 
 export async function GET(req: NextRequest): Promise<Response> {
   // Fix E-01 (voir .planning/AUDIT_SECURITE.md) : fail-closed si CRON_SECRET
@@ -12,6 +14,35 @@ export async function GET(req: NextRequest): Promise<Response> {
   const unauthorized = verifyCronSecret(req);
   if (unauthorized) return unauthorized;
 
+  // V5 §F-S3 — lease pour éviter la double-exécution en multi-region.
+  let leased = false;
+  let outcome: {
+    ok: true;
+    scannedAt: string;
+    h24Sent: number;
+    h1Sent: number;
+    followUpSent: number;
+  } = {
+    ok: true,
+    scannedAt: new Date().toISOString(),
+    h24Sent: 0,
+    h1Sent: 0,
+    followUpSent: 0,
+  };
+  await withLease(redis ?? undefined, 'calendar-reminders', 300_000, async () => {
+    leased = true;
+    outcome = await runCalendarReminders();
+  });
+  return NextResponse.json({ ...outcome, leased });
+}
+
+async function runCalendarReminders(): Promise<{
+  ok: true;
+  scannedAt: string;
+  h24Sent: number;
+  h1Sent: number;
+  followUpSent: number;
+}> {
   const now = new Date();
   const in23h = new Date(now.getTime() + 23 * 60 * 60 * 1000);
   const in25h = new Date(now.getTime() + 25 * 60 * 60 * 1000);
@@ -88,11 +119,11 @@ export async function GET(req: NextRequest): Promise<Response> {
     }
   }
 
-  return NextResponse.json({
+  return {
     ok: true,
     scannedAt: now.toISOString(),
     h24Sent,
     h1Sent,
     followUpSent,
-  });
+  };
 }

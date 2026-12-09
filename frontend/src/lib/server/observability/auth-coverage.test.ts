@@ -223,6 +223,37 @@ const F_S1_WEBHOOK_CHECKS: Check[] = [
   },
 ];
 
+// --- V5 §F-S3 : withLease sur tous les crons (multi-region safety)
+//
+// Vercel peut invoquer une cron depuis plusieurs régions à la même seconde.
+// Sans lease Redis, chaque région exécute le même tick → emails doublés,
+// posts Facebook publiés 2× (bannissement), SMS doublés (coût client).
+// Cette tripwire exige que chaque route sous app/api/cron/ importe
+// `withLease` depuis leader-lease.
+import fg from 'fast-glob';
+const CRON_ROOT = resolve(ROOT, 'src/app/api/cron');
+
+describe('V5 §F-S3 — withLease obligatoire sur chaque cron', () => {
+  it('every app/api/cron/<name>/route.ts imports withLease from leader-lease', async () => {
+    const files = await fg('*/route.ts', { cwd: CRON_ROOT, onlyFiles: true });
+    expect(files.length).toBeGreaterThan(0);
+    const missing: string[] = [];
+    for (const f of files) {
+      const src = readFileSync(resolve(CRON_ROOT, f), 'utf8');
+      if (!/from '@\/lib\/server\/leader-lease'|from "@\/lib\/server\/leader-lease"/.test(src)) {
+        missing.push(f);
+      }
+      if (!/withLease\(/.test(src)) {
+        missing.push(`${f} (import ok mais withLease() jamais appelé)`);
+      }
+    }
+    expect(
+      missing,
+      `V5 §F-S3 — crons sans withLease (double-exécution possible en multi-region) :\n  - ${missing.join('\n  - ')}`,
+    ).toEqual([]);
+  });
+});
+
 describe('V5 §F-S1 — Sentry capture sur webhooks critiques', () => {
   for (const check of F_S1_WEBHOOK_CHECKS) {
     it(`${check.path} ${check.reason}`, () => {
