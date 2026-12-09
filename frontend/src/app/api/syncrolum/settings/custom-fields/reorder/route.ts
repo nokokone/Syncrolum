@@ -10,7 +10,7 @@ const ReorderSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -33,7 +33,10 @@ export async function POST(req: NextRequest) {
   try {
     await reorderCustomFields(gate.organizationId, parsed.data.orderedIds);
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de réordonner les champs');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de réordonner les champs',
+    );
   }
 }

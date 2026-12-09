@@ -3,7 +3,11 @@ export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireUserAndOrg, jsonError } from '@/app/api/syncrolum/_helpers';
-import { listStaffMembers, createStaffMember, checkUserIsAdmin } from '@/lib/server/settings/service';
+import {
+  listStaffMembers,
+  createStaffMember,
+  checkUserIsAdmin,
+} from '@/lib/server/settings/service';
 
 const CreateStaffSchema = z.object({
   email: z.string().trim().email(),
@@ -32,13 +36,13 @@ export async function GET(req: NextRequest) {
   try {
     const members = await listStaffMembers(gate.organizationId, { search, role, userType });
     return NextResponse.json({ members });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Erreur serveur');
+  } catch (err: unknown) {
+    return jsonError(500, (err instanceof Error ? err.message : undefined) || 'Erreur serveur');
   }
 }
 
 export async function POST(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -70,7 +74,10 @@ export async function POST(req: NextRequest) {
       calendarConfig: parsed.data.calendarConfig ?? undefined,
     });
     return NextResponse.json({ success: true, member }, { status: 201 });
-  } catch (err: any) {
-    return jsonError(400, err?.message || 'Impossible de créer le membre');
+  } catch (err: unknown) {
+    return jsonError(
+      400,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de créer le membre',
+    );
   }
 }

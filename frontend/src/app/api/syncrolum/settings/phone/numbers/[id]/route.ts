@@ -15,11 +15,8 @@ const UpdateSchema = z.object({
   status: z.enum(['ACTIVE', 'SUSPENDED']).optional(),
 });
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const auth = await requireUserAndOrg(req, { needCsrf: false });
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireUserAndOrg(req, { needCsrf: true });
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
@@ -42,16 +39,16 @@ export async function PATCH(
   try {
     const updated = await updatePhoneNumber(auth.organizationId, id, parsed.data);
     return NextResponse.json({ success: true, number: updated });
-  } catch (err: any) {
-    return jsonError(err?.message || 'Erreur lors de la mise à jour du numéro', 500);
+  } catch (err: unknown) {
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) || 'Erreur lors de la mise à jour du numéro',
+      500,
+    );
   }
 }
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const auth = await requireUserAndOrg(req, { needCsrf: false });
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireUserAndOrg(req, { needCsrf: true });
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
@@ -59,7 +56,10 @@ export async function DELETE(
   try {
     const result = await deletePhoneNumber(auth.organizationId, id);
     return NextResponse.json(result);
-  } catch (err: any) {
-    return jsonError(err?.message || 'Erreur lors de la suppression du numéro', 500);
+  } catch (err: unknown) {
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) || 'Erreur lors de la suppression du numéro',
+      500,
+    );
   }
 }

@@ -17,7 +17,7 @@ const UnsubscribeSchema = z.object({
 });
 
 export async function PATCH(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -45,8 +45,14 @@ export async function PATCH(req: NextRequest) {
       parsed.data.applyToAllSubAccounts,
     );
     return NextResponse.json(result);
-  } catch (err: any) {
-    const isForbidden = err?.message?.includes('réservée aux administrateurs');
-    return jsonError(isForbidden ? 403 : 400, err?.message || 'Impossible de mettre à jour le contenu de désinscription');
+  } catch (err: unknown) {
+    const isForbidden = (err instanceof Error ? err.message : undefined)?.includes(
+      'réservée aux administrateurs',
+    );
+    return jsonError(
+      isForbidden ? 403 : 400,
+      (err instanceof Error ? err.message : undefined) ||
+        'Impossible de mettre à jour le contenu de désinscription',
+    );
   }
 }

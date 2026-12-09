@@ -22,13 +22,13 @@ export async function GET(req: NextRequest) {
   try {
     const domains = await listCustomDomains(gate.organizationId);
     return NextResponse.json({ domains });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Erreur serveur');
+  } catch (err: unknown) {
+    return jsonError(500, (err instanceof Error ? err.message : undefined) || 'Erreur serveur');
   }
 }
 
 export async function POST(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -49,15 +49,22 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const domain = await createCustomDomain(gate.organizationId, parsed.data.domain, parsed.data.type);
+    const domain = await createCustomDomain(
+      gate.organizationId,
+      parsed.data.domain,
+      parsed.data.type,
+    );
     return NextResponse.json({ success: true, domain }, { status: 201 });
-  } catch (err: any) {
-    return jsonError(400, err?.message || 'Impossible de configurer le domaine');
+  } catch (err: unknown) {
+    return jsonError(
+      400,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de configurer le domaine',
+    );
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -72,7 +79,10 @@ export async function DELETE(req: NextRequest) {
   try {
     await deleteCustomDomain(gate.organizationId, id);
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de supprimer le domaine');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de supprimer le domaine',
+    );
   }
 }

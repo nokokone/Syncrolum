@@ -4,11 +4,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { requireUserAndOrg, jsonError } from '@/app/api/syncrolum/_helpers';
 import { verifyCustomDomain, checkUserIsAdmin } from '@/lib/server/settings/service';
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -20,7 +17,10 @@ export async function POST(
   try {
     const domain = await verifyCustomDomain(gate.organizationId, id);
     return NextResponse.json({ success: true, domain });
-  } catch (err: any) {
-    return jsonError(400, err?.message || 'Échec de la vérification DNS');
+  } catch (err: unknown) {
+    return jsonError(
+      400,
+      (err instanceof Error ? err.message : undefined) || 'Échec de la vérification DNS',
+    );
   }
 }

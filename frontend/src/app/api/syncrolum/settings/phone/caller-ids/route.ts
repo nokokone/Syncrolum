@@ -17,13 +17,17 @@ export async function GET(req: NextRequest) {
   try {
     const callerIds = await listVerifiedCallerIds(auth.organizationId);
     return NextResponse.json({ callerIds });
-  } catch (err: any) {
-    return jsonError(err?.message || 'Erreur lors de la récupération des Caller IDs', 500);
+  } catch (err: unknown) {
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) ||
+        'Erreur lors de la récupération des Caller IDs',
+      500,
+    );
   }
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireUserAndOrg(req, { needCsrf: false });
+  const auth = await requireUserAndOrg(req, { needCsrf: true });
   if (auth instanceof NextResponse) return auth;
 
   let body: unknown;
@@ -48,7 +52,10 @@ export async function POST(req: NextRequest) {
       parsed.data.friendlyName,
     );
     return NextResponse.json({ success: true, callerId }, { status: 201 });
-  } catch (err: any) {
-    return jsonError(err?.message || 'Erreur lors de l’ajout du Caller ID', 500);
+  } catch (err: unknown) {
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) || 'Erreur lors de l’ajout du Caller ID',
+      500,
+    );
   }
 }

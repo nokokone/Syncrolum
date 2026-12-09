@@ -21,11 +21,8 @@ const UpdateSchema = z.object({
     .optional(),
 });
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -49,16 +46,16 @@ export async function PATCH(
   try {
     const updated = await updatePipeline(gate.organizationId, id, parsed.data);
     return NextResponse.json({ success: true, pipeline: updated });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de mettre à jour le pipeline');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de mettre à jour le pipeline',
+    );
   }
 }
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -70,7 +67,10 @@ export async function DELETE(
   try {
     await deletePipeline(gate.organizationId, id);
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de supprimer le pipeline');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de supprimer le pipeline',
+    );
   }
 }

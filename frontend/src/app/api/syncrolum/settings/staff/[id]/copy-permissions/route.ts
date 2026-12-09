@@ -9,11 +9,8 @@ const BodySchema = z.object({
   sourceMemberId: z.string().min(1, 'Membre source requis'),
 });
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -41,7 +38,10 @@ export async function POST(
       parsed.data.sourceMemberId,
     );
     return NextResponse.json({ success: true, member: updated });
-  } catch (err: any) {
-    return jsonError(400, err?.message || 'Impossible de copier les permissions');
+  } catch (err: unknown) {
+    return jsonError(
+      400,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de copier les permissions',
+    );
   }
 }

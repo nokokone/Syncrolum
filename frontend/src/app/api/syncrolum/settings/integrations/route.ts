@@ -24,13 +24,13 @@ export async function GET(req: NextRequest) {
   try {
     const integrations = await listIntegrations(gate.organizationId);
     return NextResponse.json({ integrations });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Erreur serveur');
+  } catch (err: unknown) {
+    return jsonError(500, (err instanceof Error ? err.message : undefined) || 'Erreur serveur');
   }
 }
 
 export async function PUT(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -57,13 +57,17 @@ export async function PUT(req: NextRequest) {
       credentials: parsed.data.credentials ?? undefined,
     });
     return NextResponse.json({ success: true, integration });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de mettre à jour l’intégration');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) ||
+        'Impossible de mettre à jour l’intégration',
+    );
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -78,7 +82,10 @@ export async function DELETE(req: NextRequest) {
   try {
     await deleteIntegration(gate.organizationId, provider);
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de supprimer l’intégration');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de supprimer l’intégration',
+    );
   }
 }

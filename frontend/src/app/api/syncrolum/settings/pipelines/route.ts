@@ -27,13 +27,13 @@ export async function GET(req: NextRequest) {
   try {
     const pipelines = await listPipelines(gate.organizationId);
     return NextResponse.json({ pipelines });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Erreur serveur');
+  } catch (err: unknown) {
+    return jsonError(500, (err instanceof Error ? err.message : undefined) || 'Erreur serveur');
   }
 }
 
 export async function POST(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -56,7 +56,10 @@ export async function POST(req: NextRequest) {
   try {
     const pipeline = await createPipeline(gate.organizationId, parsed.data);
     return NextResponse.json({ success: true, pipeline }, { status: 201 });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de créer le pipeline');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de créer le pipeline',
+    );
   }
 }

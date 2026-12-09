@@ -3,7 +3,12 @@ export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireUserAndOrg, jsonError } from '@/app/api/syncrolum/_helpers';
-import { getStaffMember, updateStaffMember, deleteStaffMember, checkUserIsAdmin } from '@/lib/server/settings/service';
+import {
+  getStaffMember,
+  updateStaffMember,
+  deleteStaffMember,
+  checkUserIsAdmin,
+} from '@/lib/server/settings/service';
 
 const UpdateStaffSchema = z.object({
   phone: z.string().trim().max(50).optional().nullable(),
@@ -17,10 +22,7 @@ const UpdateStaffSchema = z.object({
   calendarConfig: z.record(z.string(), z.any()).optional().nullable(),
 });
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req, { needCsrf: false });
   if (gate instanceof NextResponse) return gate;
 
@@ -29,16 +31,13 @@ export async function GET(
     const member = await getStaffMember(gate.organizationId, id);
     if (!member) return jsonError(404, 'Membre introuvable');
     return NextResponse.json({ member });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Erreur serveur');
+  } catch (err: unknown) {
+    return jsonError(500, (err instanceof Error ? err.message : undefined) || 'Erreur serveur');
   }
 }
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -71,16 +70,16 @@ export async function PATCH(
       calendarConfig: parsed.data.calendarConfig ?? undefined,
     });
     return NextResponse.json({ success: true, member: updated });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de mettre à jour le membre');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de mettre à jour le membre',
+    );
   }
 }
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -92,7 +91,10 @@ export async function DELETE(
   try {
     await deleteStaffMember(gate.organizationId, id);
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de supprimer le membre');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de supprimer le membre',
+    );
   }
 }

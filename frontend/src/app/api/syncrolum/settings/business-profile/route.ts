@@ -3,7 +3,12 @@ export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireUserAndOrg, jsonError } from '@/app/api/syncrolum/_helpers';
-import { getBusinessProfile, updateBusinessProfile, checkUserIsAdmin, isUserAgencyAdmin } from '@/lib/server/settings/service';
+import {
+  getBusinessProfile,
+  updateBusinessProfile,
+  checkUserIsAdmin,
+  isUserAgencyAdmin,
+} from '@/lib/server/settings/service';
 
 const GeneralSettingsSchema = z.object({
   allowDuplicateOpportunity: z.boolean().optional(),
@@ -68,13 +73,13 @@ export async function GET(req: NextRequest) {
       },
       isAgencyAdmin,
     });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Erreur serveur');
+  } catch (err: unknown) {
+    return jsonError(500, (err instanceof Error ? err.message : undefined) || 'Erreur serveur');
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -97,7 +102,10 @@ export async function PATCH(req: NextRequest) {
   try {
     const updated = await updateBusinessProfile(gate.organizationId, parsed.data);
     return NextResponse.json({ success: true, profile: updated });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de mettre à jour le profil');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de mettre à jour le profil',
+    );
   }
 }

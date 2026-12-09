@@ -11,7 +11,7 @@ const PasswordSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   let body: unknown;
@@ -29,7 +29,10 @@ export async function POST(req: NextRequest) {
   try {
     await updateUserPassword(gate.userId, parsed.data.currentPassword, parsed.data.newPassword);
     return NextResponse.json({ success: true, message: 'Mot de passe mis à jour avec succès.' });
-  } catch (err: any) {
-    return jsonError(400, err?.message || 'Échec du changement de mot de passe');
+  } catch (err: unknown) {
+    return jsonError(
+      400,
+      (err instanceof Error ? err.message : undefined) || 'Échec du changement de mot de passe',
+    );
   }
 }

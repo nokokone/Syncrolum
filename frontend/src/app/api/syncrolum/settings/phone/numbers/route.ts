@@ -30,13 +30,17 @@ export async function GET(req: NextRequest) {
   try {
     const numbers = await listPhoneNumbers(auth.organizationId, { query, type, status });
     return NextResponse.json({ numbers });
-  } catch (err: any) {
-    return jsonError(err?.message || 'Erreur lors de la récupération des numéros', 500);
+  } catch (err: unknown) {
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) ||
+        'Erreur lors de la récupération des numéros',
+      500,
+    );
   }
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireUserAndOrg(req, { needCsrf: false });
+  const auth = await requireUserAndOrg(req, { needCsrf: true });
   if (auth instanceof NextResponse) return auth;
 
   let body: unknown;
@@ -57,8 +61,11 @@ export async function POST(req: NextRequest) {
   try {
     const number = await buyPhoneNumber(auth.organizationId, parsed.data);
     return NextResponse.json({ success: true, number }, { status: 201 });
-  } catch (err: any) {
-    const isConflict = err?.message?.includes('déjà');
-    return jsonError(err?.message || 'Erreur lors de l’achat du numéro', isConflict ? 409 : 500);
+  } catch (err: unknown) {
+    const isConflict = (err instanceof Error ? err.message : undefined)?.includes('déjà');
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) || 'Erreur lors de l’achat du numéro',
+      isConflict ? 409 : 500,
+    );
   }
 }

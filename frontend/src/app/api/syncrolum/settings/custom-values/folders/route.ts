@@ -21,13 +21,13 @@ export async function GET(req: NextRequest) {
   try {
     const folders = await listCustomValueFolders(gate.organizationId);
     return NextResponse.json({ folders });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Erreur serveur');
+  } catch (err: unknown) {
+    return jsonError(500, (err instanceof Error ? err.message : undefined) || 'Erreur serveur');
   }
 }
 
 export async function POST(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -50,13 +50,16 @@ export async function POST(req: NextRequest) {
   try {
     const folder = await createCustomValueFolder(gate.organizationId, parsed.data.name);
     return NextResponse.json({ success: true, folder }, { status: 201 });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de créer le dossier');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de créer le dossier',
+    );
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -71,7 +74,10 @@ export async function DELETE(req: NextRequest) {
   try {
     await deleteCustomValueFolder(gate.organizationId, id);
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de supprimer le dossier');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de supprimer le dossier',
+    );
   }
 }

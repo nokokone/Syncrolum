@@ -24,13 +24,13 @@ export async function GET(req: NextRequest) {
   try {
     const redirects = await listUrlRedirects(gate.organizationId);
     return NextResponse.json({ redirects });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Erreur serveur');
+  } catch (err: unknown) {
+    return jsonError(500, (err instanceof Error ? err.message : undefined) || 'Erreur serveur');
   }
 }
 
 export async function POST(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -56,13 +56,16 @@ export async function POST(req: NextRequest) {
       domainId: parsed.data.domainId ?? undefined,
     });
     return NextResponse.json({ success: true, redirect }, { status: 201 });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de créer la redirection');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de créer la redirection',
+    );
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -77,7 +80,10 @@ export async function DELETE(req: NextRequest) {
   try {
     await deleteUrlRedirect(gate.organizationId, id);
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de supprimer la redirection');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de supprimer la redirection',
+    );
   }
 }

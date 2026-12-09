@@ -33,13 +33,13 @@ export async function GET(req: NextRequest) {
   try {
     const rules = await listScoringRules(gate.organizationId);
     return NextResponse.json({ rules });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Erreur serveur');
+  } catch (err: unknown) {
+    return jsonError(500, (err instanceof Error ? err.message : undefined) || 'Erreur serveur');
   }
 }
 
 export async function POST(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -62,13 +62,16 @@ export async function POST(req: NextRequest) {
   try {
     const rule = await createScoringRule(gate.organizationId, parsed.data);
     return NextResponse.json({ success: true, rule }, { status: 201 });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de créer la règle');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de créer la règle',
+    );
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -96,13 +99,16 @@ export async function PATCH(req: NextRequest) {
       isActive: parsed.data.isActive,
     });
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de mettre à jour la règle');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de mettre à jour la règle',
+    );
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -117,7 +123,10 @@ export async function DELETE(req: NextRequest) {
   try {
     await deleteScoringRule(gate.organizationId, id);
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de supprimer la règle');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de supprimer la règle',
+    );
   }
 }

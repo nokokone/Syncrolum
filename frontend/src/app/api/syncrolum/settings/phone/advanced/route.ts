@@ -22,13 +22,17 @@ export async function GET(req: NextRequest) {
   try {
     const settings = await getPhoneAdvancedSettings(auth.organizationId);
     return NextResponse.json({ settings });
-  } catch (err: any) {
-    return jsonError(err?.message || 'Erreur lors de la récupération des paramètres avancés', 500);
+  } catch (err: unknown) {
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) ||
+        'Erreur lors de la récupération des paramètres avancés',
+      500,
+    );
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const auth = await requireUserAndOrg(req, { needCsrf: false });
+  const auth = await requireUserAndOrg(req, { needCsrf: true });
   if (auth instanceof NextResponse) return auth;
 
   let body: unknown;
@@ -49,7 +53,11 @@ export async function PATCH(req: NextRequest) {
   try {
     const updated = await updatePhoneAdvancedSettings(auth.organizationId, parsed.data);
     return NextResponse.json({ success: true, settings: updated });
-  } catch (err: any) {
-    return jsonError(err?.message || 'Erreur lors de la mise à jour des paramètres avancés', 500);
+  } catch (err: unknown) {
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) ||
+        'Erreur lors de la mise à jour des paramètres avancés',
+      500,
+    );
   }
 }

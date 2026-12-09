@@ -35,13 +35,13 @@ export async function GET(req: NextRequest) {
   try {
     const values = await listCustomValues(gate.organizationId, { folderId, search });
     return NextResponse.json({ values });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Erreur serveur');
+  } catch (err: unknown) {
+    return jsonError(500, (err instanceof Error ? err.message : undefined) || 'Erreur serveur');
   }
 }
 
 export async function POST(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -67,13 +67,17 @@ export async function POST(req: NextRequest) {
       folderId: parsed.data.folderId ?? undefined,
     });
     return NextResponse.json({ success: true, customValue: val }, { status: 201 });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de créer la valeur personnalisée');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) ||
+        'Impossible de créer la valeur personnalisée',
+    );
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -100,13 +104,16 @@ export async function PATCH(req: NextRequest) {
       folderId: parsed.data.folderId ?? undefined,
     });
     return NextResponse.json({ success: true, customValue: updated });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de mettre à jour la valeur');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de mettre à jour la valeur',
+    );
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   const isAdmin = await checkUserIsAdmin(gate.userId, gate.organizationId);
@@ -121,7 +128,10 @@ export async function DELETE(req: NextRequest) {
   try {
     await deleteCustomValue(gate.organizationId, id);
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de supprimer la valeur');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de supprimer la valeur',
+    );
   }
 }

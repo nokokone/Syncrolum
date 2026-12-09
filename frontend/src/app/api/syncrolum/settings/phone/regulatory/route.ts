@@ -23,13 +23,17 @@ export async function GET(req: NextRequest) {
   try {
     const bundles = await listRegulatoryBundles(auth.organizationId);
     return NextResponse.json({ bundles });
-  } catch (err: any) {
-    return jsonError(err?.message || 'Erreur lors de la récupération des dossiers réglementaires', 500);
+  } catch (err: unknown) {
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) ||
+        'Erreur lors de la récupération des dossiers réglementaires',
+      500,
+    );
   }
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireUserAndOrg(req, { needCsrf: false });
+  const auth = await requireUserAndOrg(req, { needCsrf: true });
   if (auth instanceof NextResponse) return auth;
 
   let body: unknown;
@@ -50,7 +54,11 @@ export async function POST(req: NextRequest) {
   try {
     const bundle = await createRegulatoryBundle(auth.organizationId, parsed.data);
     return NextResponse.json({ success: true, bundle }, { status: 201 });
-  } catch (err: any) {
-    return jsonError(err?.message || 'Erreur lors de la création du dossier réglementaire', 500);
+  } catch (err: unknown) {
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) ||
+        'Erreur lors de la création du dossier réglementaire',
+      500,
+    );
   }
 }

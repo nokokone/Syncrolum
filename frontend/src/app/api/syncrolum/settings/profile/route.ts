@@ -21,13 +21,13 @@ export async function GET(req: NextRequest) {
     const profile = await getUserProfile(gate.userId, gate.organizationId);
     if (!profile) return jsonError(404, 'Profil utilisateur introuvable');
     return NextResponse.json({ profile });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Erreur serveur');
+  } catch (err: unknown) {
+    return jsonError(500, (err instanceof Error ? err.message : undefined) || 'Erreur serveur');
   }
 }
 
 export async function PATCH(req: NextRequest) {
-  const gate = await requireUserAndOrg(req, { needCsrf: false });
+  const gate = await requireUserAndOrg(req, { needCsrf: true });
   if (gate instanceof NextResponse) return gate;
 
   let body: unknown;
@@ -50,8 +50,10 @@ export async function PATCH(req: NextRequest) {
       avatarUrl: parsed.data.avatarUrl ?? undefined,
     });
     return NextResponse.json({ ...res });
-  } catch (err: any) {
-    return jsonError(500, err?.message || 'Impossible de mettre à jour le profil');
+  } catch (err: unknown) {
+    return jsonError(
+      500,
+      (err instanceof Error ? err.message : undefined) || 'Impossible de mettre à jour le profil',
+    );
   }
 }
-

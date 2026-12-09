@@ -9,11 +9,8 @@ const VerifySchema = z.object({
   code: z.string().trim().min(4).max(8),
 });
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const auth = await requireUserAndOrg(req, { needCsrf: false });
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireUserAndOrg(req, { needCsrf: true });
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
@@ -36,7 +33,10 @@ export async function POST(
   try {
     const callerId = await verifyCallerIdOtp(auth.organizationId, id, parsed.data.code);
     return NextResponse.json({ success: true, callerId });
-  } catch (err: any) {
-    return jsonError(err?.message || 'Erreur de vérification OTP', 400);
+  } catch (err: unknown) {
+    return jsonError(
+      (err instanceof Error ? err.message : undefined) || 'Erreur de vérification OTP',
+      400,
+    );
   }
 }
