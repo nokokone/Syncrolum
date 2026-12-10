@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowUpRight,
   Calendar,
   ChevronDown,
+  Download,
   Flame,
   LayoutGrid,
   MessageSquare,
+  Move,
   Phone,
   Plus,
   Rows3,
@@ -17,6 +19,7 @@ import {
   Target,
   Trophy,
   Users,
+  X,
   Zap,
 } from 'lucide-react';
 import { CardSkeleton, SkeletonBlock } from '@/components/brand/IvorySkeletons';
@@ -27,6 +30,8 @@ import {
   PILL_CLASSES,
   cx,
 } from '@/config/syncrolumDesignSystem';
+import { api, ApiError } from '@/lib/api';
+import { useToast } from '@/contexts/ToastContext';
 
 /* =======================================================================
    Public API
@@ -39,41 +44,125 @@ export interface CrmKanbanProps {
 }
 
 export function CrmKanban({ locale, userName, orgName }: CrmKanbanProps) {
+  const { toast } = useToast();
   const [view, setView] = useState<'kanban' | 'table'>('kanban');
   const [query, setQuery] = useState('');
   const [sortBy, setSortBy] = useState<'recent' | 'potential'>('recent');
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const [prospects, setProspects] = useState<Prospect[]>([]);
   const [focus, setFocus] = useState<DailyFocus | null>(null);
+  const [addModal, setAddModal] = useState<{ stage: Stage; columnTitle: string } | null>(null);
+
+  const reload = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await api<LeadsApiResponse>('/api/syncrolum/network-marketing/leads');
+      const mapped = data.leads.map(apiLeadToProspect);
+      setProspects(mapped.length > 0 ? mapped : DEMO_PROSPECTS);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 403) {
+        setError('Module Marketing de réseau désactivé pour cet espace.');
+      } else if (err instanceof ApiError) {
+        setError(err.message || 'Impossible de charger les leads.');
+      } else {
+        setError('Impossible de charger les leads.');
+      }
+      setProspects(DEMO_PROSPECTS);
+    } finally {
+      setFocus(DEMO_FOCUS);
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    // Charge via l'API existante + fallback démo si l'org n'a pas de
-    // contacts. Même traitement que le Hub : skeletons tant que loading,
-    // zéro spinner.
-    const controller = new AbortController();
-    (async () => {
-      try {
-        const res = await fetch('/api/syncrolum/crm/network?includeProspects=true', {
-          signal: controller.signal,
-          credentials: 'same-origin',
-        });
-        if (!res.ok) throw new Error('API unavailable');
-        const data: NetworkApiResponse = await res.json();
-        const mapped = data.members?.map(mapApiToProspect) ?? [];
-        if (mapped.length > 0) {
-          setProspects(mapped);
-        } else {
-          setProspects(DEMO_PROSPECTS);
-        }
-      } catch {
-        setProspects(DEMO_PROSPECTS);
-      } finally {
-        setFocus(DEMO_FOCUS);
-        setLoading(false);
-      }
-    })();
-    return () => controller.abort();
+    void reload();
+  }, [reload]);
+
+  const openAdd = useCallback((stage: Stage, columnTitle: string) => {
+    setAddModal({ stage, columnTitle });
   }, []);
+
+  const closeAdd = useCallback(() => setAddModal(null), []);
+
+  const submitAdd = useCallback(
+    async (payload: CreateLeadPayload) => {
+      try {
+        await api('/api/syncrolum/network-marketing/leads', { method: 'POST', body: payload });
+        toast(`${payload.firstName} ${payload.lastName} ajouté dans le pipeline`, 'success');
+        setAddModal(null);
+        await reload();
+      } catch (err) {
+        const msg =
+          err instanceof ApiError
+            ? err.message || 'Création impossible'
+            : 'Création impossible — vérifiez votre connexion.';
+        toast(msg, 'error');
+      }
+    },
+    [reload, toast],
+  );
+
+  const moveStage = useCallback(
+    async (leadId: string, newStage: Stage) => {
+      // Optimistic update
+      setProspects((prev) => prev.map((p) => (p.id === leadId ? { ...p, stage: newStage } : p)));
+      try {
+        await api(`/api/syncrolum/network-marketing/leads/${leadId}`, {
+          method: 'PATCH',
+          body: { stage: newStage },
+        });
+        toast('Prospect déplacé', 'success');
+      } catch (err) {
+        const msg =
+          err instanceof ApiError
+            ? err.message || 'Déplacement impossible'
+            : 'Déplacement impossible — vérifiez votre connexion.';
+        toast(msg, 'error');
+        await reload();
+      }
+    },
+    [reload, toast],
+  );
+
+  const exportCsv = useCallback(() => {
+    const rows = [
+      [
+        'Nom',
+        'Téléphone',
+        'Ville',
+        'Étape',
+        'Score IA',
+        'Potentiel FCFA',
+        'Tags',
+        'Dernière interaction',
+      ],
+      ...prospects.map((p) => [
+        p.name,
+        p.phone,
+        p.city,
+        p.stage,
+        String(p.scoreIa),
+        String(p.potentialFcfa),
+        p.tags.join(' | '),
+        p.lastInteraction,
+      ]),
+    ];
+    const csv = rows
+      .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pipeline-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast(`Pipeline exporté · ${prospects.length} prospects`, 'success');
+  }, [prospects, toast]);
 
   const columns = useMemo<KanbanColumn[]>(() => {
     const normalized = query.trim().toLowerCase();
@@ -171,20 +260,52 @@ export function CrmKanban({ locale, userName, orgName }: CrmKanbanProps) {
             <StatusCount tone="hot" count={totals.hot} label="Chauds ≥ 75" />
             <StatusCount tone="warm" count={totals.warm} label="Tièdes" />
             <StatusCount tone="cold" count={totals.cold} label="Froids" />
-            <button type="button" className={cx(BUTTON_CLASSES.primary, 'h-10 px-4 text-xs')}>
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={prospects.length === 0}
+              className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Exporter CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => openAdd('NEW_CONTACT', 'Nouveaux contacts')}
+              className={cx(BUTTON_CLASSES.primary, 'h-10 px-4 text-xs')}
+            >
               <Plus className="h-3.5 w-3.5" />
               Nouveau prospect
             </button>
           </div>
         </section>
 
+        {error && (
+          <section
+            role="alert"
+            className="rounded-[20px] border border-[#FCA5A5] bg-[#FEF2F2] p-5 text-sm text-[#991B1B]"
+          >
+            <strong className="font-semibold">Chargement en mode démo · </strong>
+            {error}
+          </section>
+        )}
+
         {/* Kanban grid or Table list */}
         {view === 'kanban' ? (
-          <KanbanBoard loading={loading} columns={columns} />
+          <KanbanBoard loading={loading} columns={columns} onAdd={openAdd} onMove={moveStage} />
         ) : (
-          <KanbanTable loading={loading} columns={columns} />
+          <KanbanTable loading={loading} columns={columns} onMove={moveStage} />
         )}
       </div>
+
+      {addModal && (
+        <AddLeadModal
+          stage={addModal.stage}
+          columnTitle={addModal.columnTitle}
+          onClose={closeAdd}
+          onSubmit={submitAdd}
+        />
+      )}
     </div>
   );
 }
@@ -487,7 +608,17 @@ function StatusCount({
    Kanban board
    ======================================================================= */
 
-function KanbanBoard({ loading, columns }: { loading: boolean; columns: KanbanColumn[] }) {
+function KanbanBoard({
+  loading,
+  columns,
+  onAdd,
+  onMove,
+}: {
+  loading: boolean;
+  columns: KanbanColumn[];
+  onAdd: (stage: Stage, columnTitle: string) => void;
+  onMove: (leadId: string, stage: Stage) => void;
+}) {
   if (loading) {
     return (
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -511,13 +642,21 @@ function KanbanBoard({ loading, columns }: { loading: boolean; columns: KanbanCo
       className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4"
     >
       {columns.map((col) => (
-        <KanbanColumnCard key={col.id} column={col} />
+        <KanbanColumnCard key={col.id} column={col} onAdd={onAdd} onMove={onMove} />
       ))}
     </section>
   );
 }
 
-function KanbanColumnCard({ column }: { column: KanbanColumn }) {
+function KanbanColumnCard({
+  column,
+  onAdd,
+  onMove,
+}: {
+  column: KanbanColumn;
+  onAdd: (stage: Stage, columnTitle: string) => void;
+  onMove: (leadId: string, stage: Stage) => void;
+}) {
   const total = column.items.length;
   const totalPotential = column.items.reduce((s, p) => s + p.potentialFcfa, 0);
   return (
@@ -536,6 +675,7 @@ function KanbanColumnCard({ column }: { column: KanbanColumn }) {
         </div>
         <button
           type="button"
+          onClick={() => onAdd(column.stages[0] ?? 'NEW_CONTACT', column.title)}
           className="rounded-full p-1 text-[#6E7A74] transition hover:bg-[#F4F1EA] hover:text-[#0E1512]"
           aria-label={`Ajouter dans ${column.title}`}
         >
@@ -549,7 +689,7 @@ function KanbanColumnCard({ column }: { column: KanbanColumn }) {
           </li>
         )}
         {column.items.map((p) => (
-          <ProspectCard key={p.id} prospect={p} />
+          <ProspectCard key={p.id} prospect={p} onMove={onMove} />
         ))}
       </ul>
       {total > 0 && (
@@ -564,13 +704,21 @@ function KanbanColumnCard({ column }: { column: KanbanColumn }) {
   );
 }
 
-function ProspectCard({ prospect }: { prospect: Prospect }) {
+function ProspectCard({
+  prospect,
+  onMove,
+}: {
+  prospect: Prospect;
+  onMove: (leadId: string, stage: Stage) => void;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const scoreTone =
     prospect.scoreIa >= 85
       ? { border: 'border-[#1FD67A]/60', bg: 'bg-[#1FD67A]/14', text: 'text-[#0B5D35]' }
       : prospect.scoreIa >= 65
         ? { border: 'border-[#D97706]/40', bg: 'bg-[#FFFBEB]', text: 'text-[#92400E]' }
         : { border: 'border-[#E3DDD2]', bg: 'bg-[#FAF8F4]', text: 'text-[#4A5550]' };
+  const nextStages = STAGE_LABELS.filter(([stg]) => stg !== prospect.stage);
   return (
     <li className="group rounded-[14px] border border-[#E3DDD2] bg-[#FFFFFF] p-3 transition hover:border-[#1FD67A] hover:shadow-[0_6px_18px_-8px_rgba(14,21,18,0.1)]">
       <div className="flex items-start justify-between gap-2">
@@ -617,21 +765,54 @@ function ProspectCard({ prospect }: { prospect: Prospect }) {
         <span className="font-mono text-[11px] font-semibold text-[#0E1512] tabular-nums">
           {formatFcfa(prospect.potentialFcfa)} FCFA
         </span>
-        <div className="flex items-center gap-1">
+        <div className="relative flex items-center gap-1">
           <ChannelIconButton channel={prospect.preferredChannel} label="Contacter" />
           <button
             type="button"
-            className="inline-flex h-7 items-center gap-1 rounded-[8px] bg-[#1FD67A] px-2 font-mono text-[10px] font-semibold text-[#0E1512] transition hover:bg-[#19BE6B] opacity-0 group-hover:opacity-100"
-            aria-label={`Ouvrir ${prospect.name}`}
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label={`Déplacer ${prospect.name}`}
+            className="inline-flex h-7 items-center gap-1 rounded-[8px] border border-[#E3DDD2] bg-[#FAF8F4] px-2 font-mono text-[10px] font-semibold text-[#0E1512] transition hover:border-[#1FD67A] hover:text-[#0B5D35]"
           >
-            Ouvrir
-            <ArrowUpRight className="h-3 w-3" />
+            <Move className="h-3 w-3" />
+            Déplacer
           </button>
+          {menuOpen && (
+            <div
+              role="menu"
+              className="absolute right-0 top-8 z-10 w-52 rounded-[12px] border border-[#E3DDD2] bg-[#FFFFFF] p-1"
+              style={{ boxShadow: '0 12px 24px -8px rgba(14,21,18,0.18)' }}
+            >
+              {nextStages.map(([stg, label]) => (
+                <button
+                  key={stg}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onMove(prospect.id, stg);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-[8px] px-2 py-1.5 text-left text-[11px] text-[#0E1512] transition hover:bg-[#FAF8F4]"
+                >
+                  <ArrowUpRight className="h-3 w-3 text-[#6E7A74]" />
+                  Vers {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </li>
   );
 }
+
+const STAGE_LABELS: ReadonlyArray<[Stage, string]> = [
+  ['NEW_CONTACT', 'Nouveaux contacts'],
+  ['IN_DISCUSSION', 'En discussion'],
+  ['WEBINAR_BOOKED', 'Rendez-vous webinaire'],
+  ['AMBASSADOR_CLOSED', 'Ambassadeur signé'],
+];
 
 function ChannelIconButton({
   channel,
@@ -656,7 +837,15 @@ function ChannelIconButton({
    Kanban as list view (fallback "table_rows")
    ======================================================================= */
 
-function KanbanTable({ loading, columns }: { loading: boolean; columns: KanbanColumn[] }) {
+function KanbanTable({
+  loading,
+  columns,
+  onMove,
+}: {
+  loading: boolean;
+  columns: KanbanColumn[];
+  onMove: (leadId: string, stage: Stage) => void;
+}) {
   if (loading) {
     return (
       <div className="rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF] p-5 space-y-3">
@@ -682,6 +871,7 @@ function KanbanTable({ loading, columns }: { loading: boolean; columns: KanbanCo
               <th className="px-4 py-3 text-left font-mono font-semibold">Score IA</th>
               <th className="px-4 py-3 text-right font-mono font-semibold">Potentiel</th>
               <th className="px-4 py-3 text-right font-mono font-semibold">Dernière action</th>
+              <th className="px-4 py-3 text-right font-mono font-semibold">Déplacer</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E3DDD2]/70">
@@ -715,6 +905,23 @@ function KanbanTable({ loading, columns }: { loading: boolean; columns: KanbanCo
                 </td>
                 <td className="px-4 py-3 text-right text-[11px] text-[#4A5550]">
                   {p.lastInteraction}
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <select
+                    value={p.stage}
+                    onChange={(e) => {
+                      const next = e.target.value as Stage;
+                      if (next !== p.stage) onMove(p.id, next);
+                    }}
+                    aria-label={`Déplacer ${p.name}`}
+                    className={cx(INPUT_CLASSES.base, 'h-8 min-w-[150px] text-[11px]')}
+                  >
+                    {STAGE_LABELS.map(([stg, label]) => (
+                      <option key={stg} value={stg}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
                 </td>
               </tr>
             ))}
@@ -774,44 +981,219 @@ interface DailyFocus {
   streakDays: number;
 }
 
-interface NetworkApiMember {
+interface LeadsApiLead {
   id: string;
+  name: string;
   firstName: string | null;
   lastName: string | null;
   email: string | null;
-  phone: string | null;
-  mlmRole: 'PROSPECT' | 'FILLEUL' | 'ACTIF' | 'LEADER' | null;
-  stage: string | null;
+  phone: string;
+  city: string;
+  stage: Stage;
+  tags: string[];
+  scoreIa: number;
+  potentialFcfa: number;
+  preferredChannel: 'whatsapp' | 'phone';
+  lastInteraction: string;
+  mlmRole: string;
   updatedAt: string;
 }
 
-interface NetworkApiResponse {
-  members?: NetworkApiMember[];
+interface LeadsApiResponse {
+  ok: true;
+  leads: LeadsApiLead[];
+  totalCount: number;
 }
 
-function mapApiToProspect(m: NetworkApiMember): Prospect {
-  const name = [m.firstName, m.lastName].filter(Boolean).join(' ') || 'Contact anonyme';
-  const stage: Stage =
-    m.mlmRole === 'LEADER'
-      ? 'AMBASSADOR_CLOSED'
-      : m.mlmRole === 'ACTIF'
-        ? 'WEBINAR_BOOKED'
-        : m.mlmRole === 'FILLEUL'
-          ? 'IN_DISCUSSION'
-          : 'NEW_CONTACT';
+interface CreateLeadPayload {
+  firstName: string;
+  lastName: string;
+  email?: string;
+  phone?: string;
+  city?: string;
+  stage: Stage;
+}
+
+function apiLeadToProspect(l: LeadsApiLead): Prospect {
   return {
-    id: m.id,
-    name,
-    city: '—',
-    phone: m.phone ?? '',
-    scoreIa: 50,
-    potentialFcfa: 0,
-    lastInteraction: 'Synchronisé depuis l’API CRM Syncrolum.',
-    tags: [m.mlmRole ?? 'PROSPECT'],
-    preferredChannel: 'whatsapp',
-    stage,
-    updatedAt: m.updatedAt,
+    id: l.id,
+    name: l.name,
+    city: l.city,
+    phone: l.phone,
+    scoreIa: l.scoreIa,
+    potentialFcfa: l.potentialFcfa,
+    lastInteraction: l.lastInteraction,
+    tags: l.tags.length > 0 ? l.tags : [l.mlmRole],
+    preferredChannel: l.preferredChannel,
+    stage: l.stage,
+    updatedAt: l.updatedAt,
   };
+}
+
+/* =======================================================================
+   AddLeadModal — POST /api/syncrolum/network-marketing/leads
+   ======================================================================= */
+
+function AddLeadModal({
+  stage,
+  columnTitle,
+  onClose,
+  onSubmit,
+}: {
+  stage: Stage;
+  columnTitle: string;
+  onClose: () => void;
+  onSubmit: (payload: CreateLeadPayload) => Promise<void>;
+}) {
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [city, setCity] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const emailOk = email.trim() === '' || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  const canSubmit =
+    firstName.trim().length > 0 && lastName.trim().length > 0 && emailOk && !submitting;
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setSubmitting(true);
+    try {
+      const payload: CreateLeadPayload = {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        stage,
+      };
+      if (email.trim()) payload.email = email.trim();
+      if (phone.trim()) payload.phone = phone.trim();
+      if (city.trim()) payload.city = city.trim();
+      await onSubmit(payload);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-lead-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/40 p-4"
+      onClick={onClose}
+    >
+      <form
+        onSubmit={submit}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF] p-6 space-y-4"
+        style={{ boxShadow: '0 24px 48px -12px rgba(14,21,18,0.25)' }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className={cx(PILL_CLASSES.signature, 'inline-flex items-center gap-1.5')}>
+              <Plus className="h-3 w-3" />
+              Nouveau prospect
+            </span>
+            <h2
+              id="add-lead-title"
+              className="mt-2 text-lg font-bold tracking-tight text-[#0E1512]"
+            >
+              Ajouter dans « {columnTitle} »
+            </h2>
+            <p className="mt-1 text-xs text-[#4A5550]">
+              Étape créée · <span className="font-mono text-[11px]">{stage}</span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550] transition hover:bg-[#F4F1EA]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Prénom</span>
+            <input
+              type="text"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              placeholder="Ibrahim"
+              required
+              className={cx(INPUT_CLASSES.base, 'h-10')}
+            />
+          </label>
+          <label className="block">
+            <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Nom</span>
+            <input
+              type="text"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              placeholder="Konaté"
+              required
+              className={cx(INPUT_CLASSES.base, 'h-10')}
+            />
+          </label>
+        </div>
+
+        <label className="block">
+          <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Email (optionnel)</span>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="partenaire@gmail.com"
+            className={cx(INPUT_CLASSES.base, 'h-10')}
+          />
+        </label>
+
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Téléphone</span>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+225 07 00 00 00"
+              className={cx(INPUT_CLASSES.base, 'h-10')}
+            />
+          </label>
+          <label className="block">
+            <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Ville</span>
+            <input
+              type="text"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              placeholder="Yopougon"
+              className={cx(INPUT_CLASSES.base, 'h-10')}
+            />
+          </label>
+        </div>
+
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className={cx(BUTTON_CLASSES.ghost, 'h-10 px-4 text-xs')}
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className={cx(BUTTON_CLASSES.primary, 'h-10 px-5 text-xs')}
+          >
+            {submitting ? 'Ajout…' : 'Ajouter au pipeline'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
 }
 
 const KANBAN_COLUMNS: Omit<KanbanColumn, 'items'>[] = [
