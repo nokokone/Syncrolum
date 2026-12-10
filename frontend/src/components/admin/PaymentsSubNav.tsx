@@ -10,10 +10,10 @@
  */
 
 import { Link } from '@/i18n/navigation';
-import { Activity, CreditCard, LayoutGrid, Webhook } from 'lucide-react';
+import { Activity, CreditCard, LayoutGrid, Webhook, Zap } from 'lucide-react';
 import { LABEL_CLASSES } from '@/config/syncrolumDesignSystem';
 
-export type PaymentsTabId = 'overview' | 'webhooks' | 'orders' | 'outbox';
+export type PaymentsTabId = 'overview' | 'webhooks' | 'orders' | 'outbox' | 'breaker';
 
 interface Tab {
   id: PaymentsTabId;
@@ -27,6 +27,7 @@ const TABS: readonly Tab[] = [
   { id: 'webhooks', label: 'Webhooks', href: '/admin/payments/webhooks', icon: Webhook },
   { id: 'orders', label: 'Commandes', href: '/admin/payments/orders', icon: CreditCard },
   { id: 'outbox', label: 'Outbox', href: '/admin/payments/outbox', icon: Activity },
+  { id: 'breaker', label: 'Breaker', href: '/admin/payments/breaker', icon: Zap },
 ];
 
 export function PaymentsSubNav({ current }: { current: PaymentsTabId }): React.JSX.Element {
