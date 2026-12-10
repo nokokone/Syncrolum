@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { SkeletonBlock } from '@/components/brand/IvorySkeletons';
 import type { PackDTO, PacksCatalogueResponse } from '@/app/api/syncrolum/packs/catalogue/route';
@@ -29,8 +29,11 @@ import {
   TrendingUp,
   Users,
   Video,
+  X,
   Zap,
 } from 'lucide-react';
+import { api, ApiError } from '@/lib/api';
+import { useToast } from '@/contexts/ToastContext';
 import {
   BUTTON_CLASSES,
   INPUT_CLASSES,
@@ -50,29 +53,35 @@ export interface PacksLicensesHubProps {
 }
 
 export function PacksLicensesHub({ locale, userName, orgName }: PacksLicensesHubProps) {
+  const { toast } = useToast();
   const [wizardOpen, setWizardOpen] = useState<boolean>(false);
   const [simVolume, setSimVolume] = useState<number>(42);
   const [serverPacks, setServerPacks] = useState<PackRow[] | null>(null);
   const [serverKpis, setServerKpis] = useState<PacksCatalogueResponse['kpis'] | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [subscribePack, setSubscribePack] = useState<PackRow | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      setError(null);
       try {
-        const res = await fetch('/api/syncrolum/packs/catalogue', {
-          credentials: 'same-origin',
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as PacksCatalogueResponse;
+        const data = await api<PacksCatalogueResponse>('/api/syncrolum/packs/catalogue');
         if (cancelled) return;
         setServerPacks(data.packs.map(mapDtoToPackRow));
         setServerKpis(data.kpis);
-      } catch {
-        if (!cancelled) {
-          setServerPacks([]);
-          setServerKpis(null);
+      } catch (err) {
+        if (cancelled) return;
+        if (err instanceof ApiError && err.status === 403) {
+          setError('Module Marketing de réseau désactivé pour cet espace.');
+        } else if (err instanceof ApiError) {
+          setError(err.message || 'Impossible de charger le catalogue.');
+        } else {
+          setError('Impossible de charger le catalogue.');
         }
+        setServerPacks([]);
+        setServerKpis(null);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -81,6 +90,66 @@ export function PacksLicensesHub({ locale, userName, orgName }: PacksLicensesHub
       cancelled = true;
     };
   }, []);
+
+  const copyPublicLink = useCallback(
+    async (packId: string | null) => {
+      const url = packId ? `https://rezoflow.com/packs/${packId}` : 'https://rezoflow.com/packs';
+      try {
+        await navigator.clipboard.writeText(url);
+        toast('Lien copié dans le presse-papiers', 'success');
+      } catch {
+        toast('Impossible de copier · ' + url, 'error');
+      }
+    },
+    [toast],
+  );
+
+  const submitSubscribe = useCallback(
+    async (packId: string, payload: SubscribePayload) => {
+      try {
+        const res = await api<SubscribeResponseDTO>(
+          '/api/syncrolum/network-marketing/packs/subscribe',
+          { method: 'POST', body: { packId, ...payload } },
+        );
+        toast(res.message, 'success');
+        setSubscribePack(null);
+      } catch (err) {
+        const msg =
+          err instanceof ApiError
+            ? err.message || 'Souscription impossible'
+            : 'Souscription impossible — vérifiez votre connexion.';
+        toast(msg, 'error');
+      }
+    },
+    [toast],
+  );
+
+  const exportCatalogueCsv = useCallback(() => {
+    const rows = [
+      ['Pack', 'Prix FCFA', 'Commission %', 'Commission FCFA', 'Ventes 30j', 'Statut'],
+      ...(serverPacks?.map((p) => [
+        p.name,
+        p.price,
+        String(p.commissionPct),
+        p.commissionAmount,
+        String(p.sales),
+        p.status,
+      ]) ?? []),
+    ];
+    const csv = rows
+      .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `catalogue-packs-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast(`Catalogue exporté · ${serverPacks?.length ?? 0} packs`, 'success');
+  }, [serverPacks, toast]);
 
   const packs = useMemo<PackRow[]>(() => {
     if (serverPacks && serverPacks.length > 0) return serverPacks;
@@ -101,7 +170,19 @@ export function PacksLicensesHub({ locale, userName, orgName }: PacksLicensesHub
           userName={userName}
           orgName={orgName}
           onCreate={() => setWizardOpen(true)}
+          onExport={exportCatalogueCsv}
+          canExport={!loading && (serverPacks?.length ?? 0) > 0}
         />
+
+        {error && (
+          <section
+            role="alert"
+            className="rounded-[20px] border border-[#FCA5A5] bg-[#FEF2F2] p-5 text-sm text-[#991B1B]"
+          >
+            <strong className="font-semibold">Chargement interrompu · </strong>
+            {error}
+          </section>
+        )}
 
         <section
           aria-label="Indicateurs packs"
@@ -137,7 +218,13 @@ export function PacksLicensesHub({ locale, userName, orgName }: PacksLicensesHub
         </section>
 
         <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1.4fr_1fr]">
-          <PacksTableCard locale={locale} packs={packs} loading={loading} />
+          <PacksTableCard
+            locale={locale}
+            packs={packs}
+            loading={loading}
+            onSubscribe={setSubscribePack}
+            onCopyLink={copyPublicLink}
+          />
           <ConversionByCountryCard />
         </section>
 
@@ -157,6 +244,14 @@ export function PacksLicensesHub({ locale, userName, orgName }: PacksLicensesHub
 
         <ComplianceStrip />
       </div>
+
+      {subscribePack && (
+        <SubscribeModal
+          pack={subscribePack}
+          onClose={() => setSubscribePack(null)}
+          onSubmit={submitSubscribe}
+        />
+      )}
     </div>
   );
 }
@@ -170,11 +265,15 @@ function PacksHeader({
   userName,
   orgName,
   onCreate,
+  onExport,
+  canExport,
 }: {
   locale: string;
   userName: string;
   orgName: string;
   onCreate: () => void;
+  onExport: () => void;
+  canExport: boolean;
 }) {
   return (
     <header
@@ -218,7 +317,12 @@ function PacksHeader({
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}>
+            <button
+              type="button"
+              onClick={onExport}
+              disabled={!canExport}
+              className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}
+            >
               <Download className="h-3.5 w-3.5" />
               Exporter catalogue
             </button>
@@ -282,10 +386,14 @@ function PacksTableCard({
   locale,
   packs,
   loading,
+  onSubscribe,
+  onCopyLink,
 }: {
   locale: string;
   packs: PackRow[];
   loading: boolean;
+  onSubscribe: (pack: PackRow) => void;
+  onCopyLink: (packId: string | null) => void;
 }) {
   return (
     <article
@@ -418,9 +526,30 @@ function PacksTableCard({
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex items-center justify-end gap-1">
-                        <RowAction icon={Eye} label="Aperçu public" />
-                        <RowAction icon={Pencil} label="Éditer" />
-                        <RowAction icon={Copy} label="Dupliquer" />
+                        <Link
+                          href={`/${locale}/app/network-marketing/checkout?pack=${p.id}`}
+                          prefetch={false}
+                          aria-label={`Aperçu public ${p.name}`}
+                          title="Aperçu public"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550] transition hover:border-[#1FD67A] hover:text-[#0B5D35]"
+                        >
+                          <Eye className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        </Link>
+                        <RowAction
+                          icon={Copy}
+                          label="Copier le lien de pack"
+                          onClick={() => onCopyLink(p.id)}
+                        />
+                        {p.status === 'active' && (
+                          <button
+                            type="button"
+                            onClick={() => onSubscribe(p)}
+                            className="inline-flex h-7 items-center gap-1 rounded-[8px] bg-[#1FD67A] px-2 font-mono text-[10px] font-semibold text-[#0E1512] transition hover:bg-[#19BE6B]"
+                          >
+                            <Send className="h-3 w-3" />
+                            Souscrire
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -434,6 +563,7 @@ function PacksTableCard({
         </span>
         <button
           type="button"
+          onClick={() => onCopyLink(null)}
           className="inline-flex items-center gap-1 rounded-full border border-[#E3DDD2] bg-[#FFFFFF] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#0E1512] transition hover:border-[#1FD67A] hover:text-[#0B5D35]"
         >
           <Copy className="h-3 w-3" />
@@ -444,10 +574,210 @@ function PacksTableCard({
   );
 }
 
-function RowAction({ icon: Icon, label }: { icon: typeof Eye; label: string }) {
+/* =======================================================================
+   SubscribeModal — POST /api/syncrolum/network-marketing/packs/subscribe
+   ======================================================================= */
+
+interface SubscribePayload {
+  paymentMethod?: 'WAVE' | 'ORANGE_MONEY' | 'MTN_MOMO' | 'CARD';
+  customerEmail?: string;
+  customerPhone?: string;
+  customerName?: string;
+}
+
+interface SubscribeResponseDTO {
+  ok: true;
+  order: {
+    id: string;
+    packId: string;
+    packName: string;
+    amount: number;
+    currency: string;
+    status: string;
+    provider: string;
+    paymentMethod: string | null;
+    expiresAt: string;
+    createdAt: string;
+  };
+  message: string;
+}
+
+function SubscribeModal({
+  pack,
+  onClose,
+  onSubmit,
+}: {
+  pack: PackRow;
+  onClose: () => void;
+  onSubmit: (packId: string, payload: SubscribePayload) => Promise<void>;
+}) {
+  const [method, setMethod] = useState<'WAVE' | 'ORANGE_MONEY' | 'MTN_MOMO' | 'CARD'>('WAVE');
+  const [phone, setPhone] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const canSubmit =
+    (method === 'CARD' || (phone.trim().length >= 6 && phone.trim().length <= 30)) &&
+    fullName.trim().length >= 2 &&
+    !submitting;
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setSubmitting(true);
+    try {
+      const payload: SubscribePayload = {
+        paymentMethod: method,
+        customerName: fullName.trim(),
+      };
+      if (phone.trim()) payload.customerPhone = phone.trim();
+      await onSubmit(pack.id, payload);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="subscribe-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/40 p-4"
+      onClick={onClose}
+    >
+      <form
+        onSubmit={submit}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF] p-6 space-y-4"
+        style={{ boxShadow: '0 24px 48px -12px rgba(14,21,18,0.25)' }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className={cx(PILL_CLASSES.signature, 'inline-flex items-center gap-1.5')}>
+              <Send className="h-3 w-3" />
+              Souscription pack
+            </span>
+            <h2
+              id="subscribe-modal-title"
+              className="mt-2 text-lg font-bold tracking-tight text-[#0E1512]"
+            >
+              {pack.name}
+            </h2>
+            <p className="mt-1 text-xs text-[#4A5550]">
+              Prix · <strong className="font-semibold text-[#0E1512]">{pack.price} FCFA</strong> ·
+              commission {pack.commissionPct}% ({pack.commissionAmount} FCFA)
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550] transition hover:bg-[#F4F1EA]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div>
+          <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Moyen de paiement</span>
+          <div className="grid grid-cols-2 gap-1 rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] p-0.5">
+            {(['WAVE', 'ORANGE_MONEY', 'MTN_MOMO', 'CARD'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMethod(m)}
+                className={cx(
+                  'rounded-[10px] px-3 py-2 text-xs font-medium transition',
+                  method === m
+                    ? 'bg-[#FFFFFF] text-[#0E1512] shadow-sm'
+                    : 'text-[#4A5550] hover:text-[#0E1512]',
+                )}
+              >
+                {m === 'WAVE'
+                  ? 'Wave'
+                  : m === 'ORANGE_MONEY'
+                    ? 'Orange'
+                    : m === 'MTN_MOMO'
+                      ? 'MTN'
+                      : 'Carte'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="block">
+          <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Nom complet</span>
+          <input
+            type="text"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="Ibrahim Konaté"
+            required
+            minLength={2}
+            maxLength={120}
+            className={cx(INPUT_CLASSES.base, 'h-10')}
+          />
+        </label>
+
+        {method !== 'CARD' && (
+          <label className="block">
+            <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Numéro mobile money</span>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+225 07 00 00 00"
+              required
+              minLength={6}
+              maxLength={30}
+              className={cx(INPUT_CLASSES.base, 'h-10')}
+            />
+          </label>
+        )}
+
+        <div className="flex items-start gap-2 rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] p-3 text-[11px] text-[#4A5550]">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0B5D35]" />
+          <span>
+            Un ordre PENDING est créé (expire sous 24h). Finalisation via la passerelle marchand
+            lors de la V10 Checkout.
+          </span>
+        </div>
+
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className={cx(BUTTON_CLASSES.ghost, 'h-10 px-4 text-xs')}
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className={cx(BUTTON_CLASSES.primary, 'h-10 px-5 text-xs')}
+          >
+            {submitting ? 'Souscription…' : `Payer ${pack.price} FCFA`}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function RowAction({
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  icon: typeof Eye;
+  label: string;
+  onClick?: () => void;
+}) {
   return (
     <button
       type="button"
+      onClick={onClick}
       aria-label={label}
       title={label}
       className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550] transition hover:border-[#1FD67A] hover:text-[#0B5D35]"
