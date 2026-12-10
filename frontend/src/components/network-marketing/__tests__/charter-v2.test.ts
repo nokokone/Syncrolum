@@ -10,22 +10,15 @@ function listHubs(): string[] {
     .map((n) => join(HUBS_DIR, n));
 }
 
-// V13 — NetworkMarketingRefonteView est un composant client encore mock
-// (handlers locaux, pas d'appel api()). Il reste soumis aux checks charte
-// visuelle (palette, bg-white, Sparkles, spinner) mais pas aux checks
-// backend-first (api / 403 / useToast) qui arriveront V14+.
-const WIRED_HUBS_SKIP = new Set(['NetworkMarketingRefonteView.tsx']);
-
 describe('V12 — tripwire: charte v2 sur les Hubs MLM', () => {
   const hubs = listHubs();
 
-  it('discovers at least 10 Hubs MLM (V1→V10 câblés + éventuelles refontes)', () => {
-    expect(hubs.length).toBeGreaterThanOrEqual(10);
+  it('discovers the 10 Hubs MLM câblés V1→V10 (NetworkMarketingHub + 9 sub-Hubs)', () => {
+    expect(hubs.length).toBe(10);
   });
 
   for (const hub of hubs) {
     const name = hub.replace(/\\/g, '/').replace(/^.*\/network-marketing\//, '');
-    const isWiredHub = !WIRED_HUBS_SKIP.has(name);
 
     it(`${name}: no legacy Tailwind color (teal/cyan/emerald/sky/brand-*)`, () => {
       const src = readFileSync(hub, 'utf8');
@@ -61,7 +54,7 @@ describe('V12 — tripwire: charte v2 sur les Hubs MLM', () => {
       expect(src).not.toMatch(/\banimate-spin\b/);
     });
 
-    it.skipIf(!isWiredHub)(`${name}: utilise api<T>() (jamais fetch nu)`, () => {
+    it(`${name}: utilise api<T>() (jamais fetch nu)`, () => {
       const src = readFileSync(hub, 'utf8');
       expect(src, 'Un Hub MLM doit appeler au moins un endpoint via api<T>()').toMatch(
         /\bapi<[^>]+>\s*\(/,
@@ -70,15 +63,12 @@ describe('V12 — tripwire: charte v2 sur les Hubs MLM', () => {
       expect(src).not.toMatch(/(?<!\.)\bfetch\s*\(\s*['"]\/api\//);
     });
 
-    it.skipIf(!isWiredHub)(
-      `${name}: gère ApiError.status === 403 (fallback "Module désactivé")`,
-      () => {
-        const src = readFileSync(hub, 'utf8');
-        expect(src).toMatch(/status\s*===\s*403/);
-      },
-    );
+    it(`${name}: gère ApiError.status === 403 (fallback "Module désactivé")`, () => {
+      const src = readFileSync(hub, 'utf8');
+      expect(src).toMatch(/status\s*===\s*403/);
+    });
 
-    it.skipIf(!isWiredHub)(`${name}: utilise useToast (feedback utilisateur standard)`, () => {
+    it(`${name}: utilise useToast (feedback utilisateur standard)`, () => {
       const src = readFileSync(hub, 'utf8');
       expect(src).toMatch(/\buseToast\b/);
     });

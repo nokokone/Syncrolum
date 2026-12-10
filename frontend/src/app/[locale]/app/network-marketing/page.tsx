@@ -1,16 +1,16 @@
 import { setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { getCurrentUser, getCurrentOrg } from '@/lib/syncrolum/current-user';
-import { NetworkMarketingRefonteView } from '@/components/network-marketing/NetworkMarketingRefonteView';
+import { NetworkMarketingHub } from '@/components/network-marketing/NetworkMarketingHub';
 
 /**
- * V13 — Refonte Marketing de Réseau.
- * L'ancien Hub charter v2 (`NetworkMarketingHub`) et son fallback
- * `NetworkMarketingClient` (via `?legacy=true` / `?tab=…`) sont retirés.
- * La page rend désormais directement `NetworkMarketingRefonteView`
- * (5 onglets client : overview, genealogy, duplication, commissions,
- * funnels). Les gardes-fou serveur (auth + org) restent en place : sans
- * eux, un visiteur non authentifié peut atteindre la vue.
+ * V14 — Refonte Marketing de Réseau devenue la vue unique.
+ * NetworkMarketingHub (Portefeuille Réseau & Pilotage Commercial avec
+ * KPIs, flux commissions, Top performers, Accès rapides, historique
+ * transactions) prend désormais la place de l'ancienne vue classique
+ * `NetworkMarketingClient` (via `?legacy=true` / `?tab=…`) qui a été
+ * entièrement supprimée. Plus de switch legacy — le Hub est rendu
+ * directement, après les gardes-fou serveur auth + org.
  */
 export default async function NetworkMarketingPage({
   params,
@@ -26,5 +26,12 @@ export default async function NetworkMarketingPage({
   const org = await getCurrentOrg(user.id);
   if (!org) redirect(`/${locale}/app/onboarding`);
 
-  return <NetworkMarketingRefonteView />;
+  return (
+    <NetworkMarketingHub
+      locale={locale}
+      orgName={org.name}
+      orgSlug={org.slug}
+      userName={user.name || 'Leader'}
+    />
+  );
 }

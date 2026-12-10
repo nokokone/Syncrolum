@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Copy,
   CreditCard,
-  ExternalLink,
   GitBranch,
   Globe,
   Layers,
@@ -41,12 +40,6 @@ export interface NetworkMarketingHubProps {
   orgName: string;
   orgSlug: string;
   userName: string;
-  /**
-   * Link vers l'ancienne vue (NetworkMarketingClient) exposée temporairement
-   * via `?legacy=true`. Sert aux admins qui doivent accéder aux onglets
-   * profonds (duplication, tools) en attendant leur refonte.
-   */
-  legacyHref: string;
 }
 
 /* =======================================================================
@@ -58,7 +51,6 @@ export function NetworkMarketingHub({
   orgName,
   orgSlug,
   userName,
-  legacyHref,
 }: NetworkMarketingHubProps) {
   const { toast } = useToast();
   const [loading, setLoading] = useState<boolean>(true);
@@ -129,7 +121,6 @@ export function NetworkMarketingHub({
           locale={locale}
           userName={userName}
           orgName={orgName}
-          legacyHref={legacyHref}
           referral={referral}
           onCopyReferral={copyReferralLink}
           onShareWhatsApp={openWhatsAppShare}
@@ -233,7 +224,6 @@ function HubHeader({
   locale,
   userName,
   orgName,
-  legacyHref,
   referral,
   onCopyReferral,
   onShareWhatsApp,
@@ -241,7 +231,6 @@ function HubHeader({
   locale: string;
   userName: string;
   orgName: string;
-  legacyHref: string;
   referral: ReferralPayload | null;
   onCopyReferral: () => void;
   onShareWhatsApp: () => void;
@@ -274,14 +263,6 @@ function HubHeader({
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            href={legacyHref}
-            className={cx(BUTTON_CLASSES.ghost, 'h-10 px-4 text-xs')}
-            prefetch={false}
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            Vue classique
-          </Link>
           <button
             type="button"
             onClick={onCopyReferral}
