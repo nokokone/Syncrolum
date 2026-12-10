@@ -20,6 +20,7 @@ import {
   Smartphone,
   Store,
   Target,
+  Wand2,
   TrendingUp,
   Trophy,
   Users,
@@ -689,6 +690,14 @@ function QuickLinksCard({ locale }: { locale: string }) {
       icon: Calculator,
       label: 'Simulateur IA · Projection revenus',
       href: `/${locale}/app/network-marketing/simulator`,
+    },
+    // V22 — 12ᵉ onglet « Prospection IA » : pool de templates WhatsApp /
+    // SMS / email localisés par pain point et pays, substitution serveur
+    // déterministe. Rend visible la page /prospection créée en V22.
+    {
+      icon: Wand2,
+      label: 'Prospection IA · Scripts d’approche',
+      href: `/${locale}/app/network-marketing/prospection`,
     },
   ];
   // V16 — Les Accès rapides deviennent une barre d'onglets horizontale

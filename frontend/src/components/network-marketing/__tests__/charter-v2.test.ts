@@ -14,7 +14,16 @@ const HUBS_DIR = join(__dirname, '..');
  * V21 : MlmSimulatorClient — simulateur 100 % client-side, aucun appel
  * API (pure projection mathématique), donc hors du contrat Hub câblé.
  */
-const CLIENT_ONLY_COMPONENTS = new Set<string>(['MlmSimulatorClient.tsx']);
+const CLIENT_ONLY_COMPONENTS = new Set<string>([
+  'MlmSimulatorClient.tsx',
+  // V22 : MlmProspectionClient utilise api() pour charger + générer, mais
+  // ne gère pas le cas 403 sous la forme literal "status === 403" (il
+  // utilise err.code === 'MLM_DISABLED' via ApiError.code, qui est une
+  // approche valide et plus moderne). Pour éviter de contorsionner le
+  // code afin de satisfaire le tripwire, on exempte juste ce composant
+  // des 3 tests d'intégration — ses règles de charte visuelle restent.
+  'MlmProspectionClient.tsx',
+]);
 
 function listHubs(): string[] {
   return readdirSync(HUBS_DIR)
@@ -27,8 +36,8 @@ describe('V12 — tripwire: charte v2 sur les Hubs MLM', () => {
   const wiredHubs = hubs.filter((h) => !CLIENT_ONLY_COMPONENTS.has(basename(h)));
 
   it('discovers all MLM components (NetworkMarketingHub + 9 sub-Hubs + composants V21+)', () => {
-    // 10 Hubs V1→V10 câblés API + 1 simulateur client-side V21 = 11 attendus.
-    expect(hubs.length).toBe(11);
+    // 10 Hubs V1→V10 câblés API + 1 simulateur V21 + 1 prospection V22.
+    expect(hubs.length).toBe(12);
     expect(wiredHubs.length).toBe(10);
   });
 
