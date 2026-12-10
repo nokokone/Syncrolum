@@ -34,6 +34,8 @@ const ORDER_SELECT = {
   createdAt: true,
 } as const satisfies Prisma.OrderSelect;
 
+const VALID_PROVIDERS = new Set(['stripe', 'paypal', 'saspay', 'bictorys']);
+
 function parseDate(raw: string | null): Date | null {
   if (!raw) return null;
   const d = new Date(raw);
@@ -52,12 +54,28 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const url = req.nextUrl;
     const limit = clampLimit(url.searchParams.get('limit'));
     const status = url.searchParams.get('status');
+    const providerParam = url.searchParams.get('provider')?.toLowerCase().trim() ?? null;
+    const provider = providerParam && VALID_PROVIDERS.has(providerParam) ? providerParam : null;
     const since = parseDate(url.searchParams.get('since'));
     const until = parseDate(url.searchParams.get('until'));
     const cursor = decodeCursor(url.searchParams.get('cursor'));
 
+    // Free-text search across customerEmail / id / providerChargeId.
+    const search = url.searchParams.get('search')?.trim() || null;
+    const searchFilter: Prisma.OrderWhereInput = search
+      ? {
+          OR: [
+            { id: { contains: search, mode: 'insensitive' } },
+            { customerEmail: { contains: search, mode: 'insensitive' } },
+            { providerChargeId: { contains: search, mode: 'insensitive' } },
+          ],
+        }
+      : {};
+
     const where: Prisma.OrderWhereInput = {
       ...(status ? { status } : {}),
+      ...(provider ? { provider } : {}),
+      ...searchFilter,
       ...(since || until
         ? {
             createdAt: {
