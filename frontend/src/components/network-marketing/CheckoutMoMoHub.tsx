@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -26,6 +26,9 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
+import { api, ApiError } from '@/lib/api';
+import { useToast } from '@/contexts/ToastContext';
+import type { InitiateCheckoutResponse } from '@/app/api/syncrolum/network-marketing/checkout/initiate/route';
 import {
   BUTTON_CLASSES,
   INPUT_CLASSES,
@@ -48,13 +51,16 @@ type Step = 1 | 2 | 3;
 type MethodId = 'wave' | 'orange' | 'mtn' | 'moov';
 
 export function CheckoutMoMoHub({ locale, userName, orgName }: CheckoutMoMoHubProps) {
+  const { toast } = useToast();
   const [step, setStep] = useState<Step>(1);
   const [method, setMethod] = useState<MethodId>('wave');
   const [phone, setPhone] = useState<string>('+225 07 12 34 56 78');
   const [email, setEmail] = useState<string>('konenoko83@gmail.com');
   const [acceptTos, setAcceptTos] = useState<boolean>(true);
   const [pushSeconds, setPushSeconds] = useState<number>(0);
-  const txRef = useRef<string>(generateTxRef());
+  const [orderRef, setOrderRef] = useState<string>(generateTxRef());
+  const [orderId, setOrderId] = useState<string | null>(null);
+  const [initiating, setInitiating] = useState<boolean>(false);
 
   // Push waiting timer — only runs while on step 2
   useEffect(() => {
@@ -68,6 +74,91 @@ export function CheckoutMoMoHub({ locale, userName, orgName }: CheckoutMoMoHubPr
   const activeMethod = useMemo(() => METHODS.find((m) => m.id === method) ?? METHODS[0]!, [method]);
 
   const canSubmit = Boolean(phone.trim().length >= 10 && email.includes('@') && acceptTos);
+
+  const handleInitiate = useCallback(async () => {
+    if (initiating) return;
+    setInitiating(true);
+    try {
+      const payload: Record<string, unknown> = {
+        method,
+        phone: phone.trim(),
+      };
+      if (email.trim()) payload.email = email.trim();
+      const res = await api<InitiateCheckoutResponse>(
+        '/api/syncrolum/network-marketing/checkout/initiate',
+        { method: 'POST', body: payload },
+      );
+      setOrderId(res.order.id);
+      setOrderRef(res.order.reference);
+      setPushSeconds(0);
+      setStep(2);
+      toast(res.message, 'success');
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.status === 403
+            ? 'Module Marketing de réseau désactivé pour cet espace.'
+            : err.message || 'Checkout impossible'
+          : 'Checkout impossible — vérifiez votre connexion.';
+      toast(msg, 'error');
+    } finally {
+      setInitiating(false);
+    }
+  }, [initiating, method, phone, email, toast]);
+
+  const handleResendPush = useCallback(() => {
+    setPushSeconds(0);
+    toast(`Push ${activeMethod.name} renvoyé sur ${phone}`, 'success');
+  }, [activeMethod.name, phone, toast]);
+
+  const handleCancel = useCallback(() => {
+    setStep(1);
+    setPushSeconds(0);
+    setOrderId(null);
+    toast('Checkout annulé', 'info');
+  }, [toast]);
+
+  const handleSimulatePaid = useCallback(() => {
+    // The real PAID transition is driven by the provider's signed webhook
+    // (Wave / Orange / MTN / Moov → /api/webhooks/<provider>). This button
+    // only advances the UX for demo and QA; no financial state changes.
+    setStep(3);
+    toast('Simulation UX · en production, le webhook provider signe la bascule PAID.', 'info');
+  }, [toast]);
+
+  const handleCopyReference = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(orderRef);
+      toast('Référence copiée dans le presse-papiers', 'success');
+    } catch {
+      toast(`Référence · ${orderRef}`, 'info');
+    }
+  }, [orderRef, toast]);
+
+  const handleDownloadReceipt = useCallback(() => {
+    const rows = [
+      ['Référence', orderRef],
+      ['Order ID', orderId ?? '—'],
+      ['Méthode', activeMethod.name],
+      ['Téléphone', phone],
+      ['Email', email],
+      ['Statut', 'PAID (simulation UX)'],
+      ['Horodatage', new Date().toISOString()],
+    ];
+    const csv = rows
+      .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `recu-mlm-${orderRef}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('Reçu téléchargé · ' + orderRef, 'success');
+  }, [orderRef, orderId, activeMethod.name, phone, email, toast]);
 
   return (
     <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
@@ -86,11 +177,9 @@ export function CheckoutMoMoHub({ locale, userName, orgName }: CheckoutMoMoHubPr
                 setEmail={setEmail}
                 acceptTos={acceptTos}
                 setAcceptTos={setAcceptTos}
-                canSubmit={canSubmit}
-                onNext={() => {
-                  setPushSeconds(0);
-                  setStep(2);
-                }}
+                canSubmit={canSubmit && !initiating}
+                onNext={handleInitiate}
+                initiating={initiating}
               />
             )}
             {step === 2 && (
@@ -98,9 +187,10 @@ export function CheckoutMoMoHub({ locale, userName, orgName }: CheckoutMoMoHubPr
                 activeMethod={activeMethod}
                 phone={phone}
                 pushSeconds={pushSeconds}
-                txRef={txRef.current}
-                onBack={() => setStep(1)}
-                onSimulatePaid={() => setStep(3)}
+                txRef={orderRef}
+                onBack={handleCancel}
+                onSimulatePaid={handleSimulatePaid}
+                onResendPush={handleResendPush}
               />
             )}
             {step === 3 && (
@@ -108,9 +198,11 @@ export function CheckoutMoMoHub({ locale, userName, orgName }: CheckoutMoMoHubPr
                 activeMethod={activeMethod}
                 phone={phone}
                 email={email}
-                txRef={txRef.current}
+                txRef={orderRef}
                 userName={userName}
                 locale={locale}
+                onCopyReference={handleCopyReference}
+                onDownloadReceipt={handleDownloadReceipt}
               />
             )}
           </div>
@@ -248,6 +340,7 @@ interface StepPaymentFormProps {
   setAcceptTos: (b: boolean) => void;
   canSubmit: boolean;
   onNext: () => void;
+  initiating: boolean;
 }
 
 function StepPaymentForm(props: StepPaymentFormProps) {
@@ -262,6 +355,7 @@ function StepPaymentForm(props: StepPaymentFormProps) {
     setAcceptTos,
     canSubmit,
     onNext,
+    initiating,
   } = props;
   return (
     <article
@@ -393,7 +487,7 @@ function StepPaymentForm(props: StepPaymentFormProps) {
             )}
           >
             <Send className="h-4 w-4" />
-            Envoyer la demande de paiement · 75 000 FCFA
+            {initiating ? 'Envoi en cours…' : 'Envoyer la demande de paiement · 75 000 FCFA'}
             <ArrowRight className="h-4 w-4" />
           </button>
           <p className="text-center font-mono text-[10px] uppercase tracking-widest text-[#6E7A74]">
@@ -456,6 +550,7 @@ function StepPushWaiting({
   txRef,
   onBack,
   onSimulatePaid,
+  onResendPush,
 }: {
   activeMethod: Method;
   phone: string;
@@ -463,6 +558,7 @@ function StepPushWaiting({
   txRef: string;
   onBack: () => void;
   onSimulatePaid: () => void;
+  onResendPush: () => void;
 }) {
   const timer = useMemo(() => formatCountdown(pushSeconds), [pushSeconds]);
   return (
@@ -569,7 +665,11 @@ function StepPushWaiting({
               <ArrowLeft className="h-3.5 w-3.5" />
               Modifier le numéro
             </button>
-            <button type="button" className={cx(BUTTON_CLASSES.ghost, 'h-10 flex-1 text-xs')}>
+            <button
+              type="button"
+              onClick={onResendPush}
+              className={cx(BUTTON_CLASSES.ghost, 'h-10 flex-1 text-xs')}
+            >
               <RefreshCw className="h-3.5 w-3.5" />
               Renvoyer la demande
             </button>
@@ -633,6 +733,8 @@ function StepPaymentConfirmed({
   txRef,
   userName,
   locale,
+  onCopyReference,
+  onDownloadReceipt,
 }: {
   activeMethod: Method;
   phone: string;
@@ -640,6 +742,8 @@ function StepPaymentConfirmed({
   txRef: string;
   userName: string;
   locale: string;
+  onCopyReference: () => void;
+  onDownloadReceipt: () => void;
 }) {
   return (
     <article
@@ -692,6 +796,7 @@ function StepPaymentConfirmed({
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button
               type="button"
+              onClick={onDownloadReceipt}
               className="inline-flex h-9 items-center justify-center gap-1 rounded-[10px] border border-[#E3DDD2] bg-[#FFFFFF] font-mono text-[10px] uppercase tracking-widest text-[#0E1512] transition hover:border-[#1FD67A] hover:text-[#0B5D35]"
             >
               <Download className="h-3.5 w-3.5" />
@@ -699,6 +804,7 @@ function StepPaymentConfirmed({
             </button>
             <button
               type="button"
+              onClick={onCopyReference}
               className="inline-flex h-9 items-center justify-center gap-1 rounded-[10px] border border-[#E3DDD2] bg-[#FFFFFF] font-mono text-[10px] uppercase tracking-widest text-[#0E1512] transition hover:border-[#1FD67A] hover:text-[#0B5D35]"
             >
               <Copy className="h-3.5 w-3.5" />
