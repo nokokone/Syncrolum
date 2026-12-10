@@ -619,121 +619,89 @@ function QuickLinksCard({ locale }: { locale: string }) {
   const links: Array<{
     icon: typeof Users;
     label: string;
-    tag: string;
-    hint: string;
     href: string;
     count?: string;
   }> = [
     {
       icon: Users,
       label: 'CRM & Kanban prospects',
-      tag: 'Pipeline',
-      hint: '24 nouveaux contacts à relancer',
       href: `/${locale}/app/network-marketing/crm`,
       count: '24',
     },
     {
       icon: GitBranch,
       label: 'Arbre réseau & généalogie',
-      tag: 'Downline',
-      hint: '142 filleuls répartis sur 6 niveaux',
       href: `/${locale}/app/network-marketing/tree`,
       count: '142',
     },
     {
       icon: Video,
       label: 'Webinaires & closing live',
-      tag: 'Évènements',
-      hint: '3 webinaires programmés cette semaine',
       href: `/${locale}/app/network-marketing/webinars`,
       count: '3',
     },
     {
       icon: MessageSquare,
       label: 'Boîte de réception unifiée',
-      tag: 'Inbox RezoBrain',
-      hint: 'WhatsApp · SMS · Link-in-Bio · scoring IA',
       href: `/${locale}/app/network-marketing/inbox`,
     },
     {
       icon: Smartphone,
       label: 'Station RezoBrain IA',
-      tag: 'IA closing',
-      hint: 'Téléprompteur, scripts par pays, synthèse vocale',
       href: `/${locale}/app/network-marketing/station`,
     },
     {
       icon: Wallet,
       label: 'Historique RezoPay & retraits',
-      tag: 'Portefeuille',
-      hint: 'Suivi des commissions, retraits Wave / Orange / MTN',
       href: `/${locale}/app/network-marketing/wallet`,
     },
     {
       icon: CreditCard,
       label: 'Checkout Mobile Money',
-      tag: 'Pack Pro · 75 000 FCFA',
-      hint: 'Wave / Orange / MTN / Moov · reçu SMS & email',
       href: `/${locale}/app/network-marketing/checkout`,
     },
     {
       icon: Layers,
       label: 'Packs & Licences · back-office',
-      tag: '4 packs actifs',
-      hint: 'Prix, commissions, livrables, déclencheurs IA post-achat',
       href: `/${locale}/app/network-marketing/packs`,
     },
     {
       icon: Store,
       label: 'Sous-agents marchands · terrain',
-      tag: 'Hub Yopougon',
-      hint: '12 sous-agents · kits PLV · Smart POS · bordereau ARTCI',
       href: `/${locale}/app/network-marketing/subagents`,
     },
   ];
+  // V16 — Les Accès rapides deviennent une barre d'onglets horizontale
+  // scrollable. Chaque onglet navigue vers une sous-route MLM câblée
+  // V2→V10 ; aucun onglet n'est marqué "actif" sur la page racine (seuls
+  // les descendants /tree /wallet /crm… sont actifs sur leur propre page).
+  // Le header "Accès rapides / Modules du réseau" est retiré — l'aria-label
+  // reste pour l'accessibilité des lecteurs d'écran.
   return (
-    <article
-      className="h-full overflow-hidden rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF]"
+    <nav
+      aria-label="Modules du réseau"
+      className="overflow-hidden rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF]"
       style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
     >
-      <div className="flex items-center justify-between border-b border-[#E3DDD2] bg-[#FAF8F4] px-5 py-4">
-        <h2 className="text-sm font-semibold text-[#0E1512]">Accès rapides</h2>
-        <p className={cx(LABEL_CLASSES.helper)}>Modules du réseau</p>
-      </div>
-      <ul className="divide-y divide-[#E3DDD2]/70">
-        {links.map(({ icon: Icon, label, tag, hint, href, count }) => (
-          <li key={label}>
-            <Link
-              href={href}
-              prefetch={false}
-              className="group flex items-center justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-[#FAF8F4]"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4F1EA] text-[#0E1512] transition-colors group-hover:bg-[#1FD67A] group-hover:text-[#0E1512]">
-                  <Icon className="h-4 w-4" strokeWidth={1.5} />
-                </span>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <p className="truncate text-sm font-medium text-[#0E1512]">{label}</p>
-                    {count && (
-                      <span className="rounded-full bg-[#1FD67A]/14 px-1.5 font-mono text-[10px] text-[#0B5D35] tabular-nums">
-                        {count}
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-[#6E7A74]">
-                    <span className="font-mono uppercase tracking-widest">{tag}</span>
-                    <span>·</span>
-                    <span className="truncate">{hint}</span>
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#6E7A74] transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </li>
+      <div className="flex overflow-x-auto">
+        {links.map(({ icon: Icon, label, href, count }) => (
+          <Link
+            key={label}
+            href={href}
+            prefetch={false}
+            className="group inline-flex min-w-fit items-center gap-2 border-b-2 border-transparent px-4 py-3.5 whitespace-nowrap text-sm font-medium text-[#4A5550] transition-colors hover:border-[#1FD67A] hover:bg-[#1FD67A]/10 hover:text-[#0B5D35]"
+          >
+            <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+            <span>{label}</span>
+            {count && (
+              <span className="rounded-full bg-[#1FD67A]/14 px-1.5 font-mono text-[10px] text-[#0B5D35] tabular-nums">
+                {count}
+              </span>
+            )}
+          </Link>
         ))}
-      </ul>
-    </article>
+      </div>
+    </nav>
   );
 }
 
