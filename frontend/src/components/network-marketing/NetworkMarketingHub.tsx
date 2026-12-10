@@ -14,6 +14,7 @@ import {
   MessageCircle,
   MessageSquare,
   Phone,
+  Calculator,
   Share2,
   ShieldCheck,
   Smartphone,
@@ -680,6 +681,14 @@ function QuickLinksCard({ locale }: { locale: string }) {
       icon: Share2,
       label: "Duplication d'Équipe & Share Funnels",
       href: `/${locale}/app/duplication`,
+    },
+    // V21 — 11ᵉ onglet « Simulateur IA » : projection de revenus en temps
+    // réel (curseurs + calcul instantané des commissions, volume groupe,
+    // palier de rang). Rend visible la page /simulator créée en V21.
+    {
+      icon: Calculator,
+      label: 'Simulateur IA · Projection revenus',
+      href: `/${locale}/app/network-marketing/simulator`,
     },
   ];
   // V16 — Les Accès rapides deviennent une barre d'onglets horizontale

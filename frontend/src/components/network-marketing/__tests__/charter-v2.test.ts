@@ -1,8 +1,20 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, basename } from 'node:path';
 
 const HUBS_DIR = join(__dirname, '..');
+
+/**
+ * Composants client-side autonomes (pas de fetch API) qui vivent dans
+ * `src/components/network-marketing/` et sont donc auto-découverts par
+ * le tripwire V12, mais que les 3 règles d'intégration API ne doivent
+ * PAS cibler (api<T>, status===403, useToast). Les règles de charte v2
+ * (palettes, Sparkles, animate-spin, bg-white) continuent à s'appliquer.
+ *
+ * V21 : MlmSimulatorClient — simulateur 100 % client-side, aucun appel
+ * API (pure projection mathématique), donc hors du contrat Hub câblé.
+ */
+const CLIENT_ONLY_COMPONENTS = new Set<string>(['MlmSimulatorClient.tsx']);
 
 function listHubs(): string[] {
   return readdirSync(HUBS_DIR)
@@ -12,11 +24,15 @@ function listHubs(): string[] {
 
 describe('V12 — tripwire: charte v2 sur les Hubs MLM', () => {
   const hubs = listHubs();
+  const wiredHubs = hubs.filter((h) => !CLIENT_ONLY_COMPONENTS.has(basename(h)));
 
-  it('discovers the 10 Hubs MLM câblés V1→V10 (NetworkMarketingHub + 9 sub-Hubs)', () => {
-    expect(hubs.length).toBe(10);
+  it('discovers all MLM components (NetworkMarketingHub + 9 sub-Hubs + composants V21+)', () => {
+    // 10 Hubs V1→V10 câblés API + 1 simulateur client-side V21 = 11 attendus.
+    expect(hubs.length).toBe(11);
+    expect(wiredHubs.length).toBe(10);
   });
 
+  // Règles de charte visuelle v2 — s'appliquent à TOUS les composants MLM.
   for (const hub of hubs) {
     const name = hub.replace(/\\/g, '/').replace(/^.*\/network-marketing\//, '');
 
@@ -53,6 +69,13 @@ describe('V12 — tripwire: charte v2 sur les Hubs MLM', () => {
       const src = readFileSync(hub, 'utf8');
       expect(src).not.toMatch(/\banimate-spin\b/);
     });
+  }
+
+  // Règles de câblage API — s'appliquent aux Hubs câblés V1→V10 uniquement.
+  // Les composants purement client-side (projection, calcul, UI pure) sont
+  // volontairement exclus : ils n'ont pas de endpoint à consommer.
+  for (const hub of wiredHubs) {
+    const name = hub.replace(/\\/g, '/').replace(/^.*\/network-marketing\//, '');
 
     it(`${name}: utilise api<T>() (jamais fetch nu)`, () => {
       const src = readFileSync(hub, 'utf8');
