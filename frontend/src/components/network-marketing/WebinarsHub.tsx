@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
   Activity,
@@ -9,6 +9,7 @@ import {
   Calendar,
   Check,
   Circle,
+  Download,
   Eye,
   Flame,
   MessageSquare,
@@ -22,14 +23,23 @@ import {
   TrendingUp,
   Users,
   Video,
+  X,
   Zap,
 } from 'lucide-react';
-import { BUTTON_CLASSES, LABEL_CLASSES, PILL_CLASSES, cx } from '@/config/syncrolumDesignSystem';
+import {
+  BUTTON_CLASSES,
+  INPUT_CLASSES,
+  LABEL_CLASSES,
+  PILL_CLASSES,
+  cx,
+} from '@/config/syncrolumDesignSystem';
 import { SkeletonBlock } from '@/components/brand/IvorySkeletons';
 import type {
   UpcomingWebinarDTO,
   WebinarsUpcomingResponse,
 } from '@/app/api/syncrolum/webinars/upcoming/route';
+import { api, ApiError } from '@/lib/api';
+import { useToast } from '@/contexts/ToastContext';
 
 /* =======================================================================
    Public API
@@ -42,10 +52,13 @@ export interface WebinarsHubProps {
 }
 
 export function WebinarsHub({ locale, userName, orgName }: WebinarsHubProps) {
+  const { toast } = useToast();
   const [secondsLeft, setSecondsLeft] = useState<number>(14 * 60 + 36);
   const [sessionSeconds, setSessionSeconds] = useState<number>(42 * 60 + 18);
   const [serverUpcoming, setServerUpcoming] = useState<UpcomingWebinar[] | null>(null);
   const [upcomingLoading, setUpcomingLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [registerTarget, setRegisterTarget] = useState<UpcomingWebinar | null>(null);
 
   // Tick down the flash offer countdown + live session timer
   useEffect(() => {
@@ -60,16 +73,21 @@ export function WebinarsHub({ locale, userName, orgName }: WebinarsHubProps) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      setError(null);
       try {
-        const res = await fetch('/api/syncrolum/webinars/upcoming', {
-          credentials: 'same-origin',
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as WebinarsUpcomingResponse;
+        const data = await api<WebinarsUpcomingResponse>('/api/syncrolum/webinars/upcoming');
         if (cancelled) return;
         setServerUpcoming(data.upcoming.map(mapDtoToUpcomingWebinar));
-      } catch {
-        if (!cancelled) setServerUpcoming([]);
+      } catch (err) {
+        if (cancelled) return;
+        if (err instanceof ApiError && err.status === 403) {
+          setError('Module Marketing de réseau désactivé pour cet espace.');
+        } else if (err instanceof ApiError) {
+          setError(err.message || 'Impossible de charger les webinaires.');
+        } else {
+          setError('Impossible de charger les webinaires.');
+        }
+        setServerUpcoming([]);
       } finally {
         if (!cancelled) setUpcomingLoading(false);
       }
@@ -78,6 +96,67 @@ export function WebinarsHub({ locale, userName, orgName }: WebinarsHubProps) {
       cancelled = true;
     };
   }, []);
+
+  const submitRegister = useCallback(
+    async (webinar: UpcomingWebinar, payload: RegisterPayload) => {
+      try {
+        const res = await api<RegisterResponseDTO>(
+          '/api/syncrolum/network-marketing/webinars/register',
+          {
+            method: 'POST',
+            body: {
+              webinarId: webinar.id,
+              webinarTitle: webinar.title,
+              ...payload,
+            },
+          },
+        );
+        toast(res.message, 'success');
+        setRegisterTarget(null);
+        setServerUpcoming((prev) =>
+          prev
+            ? prev.map((w) => (w.id === webinar.id ? { ...w, confirmed: w.confirmed + 1 } : w))
+            : prev,
+        );
+      } catch (err) {
+        const msg =
+          err instanceof ApiError
+            ? err.message || 'Inscription impossible'
+            : 'Inscription impossible — vérifiez votre connexion.';
+        toast(msg, 'error');
+      }
+    },
+    [toast],
+  );
+
+  const exportUpcomingCsv = useCallback(() => {
+    const rows = [
+      ['ID', 'Jour', 'Heure', 'Titre', 'Sous-titre', 'Inscrits', 'Capacité', 'Badge'],
+      ...(serverUpcoming ?? []).map((w) => [
+        w.id,
+        w.weekday,
+        w.time,
+        w.title,
+        w.subtitle,
+        String(w.confirmed),
+        String(w.capacity),
+        w.badge.label,
+      ]),
+    ];
+    const csv = rows
+      .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `webinaires-a-venir-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast(`Webinaires exportés · ${serverUpcoming?.length ?? 0}`, 'success');
+  }, [serverUpcoming, toast]);
 
   const upcoming = useMemo<UpcomingWebinar[]>(() => {
     if (serverUpcoming && serverUpcoming.length > 0) return serverUpcoming;
@@ -90,7 +169,30 @@ export function WebinarsHub({ locale, userName, orgName }: WebinarsHubProps) {
   return (
     <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
       <div className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-10 space-y-6">
-        <WebinarsHeader locale={locale} userName={userName} orgName={orgName} />
+        <WebinarsHeader
+          locale={locale}
+          userName={userName}
+          orgName={orgName}
+          onSchedule={() =>
+            toast(
+              'La programmation arrive en V10 Checkout — ajoute un prospect en attendant.',
+              'info',
+            )
+          }
+          onLaunchLive={() =>
+            toast('Studio live RezoBrain · intégration OBS prévue en V10.', 'info')
+          }
+        />
+
+        {error && (
+          <section
+            role="alert"
+            className="rounded-[20px] border border-[#FCA5A5] bg-[#FEF2F2] p-5 text-sm text-[#991B1B]"
+          >
+            <strong className="font-semibold">Chargement interrompu · </strong>
+            {error}
+          </section>
+        )}
 
         <section
           aria-label="Indicateurs webinaires"
@@ -136,7 +238,12 @@ export function WebinarsHub({ locale, userName, orgName }: WebinarsHubProps) {
         </section>
 
         <section>
-          <UpcomingWebinarsCard locale={locale} upcoming={upcoming} loading={upcomingLoading} />
+          <UpcomingWebinarsCard
+            locale={locale}
+            upcoming={upcoming}
+            loading={upcomingLoading}
+            onRegister={setRegisterTarget}
+          />
         </section>
 
         <section>
@@ -144,11 +251,22 @@ export function WebinarsHub({ locale, userName, orgName }: WebinarsHubProps) {
         </section>
 
         <section>
-          <PastWebinarsCard />
+          <PastWebinarsCard
+            onExport={exportUpcomingCsv}
+            canExport={(serverUpcoming?.length ?? 0) > 0}
+          />
         </section>
 
         <ComplianceStrip />
       </div>
+
+      {registerTarget && (
+        <RegisterWebinarModal
+          webinar={registerTarget}
+          onClose={() => setRegisterTarget(null)}
+          onSubmit={(payload) => submitRegister(registerTarget, payload)}
+        />
+      )}
     </div>
   );
 }
@@ -161,10 +279,14 @@ function WebinarsHeader({
   locale,
   userName,
   orgName,
+  onSchedule,
+  onLaunchLive,
 }: {
   locale: string;
   userName: string;
   orgName: string;
+  onSchedule: () => void;
+  onLaunchLive: () => void;
 }) {
   return (
     <header
@@ -209,11 +331,19 @@ function WebinarsHeader({
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}>
+            <button
+              type="button"
+              onClick={onSchedule}
+              className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}
+            >
               <Calendar className="h-3.5 w-3.5" />
               Programmer un webinaire
             </button>
-            <button type="button" className={cx(BUTTON_CLASSES.primary, 'h-10 px-4 text-xs')}>
+            <button
+              type="button"
+              onClick={onLaunchLive}
+              className={cx(BUTTON_CLASSES.primary, 'h-10 px-4 text-xs')}
+            >
               <Video className="h-3.5 w-3.5" />
               Lancer un direct
             </button>
@@ -595,10 +725,12 @@ function UpcomingWebinarsCard({
   locale,
   upcoming,
   loading,
+  onRegister,
 }: {
   locale: string;
   upcoming: UpcomingWebinar[];
   loading: boolean;
+  onRegister: (w: UpcomingWebinar) => void;
 }) {
   return (
     <article
@@ -680,9 +812,10 @@ function UpcomingWebinarsCard({
                   </span>
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1 rounded-[10px] border border-[#E3DDD2] bg-[#FAF8F4] px-2 py-1 font-mono text-[10px] text-[#0E1512] transition hover:border-[#1FD67A] hover:text-[#0B5D35]"
+                    onClick={() => onRegister(w)}
+                    className="inline-flex items-center gap-1 rounded-[10px] bg-[#1FD67A] px-2 py-1 font-mono text-[10px] font-semibold text-[#0E1512] transition hover:bg-[#19BE6B]"
                   >
-                    Détails
+                    Inscrire
                     <ArrowUpRight className="h-3 w-3" />
                   </button>
                 </div>
@@ -817,7 +950,7 @@ function FollowUpTableCard() {
    Past webinars
    ======================================================================= */
 
-function PastWebinarsCard() {
+function PastWebinarsCard({ onExport, canExport }: { onExport: () => void; canExport: boolean }) {
   return (
     <article
       className="overflow-hidden rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF]"
@@ -832,9 +965,14 @@ function PastWebinarsCard() {
             Scellés horodatés · téléchargement MP4 1080p
           </p>
         </div>
-        <button type="button" className={cx(BUTTON_CLASSES.ghost, 'h-9 px-3 text-xs')}>
+        <button
+          type="button"
+          onClick={onExport}
+          disabled={!canExport}
+          className={cx(BUTTON_CLASSES.ghost, 'h-9 px-3 text-xs')}
+        >
+          <Download className="h-3.5 w-3.5" />
           Exporter CSV
-          <ArrowUpRight className="h-3 w-3" />
         </button>
       </div>
       <ul className="divide-y divide-[#E3DDD2]/70">
@@ -1124,3 +1262,221 @@ const PAST_WEBINARS: PastWebinar[] = [
     conversionPct: 21,
   },
 ];
+
+/* =======================================================================
+   RegisterWebinarModal — POST /api/syncrolum/network-marketing/webinars/register
+   ======================================================================= */
+
+interface RegisterPayload {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email?: string;
+  language?: 'FR' | 'EN' | 'WO' | 'BM';
+}
+
+interface RegisterResponseDTO {
+  ok: true;
+  registration: {
+    contactId: string;
+    webinarId: string;
+    webinarTitle: string | null;
+    name: string;
+    phone: string;
+    language: string | null;
+    registeredAt: string;
+  };
+  message: string;
+}
+
+function RegisterWebinarModal({
+  webinar,
+  onClose,
+  onSubmit,
+}: {
+  webinar: UpcomingWebinar;
+  onClose: () => void;
+  onSubmit: (payload: RegisterPayload) => Promise<void>;
+}) {
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [language, setLanguage] = useState<'FR' | 'EN' | 'WO' | 'BM'>('FR');
+  const [submitting, setSubmitting] = useState(false);
+
+  const canSubmit =
+    firstName.trim().length >= 1 &&
+    lastName.trim().length >= 1 &&
+    phone.trim().length >= 6 &&
+    !submitting;
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setSubmitting(true);
+    try {
+      const payload: RegisterPayload = {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        phone: phone.trim(),
+        language,
+      };
+      if (email.trim()) payload.email = email.trim();
+      await onSubmit(payload);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="register-webinar-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/40 p-4"
+      onClick={onClose}
+    >
+      <form
+        onSubmit={submit}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF] p-6 space-y-4"
+        style={{ boxShadow: '0 24px 48px -12px rgba(14,21,18,0.25)' }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className={cx(PILL_CLASSES.signature, 'inline-flex items-center gap-1.5')}>
+              <Video className="h-3 w-3" />
+              Inscription webinaire
+            </span>
+            <h2
+              id="register-webinar-title"
+              className="mt-2 text-lg font-bold tracking-tight text-[#0E1512]"
+            >
+              {webinar.title}
+            </h2>
+            <p className="mt-1 text-xs text-[#4A5550]">
+              {webinar.weekday} ·{' '}
+              <strong className="font-semibold text-[#0E1512]">{webinar.time}</strong>
+              {' · '}
+              {webinar.confirmed} / {webinar.capacity} inscrits
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550] transition hover:bg-[#F4F1EA]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Prénom</span>
+            <input
+              type="text"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              required
+              minLength={1}
+              maxLength={80}
+              className={cx(INPUT_CLASSES.base, 'h-10')}
+            />
+          </label>
+          <label className="block">
+            <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Nom</span>
+            <input
+              type="text"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              required
+              minLength={1}
+              maxLength={80}
+              className={cx(INPUT_CLASSES.base, 'h-10')}
+            />
+          </label>
+        </div>
+
+        <label className="block">
+          <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Téléphone WhatsApp</span>
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+225 07 00 00 00"
+            required
+            minLength={6}
+            maxLength={30}
+            className={cx(INPUT_CLASSES.base, 'h-10')}
+          />
+        </label>
+
+        <label className="block">
+          <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Email (optionnel)</span>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            maxLength={120}
+            className={cx(INPUT_CLASSES.base, 'h-10')}
+          />
+        </label>
+
+        <div>
+          <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Langue du webinaire</span>
+          <div className="grid grid-cols-4 gap-1 rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] p-0.5">
+            {(['FR', 'EN', 'WO', 'BM'] as const).map((lng) => (
+              <button
+                key={lng}
+                type="button"
+                onClick={() => setLanguage(lng)}
+                className={cx(
+                  'rounded-[10px] px-3 py-2 text-xs font-medium transition',
+                  language === lng
+                    ? 'bg-[#FFFFFF] text-[#0E1512] shadow-sm'
+                    : 'text-[#4A5550] hover:text-[#0E1512]',
+                )}
+              >
+                {lng === 'FR'
+                  ? 'Français'
+                  : lng === 'EN'
+                    ? 'English'
+                    : lng === 'WO'
+                      ? 'Wolof'
+                      : 'Bambara'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-start gap-2 rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] p-3 text-[11px] text-[#4A5550]">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0B5D35]" />
+          <span>
+            L&apos;inscrit·e reçoit un rappel WhatsApp J-1 et un lien d&apos;accès 15 min avant la
+            session.
+          </span>
+        </div>
+
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className={cx(BUTTON_CLASSES.ghost, 'h-10 px-4 text-xs')}
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className={cx(BUTTON_CLASSES.primary, 'h-10 px-5 text-xs')}
+          >
+            {submitting ? 'Inscription…' : "Confirmer l'inscription"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
