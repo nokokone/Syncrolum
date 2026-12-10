@@ -40,10 +40,11 @@ describe('V12 — tripwire: charte v2 sur les Hubs MLM', () => {
 
   it('discovers all MLM components (NetworkMarketingHub + 9 sub-Hubs + composants V21+)', () => {
     // 10 Hubs V1→V10 câblés API + 1 simulateur V21 + 1 prospection V22
-    // + 1 structural tabs V23 + 1 commissions V23 + 1 tools V23 = 15.
-    // Wired = 10 originaux + MlmCommissions + MlmTools = 12.
-    expect(hubs.length).toBe(15);
-    expect(wiredHubs.length).toBe(12);
+    // + 1 structural tabs V23 + 1 commissions V23 + 1 tools V23
+    // + 1 ranks ladder V24 = 16. Wired = 10 originaux + MlmCommissions
+    // + MlmTools + MlmRanksLadder = 13.
+    expect(hubs.length).toBe(16);
+    expect(wiredHubs.length).toBe(13);
   });
 
   // Règles de charte visuelle v2 — s'appliquent à TOUS les composants MLM.

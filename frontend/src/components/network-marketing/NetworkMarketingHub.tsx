@@ -33,6 +33,7 @@ import { CardSkeleton, SkeletonBlock, TableSkeleton } from '@/components/brand/I
 import { BUTTON_CLASSES, LABEL_CLASSES, PILL_CLASSES, cx } from '@/config/syncrolumDesignSystem';
 import { api, ApiError } from '@/lib/api';
 import { useToast } from '@/contexts/ToastContext';
+import { MlmRanksLadder } from './MlmRanksLadder';
 
 /* =======================================================================
    Public API
@@ -194,6 +195,10 @@ export function NetworkMarketingHub({
             </>
           )}
         </section>
+
+        {/* === Row 1.5 — V24 — Échelle des 6 paliers (STARTER → DOUBLE_DIAMANT)
+            avec rang actuel, progression vers le suivant, bonus mensuels. === */}
+        <MlmRanksLadder locale={locale} />
 
         {/* === Row 2 — Flux commissions (2/3) + Mobile money split (1/3 dark) === */}
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-3">
