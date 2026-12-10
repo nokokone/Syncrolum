@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Bot,
@@ -8,15 +8,30 @@ import {
   CheckCircle2,
   Copy,
   GitBranch,
+  Layers,
   MessageCircle,
   Plus,
   Share2,
   ShieldCheck,
+  Target,
   Trash2,
   Zap,
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
+
+export interface ShareFunnelTemplateItem {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  pack: string;
+  segment: string;
+  funnelType: string;
+  whatsappScript: string;
+  cloneCount: number;
+  stepsJson: unknown;
+}
 
 export interface LeaderSnapshotItem {
   id: string;
@@ -101,6 +116,71 @@ export function DuplicationClient({
 
   // Copy feedback state
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+  // V20 — Share Funnels state (Tunnels de Recrutement Prêts à Cloner)
+  const [shareFunnels, setShareFunnels] = useState<ShareFunnelTemplateItem[]>([]);
+  const [shareFunnelsLoading, setShareFunnelsLoading] = useState(true);
+  const [shareFunnelsError, setShareFunnelsError] = useState<string | null>(null);
+  const [cloningTemplateId, setCloningTemplateId] = useState<string | null>(null);
+  const [cloneSuccess, setCloneSuccess] = useState<{ code: string; title: string } | null>(null);
+  const [copiedScriptCode, setCopiedScriptCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await api<{ ok: true; templates: ShareFunnelTemplateItem[] }>(
+          '/api/syncrolum/network-marketing/share-funnels',
+          { method: 'GET' },
+        );
+        if (!cancelled) setShareFunnels(res.templates);
+      } catch (err) {
+        if (cancelled) return;
+        if (err instanceof ApiError && err.code === 'MLM_DISABLED') {
+          setShareFunnelsError('Module Marketing de réseau désactivé pour cet espace.');
+        } else if (err instanceof Error) {
+          setShareFunnelsError(err.message);
+        } else {
+          setShareFunnelsError('Impossible de charger les Share Funnels.');
+        }
+      } finally {
+        if (!cancelled) setShareFunnelsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleCloneShareFunnel = async (template: ShareFunnelTemplateItem) => {
+    setCloningTemplateId(template.id);
+    setCloneSuccess(null);
+    try {
+      const res = await api<{
+        ok: true;
+        funnel: { id: string; slug: string; name: string; type: string };
+        template: { code: string; title: string };
+      }>('/api/syncrolum/network-marketing/share-funnels/clone', {
+        method: 'POST',
+        body: { templateId: template.id },
+      });
+      setCloneSuccess({ code: res.template.code, title: res.template.title });
+      setShareFunnels((prev) =>
+        prev.map((t) => (t.id === template.id ? { ...t, cloneCount: t.cloneCount + 1 } : t)),
+      );
+      setTimeout(() => setCloneSuccess(null), 6000);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Erreur de clonage');
+    } finally {
+      setCloningTemplateId(null);
+    }
+  };
+
+  const handleCopyScript = (code: string, script: string) => {
+    navigator.clipboard.writeText(script);
+    setCopiedScriptCode(code);
+    setTimeout(() => setCopiedScriptCode(null), 2500);
+  };
 
   const handleCopyCode = (code: string) => {
     navigator.clipboard.writeText(code);
@@ -638,6 +718,156 @@ export function DuplicationClient({
           )}
         </div>
       )}
+
+      {/* V20 — SHARE FUNNELS : Tunnels de Recrutement Prêts à Cloner. Section
+          visible sur les 2 tabs (Filleul + Leader) : un filleul débutant doit
+          pouvoir cloner un tunnel même sans code Leader, et un Leader doit
+          pouvoir mesurer la traction des templates officiels. Chaque bouton
+          Cloner crée un Funnel + FunnelStep[] dans l'org active. */}
+      <section aria-label="Tunnels de recrutement prêts à cloner" className="space-y-5 pt-6">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="rounded-[12px] bg-[#1FD67A]/14 p-2 text-[#0B5D35]">
+              <Layers className="h-5 w-5" strokeWidth={1.5} />
+            </span>
+            <div>
+              <h2 className="text-lg font-semibold text-[#0E1512]">
+                Tunnels de Recrutement Prêts à Cloner
+              </h2>
+              <p className="text-xs text-[#4A5550]">
+                Scripts WhatsApp, pages de capture et checkout Mobile Money prêts à l&apos;emploi.
+              </p>
+            </div>
+          </div>
+          <span className="rounded-full border border-[#E3DDD2] bg-[#FAF8F4] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#4A5550]">
+            Share Funnels officiels
+          </span>
+        </div>
+
+        {cloneSuccess && (
+          <div
+            role="status"
+            className="flex items-center gap-3 rounded-[12px] border border-[#1FD67A]/40 bg-[#1FD67A]/14 p-4 text-sm text-[#0B5D35]"
+          >
+            <CheckCircle2 className="h-5 w-5 shrink-0" strokeWidth={1.5} />
+            <span>
+              Tunnel <strong>{cloneSuccess.title}</strong> cloné dans votre espace sous statut{' '}
+              <strong>Brouillon</strong> (code {cloneSuccess.code}). Personnalisez-le puis publiez
+              pour le partager.
+            </span>
+          </div>
+        )}
+
+        {shareFunnelsError && (
+          <div
+            role="alert"
+            className="rounded-[12px] border border-[#FCA5A5] bg-[#FEF2F2] p-4 text-sm text-[#991B1B]"
+          >
+            <strong className="font-semibold">Chargement interrompu · </strong>
+            {shareFunnelsError}
+          </div>
+        )}
+
+        {shareFunnelsLoading ? (
+          <div className="grid gap-4 md:grid-cols-2">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="h-56 animate-pulse rounded-[24px] border border-[#E3DDD2] bg-[#FAF8F4]"
+              />
+            ))}
+          </div>
+        ) : shareFunnels.length === 0 && !shareFunnelsError ? (
+          <div
+            className="rounded-[24px] border border-[#E3DDD2] bg-[#FFFFFF] p-8 text-center text-sm text-[#4A5550]"
+            style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
+          >
+            Aucun Share Funnel disponible pour le moment.
+          </div>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {shareFunnels.map((t) => {
+              const stepCount = Array.isArray(t.stepsJson) ? t.stepsJson.length : 0;
+              const isCloning = cloningTemplateId === t.id;
+              return (
+                <article
+                  key={t.id}
+                  className="flex flex-col gap-4 rounded-[24px] border border-[#E3DDD2] bg-[#FFFFFF] p-5"
+                  style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="rounded-full bg-[#1FD67A]/14 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35]">
+                      {t.segment}
+                    </span>
+                    <span className="font-mono text-[10px] font-semibold tabular-nums text-[#6E7A74]">
+                      {t.cloneCount} clone{t.cloneCount > 1 ? 's' : ''}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h3 className="text-base font-semibold leading-snug text-[#0E1512]">
+                      {t.title}
+                    </h3>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35]">
+                      {t.code}
+                    </p>
+                    <p className="text-xs leading-relaxed text-[#4A5550] line-clamp-3">
+                      {t.description}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] px-3 py-2 text-[11px]">
+                    <div className="flex items-center gap-1.5 text-[#4A5550]">
+                      <Target className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      <span className="font-mono tabular-nums">{stepCount} étapes</span>
+                    </div>
+                    <span className="font-mono text-[10px] font-semibold tabular-nums text-[#0E1512]">
+                      {t.pack}
+                    </span>
+                  </div>
+
+                  <div className="mt-auto flex items-center gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => handleCloneShareFunnel(t)}
+                      disabled={isCloning}
+                      className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[12px] bg-[#1FD67A] px-4 py-2.5 text-xs font-semibold text-[#0E1512] shadow-[0_8px_20px_-6px_rgba(31,214,122,0.55)] transition-colors hover:bg-[#19BE6B] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isCloning ? (
+                        <span>Clonage…</span>
+                      ) : (
+                        <>
+                          <Share2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <span>Cloner ({t.code})</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyScript(t.code, t.whatsappScript)}
+                      className="flex cursor-pointer items-center gap-1 rounded-[12px] border border-[#E3DDD2] bg-[#FFFFFF] px-3 py-2.5 text-xs font-semibold text-[#4A5550] transition-colors hover:border-[#1FD67A] hover:bg-[#1FD67A]/10 hover:text-[#0B5D35]"
+                      title="Copier le script WhatsApp"
+                      aria-label="Copier le script WhatsApp"
+                    >
+                      {copiedScriptCode === t.code ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-[#0B5D35]" strokeWidth={1.5} />
+                          <span className="text-[#0B5D35]">Copié</span>
+                        </>
+                      ) : (
+                        <>
+                          <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <span>Script</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {/* CREATE SNAPSHOT MODAL */}
       {isCreateModalOpen && (

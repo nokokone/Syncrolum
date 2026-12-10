@@ -2872,6 +2872,31 @@ model LeaderSnapshot {
   @@index([shareCode, isActive])
 }
 
+// V20 — Share Funnels : « Tunnels de Recrutement Prêts à Cloner » globaux
+// (non liés à une Organization), que n'importe quel Leader MLM clone en
+// 1 clic dans son propre espace via POST
+// /api/syncrolum/network-marketing/share-funnels/clone. Le clone crée un
+// Funnel + FunnelStep[] isolés dans son Organization — le template lui
+// n'est jamais muté, seul `cloneCount` incrémente.
+model ShareFunnelTemplate {
+  id             String   @id @default(cuid())
+  code           String   @unique
+  title          String
+  description    String   @db.Text
+  pack           String
+  segment        String
+  funnelType     String   @default("SALES") @map("funnel_type")
+  stepsJson      Json     @map("steps_json")
+  whatsappScript String   @db.Text @map("whatsapp_script")
+  cloneCount     Int      @default(0) @map("clone_count")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([code, isActive])
+  @@map("ShareFunnelTemplate")
+}
+
 // ─── ASK AI COPILOTE WORKSPACE ───────────────────────────────────────────────
 
 model AskAiConversation {
