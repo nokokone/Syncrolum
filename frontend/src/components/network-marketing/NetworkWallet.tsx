@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
   ArrowDownRight,
@@ -19,6 +19,7 @@ import {
   Target,
   TrendingUp,
   Wallet,
+  X,
   Zap,
 } from 'lucide-react';
 import { CardSkeleton, SkeletonBlock, TableSkeleton } from '@/components/brand/IvorySkeletons';
@@ -29,6 +30,8 @@ import {
   PILL_CLASSES,
   cx,
 } from '@/config/syncrolumDesignSystem';
+import { api, ApiError } from '@/lib/api';
+import { useToast } from '@/contexts/ToastContext';
 
 /* =======================================================================
    Public API
@@ -42,40 +45,83 @@ export interface NetworkWalletProps {
 
 type Channel = 'wave' | 'orange' | 'mtn';
 
+type PayoutMethod = 'WAVE' | 'ORANGE_MONEY' | 'MTN_MOMO' | 'MOOV_MONEY' | 'BANK_TRANSFER';
+
+interface PayoutModalState {
+  method: PayoutMethod;
+  amount: number;
+  methodLabel: string;
+}
+
+interface PayoutPayload {
+  amount: number;
+  method: PayoutMethod;
+  phone: string;
+  accountName: string;
+}
+
+interface PayoutResponse {
+  ok: true;
+  withdrawal: {
+    id: string;
+    amount: number;
+    currency: string;
+    status: string;
+    method: PayoutMethod;
+    phone: string;
+    accountName: string;
+    createdAt: string;
+  };
+  message: string;
+}
+
+function channelToMethod(c: Channel): PayoutMethod {
+  if (c === 'wave') return 'WAVE';
+  if (c === 'orange') return 'ORANGE_MONEY';
+  return 'MTN_MOMO';
+}
+
 export function NetworkWallet({ locale, userName, orgName }: NetworkWalletProps) {
+  const { toast } = useToast();
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [amount, setAmount] = useState<string>('195000');
   const [channel, setChannel] = useState<Channel>('wave');
   const [kpis, setKpis] = useState<WalletKpis | null>(null);
   const [bonuses, setBonuses] = useState<BonusLine[]>([]);
   const [commissions, setCommissions] = useState<CommissionRow[]>([]);
   const [withdrawals, setWithdrawals] = useState<WithdrawalRow[]>([]);
+  const [payoutModal, setPayoutModal] = useState<PayoutModalState | null>(null);
+
+  const reload = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await api<CommissionsApi>('/api/syncrolum/network-marketing/commissions');
+      setKpis(mapKpis(data));
+      setBonuses(mapBonuses(data));
+      setCommissions(mapCommissions(data));
+      setWithdrawals(mapWithdrawals(data));
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 403) {
+        setError('Module Marketing de réseau désactivé pour cet espace.');
+      } else if (err instanceof ApiError) {
+        setError(err.message || 'Impossible de charger le portefeuille.');
+      } else {
+        setError('Impossible de charger le portefeuille.');
+      }
+      setKpis(DEMO_KPIS);
+      setBonuses(DEMO_BONUSES);
+      setCommissions(DEMO_COMMISSIONS);
+      setWithdrawals(DEMO_WITHDRAWALS);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    (async () => {
-      try {
-        const res = await fetch('/api/syncrolum/network-marketing/commissions', {
-          signal: controller.signal,
-          credentials: 'same-origin',
-        });
-        if (!res.ok) throw new Error('API unavailable');
-        const data: CommissionsApi = await res.json();
-        setKpis(mapKpis(data));
-        setBonuses(mapBonuses(data));
-        setCommissions(mapCommissions(data));
-        setWithdrawals(mapWithdrawals(data));
-      } catch {
-        setKpis(DEMO_KPIS);
-        setBonuses(DEMO_BONUSES);
-        setCommissions(DEMO_COMMISSIONS);
-        setWithdrawals(DEMO_WITHDRAWALS);
-      } finally {
-        setLoading(false);
-      }
-    })();
-    return () => controller.abort();
-  }, []);
+    void reload();
+  }, [reload]);
 
   const parsedAmount = useMemo(() => {
     const n = Number(amount.replace(/\s/g, ''));
@@ -83,12 +129,110 @@ export function NetworkWallet({ locale, userName, orgName }: NetworkWalletProps)
   }, [amount]);
 
   const canWithdraw =
-    !loading && kpis !== null && parsedAmount > 0 && parsedAmount <= kpis.availableFcfa;
+    !loading && kpis !== null && parsedAmount >= 5000 && parsedAmount <= kpis.availableFcfa;
+
+  const openMobilePayout = useCallback(() => {
+    if (!canWithdraw) return;
+    setPayoutModal({
+      method: channelToMethod(channel),
+      amount: parsedAmount,
+      methodLabel: channelLabel(channel),
+    });
+  }, [canWithdraw, channel, parsedAmount]);
+
+  const openBankPayout = useCallback(() => {
+    if (!kpis || parsedAmount < 5000 || parsedAmount > kpis.availableFcfa) return;
+    setPayoutModal({
+      method: 'BANK_TRANSFER',
+      amount: parsedAmount,
+      methodLabel: 'Virement bancaire',
+    });
+  }, [kpis, parsedAmount]);
+
+  const closePayout = useCallback(() => setPayoutModal(null), []);
+
+  const submitPayout = useCallback(
+    async (payload: PayoutPayload) => {
+      try {
+        const res = await api<PayoutResponse>('/api/syncrolum/network-marketing/payout', {
+          method: 'POST',
+          body: payload,
+        });
+        toast(res.message || 'Demande de retrait envoyée', 'success');
+        setPayoutModal(null);
+        await reload();
+      } catch (err) {
+        const msg =
+          err instanceof ApiError
+            ? err.message || 'Demande de retrait refusée'
+            : 'Retrait impossible — vérifiez votre connexion.';
+        toast(msg, 'error');
+      }
+    },
+    [reload, toast],
+  );
+
+  const exportStatementCsv = useCallback(() => {
+    const rows = [
+      ['Date', 'Filleul', 'Pack', 'Type bonus', 'Montant FCFA', 'Statut'],
+      ...commissions.map((c) => [
+        c.date,
+        c.filleul,
+        c.pack,
+        c.bonusType,
+        String(c.amount),
+        c.status,
+      ]),
+      [],
+      ['Historique retraits'],
+      ['Date', 'Référence GIM', 'Canal', 'Destination', 'Montant FCFA', 'Statut'],
+      ...withdrawals.map((w) => [
+        w.date,
+        w.gimRef,
+        w.channel,
+        w.destination,
+        String(w.amount),
+        w.status,
+      ]),
+    ];
+    const csv = rows
+      .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `releve-rezopay-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast(
+      `Relevé exporté · ${commissions.length} commissions + ${withdrawals.length} retraits`,
+      'success',
+    );
+  }, [commissions, withdrawals, toast]);
 
   return (
     <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
       <div className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-10 space-y-6">
-        <WalletHeader locale={locale} userName={userName} orgName={orgName} />
+        <WalletHeader
+          locale={locale}
+          userName={userName}
+          orgName={orgName}
+          onExportStatement={exportStatementCsv}
+          canExport={!loading}
+        />
+
+        {error && (
+          <section
+            role="alert"
+            className="rounded-[20px] border border-[#FCA5A5] bg-[#FEF2F2] p-5 text-sm text-[#991B1B]"
+          >
+            <strong className="font-semibold">Chargement en mode démo · </strong>
+            {error}
+          </section>
+        )}
 
         {/* 4 KPI cards */}
         <section
@@ -123,6 +267,8 @@ export function NetworkWallet({ locale, userName, orgName }: NetworkWalletProps)
               channel={channel}
               setChannel={setChannel}
               canWithdraw={canWithdraw}
+              onWithdraw={openMobilePayout}
+              onBankTransfer={openBankPayout}
               locale={locale}
             />
           </div>
@@ -145,6 +291,10 @@ export function NetworkWallet({ locale, userName, orgName }: NetworkWalletProps)
 
         <ComplianceStrip />
       </div>
+
+      {payoutModal && (
+        <PayoutModal state={payoutModal} onClose={closePayout} onSubmit={submitPayout} />
+      )}
     </div>
   );
 }
@@ -157,10 +307,14 @@ function WalletHeader({
   locale,
   userName,
   orgName,
+  onExportStatement,
+  canExport,
 }: {
   locale: string;
   userName: string;
   orgName: string;
+  onExportStatement: () => void;
+  canExport: boolean;
 }) {
   return (
     <header
@@ -204,14 +358,23 @@ function WalletHeader({
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}>
+            <button
+              type="button"
+              onClick={onExportStatement}
+              disabled={!canExport}
+              className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}
+            >
               <Download className="h-3.5 w-3.5" />
-              Relevé PDF horodaté
+              Exporter le relevé
             </button>
-            <button type="button" className={cx(BUTTON_CLASSES.ghost, 'h-10 px-4 text-xs')}>
+            <Link
+              href={`/${locale}/app/network-marketing/checkout`}
+              prefetch={false}
+              className={cx(BUTTON_CLASSES.ghost, 'h-10 px-4 text-xs')}
+            >
               <FileText className="h-3.5 w-3.5" />
-              Reçus fiscaux CI
-            </button>
+              Souscrire un pack
+            </Link>
           </div>
         </div>
       </div>
@@ -370,6 +533,8 @@ function InstantWithdrawalCard({
   channel,
   setChannel,
   canWithdraw,
+  onWithdraw,
+  onBankTransfer,
   locale,
 }: {
   loading: boolean;
@@ -379,6 +544,8 @@ function InstantWithdrawalCard({
   channel: Channel;
   setChannel: (c: Channel) => void;
   canWithdraw: boolean;
+  onWithdraw: () => void;
+  onBankTransfer: () => void;
   locale: string;
 }) {
   if (loading) {
@@ -503,6 +670,7 @@ function InstantWithdrawalCard({
       <div className="mt-4 flex items-center gap-2">
         <button
           type="button"
+          onClick={onWithdraw}
           disabled={!canWithdraw}
           className={cx(
             BUTTON_CLASSES.primary,
@@ -513,7 +681,16 @@ function InstantWithdrawalCard({
           <Zap className="h-3.5 w-3.5" />
           Retirer sur {channelLabel(channel)}
         </button>
-        <button type="button" className={cx(BUTTON_CLASSES.secondary, 'h-11 px-4 text-xs')}>
+        <button
+          type="button"
+          onClick={onBankTransfer}
+          disabled={!canWithdraw}
+          className={cx(
+            BUTTON_CLASSES.secondary,
+            'h-11 px-4 text-xs',
+            !canWithdraw && 'cursor-not-allowed opacity-50',
+          )}
+        >
           <ExternalLink className="h-3.5 w-3.5" />
           Virement bancaire
         </button>
@@ -868,6 +1045,143 @@ function formatFcfa(n: number): string {
 
 function channelLabel(c: Channel): string {
   return c === 'wave' ? 'Wave CI' : c === 'orange' ? 'Orange Money' : 'MTN MoMo';
+}
+
+/* =======================================================================
+   PayoutModal — POST /api/syncrolum/network-marketing/payout
+   ======================================================================= */
+
+function PayoutModal({
+  state,
+  onClose,
+  onSubmit,
+}: {
+  state: PayoutModalState;
+  onClose: () => void;
+  onSubmit: (payload: PayoutPayload) => Promise<void>;
+}) {
+  const [phone, setPhone] = useState('');
+  const [accountName, setAccountName] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const isBank = state.method === 'BANK_TRANSFER';
+  const phoneLabel = isBank ? 'Numéro de compte / IBAN' : 'Numéro mobile money';
+  const phonePlaceholder = isBank ? 'CI05 12345 67890 12' : '+225 07 00 00 00';
+  const canSubmit = phone.trim().length >= 8 && accountName.trim().length >= 2 && !submitting;
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setSubmitting(true);
+    try {
+      await onSubmit({
+        amount: state.amount,
+        method: state.method,
+        phone: phone.trim(),
+        accountName: accountName.trim(),
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="payout-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/40 p-4"
+      onClick={onClose}
+    >
+      <form
+        onSubmit={submit}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF] p-6 space-y-4"
+        style={{ boxShadow: '0 24px 48px -12px rgba(14,21,18,0.25)' }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className={cx(PILL_CLASSES.signature, 'inline-flex items-center gap-1.5')}>
+              <Wallet className="h-3 w-3" />
+              Demande de retrait
+            </span>
+            <h2
+              id="payout-modal-title"
+              className="mt-2 text-lg font-bold tracking-tight text-[#0E1512]"
+            >
+              Retirer {formatFcfa(state.amount)} FCFA
+            </h2>
+            <p className="mt-1 text-xs text-[#4A5550]">
+              Via <strong className="font-semibold text-[#0E1512]">{state.methodLabel}</strong> ·
+              statut PENDING jusqu&apos;à validation BCEAO
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550] transition hover:bg-[#F4F1EA]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <label className="block">
+          <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>{phoneLabel}</span>
+          <input
+            type="text"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder={phonePlaceholder}
+            required
+            minLength={8}
+            maxLength={20}
+            className={cx(INPUT_CLASSES.base, 'h-10')}
+          />
+        </label>
+
+        <label className="block">
+          <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Nom du titulaire</span>
+          <input
+            type="text"
+            value={accountName}
+            onChange={(e) => setAccountName(e.target.value)}
+            placeholder="Prénom Nom tel qu'enregistré sur le compte"
+            required
+            minLength={2}
+            maxLength={100}
+            className={cx(INPUT_CLASSES.base, 'h-10')}
+          />
+        </label>
+
+        <div className="flex items-start gap-2 rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] p-3 text-[11px] text-[#4A5550]">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#0B5D35]" />
+          <span>
+            Les fonds sont bloqués en séquestre dès validation. Le solde affiché est mis à jour
+            après confirmation par la passerelle BCEAO (≤ 48h).
+          </span>
+        </div>
+
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className={cx(BUTTON_CLASSES.ghost, 'h-10 px-4 text-xs')}
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className={cx(BUTTON_CLASSES.primary, 'h-10 px-5 text-xs')}
+          >
+            {submitting ? 'Envoi…' : 'Confirmer le retrait'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
 }
 
 interface WalletKpis {
