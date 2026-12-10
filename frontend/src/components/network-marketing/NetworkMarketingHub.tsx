@@ -14,6 +14,7 @@ import {
   MessageCircle,
   MessageSquare,
   Phone,
+  Share2,
   ShieldCheck,
   Smartphone,
   Store,
@@ -669,6 +670,16 @@ function QuickLinksCard({ locale }: { locale: string }) {
       icon: Store,
       label: 'Sous-agents marchands · terrain',
       href: `/${locale}/app/network-marketing/subagents`,
+    },
+    // V17 — 10ᵉ onglet « Duplication d'Équipe (Effet Viral MLM) » pointant
+    // vers la page `/duplication` qui sert DuplicationClient (732 LoC, tabs
+    // Leader + Filleul, import par code, création de snapshots). Rend
+    // enfin visible depuis le Hub la surface de duplication déjà câblée
+    // backend (8 routes snapshots + 6 routes funnels).
+    {
+      icon: Share2,
+      label: "Duplication d'Équipe & Share Funnels",
+      href: `/${locale}/app/duplication`,
     },
   ];
   // V16 — Les Accès rapides deviennent une barre d'onglets horizontale
