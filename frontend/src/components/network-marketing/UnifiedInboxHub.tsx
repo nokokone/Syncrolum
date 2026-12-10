@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CardSkeleton, SkeletonBlock } from '@/components/brand/IvorySkeletons';
 import type { InboxThreadDTO, InboxThreadsResponse } from '@/app/api/syncrolum/inbox/threads/route';
@@ -12,7 +12,7 @@ import {
   CheckCheck,
   CircleUserRound,
   Clock,
-  Filter,
+  Download,
   Inbox,
   Mic,
   Paperclip,
@@ -30,6 +30,8 @@ import {
   Video,
   Zap,
 } from 'lucide-react';
+import { api, ApiError } from '@/lib/api';
+import { useToast } from '@/contexts/ToastContext';
 import {
   BUTTON_CLASSES,
   INPUT_CLASSES,
@@ -51,39 +53,48 @@ export interface UnifiedInboxHubProps {
 type ChannelId = 'all' | 'whatsapp' | 'sms' | 'linkinbio' | 'voice';
 
 export function UnifiedInboxHub({ locale, userName, orgName }: UnifiedInboxHubProps) {
+  const { toast } = useToast();
   const [activeChannel, setActiveChannel] = useState<ChannelId>('all');
   const [activeConvId, setActiveConvId] = useState<string | null>(null);
   const [draft, setDraft] = useState<string>('');
   const [serverThreads, setServerThreads] = useState<Conversation[] | null>(null);
   const [serverKpis, setServerKpis] = useState<InboxThreadsResponse['kpis'] | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState<boolean>(false);
+  const [optimisticMessages, setOptimisticMessages] = useState<Record<string, Message[]>>({});
+
+  const reload = useCallback(async () => {
+    setError(null);
+    try {
+      const data = await api<InboxThreadsResponse>('/api/syncrolum/inbox/threads');
+      const mapped = data.threads.map(mapDtoToConversation);
+      setServerThreads(mapped);
+      setServerKpis(data.kpis);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 403) {
+        setError('Module Marketing de réseau désactivé pour cet espace.');
+      } else if (err instanceof ApiError) {
+        setError(err.message || "Impossible de charger l'inbox.");
+      } else {
+        setError("Impossible de charger l'inbox.");
+      }
+      setServerThreads([]);
+      setServerKpis(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      try {
-        const res = await fetch('/api/syncrolum/inbox/threads', {
-          credentials: 'same-origin',
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as InboxThreadsResponse;
-        if (cancelled) return;
-        const mapped = data.threads.map(mapDtoToConversation);
-        setServerThreads(mapped);
-        setServerKpis(data.kpis);
-      } catch {
-        if (!cancelled) {
-          setServerThreads([]);
-          setServerKpis(null);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+      if (!cancelled) await reload();
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reload]);
 
   // Pick a non-empty source: real threads if any, otherwise curated demo.
   const conversations = useMemo<Conversation[]>(() => {
@@ -128,10 +139,133 @@ export function UnifiedInboxHub({ locale, userName, orgName }: UnifiedInboxHubPr
   const kpiHot = hasRealData && serverKpis ? String(serverKpis.hot) : '9';
   const kpiConversion = hasRealData && serverKpis ? `${serverKpis.conversionPct} %` : '38 %';
 
+  const handleSend = useCallback(async () => {
+    const text = draft.trim();
+    if (!text || !activeConv || sending) return;
+    const threadId = activeConv.id;
+    const channel =
+      activeConv.channel === 'whatsapp'
+        ? 'WHATSAPP'
+        : activeConv.channel === 'sms'
+          ? 'SMS'
+          : 'WHATSAPP';
+    const tempId = `tmp-${Date.now()}`;
+    const optimistic: Message = {
+      id: tempId,
+      from: 'me',
+      text,
+      time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+    };
+    setOptimisticMessages((prev) => ({
+      ...prev,
+      [threadId]: [...(prev[threadId] ?? []), optimistic],
+    }));
+    setDraft('');
+    setSending(true);
+    try {
+      await api('/api/syncrolum/network-marketing/inbox/reply', {
+        method: 'POST',
+        body: { threadId, body: text, channel },
+      });
+      toast('Message envoyé', 'success');
+      await reload();
+    } catch (err) {
+      setOptimisticMessages((prev) => {
+        const next = { ...prev };
+        next[threadId] = (next[threadId] ?? []).filter((m) => m.id !== tempId);
+        return next;
+      });
+      setDraft(text);
+      const msg =
+        err instanceof ApiError
+          ? err.message || 'Envoi impossible'
+          : 'Envoi impossible — vérifiez votre connexion.';
+      toast(msg, 'error');
+    } finally {
+      setSending(false);
+    }
+  }, [draft, activeConv, sending, toast, reload]);
+
+  const handleMarkRead = useCallback(async (threadId: string) => {
+    try {
+      await api('/api/syncrolum/network-marketing/inbox/mark-read', {
+        method: 'POST',
+        body: { threadId },
+      });
+      setServerThreads((prev) =>
+        prev ? prev.map((t) => (t.id === threadId ? { ...t, unread: 0 } : t)) : prev,
+      );
+    } catch {
+      // Silent — read-state is best-effort.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!activeConv || activeConv.unread === 0) return;
+    void handleMarkRead(activeConv.id);
+  }, [activeConv, handleMarkRead]);
+
+  const handleInsertPaymentLink = useCallback(() => {
+    const snippet =
+      '💳 Lien de paiement sécurisé Wave / Orange / MTN :\nhttps://rezoflow.com/pay/{{order_id}}\n\nValide 24h · 100% réversible.';
+    setDraft((d) => (d.trim() ? `${d}\n\n${snippet}` : snippet));
+    toast('Lien MoMo inséré dans le brouillon', 'success');
+  }, [toast]);
+
+  const exportThreads = useCallback(() => {
+    const rows = [
+      ['Nom', 'Canal', 'Score', 'Dernier message', 'Heure', 'Non lu'],
+      ...(serverThreads ?? []).map((c) => [
+        c.name,
+        c.channel,
+        String(c.score),
+        c.lastMessage,
+        c.time,
+        String(c.unread),
+      ]),
+    ];
+    const csv = rows
+      .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `inbox-threads-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast(`Inbox exportée · ${serverThreads?.length ?? 0} threads`, 'success');
+  }, [serverThreads, toast]);
+
+  const activeConvWithOptimistic = useMemo<Conversation>(() => {
+    if (!activeConv) return activeConv;
+    const extras = optimisticMessages[activeConv.id] ?? [];
+    if (extras.length === 0) return activeConv;
+    return { ...activeConv, messages: [...activeConv.messages, ...extras] };
+  }, [activeConv, optimisticMessages]);
+
   return (
     <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
       <div className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-10 space-y-6">
-        <InboxHeader locale={locale} userName={userName} orgName={orgName} />
+        <InboxHeader
+          locale={locale}
+          userName={userName}
+          orgName={orgName}
+          onExport={exportThreads}
+          canExport={!loading && (serverThreads?.length ?? 0) > 0}
+        />
+
+        {error && (
+          <section
+            role="alert"
+            className="rounded-[20px] border border-[#FCA5A5] bg-[#FEF2F2] p-5 text-sm text-[#991B1B]"
+          >
+            <strong className="font-semibold">Chargement interrompu · </strong>
+            {error}
+          </section>
+        )}
 
         <section
           aria-label="Indicateurs boîte de réception"
@@ -196,7 +330,15 @@ export function UnifiedInboxHub({ locale, userName, orgName }: UnifiedInboxHubPr
                 setActiveChannel={setActiveChannel}
                 channelCounts={channelCounts}
               />
-              <ThreadPanel conv={activeConv} draft={draft} setDraft={setDraft} locale={locale} />
+              <ThreadPanel
+                conv={activeConvWithOptimistic}
+                draft={draft}
+                setDraft={setDraft}
+                locale={locale}
+                onSend={handleSend}
+                onInsertPaymentLink={handleInsertPaymentLink}
+                sending={sending}
+              />
               <ProspectPanel conv={activeConv} />
             </>
           )}
@@ -264,10 +406,14 @@ function InboxHeader({
   locale,
   userName,
   orgName,
+  onExport,
+  canExport,
 }: {
   locale: string;
   userName: string;
   orgName: string;
+  onExport: () => void;
+  canExport: boolean;
 }) {
   return (
     <header
@@ -313,14 +459,23 @@ function InboxHeader({
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}>
-              <Filter className="h-3.5 w-3.5" />
-              Vue personnalisée
+            <button
+              type="button"
+              onClick={onExport}
+              disabled={!canExport}
+              className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Exporter l&apos;inbox
             </button>
-            <button type="button" className={cx(BUTTON_CLASSES.primary, 'h-10 px-4 text-xs')}>
+            <Link
+              href={`/${locale}/app/crm`}
+              prefetch={false}
+              className={cx(BUTTON_CLASSES.primary, 'h-10 px-4 text-xs')}
+            >
               <Plus className="h-3.5 w-3.5" />
               Nouveau message
-            </button>
+            </Link>
           </div>
         </div>
       </div>
@@ -555,11 +710,17 @@ function ThreadPanel({
   draft,
   setDraft,
   locale,
+  onSend,
+  onInsertPaymentLink,
+  sending,
 }: {
   conv: Conversation;
   draft: string;
   setDraft: (v: string) => void;
   locale: string;
+  onSend: () => void;
+  onInsertPaymentLink: () => void;
+  sending: boolean;
 }) {
   return (
     <article
@@ -648,15 +809,16 @@ function ThreadPanel({
           />
           <button
             type="button"
-            disabled={!draft.trim()}
+            onClick={onSend}
+            disabled={!draft.trim() || sending}
             className={cx(
               BUTTON_CLASSES.primary,
               'h-11 shrink-0 px-4 text-xs',
-              !draft.trim() && 'cursor-not-allowed opacity-50',
+              (!draft.trim() || sending) && 'cursor-not-allowed opacity-50',
             )}
           >
             <Send className="h-3.5 w-3.5" />
-            Envoyer via WhatsApp API
+            {sending ? 'Envoi…' : 'Envoyer via WhatsApp API'}
           </button>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#6E7A74]">
@@ -665,10 +827,11 @@ function ThreadPanel({
           </span>
           <button
             type="button"
+            onClick={onInsertPaymentLink}
             className="inline-flex items-center gap-1 rounded-full border border-[#E3DDD2] bg-[#FAF8F4] px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#0E1512] transition hover:border-[#1FD67A] hover:text-[#0B5D35]"
           >
             <Zap className="h-3 w-3 text-[#0B5D35]" />
-            Envoyer lien Wave / MoMo
+            Insérer lien Wave / MoMo
           </button>
         </div>
       </div>
