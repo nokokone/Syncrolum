@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { CardSkeleton, SkeletonBlock, TableSkeleton } from '@/components/brand/IvorySkeletons';
 import type {
@@ -15,12 +15,14 @@ import {
   Badge,
   Check,
   ClipboardCheck,
+  Download,
   FileText,
   Flag,
   Image as ImageIcon,
   MapPin,
-  Navigation,
+  MessageCircle,
   Package,
+  Plus,
   QrCode,
   Radar,
   Send,
@@ -28,8 +30,17 @@ import {
   Store,
   Truck,
   Users,
+  X,
 } from 'lucide-react';
-import { BUTTON_CLASSES, LABEL_CLASSES, PILL_CLASSES, cx } from '@/config/syncrolumDesignSystem';
+import {
+  BUTTON_CLASSES,
+  INPUT_CLASSES,
+  LABEL_CLASSES,
+  PILL_CLASSES,
+  cx,
+} from '@/config/syncrolumDesignSystem';
+import { api, ApiError } from '@/lib/api';
+import { useToast } from '@/contexts/ToastContext';
 
 /* =======================================================================
    Public API
@@ -44,36 +55,94 @@ export interface SubAgentsHubProps {
 type AgentStatus = 'active' | 'onboarding' | 'kit-delivered' | 'late';
 
 export function SubAgentsHub({ locale, userName, orgName }: SubAgentsHubProps) {
+  const { toast } = useToast();
   const [statusFilter, setStatusFilter] = useState<AgentStatus | 'all'>('all');
   const [serverAgents, setServerAgents] = useState<AgentRow[] | null>(null);
   const [serverKpis, setServerKpis] = useState<SubAgentsJournalResponse['kpis'] | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [inviteOpen, setInviteOpen] = useState<boolean>(false);
+
+  const reload = useCallback(async () => {
+    setError(null);
+    try {
+      const data = await api<SubAgentsJournalResponse>('/api/syncrolum/subagents/journal');
+      setServerAgents(data.agents.map(mapDtoToAgentRow));
+      setServerKpis(data.kpis);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 403) {
+        setError('Module Marketing de réseau désactivé pour cet espace.');
+      } else if (err instanceof ApiError) {
+        setError(err.message || 'Impossible de charger le journal.');
+      } else {
+        setError('Impossible de charger le journal.');
+      }
+      setServerAgents([]);
+      setServerKpis(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      try {
-        const res = await fetch('/api/syncrolum/subagents/journal', {
-          credentials: 'same-origin',
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as SubAgentsJournalResponse;
-        if (cancelled) return;
-        setServerAgents(data.agents.map(mapDtoToAgentRow));
-        setServerKpis(data.kpis);
-      } catch {
-        if (!cancelled) {
-          setServerAgents([]);
-          setServerKpis(null);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+      if (!cancelled) await reload();
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reload]);
+
+  const submitInvite = useCallback(
+    async (payload: InvitePayload) => {
+      try {
+        const res = await api<InviteResponseDTO>(
+          '/api/syncrolum/network-marketing/subagents/invite',
+          { method: 'POST', body: payload },
+        );
+        toast(res.message, 'success');
+        setInviteOpen(false);
+        await reload();
+      } catch (err) {
+        const msg =
+          err instanceof ApiError
+            ? err.message || 'Invitation impossible'
+            : 'Invitation impossible — vérifiez votre connexion.';
+        toast(msg, 'error');
+      }
+    },
+    [reload, toast],
+  );
+
+  const exportLedger = useCallback(() => {
+    const rows = [
+      ['Nom', 'Téléphone', 'Boutique', 'Zone', 'Kit', 'POS Tx', 'POS Volume', 'Statut'],
+      ...(serverAgents ?? []).map((a) => [
+        a.name,
+        a.phone ?? '',
+        a.shopId,
+        a.zone,
+        a.kitDelivered ? 'Livré' : 'En attente',
+        String(a.posTx),
+        a.posVolume,
+        a.status,
+      ]),
+    ];
+    const csv = rows
+      .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bordereau-sous-agents-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast(`Bordereau exporté · ${serverAgents?.length ?? 0} agents`, 'success');
+  }, [serverAgents, toast]);
 
   // Pick a non-empty source: real agents if any, otherwise curated demo.
   const agents = useMemo<AgentRow[]>(() => {
@@ -111,7 +180,24 @@ export function SubAgentsHub({ locale, userName, orgName }: SubAgentsHubProps) {
   return (
     <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
       <div className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-10 space-y-6">
-        <SubAgentsHeader locale={locale} userName={userName} orgName={orgName} />
+        <SubAgentsHeader
+          locale={locale}
+          userName={userName}
+          orgName={orgName}
+          onInvite={() => setInviteOpen(true)}
+          onExport={exportLedger}
+          canExport={!loading && (serverAgents?.length ?? 0) > 0}
+        />
+
+        {error && (
+          <section
+            role="alert"
+            className="rounded-[20px] border border-[#FCA5A5] bg-[#FEF2F2] p-5 text-sm text-[#991B1B]"
+          >
+            <strong className="font-semibold">Chargement interrompu · </strong>
+            {error}
+          </section>
+        )}
 
         <section
           aria-label="Indicateurs déploiement sous-agents"
@@ -183,6 +269,7 @@ export function SubAgentsHub({ locale, userName, orgName }: SubAgentsHubProps) {
                 statusFilter={statusFilter}
                 setStatusFilter={setStatusFilter}
                 counts={counts}
+                locale={locale}
               />
               <HubCoordinationPanel locale={locale} />
             </>
@@ -203,6 +290,10 @@ export function SubAgentsHub({ locale, userName, orgName }: SubAgentsHubProps) {
 
         <ComplianceStrip />
       </div>
+
+      {inviteOpen && (
+        <InviteSubAgentModal onClose={() => setInviteOpen(false)} onSubmit={submitInvite} />
+      )}
     </div>
   );
 }
@@ -215,10 +306,16 @@ function SubAgentsHeader({
   locale,
   userName,
   orgName,
+  onInvite,
+  onExport,
+  canExport,
 }: {
   locale: string;
   userName: string;
   orgName: string;
+  onInvite: () => void;
+  onExport: () => void;
+  canExport: boolean;
 }) {
   return (
     <header
@@ -264,13 +361,22 @@ function SubAgentsHeader({
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}>
-              <Navigation className="h-3.5 w-3.5" />
-              Vue Google Maps Network
+            <button
+              type="button"
+              onClick={onExport}
+              disabled={!canExport}
+              className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Exporter bordereau
             </button>
-            <button type="button" className={cx(BUTTON_CLASSES.primary, 'h-10 px-4 text-xs')}>
-              <Send className="h-3.5 w-3.5" />
-              Convocation itinéraire GPS
+            <button
+              type="button"
+              onClick={onInvite}
+              className={cx(BUTTON_CLASSES.primary, 'h-10 px-4 text-xs')}
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Inviter un sous-agent
             </button>
           </div>
         </div>
@@ -325,11 +431,13 @@ function AgentsTableCard({
   statusFilter,
   setStatusFilter,
   counts,
+  locale,
 }: {
   filtered: AgentRow[];
   statusFilter: AgentStatus | 'all';
   setStatusFilter: (s: AgentStatus | 'all') => void;
   counts: Record<AgentStatus, number>;
+  locale: string;
 }) {
   return (
     <article
@@ -430,18 +538,28 @@ function AgentsTableCard({
                   <StatusPill status={a.status} />
                 </td>
                 <td className="px-5 py-3 text-right">
-                  <button
-                    type="button"
-                    className={cx(
-                      'inline-flex h-7 items-center gap-1 rounded-[8px] px-2 font-mono text-[10px] font-semibold uppercase tracking-widest transition',
-                      a.status === 'late'
-                        ? 'bg-[#DC2626] text-white hover:bg-[#B91C1C]'
-                        : 'bg-[#1FD67A] text-[#0E1512] hover:bg-[#19BE6B]',
-                    )}
-                  >
-                    {a.status === 'late' ? 'Relancer' : 'Détails'}
-                    <ArrowUpRight className="h-3 w-3" />
-                  </button>
+                  {a.status === 'late' && a.phone ? (
+                    <a
+                      href={`https://wa.me/${a.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                        `Bonjour ${a.name}, votre kit RezoFlow est en retard. On peut en parler ?`,
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-7 items-center gap-1 rounded-[8px] bg-[#DC2626] px-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-white transition hover:bg-[#B91C1C]"
+                    >
+                      Relancer
+                      <MessageCircle className="h-3 w-3" />
+                    </a>
+                  ) : (
+                    <Link
+                      href={`/${locale}/app/crm/contacts/${a.id}`}
+                      prefetch={false}
+                      className="inline-flex h-7 items-center gap-1 rounded-[8px] bg-[#1FD67A] px-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0E1512] transition hover:bg-[#19BE6B]"
+                    >
+                      Détails
+                      <ArrowUpRight className="h-3 w-3" />
+                    </Link>
+                  )}
                 </td>
               </tr>
             ))}
@@ -871,6 +989,7 @@ function ComplianceStrip() {
 interface AgentRow {
   id: string;
   name: string;
+  phone?: string | null;
   flag: string;
   initials: string;
   zone: string;
@@ -936,6 +1055,7 @@ function mapDtoToAgentRow(dto: SubAgentDTO): AgentRow {
   return {
     id: dto.id,
     name: dto.name,
+    phone: dto.phone,
     flag: flagFromPhone(dto.phone),
     initials: initialsFromName(dto.name),
     zone: dto.zoneHint ?? 'Yopougon · cluster RezoBrain',
@@ -1293,3 +1413,230 @@ const LATE_AGENTS: LateAgent[] = [
     blocker: 'QR Wave CI non activé',
   },
 ];
+
+/* =======================================================================
+   InviteSubAgentModal — POST /api/syncrolum/network-marketing/subagents/invite
+   ======================================================================= */
+
+interface InvitePayload {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email?: string;
+  zoneHint?: string;
+  shopHint?: string;
+  kitRequested?: boolean;
+}
+
+interface InviteResponseDTO {
+  ok: true;
+  agent: {
+    id: string;
+    name: string;
+    phone: string | null;
+    mlmRole: 'ACTIF';
+    zoneHint: string | null;
+    shopHint: string | null;
+    kitRequested: boolean;
+    createdAt: string;
+  };
+  message: string;
+}
+
+function InviteSubAgentModal({
+  onClose,
+  onSubmit,
+}: {
+  onClose: () => void;
+  onSubmit: (payload: InvitePayload) => Promise<void>;
+}) {
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [zoneHint, setZoneHint] = useState('');
+  const [shopHint, setShopHint] = useState('');
+  const [kitRequested, setKitRequested] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+
+  const canSubmit =
+    firstName.trim().length >= 1 &&
+    lastName.trim().length >= 1 &&
+    phone.trim().length >= 6 &&
+    !submitting;
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setSubmitting(true);
+    try {
+      const payload: InvitePayload = {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        phone: phone.trim(),
+        kitRequested,
+      };
+      if (email.trim()) payload.email = email.trim();
+      if (zoneHint.trim()) payload.zoneHint = zoneHint.trim();
+      if (shopHint.trim()) payload.shopHint = shopHint.trim();
+      await onSubmit(payload);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="invite-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/40 p-4"
+      onClick={onClose}
+    >
+      <form
+        onSubmit={submit}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF] p-6 space-y-4"
+        style={{ boxShadow: '0 24px 48px -12px rgba(14,21,18,0.25)' }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className={cx(PILL_CLASSES.signature, 'inline-flex items-center gap-1.5')}>
+              <Store className="h-3 w-3" />
+              Inviter un sous-agent
+            </span>
+            <h2
+              id="invite-modal-title"
+              className="mt-2 text-lg font-bold tracking-tight text-[#0E1512]"
+            >
+              Nouveau sous-agent marchand
+            </h2>
+            <p className="mt-1 text-xs text-[#4A5550]">
+              Crée un contact{' '}
+              <strong className="font-semibold text-[#0E1512]">mlmRole ACTIF</strong> dans le CRM et
+              déclenche la livraison du kit PLV.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550] transition hover:bg-[#F4F1EA]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Prénom</span>
+            <input
+              type="text"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              required
+              minLength={1}
+              maxLength={80}
+              className={cx(INPUT_CLASSES.base, 'h-10')}
+            />
+          </label>
+          <label className="block">
+            <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Nom</span>
+            <input
+              type="text"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              required
+              minLength={1}
+              maxLength={80}
+              className={cx(INPUT_CLASSES.base, 'h-10')}
+            />
+          </label>
+        </div>
+
+        <label className="block">
+          <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Téléphone WhatsApp</span>
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+225 07 00 00 00"
+            required
+            minLength={6}
+            maxLength={30}
+            className={cx(INPUT_CLASSES.base, 'h-10')}
+          />
+        </label>
+
+        <label className="block">
+          <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Email (optionnel)</span>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            maxLength={120}
+            className={cx(INPUT_CLASSES.base, 'h-10')}
+          />
+        </label>
+
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Zone / quartier</span>
+            <input
+              type="text"
+              value={zoneHint}
+              onChange={(e) => setZoneHint(e.target.value)}
+              placeholder="Yopougon Siporex"
+              maxLength={120}
+              className={cx(INPUT_CLASSES.base, 'h-10')}
+            />
+          </label>
+          <label className="block">
+            <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Boutique (optionnel)</span>
+            <input
+              type="text"
+              value={shopHint}
+              onChange={(e) => setShopHint(e.target.value)}
+              placeholder="Kiosque Boomerang"
+              maxLength={120}
+              className={cx(INPUT_CLASSES.base, 'h-10')}
+            />
+          </label>
+        </div>
+
+        <label className="flex items-start gap-3 rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] p-3 text-xs text-[#4A5550]">
+          <input
+            type="checkbox"
+            checked={kitRequested}
+            onChange={(e) => setKitRequested(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-[#1FD67A]"
+          />
+          <span>
+            <strong className="font-semibold text-[#0E1512]">
+              Déclencher la livraison du kit PLV
+            </strong>
+            {' · '}Totems, QR Wave, flyers (RezoLogistics Hub Plateau → Angré).
+          </span>
+        </label>
+
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className={cx(BUTTON_CLASSES.ghost, 'h-10 px-4 text-xs')}
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className={cx(BUTTON_CLASSES.primary, 'h-10 px-5 text-xs')}
+          >
+            {submitting ? 'Invitation…' : 'Inviter le sous-agent'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
