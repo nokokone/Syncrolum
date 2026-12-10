@@ -41,6 +41,7 @@ import {
 } from '@/lib/server/payments/bictorys';
 import { createSaspayProvider, type SaspayProviderHandle } from '@/lib/server/payments/saspay';
 import { createStripeProvider, type StripeProviderHandle } from '@/lib/server/payments/stripe';
+import { createPaypalProvider, type PaypalProviderHandle } from '@/lib/server/payments/paypal';
 import { RedisCircuitBreaker } from '@/lib/server/payments/circuit-breaker-redis';
 import { redis } from '@/lib/server/redis';
 
@@ -61,14 +62,16 @@ export class PaymentProviderUnconfiguredError extends Error {
 export type ActivePaymentProvider =
   | BictorysProviderHandle
   | SaspayProviderHandle
-  | StripeProviderHandle;
+  | StripeProviderHandle
+  | PaypalProviderHandle;
 
-type ProviderKind = 'bictorys' | 'saspay' | 'stripe';
+type ProviderKind = 'bictorys' | 'saspay' | 'stripe' | 'paypal';
 
 function resolveActiveKind(): ProviderKind {
   const raw = (process.env.PAYMENT_PROVIDER ?? 'bictorys').toLowerCase().trim();
   if (raw === 'saspay') return 'saspay';
   if (raw === 'stripe') return 'stripe';
+  if (raw === 'paypal') return 'paypal';
   // Default + any unrecognized value fall back to bictorys — the legacy
   // provider that ships pre-configured. Unrecognized values are silent
   // here on purpose: logging on every `getProvider()` call would be
@@ -89,6 +92,28 @@ let _cachedKind: ProviderKind | null = null;
 export function getProvider(): ActivePaymentProvider {
   const kind = resolveActiveKind();
   if (_provider && _cachedKind === kind) return _provider;
+
+  if (kind === 'paypal') {
+    const clientId = process.env.PAYPAL_CLIENT_ID ?? '';
+    const clientSecret = process.env.PAYPAL_CLIENT_SECRET ?? '';
+    const webhookId = process.env.PAYPAL_WEBHOOK_ID ?? '';
+    if (!clientId || !clientSecret || !webhookId) {
+      throw new PaymentProviderUnconfiguredError(
+        'PayPal not configured (PAYPAL_CLIENT_ID/_CLIENT_SECRET/_WEBHOOK_ID missing or empty)',
+      );
+    }
+    const modeRaw = (process.env.PAYPAL_MODE ?? '').toLowerCase().trim();
+    const mode: 'sandbox' | 'live' = modeRaw === 'live' ? 'live' : 'sandbox';
+    _provider = createPaypalProvider({
+      PAYPAL_CLIENT_ID: clientId,
+      PAYPAL_CLIENT_SECRET: clientSecret,
+      PAYPAL_WEBHOOK_ID: webhookId,
+      PAYPAL_MODE: mode,
+      ...(process.env.PAYPAL_API_URL ? { PAYPAL_API_URL: process.env.PAYPAL_API_URL } : {}),
+    });
+    _cachedKind = 'paypal';
+    return _provider;
+  }
 
   if (kind === 'stripe') {
     const key = process.env.STRIPE_SECRET_KEY ?? '';
