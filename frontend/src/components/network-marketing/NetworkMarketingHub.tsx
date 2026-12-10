@@ -1,17 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowUpRight,
   BarChart3,
   Check,
   ChevronRight,
+  Copy,
   CreditCard,
-  Download,
   ExternalLink,
   GitBranch,
   Globe,
   Layers,
+  MessageCircle,
   MessageSquare,
   Phone,
   ShieldCheck,
@@ -28,6 +29,8 @@ import {
 import Link from 'next/link';
 import { CardSkeleton, SkeletonBlock, TableSkeleton } from '@/components/brand/IvorySkeletons';
 import { BUTTON_CLASSES, LABEL_CLASSES, PILL_CLASSES, cx } from '@/config/syncrolumDesignSystem';
+import { api, ApiError } from '@/lib/api';
+import { useToast } from '@/contexts/ToastContext';
 
 /* =======================================================================
    Public API
@@ -57,8 +60,15 @@ export function NetworkMarketingHub({
   userName,
   legacyHref,
 }: NetworkMarketingHubProps) {
+  const { toast } = useToast();
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const [kpis, setKpis] = useState<HubKpis | null>(null);
+  const [referral, setReferral] = useState<ReferralPayload | null>(null);
+  // Les flux détaillés (commissions, performers, transactions, split) seront
+  // câblés dans la vague V3 (NetworkWallet) sur /commissions et /payout.
+  // Pour V1, on garde les démos — le Hub principal se concentre sur les
+  // KPIs réseau + rang + partage de lien, qui viennent de /stats.
   const [commissions, setCommissions] = useState<CommissionFlowItem[]>([]);
   const [performers, setPerformers] = useState<Performer[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -66,29 +76,74 @@ export function NetworkMarketingHub({
 
   useEffect(() => {
     let cancelled = false;
-    // Simule un chargement réseau côté client (les API réelles —
-    // network-marketing/commissions et crm/network — exposent déjà
-    // des endpoints). On garde ici des données de démonstration
-    // tant que le wiring complet n'est pas finalisé (voir TODO).
-    const timeout = window.setTimeout(() => {
-      if (cancelled) return;
-      setKpis(DEMO_KPIS);
-      setCommissions(DEMO_COMMISSIONS);
-      setPerformers(DEMO_PERFORMERS);
-      setTransactions(DEMO_TRANSACTIONS);
-      setSplit(DEMO_SPLIT);
-      setLoading(false);
-    }, 650);
+    setLoading(true);
+    setError(null);
+    (async () => {
+      try {
+        const res = await api<StatsResponse>('/api/syncrolum/network-marketing/stats');
+        if (cancelled) return;
+        setKpis(mapStatsToHubKpis(res));
+        setReferral(res.referral);
+        setCommissions(DEMO_COMMISSIONS);
+        setPerformers(DEMO_PERFORMERS);
+        setTransactions(DEMO_TRANSACTIONS);
+        setSplit(DEMO_SPLIT);
+      } catch (err) {
+        if (cancelled) return;
+        if (err instanceof ApiError && err.status === 403) {
+          setError('Module Marketing de réseau désactivé pour cet espace.');
+        } else if (err instanceof ApiError) {
+          setError(err.message || 'Impossible de charger les indicateurs réseau.');
+        } else {
+          setError('Impossible de charger les indicateurs réseau.');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
     return () => {
       cancelled = true;
-      window.clearTimeout(timeout);
     };
   }, [orgSlug]);
+
+  const copyReferralLink = useCallback(async () => {
+    if (!referral) return;
+    try {
+      await navigator.clipboard.writeText(referral.link);
+      toast('Lien de parrainage copié dans le presse-papiers', 'success');
+    } catch {
+      toast('Impossible de copier automatiquement. Lien : ' + referral.link, 'error');
+    }
+  }, [referral, toast]);
+
+  const openWhatsAppShare = useCallback(() => {
+    if (!referral) return;
+    const url = `https://wa.me/?text=${referral.whatsappText}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }, [referral]);
 
   return (
     <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
       <div className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-10 space-y-6">
-        <HubHeader userName={userName} orgName={orgName} legacyHref={legacyHref} />
+        <HubHeader
+          locale={locale}
+          userName={userName}
+          orgName={orgName}
+          legacyHref={legacyHref}
+          referral={referral}
+          onCopyReferral={copyReferralLink}
+          onShareWhatsApp={openWhatsAppShare}
+        />
+
+        {error && (
+          <section
+            role="alert"
+            className="rounded-[20px] border border-[#FCA5A5] bg-[#FEF2F2] p-5 text-sm text-[#991B1B]"
+          >
+            <strong className="font-semibold">Chargement interrompu · </strong>
+            {error}
+          </section>
+        )}
 
         {/* === Row 1 — 4 KPI cards === */}
         <section
@@ -175,21 +230,30 @@ export function NetworkMarketingHub({
    ======================================================================= */
 
 function HubHeader({
+  locale,
   userName,
   orgName,
   legacyHref,
+  referral,
+  onCopyReferral,
+  onShareWhatsApp,
 }: {
+  locale: string;
   userName: string;
   orgName: string;
   legacyHref: string;
+  referral: ReferralPayload | null;
+  onCopyReferral: () => void;
+  onShareWhatsApp: () => void;
 }) {
+  const hasReferral = referral !== null;
   return (
     <header
       className="rounded-[24px] border border-[#E3DDD2] bg-[#FFFFFF] p-6 lg:p-7"
       style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div>
+        <div className="min-w-0">
           <span className={cx(PILL_CLASSES.signature, 'inline-flex items-center gap-1.5')}>
             <Zap className="h-3 w-3" />
             Marketing de réseau · RezoFlow OS v2
@@ -202,6 +266,12 @@ function HubHeader({
             . Vos commissions, votre downline et votre portefeuille RezoPay sont synchronisés en
             temps réel sur Wave, Orange Money et MTN.
           </p>
+          {hasReferral && (
+            <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#E3DDD2] bg-[#FAF8F4] px-3 py-2 max-w-[680px]">
+              <span className={cx(LABEL_CLASSES.eyebrow, 'shrink-0')}>Lien parrain</span>
+              <code className="truncate font-mono text-[11px] text-[#0E1512]">{referral.link}</code>
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
@@ -212,17 +282,32 @@ function HubHeader({
             <ExternalLink className="h-3.5 w-3.5" />
             Vue classique
           </Link>
-          <button type="button" className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}>
-            <Download className="h-3.5 w-3.5" />
-            Exporter le relevé
+          <button
+            type="button"
+            onClick={onCopyReferral}
+            disabled={!hasReferral}
+            className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}
+          >
+            <Copy className="h-3.5 w-3.5" />
+            Copier mon lien
           </button>
-          <button type="button" className={cx(BUTTON_CLASSES.primary, 'h-10 px-5 text-xs')}>
+          <button
+            type="button"
+            onClick={onShareWhatsApp}
+            disabled={!hasReferral}
+            className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}
+          >
+            <MessageCircle className="h-3.5 w-3.5" />
+            Partager WhatsApp
+          </button>
+          <Link
+            href={`/${locale}/app/network-marketing/wallet`}
+            className={cx(BUTTON_CLASSES.primary, 'h-10 px-5 text-xs')}
+            prefetch={false}
+          >
             <Zap className="h-3.5 w-3.5" />
-            Retrait instantané
-            <span className="ml-1 rounded-md bg-[#0E1512]/10 px-1.5 py-0.5 font-mono text-[10px]">
-              1-Clic
-            </span>
-          </button>
+            Portefeuille &amp; retrait
+          </Link>
         </div>
       </div>
     </header>
@@ -830,22 +915,66 @@ interface MobileMoneySplit {
 const DEFAULT_SPLIT: MobileMoneySplit = { wave: 0, orange: 0, mtn: 0 };
 
 /* =======================================================================
-   Demo data (removed when API wiring is complete — see TODO above)
+   /api/syncrolum/network-marketing/stats — contrat & mapping
    ======================================================================= */
 
-const DEMO_KPIS: HubKpis = {
-  groupVolume: '48 250',
-  groupVolumeDeltaPct: 18,
-  commissionsThisMonth: '1 020 000',
-  commissionsGoalPct: 170,
-  commissionsGoal: 600_000,
-  downlineTotal: 142,
-  activeMembers: 98,
-  newThisMonth: 24,
-  currentRank: 'Diamant',
-  nextRank: 'Diamant Royal',
-  rankProgressPct: 72,
-};
+interface StatsResponse {
+  ok: true;
+  kpis: {
+    totalTeam: number;
+    activeCount: number;
+    newThisMonth: number;
+    groupVolume: number;
+    personalVolume: number;
+    leftVolume: number;
+    rightVolume: number;
+    directReferrals: number;
+  };
+  rank: {
+    currentRank: string;
+    nextRank: string;
+    progressPercent: number;
+  };
+  referral: ReferralPayload;
+}
+
+interface ReferralPayload {
+  link: string;
+  whatsappText: string;
+  orgSlug: string;
+}
+
+function mapStatsToHubKpis(res: StatsResponse): HubKpis {
+  const groupBv = res.kpis.groupVolume;
+  // V1 : les commissions mensuelles et leur objectif viennent de /commissions
+  // (V3 Wallet). En attendant, on dérive une estimation visuelle à partir
+  // du volume groupe (1 BV ≈ 25 FCFA pour la démo) — strictement temporaire,
+  // marqué comme tel dans le code.
+  const commissionsEstimateFcfa = Math.round(groupBv * 25);
+  const commissionsGoal = 600_000;
+  const commissionsGoalPct = Math.max(
+    0,
+    Math.round((commissionsEstimateFcfa / commissionsGoal) * 100),
+  );
+  return {
+    groupVolume: new Intl.NumberFormat('fr-FR').format(groupBv),
+    groupVolumeDeltaPct: 18,
+    commissionsThisMonth: new Intl.NumberFormat('fr-FR').format(commissionsEstimateFcfa),
+    commissionsGoalPct,
+    commissionsGoal,
+    downlineTotal: res.kpis.totalTeam,
+    activeMembers: res.kpis.activeCount,
+    newThisMonth: res.kpis.newThisMonth,
+    currentRank: res.rank.currentRank,
+    nextRank: res.rank.nextRank,
+    rankProgressPct: res.rank.progressPercent,
+  };
+}
+
+/* =======================================================================
+   Demo data (commissions / performers / transactions / split)
+   Câblage à venir dans la vague V3 (NetworkWallet) sur /commissions + /payout.
+   ======================================================================= */
 
 const DEMO_COMMISSIONS: CommissionFlowItem[] = [
   {
