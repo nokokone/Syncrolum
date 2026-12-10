@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
-import { requireUserAndOrg, jsonError } from '../../../_helpers';
+import { requireMlmUserAndOrg, jsonError } from '../../_helpers';
 import { PACK_CATALOGUE } from '@/lib/server/packs/catalogue';
 
 const SubscribeSchema = z.object({
@@ -35,7 +35,7 @@ export interface SubscribeResponse {
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req);
+    const auth = await requireMlmUserAndOrg(req);
     if (auth instanceof NextResponse) return auth;
 
     const body = await req.json().catch(() => null);

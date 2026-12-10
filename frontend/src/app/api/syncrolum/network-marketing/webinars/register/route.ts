@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
-import { requireUserAndOrg, jsonError } from '../../../_helpers';
+import { requireMlmUserAndOrg, jsonError } from '../../_helpers';
 
 const RegisterSchema = z.object({
   webinarId: z.string().trim().min(1).max(60),
@@ -34,7 +34,7 @@ export interface RegisterWebinarResponse {
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req);
+    const auth = await requireMlmUserAndOrg(req);
     if (auth instanceof NextResponse) return auth;
 
     const body = await req.json().catch(() => null);

@@ -3,7 +3,7 @@ export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
-import { requireUserAndOrg, jsonError } from '../../../_helpers';
+import { requireMlmUserAndOrg, jsonError } from '../../_helpers';
 
 // Dialect catalogue shared with the client. Keep in sync with
 // RezoBrainStation DIALECTS in the frontend.
@@ -102,7 +102,7 @@ function buildScript(objection: string, dialect: DialectMeta, voice: VoiceMeta):
 export async function POST(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req);
+    const auth = await requireMlmUserAndOrg(req);
     if (auth instanceof NextResponse) return auth;
 
     const body = await req.json().catch(() => null);

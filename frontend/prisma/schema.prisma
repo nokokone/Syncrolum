@@ -134,6 +134,11 @@ model Organization {
   billingStatus String    @default("TRIALING") // TRIALING | ACTIVE | PAST_DUE | CANCELLED
   trialEndsAt   DateTime?
 
+  // V11 — Marketing de Réseau (MLM) opt-out par org. true = module activé
+  // (par défaut). Quand false, les 13 routes /api/syncrolum/network-marketing/*
+  // renvoient 403 MLM_DISABLED (gated via requireMlmEnabled helper).
+  mlmEnabled Boolean @default(true)
+
   // CRM relations.
   // Paramètres dynamiques de l'Agent IA
   ai_settings                 Json?                        @default("{\"isAiEnabled\": false, \"agentName\": \"Assistant Virtuel\", \"tone\": \"CHALEUREUX\", \"objective\": \"PLAN_48H\", \"customRules\": \"\"}")

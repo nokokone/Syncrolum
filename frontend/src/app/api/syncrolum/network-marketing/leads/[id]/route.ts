@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
-import { requireUserAndOrg, jsonError } from '../../../_helpers';
+import { requireMlmUserAndOrg, jsonError } from '../../_helpers';
 import { NETWORK_STAGES, type NetworkStage, toLeadResponse } from '../route';
 
 const PatchSchema = z.object({
@@ -30,7 +30,7 @@ export async function PATCH(
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req);
+    const auth = await requireMlmUserAndOrg(req);
     if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;
@@ -101,7 +101,7 @@ export async function DELETE(
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req);
+    const auth = await requireMlmUserAndOrg(req);
     if (auth instanceof NextResponse) return auth;
 
     const { id } = await params;

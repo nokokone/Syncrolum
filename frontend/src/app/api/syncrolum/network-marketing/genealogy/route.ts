@@ -3,7 +3,7 @@ export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
-import { requireUserAndOrg } from '../../_helpers';
+import { requireMlmUserAndOrg } from '../_helpers';
 
 export interface BinaryNode {
   id: string;
@@ -40,7 +40,7 @@ export interface UnilevelMember {
 export async function GET(req: NextRequest): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
-    const auth = await requireUserAndOrg(req, { needCsrf: false });
+    const auth = await requireMlmUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
     // Fetch network contacts
