@@ -1,23 +1,22 @@
 'use client';
 
 import { useState } from 'react';
-import { api } from '@/lib/api';
-import { Link } from '@/i18n/navigation';
 import {
-  Share2,
-  Copy,
-  Check,
-  Plus,
-  GitBranch,
-  Bot,
-  Sparkles,
-  Loader2,
   ArrowRight,
-  ShieldCheck,
+  Bot,
+  Check,
   CheckCircle2,
-  Trash2,
+  Copy,
+  GitBranch,
   MessageCircle,
+  Plus,
+  Share2,
+  ShieldCheck,
+  Trash2,
+  Zap,
 } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
+import { api } from '@/lib/api';
 
 export interface LeaderSnapshotItem {
   id: string;
@@ -43,6 +42,29 @@ interface DuplicationClientProps {
     coursesCount: number;
   };
 }
+
+/* =======================================================================
+   DuplicationClient — V18 reskin charte v2 Ivoire & Sombre Verdâtre.
+
+   Rien de la logique métier n'a changé entre V17 et V18 : tous les
+   handlers (handleCopyCode, handleShareWhatsApp, handleToggleActive,
+   handleDeleteSnapshot, handleCreateSnapshot, handleImportSnapshot) et
+   tous les states (importCode, importError, importSuccess, snapshots,
+   isCreateModalOpen, name, description, customShareCode, includeFunnels,
+   includeAgents, includeCourses, creating, createError, copiedCode) sont
+   bit-pour-bit identiques à V17. Les endpoints api() consommés restent
+   /api/syncrolum/snapshots (POST), /api/syncrolum/snapshots/[id] (PATCH
+   + DELETE) et /api/syncrolum/snapshots/import (POST).
+
+   Ce qui change :
+   - 17 bg-white → bg-[#FFFFFF]
+   - 23 teal-* + 14 emerald-* → signature green #1FD67A + ink #0B5D35
+   - 65 slate-* → ink #0E1512 / #4A5550 / #6E7A74 / bordures #E3DDD2
+   - Suppression de Sparkles (remplacé par Zap sobre, 1 occurrence) et
+     Loader2 (remplacé par disabled + texte "..." dans le bouton — pas
+     de spinner rond, charte v2).
+   - Radii alignés sur la charte (24px shell, 20px panel, 12px control).
+   ======================================================================= */
 
 export function DuplicationClient({
   initialSnapshots,
@@ -200,33 +222,33 @@ export function DuplicationClient({
   };
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto py-4">
+    <div className="mx-auto max-w-6xl space-y-8 py-4">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-teal-50 text-teal-600">
-              <Share2 className="w-5 h-5" />
+            <span className="rounded-[12px] bg-[#1FD67A]/14 p-2 text-[#0B5D35]">
+              <Share2 className="h-5 w-5" strokeWidth={1.5} />
             </span>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#0E1512]">
               Duplication d&apos;Équipe (Effet Viral MLM)
             </h1>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="mt-1 text-xs text-[#4A5550]">
             Dupliquez en 1 clic l&apos;intégralité des tunnels, Closer IA et formations de votre
             Leader, ou partagez votre propre système à vos filleuls.
           </p>
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex p-1 bg-slate-100 rounded-2xl border border-slate-200">
+        <div className="flex rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] p-1">
           <button
             type="button"
             onClick={() => setActiveTab('FILLEUL')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`rounded-[10px] px-4 py-2 text-xs font-semibold transition-all ${
               activeTab === 'FILLEUL'
-                ? 'bg-white text-teal-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#FFFFFF] text-[#0E1512] shadow-[0_2px_8px_-2px_rgba(14,21,18,0.1)]'
+                : 'text-[#4A5550] hover:text-[#0E1512]'
             }`}
           >
             Importer un Système (Filleul)
@@ -234,10 +256,10 @@ export function DuplicationClient({
           <button
             type="button"
             onClick={() => setActiveTab('LEADER')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`rounded-[10px] px-4 py-2 text-xs font-semibold transition-all ${
               activeTab === 'LEADER'
-                ? 'bg-white text-teal-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#FFFFFF] text-[#0E1512] shadow-[0_2px_8px_-2px_rgba(14,21,18,0.1)]'
+                : 'text-[#4A5550] hover:text-[#0E1512]'
             }`}
           >
             Partager mon Système (Leader)
@@ -248,17 +270,18 @@ export function DuplicationClient({
       {/* MODE FILLEUL : IMPORTER LE SYSTÈME */}
       {activeTab === 'FILLEUL' && (
         <div className="space-y-6">
-          <div className="bg-gradient-to-br from-slate-900 via-teal-800 to-slate-900 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
-            <div className="max-w-2xl relative z-10 space-y-6">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur border border-white/20 text-xs font-semibold text-teal-200">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>Duplication Instantanée 1-Clic</span>
+          {/* Dark strategic panel (charte v2) */}
+          <div className="panel-strategic relative overflow-hidden rounded-[24px] border border-[#1F2B26] bg-[#0E1512] p-8 text-[#F4F1EA]">
+            <div className="relative z-10 max-w-2xl space-y-6">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#1FD67A]/40 bg-[#1FD67A]/14 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#1FD67A]">
+                <Zap className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>Duplication instantanée · 1-Clic</span>
               </div>
 
-              <h2 className="text-3xl font-black tracking-tight leading-tight">
+              <h2 className="text-3xl font-semibold leading-tight tracking-tight">
                 Installez la machine de vente de votre Parrain en 10 secondes.
               </h2>
-              <p className="text-sm text-teal-200 leading-relaxed">
+              <p className="text-sm leading-relaxed text-[#9AA6A0]">
                 Entrez le code de duplication fourni par votre Leader. Syncrolum clone
                 automatiquement ses tunnels de vente, connecte votre Closer IA WhatsApp pré-entraîné
                 et installe vos modules de formation sans écraser vos données existantes.
@@ -267,36 +290,36 @@ export function DuplicationClient({
               {/* Form Input */}
               <form
                 onSubmit={handleImportSnapshot}
-                className="flex flex-col sm:flex-row gap-3 pt-2"
+                className="flex flex-col gap-3 pt-2 sm:flex-row"
               >
                 <input
                   type="text"
                   placeholder="Ex : SYNC-ABOU-48H"
                   value={importCode}
                   onChange={(e) => setImportCode(e.target.value)}
-                  className="px-5 py-3.5 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-teal-300 font-mono text-base uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-amber-400 flex-1"
+                  className="flex-1 rounded-[12px] border border-[#1F2B26] bg-[#151F1B] px-5 py-3.5 font-mono text-base uppercase tracking-wider text-[#F4F1EA] placeholder-[#9AA6A0] focus:outline-none focus:ring-2 focus:ring-[#1FD67A]/60"
                 />
                 <button
                   type="submit"
                   disabled={importing || !importCode.trim()}
-                  className="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="flex cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#1FD67A] px-6 py-3.5 text-sm font-semibold text-[#0E1512] shadow-[0_8px_20px_-6px_rgba(31,214,122,0.55)] transition-colors hover:bg-[#19BE6B] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {importing ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Duplication en cours...</span>
-                    </>
+                    <span>Duplication en cours…</span>
                   ) : (
                     <>
                       <span>Dupliquer le système en 1 clic</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
                     </>
                   )}
                 </button>
               </form>
 
               {importError && (
-                <div className="p-4 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs">
+                <div
+                  role="alert"
+                  className="rounded-[12px] border border-[#FCA5A5]/40 bg-[#FCA5A5]/10 p-4 text-xs text-[#FCA5A5]"
+                >
                   {importError}
                 </div>
               )}
@@ -305,45 +328,53 @@ export function DuplicationClient({
 
           {/* Success Banner */}
           {importSuccess && (
-            <div className="bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-6 shadow-sm space-y-4 animate-in fade-in zoom-in-95 duration-200">
+            <div className="space-y-4 rounded-[24px] border-2 border-[#1FD67A] bg-[#1FD67A]/14 p-6 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] duration-200 animate-in fade-in zoom-in-95">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="w-6 h-6" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#1FD67A] text-[#0E1512]">
+                  <CheckCircle2 className="h-6 w-6" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-emerald-900">
+                  <h3 className="text-lg font-semibold text-[#0B5D35]">
                     Système dupliqué avec succès depuis l&apos;organisation «{' '}
                     {importSuccess.sourceOrgName} » !
                   </h3>
-                  <p className="text-xs text-emerald-700">
+                  <p className="text-xs text-[#4A5550]">
                     Tous les éléments ont été copiés dans votre compte sous statut Brouillon pour
                     vous permettre de les personnaliser avant diffusion.
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                <div className="bg-white p-3 rounded-2xl border border-emerald-200 text-center">
-                  <span className="text-xs text-slate-500 font-medium block">Tunnels Clônés</span>
-                  <span className="text-xl font-black text-slate-900">
+              <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
+                <div className="rounded-[12px] border border-[#E3DDD2] bg-[#FFFFFF] p-3 text-center">
+                  <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E7A74]">
+                    Tunnels clonés
+                  </span>
+                  <span className="font-mono text-xl font-semibold tabular-nums text-[#0E1512]">
                     {importSuccess.summary.clonedFunnels}
                   </span>
                 </div>
-                <div className="bg-white p-3 rounded-2xl border border-emerald-200 text-center">
-                  <span className="text-xs text-slate-500 font-medium block">Agents Closer IA</span>
-                  <span className="text-xl font-black text-slate-900">
+                <div className="rounded-[12px] border border-[#E3DDD2] bg-[#FFFFFF] p-3 text-center">
+                  <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E7A74]">
+                    Agents Closer IA
+                  </span>
+                  <span className="font-mono text-xl font-semibold tabular-nums text-[#0E1512]">
                     {importSuccess.summary.clonedAgents}
                   </span>
                 </div>
-                <div className="bg-white p-3 rounded-2xl border border-emerald-200 text-center">
-                  <span className="text-xs text-slate-500 font-medium block">Dossiers RAG</span>
-                  <span className="text-xl font-black text-slate-900">
+                <div className="rounded-[12px] border border-[#E3DDD2] bg-[#FFFFFF] p-3 text-center">
+                  <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E7A74]">
+                    Dossiers RAG
+                  </span>
+                  <span className="font-mono text-xl font-semibold tabular-nums text-[#0E1512]">
                     {importSuccess.summary.clonedFolders}
                   </span>
                 </div>
-                <div className="bg-white p-3 rounded-2xl border border-emerald-200 text-center">
-                  <span className="text-xs text-slate-500 font-medium block">Formations</span>
-                  <span className="text-xl font-black text-slate-900">
+                <div className="rounded-[12px] border border-[#E3DDD2] bg-[#FFFFFF] p-3 text-center">
+                  <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E7A74]">
+                    Formations
+                  </span>
+                  <span className="font-mono text-xl font-semibold tabular-nums text-[#0E1512]">
                     {importSuccess.summary.clonedCourses}
                   </span>
                 </div>
@@ -352,16 +383,16 @@ export function DuplicationClient({
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link
                   href="/app/funnels"
-                  className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow flex items-center gap-1.5"
+                  className="flex items-center gap-1.5 rounded-[12px] bg-[#1FD67A] px-4 py-2 text-xs font-semibold text-[#0E1512] shadow-[0_8px_20px_-6px_rgba(31,214,122,0.55)] transition-colors hover:bg-[#19BE6B]"
                 >
-                  <GitBranch className="w-3.5 h-3.5" />
+                  <GitBranch className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>Voir mes Tunnels de Vente</span>
                 </Link>
                 <Link
                   href="/app/ai-agents"
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow flex items-center gap-1.5"
+                  className="flex items-center gap-1.5 rounded-[12px] border border-[#1F2B26] bg-[#0E1512] px-4 py-2 text-xs font-semibold text-[#F4F1EA] transition-colors hover:bg-[#151F1B]"
                 >
-                  <Bot className="w-3.5 h-3.5" />
+                  <Bot className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>Voir mes Agents IA</span>
                 </Link>
               </div>
@@ -369,15 +400,18 @@ export function DuplicationClient({
           )}
 
           {/* Guarantee / Privacy Shield */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex items-start gap-4">
-            <div className="p-3 rounded-2xl bg-amber-50 text-amber-600 shrink-0">
-              <ShieldCheck className="w-6 h-6" />
+          <div
+            className="flex items-start gap-4 rounded-[24px] border border-[#E3DDD2] bg-[#FFFFFF] p-6"
+            style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
+          >
+            <div className="shrink-0 rounded-[12px] bg-[#FAF8F4] p-3 text-[#0B5D35]">
+              <ShieldCheck className="h-6 w-6" strokeWidth={1.5} />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-slate-900">
+              <h4 className="text-sm font-semibold text-[#0E1512]">
                 Protection Totale de la Vie Privée & Données
               </h4>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+              <p className="mt-1 text-xs leading-relaxed text-[#4A5550]">
                 Le Snapshot de duplication ne clone <strong>jamais</strong> les contacts, ni les
                 commandes, ni les numéros WhatsApp, ni le solde Wallet du Leader. Il réplique
                 uniquement l&apos;infrastructure de vente (tunnels, structure de cours, prompts IA)
@@ -392,36 +426,48 @@ export function DuplicationClient({
       {activeTab === 'LEADER' && (
         <div className="space-y-6">
           {/* Top KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
-              <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+            <div
+              className="rounded-[24px] border border-[#E3DDD2] bg-[#FFFFFF] p-5"
+              style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
+            >
+              <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E7A74]">
                 Tunnels Disponibles
               </span>
-              <span className="text-2xl font-black text-slate-900 mt-1 block">
+              <span className="mt-1 block font-mono text-2xl font-semibold tabular-nums text-[#0E1512]">
                 {availableAssets.funnelsCount}
               </span>
             </div>
-            <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
-              <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">
+            <div
+              className="rounded-[24px] border border-[#E3DDD2] bg-[#FFFFFF] p-5"
+              style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
+            >
+              <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E7A74]">
                 Agents Closer IA
               </span>
-              <span className="text-2xl font-black text-teal-600 mt-1 block">
+              <span className="mt-1 block font-mono text-2xl font-semibold tabular-nums text-[#0B5D35]">
                 {availableAssets.agentsCount}
               </span>
             </div>
-            <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
-              <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">
+            <div
+              className="rounded-[24px] border border-[#E3DDD2] bg-[#FFFFFF] p-5"
+              style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
+            >
+              <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E7A74]">
                 Formations Équipe
               </span>
-              <span className="text-2xl font-black text-emerald-600 mt-1 block">
+              <span className="mt-1 block font-mono text-2xl font-semibold tabular-nums text-[#0B5D35]">
                 {availableAssets.coursesCount}
               </span>
             </div>
-            <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
-              <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">
+            <div
+              className="rounded-[24px] border border-[#E3DDD2] bg-[#FFFFFF] p-5"
+              style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
+            >
+              <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E7A74]">
                 Duplications Filleuls
               </span>
-              <span className="text-2xl font-black text-amber-600 mt-1 block">
+              <span className="mt-1 block font-mono text-2xl font-semibold tabular-nums text-[#0E1512]">
                 {snapshots.reduce((acc, s) => acc + s.cloneCount, 0)}
               </span>
             </div>
@@ -430,39 +476,44 @@ export function DuplicationClient({
           {/* Action Bar */}
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Mes Codes de Duplication Actifs</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-lg font-semibold text-[#0E1512]">
+                Mes Codes de Duplication Actifs
+              </h2>
+              <p className="text-xs text-[#4A5550]">
                 Générez des codes à partager avec vos filleuls lors de leur intégration pour
                 qu&apos;ils démarrent avec vos tunnels.
               </p>
             </div>
             <button
               onClick={() => setIsCreateModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
+              className="flex cursor-pointer items-center gap-2 rounded-[12px] bg-[#1FD67A] px-4 py-2.5 text-xs font-semibold text-[#0E1512] shadow-[0_8px_20px_-6px_rgba(31,214,122,0.55)] transition-colors hover:bg-[#19BE6B]"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="h-4 w-4" strokeWidth={1.5} />
               <span>Nouveau Code de Duplication</span>
             </button>
           </div>
 
           {/* List of Snapshots */}
           {snapshots.length === 0 ? (
-            <div className="bg-white rounded-3xl p-12 border border-slate-200 text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto">
-                <Share2 className="w-6 h-6" />
+            <div
+              className="space-y-4 rounded-[24px] border border-[#E3DDD2] bg-[#FFFFFF] p-12 text-center"
+              style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
+            >
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[20px] bg-[#1FD67A]/14 text-[#0B5D35]">
+                <Share2 className="h-6 w-6" strokeWidth={1.5} />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-semibold text-[#0E1512]">
                   Aucun code de duplication créé
                 </h3>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
+                <p className="mx-auto mt-1 max-w-sm text-xs text-[#4A5550]">
                   Créez votre premier code Snapshot pour permettre à votre réseau de cloner votre
                   système en 1 clic.
                 </p>
               </div>
               <button
                 onClick={() => setIsCreateModalOpen(true)}
-                className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs"
+                className="cursor-pointer rounded-[12px] bg-[#1FD67A] px-4 py-2 text-xs font-semibold text-[#0E1512] shadow-[0_8px_20px_-6px_rgba(31,214,122,0.55)] transition-colors hover:bg-[#19BE6B]"
               >
                 Créer un code de duplication
               </button>
@@ -472,44 +523,47 @@ export function DuplicationClient({
               {snapshots.map((s) => (
                 <div
                   key={s.id}
-                  className={`bg-white rounded-3xl border p-6 shadow-sm hover:shadow transition-all space-y-4 ${
-                    s.isActive ? 'border-slate-200' : 'border-slate-200 opacity-60 bg-slate-50/50'
+                  className={`space-y-4 rounded-[24px] border bg-[#FFFFFF] p-6 transition-all ${
+                    s.isActive
+                      ? 'border-[#E3DDD2] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] hover:shadow-[0_12px_32px_-8px_rgba(14,21,18,0.1)]'
+                      : 'border-[#E3DDD2] bg-[#FAF8F4] opacity-60'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-extrabold text-slate-900 text-base">{s.name}</h3>
+                        <h3 className="text-base font-semibold text-[#0E1512]">{s.name}</h3>
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest ${
                             s.isActive
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-slate-100 text-slate-500'
+                              ? 'border border-[#1FD67A]/40 bg-[#1FD67A]/14 text-[#0B5D35]'
+                              : 'border border-[#E3DDD2] bg-[#FAF8F4] text-[#6E7A74]'
                           }`}
                         >
                           {s.isActive ? 'Actif' : 'Désactivé'}
                         </span>
                       </div>
                       {s.description && (
-                        <p className="text-xs text-slate-500 mt-1 line-clamp-2">{s.description}</p>
+                        <p className="mt-1 line-clamp-2 text-xs text-[#4A5550]">{s.description}</p>
                       )}
                     </div>
 
                     <button
                       onClick={() => handleDeleteSnapshot(s.id)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                      className="cursor-pointer rounded-[10px] p-1.5 text-[#6E7A74] transition-colors hover:bg-[#FEF2F2] hover:text-[#991B1B]"
+                      aria-label="Supprimer"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                     </button>
                   </div>
 
                   {/* Share Code Big Pill */}
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2 rounded-[20px] border border-[#E3DDD2] bg-[#FAF8F4] p-3.5">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                      <span className="block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E7A74]">
                         Code à partager
                       </span>
-                      <span className="text-lg font-black text-teal-700 font-mono tracking-wider">
+                      <span className="font-mono text-lg font-semibold tracking-wider tabular-nums text-[#0B5D35]">
                         {s.shareCode}
                       </span>
                     </div>
@@ -518,16 +572,16 @@ export function DuplicationClient({
                       <button
                         type="button"
                         onClick={() => handleCopyCode(s.shareCode)}
-                        className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-teal-50 text-slate-700 hover:text-teal-600 font-bold text-xs transition-colors flex items-center gap-1"
+                        className="flex cursor-pointer items-center gap-1 rounded-[12px] border border-[#E3DDD2] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#4A5550] transition-colors hover:border-[#1FD67A] hover:bg-[#1FD67A]/10 hover:text-[#0B5D35]"
                       >
                         {copiedCode === s.shareCode ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            <span className="text-emerald-600">Copié !</span>
+                            <Check className="h-3.5 w-3.5 text-[#0B5D35]" strokeWidth={1.5} />
+                            <span className="text-[#0B5D35]">Copié !</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3.5 h-3.5" />
+                            <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
                             <span>Copier</span>
                           </>
                         )}
@@ -536,41 +590,43 @@ export function DuplicationClient({
                       <button
                         type="button"
                         onClick={() => handleShareWhatsApp(s)}
-                        className="p-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition-colors shadow-sm"
+                        className="cursor-pointer rounded-[12px] bg-[#1FD67A] p-2 text-[#0E1512] transition-colors hover:bg-[#19BE6B]"
                         title="Partager sur WhatsApp"
+                        aria-label="Partager sur WhatsApp"
                       >
-                        <MessageCircle className="w-4 h-4" />
+                        <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
                       </button>
                     </div>
                   </div>
 
                   {/* Included Badges & Clone Count */}
-                  <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
+                  <div className="flex items-center justify-between border-t border-[#E3DDD2] pt-2 text-xs">
                     <div className="flex flex-wrap gap-1.5">
                       {s.includeFunnels && (
-                        <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-bold">
+                        <span className="rounded-[10px] bg-[#1FD67A]/14 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35]">
                           Tunnels
                         </span>
                       )}
                       {s.includeAgents && (
-                        <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 text-[10px] font-bold">
+                        <span className="rounded-[10px] bg-[#1FD67A]/14 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35]">
                           Closer IA
                         </span>
                       )}
                       {s.includeCourses && (
-                        <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+                        <span className="rounded-[10px] bg-[#1FD67A]/14 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35]">
                           Formations
                         </span>
                       )}
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-slate-500 font-semibold text-[11px]">
-                        <strong>{s.cloneCount}</strong> duplication{s.cloneCount > 1 ? 's' : ''}
+                      <span className="font-mono text-[11px] font-semibold tabular-nums text-[#4A5550]">
+                        <strong className="text-[#0E1512]">{s.cloneCount}</strong> duplication
+                        {s.cloneCount > 1 ? 's' : ''}
                       </span>
                       <button
                         onClick={() => handleToggleActive(s)}
-                        className="text-[11px] text-teal-600 hover:underline font-bold ml-2"
+                        className="ml-2 cursor-pointer text-[11px] font-semibold text-[#0B5D35] hover:underline"
                       >
                         {s.isActive ? 'Désactiver' : 'Activer'}
                       </button>
@@ -585,25 +641,31 @@ export function DuplicationClient({
 
       {/* CREATE SNAPSHOT MODAL */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-lg w-full p-6 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/60 p-4 backdrop-blur-sm">
+          <div
+            className="w-full max-w-lg space-y-5 rounded-[24px] border border-[#E3DDD2] bg-[#FFFFFF] p-6 duration-150 animate-in fade-in zoom-in-95"
+            style={{ boxShadow: '0 32px 64px -16px rgba(14,21,18,0.3)' }}
+          >
             <div>
-              <h3 className="text-xl font-black text-slate-900">Nouveau Code de Duplication</h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h3 className="text-xl font-semibold text-[#0E1512]">Nouveau Code de Duplication</h3>
+              <p className="mt-0.5 text-xs text-[#4A5550]">
                 Générez un code sécurisé permettant à votre downline de cloner vos ressources de
                 vente.
               </p>
             </div>
 
             {createError && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+              <div
+                role="alert"
+                className="rounded-[12px] border border-[#FCA5A5] bg-[#FEF2F2] p-3 text-xs text-[#991B1B]"
+              >
                 {createError}
               </div>
             )}
 
             <form onSubmit={handleCreateSnapshot} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                <label className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#4A5550]">
                   Nom du système *
                 </label>
                 <input
@@ -611,13 +673,13 @@ export function DuplicationClient({
                   placeholder="Ex : Plan 48h Diamant - Élite"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  className="w-full rounded-[12px] border border-[#E3DDD2] bg-[#FFFFFF] px-4 py-2.5 text-sm text-[#0E1512] placeholder-[#9AA6A0] focus:border-[#1FD67A] focus:outline-none focus:ring-2 focus:ring-[#1FD67A]/40"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                <label className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#4A5550]">
                   Description / Instructions pour les filleuls
                 </label>
                 <textarea
@@ -625,12 +687,12 @@ export function DuplicationClient({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   rows={2}
-                  className="w-full px-4 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  className="w-full rounded-[12px] border border-[#E3DDD2] bg-[#FFFFFF] px-4 py-2 text-xs text-[#0E1512] placeholder-[#9AA6A0] focus:border-[#1FD67A] focus:outline-none focus:ring-2 focus:ring-[#1FD67A]/40"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                <label className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#4A5550]">
                   Code Personnalisé (Optionnel)
                 </label>
                 <input
@@ -638,88 +700,81 @@ export function DuplicationClient({
                   placeholder="Ex : SYNC-ELITE-48H (laisser vide pour auto-générer)"
                   value={customShareCode}
                   onChange={(e) => setCustomShareCode(e.target.value.toUpperCase())}
-                  className="w-full px-4 py-2 rounded-xl border border-slate-200 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  className="w-full rounded-[12px] border border-[#E3DDD2] bg-[#FFFFFF] px-4 py-2 font-mono text-sm uppercase text-[#0B5D35] placeholder-[#9AA6A0] focus:border-[#1FD67A] focus:outline-none focus:ring-2 focus:ring-[#1FD67A]/40"
                 />
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-slate-100">
-                <span className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+              <div className="space-y-2 border-t border-[#E3DDD2] pt-2">
+                <span className="mb-2 block font-mono text-[10px] font-semibold uppercase tracking-widest text-[#4A5550]">
                   Éléments Inclus dans le Clonage
                 </span>
 
-                <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <label className="flex cursor-pointer items-center gap-3 rounded-[12px] border border-[#E3DDD2] bg-[#FFFFFF] p-3 transition-colors hover:border-[#1FD67A] hover:bg-[#1FD67A]/5">
                   <input
                     type="checkbox"
                     checked={includeFunnels}
                     onChange={(e) => setIncludeFunnels(e.target.checked)}
-                    className="w-4 h-4 text-teal-600 rounded"
+                    className="h-4 w-4 cursor-pointer rounded accent-[#1FD67A]"
                   />
                   <div>
-                    <span className="text-xs font-bold text-slate-900 block">
+                    <span className="block text-xs font-semibold text-[#0E1512]">
                       Tunnels de Vente ({availableAssets.funnelsCount})
                     </span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-[#6E7A74]">
                       Pages de capture, vente, bons de commande Mobile Money et upsells.
                     </span>
                   </div>
                 </label>
 
-                <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <label className="flex cursor-pointer items-center gap-3 rounded-[12px] border border-[#E3DDD2] bg-[#FFFFFF] p-3 transition-colors hover:border-[#1FD67A] hover:bg-[#1FD67A]/5">
                   <input
                     type="checkbox"
                     checked={includeAgents}
                     onChange={(e) => setIncludeAgents(e.target.checked)}
-                    className="w-4 h-4 text-teal-600 rounded"
+                    className="h-4 w-4 cursor-pointer rounded accent-[#1FD67A]"
                   />
                   <div>
-                    <span className="text-xs font-bold text-slate-900 block">
+                    <span className="block text-xs font-semibold text-[#0E1512]">
                       Closer IA & Base RAG ({availableAssets.agentsCount})
                     </span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-[#6E7A74]">
                       Prompts de qualification, dossiers de documents et règles de closing.
                     </span>
                   </div>
                 </label>
 
-                <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <label className="flex cursor-pointer items-center gap-3 rounded-[12px] border border-[#E3DDD2] bg-[#FFFFFF] p-3 transition-colors hover:border-[#1FD67A] hover:bg-[#1FD67A]/5">
                   <input
                     type="checkbox"
                     checked={includeCourses}
                     onChange={(e) => setIncludeCourses(e.target.checked)}
-                    className="w-4 h-4 text-teal-600 rounded"
+                    className="h-4 w-4 cursor-pointer rounded accent-[#1FD67A]"
                   />
                   <div>
-                    <span className="text-xs font-bold text-slate-900 block">
+                    <span className="block text-xs font-semibold text-[#0E1512]">
                       Formations & Plan 48h ({availableAssets.coursesCount})
                     </span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-[#6E7A74]">
                       Modules d&apos;onboarding et leçons vidéo pour vos nouveaux membres.
                     </span>
                   </div>
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-3 border-t border-[#E3DDD2] pt-4">
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-800 text-xs font-bold"
+                  className="cursor-pointer rounded-[12px] px-4 py-2 text-xs font-semibold text-[#4A5550] transition-colors hover:text-[#0E1512]"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={creating || !name.trim()}
-                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+                  className="flex cursor-pointer items-center gap-2 rounded-[12px] bg-[#1FD67A] px-5 py-2.5 text-xs font-semibold text-[#0E1512] shadow-[0_8px_20px_-6px_rgba(31,214,122,0.55)] transition-colors hover:bg-[#19BE6B] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {creating ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Génération...</span>
-                    </>
-                  ) : (
-                    <span>Créer le Code de Duplication</span>
-                  )}
+                  {creating ? <span>Génération…</span> : <span>Créer le Code de Duplication</span>}
                 </button>
               </div>
             </form>
