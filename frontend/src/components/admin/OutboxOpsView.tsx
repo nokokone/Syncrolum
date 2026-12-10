@@ -35,6 +35,7 @@ import {
   SHELL_CLASSES,
 } from '@/config/syncrolumDesignSystem';
 import { SkeletonBlock, TableSkeleton } from '@/components/ui/IvorySkeletons';
+import { PaymentsSubNav } from '@/components/admin/PaymentsSubNav';
 import { api, ApiError } from '@/lib/api';
 
 export interface OutboxEventDTO {
@@ -246,10 +247,10 @@ export function OutboxOpsView({ locale: _locale }: OutboxOpsViewProps): React.JS
   return (
     <div className={SHELL_CLASSES.page}>
       <div className={SHELL_CLASSES.contentColumn}>
+        <PaymentsSubNav current="outbox" />
         <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className={LABEL_CLASSES.eyebrow}>Admin · Paiements</div>
-            <h1 className="mt-1 text-[26px] font-bold tracking-tight text-[#0E1512]">
+            <h1 className="text-[26px] font-bold tracking-tight text-[#0E1512]">
               Dispatcher outbox
             </h1>
             <p className="mt-1 max-w-[62ch] text-[13px] text-[#4A5550]">

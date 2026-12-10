@@ -24,6 +24,7 @@ import {
   SHELL_CLASSES,
 } from '@/config/syncrolumDesignSystem';
 import { SkeletonBlock, TableSkeleton } from '@/components/ui/IvorySkeletons';
+import { PaymentsSubNav } from '@/components/admin/PaymentsSubNav';
 import { api, ApiError } from '@/lib/api';
 import type {
   WebhookLogDTO,
@@ -154,12 +155,10 @@ export function WebhookFeedView({ locale: _locale }: WebhookFeedViewProps): Reac
   return (
     <div className={SHELL_CLASSES.page}>
       <div className={SHELL_CLASSES.contentColumn}>
+        <PaymentsSubNav current="webhooks" />
         <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className={LABEL_CLASSES.eyebrow}>Admin · Paiements</div>
-            <h1 className="mt-1 text-[26px] font-bold tracking-tight text-[#0E1512]">
-              Feed webhooks
-            </h1>
+            <h1 className="text-[26px] font-bold tracking-tight text-[#0E1512]">Feed webhooks</h1>
             <p className="mt-1 max-w-[62ch] text-[13px] text-[#4A5550]">
               Flux en direct des événements reçus par Stripe, PayPal, Saspay et Bictorys. Utilise
               ces logs pour vérifier qu&apos;un provider livre, repérer les doublons (processedAt
