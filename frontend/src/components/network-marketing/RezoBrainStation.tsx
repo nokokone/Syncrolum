@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -26,6 +26,9 @@ import {
   Wand2,
   Zap,
 } from 'lucide-react';
+import { api, ApiError } from '@/lib/api';
+import { useToast } from '@/contexts/ToastContext';
+import type { AskAiResponse } from '@/app/api/syncrolum/network-marketing/ai/ask/route';
 import {
   BUTTON_CLASSES,
   INPUT_CLASSES,
@@ -45,12 +48,16 @@ export interface RezoBrainStationProps {
 }
 
 export function RezoBrainStation({ locale, userName, orgName }: RezoBrainStationProps) {
+  const { toast } = useToast();
   const [dialectId, setDialectId] = useState<string>('fr-ci');
   const [voiceId, setVoiceId] = useState<string>('serge');
   const [objection, setObjection] = useState<string>(DEFAULT_OBJECTION);
   const [speed, setSpeed] = useState<SpeedPreset>('medium');
   const [fontScale, setFontScale] = useState<number>(16);
   const [playing, setPlaying] = useState<boolean>(false);
+  const [serverScript, setServerScript] = useState<ScriptBlock[] | null>(null);
+  const [generating, setGenerating] = useState<boolean>(false);
+  const [lastGeneratedAt, setLastGeneratedAt] = useState<string | null>(null);
 
   const dialect = useMemo(
     () => DIALECTS.find((d) => d.id === dialectId) ?? DIALECTS[0]!,
@@ -58,15 +65,79 @@ export function RezoBrainStation({ locale, userName, orgName }: RezoBrainStation
   );
   const voice = useMemo(() => VOICES.find((v) => v.id === voiceId) ?? VOICES[0]!, [voiceId]);
 
-  const scriptBlocks = useMemo<ScriptBlock[]>(
+  const localScript = useMemo<ScriptBlock[]>(
     () => buildFeelFeltFoundScript(objection, dialect, voice),
     [objection, dialect, voice],
+  );
+
+  // When the inputs change, drop the previously generated server script so
+  // the preview tracks the current objection/dialect/voice.
+  const scriptBlocks = serverScript ?? localScript;
+
+  const handleGenerate = useCallback(async () => {
+    if (generating) return;
+    if (objection.trim().length < 5) {
+      toast("Décris l'objection (5 caractères minimum).", 'error');
+      return;
+    }
+    setGenerating(true);
+    try {
+      const res = await api<AskAiResponse>('/api/syncrolum/network-marketing/ai/ask', {
+        method: 'POST',
+        body: {
+          objection: objection.trim(),
+          dialectId,
+          voiceId,
+        },
+      });
+      setServerScript(res.script);
+      setLastGeneratedAt(res.generatedAt);
+      toast(`Script généré · ${res.dialect.shortName} · voix ${res.voice.name}`, 'success');
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.status === 403
+            ? 'Module Marketing de réseau désactivé pour cet espace.'
+            : err.message || 'Génération impossible'
+          : 'Génération impossible — vérifiez votre connexion.';
+      toast(msg, 'error');
+    } finally {
+      setGenerating(false);
+    }
+  }, [generating, objection, dialectId, voiceId, toast]);
+
+  const handleCopyScript = useCallback(async () => {
+    const text = scriptBlocks
+      .map((b) => `[${b.phase.toUpperCase()}] ${b.label}\n${b.text}`)
+      .join('\n\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Script copié dans le presse-papiers', 'success');
+    } catch {
+      toast('Impossible de copier · essayez via Ctrl+C', 'error');
+    }
+  }, [scriptBlocks, toast]);
+
+  const invalidateOnChange = useCallback(
+    (fn: (v: string) => void) => (v: string) => {
+      setServerScript(null);
+      fn(v);
+    },
+    [],
   );
 
   return (
     <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
       <div className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-10 space-y-6">
-        <StationHeader locale={locale} userName={userName} orgName={orgName} />
+        <StationHeader
+          locale={locale}
+          userName={userName}
+          orgName={orgName}
+          onHistory={() =>
+            toast("L'historique des prompts arrive en V10 avec le journal RezoBrain.", 'info')
+          }
+          onRecordVoice={() => toast("L'enregistrement vocal multi-pistes arrive en V10.", 'info')}
+        />
 
         {/* 4 KPIs */}
         <section
@@ -105,11 +176,11 @@ export function RezoBrainStation({ locale, userName, orgName }: RezoBrainStation
           <div className="lg:col-span-2">
             <ObjectionStudio
               objection={objection}
-              setObjection={setObjection}
+              setObjection={invalidateOnChange(setObjection)}
               dialect={dialect}
-              setDialectId={setDialectId}
+              setDialectId={invalidateOnChange(setDialectId)}
               voice={voice}
-              setVoiceId={setVoiceId}
+              setVoiceId={invalidateOnChange(setVoiceId)}
               scriptBlocks={scriptBlocks}
               speed={speed}
               setSpeed={setSpeed}
@@ -117,24 +188,29 @@ export function RezoBrainStation({ locale, userName, orgName }: RezoBrainStation
               setFontScale={setFontScale}
               playing={playing}
               setPlaying={setPlaying}
+              onGenerate={handleGenerate}
+              onCopy={handleCopyScript}
+              generating={generating}
+              lastGeneratedAt={lastGeneratedAt}
+              onSendAsVoice={() => toast('Envoi en note vocale WhatsApp arrive en V10.', 'info')}
             />
           </div>
-          <ActiveProspectPanel />
+          <ActiveProspectPanel locale={locale} />
         </section>
 
         {/* Row 3 — Dialect selector (13 countries) */}
         <section>
-          <DialectSelector activeId={dialect.id} onSelect={setDialectId} />
+          <DialectSelector activeId={dialect.id} onSelect={invalidateOnChange(setDialectId)} />
         </section>
 
         {/* Row 4 — Library of common objections */}
         <section>
-          <ObjectionLibrary onChoose={(text) => setObjection(text)} currentText={objection} />
+          <ObjectionLibrary onChoose={invalidateOnChange(setObjection)} currentText={objection} />
         </section>
 
         {/* Row 5 — Recent voice notes */}
         <section>
-          <RecentVoiceNotesCard />
+          <RecentVoiceNotesCard locale={locale} />
         </section>
 
         <ComplianceStrip />
@@ -151,10 +227,14 @@ function StationHeader({
   locale,
   userName,
   orgName,
+  onHistory,
+  onRecordVoice,
 }: {
   locale: string;
   userName: string;
   orgName: string;
+  onHistory: () => void;
+  onRecordVoice: () => void;
 }) {
   return (
     <header
@@ -200,11 +280,19 @@ function StationHeader({
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}>
+            <button
+              type="button"
+              onClick={onHistory}
+              className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}
+            >
               <MessageSquare className="h-3.5 w-3.5" />
               Historique prompts
             </button>
-            <button type="button" className={cx(BUTTON_CLASSES.primary, 'h-10 px-4 text-xs')}>
+            <button
+              type="button"
+              onClick={onRecordVoice}
+              className={cx(BUTTON_CLASSES.primary, 'h-10 px-4 text-xs')}
+            >
               <Mic className="h-3.5 w-3.5" />
               Enregistrer ma voix
             </button>
@@ -272,6 +360,11 @@ interface ObjectionStudioProps {
   setFontScale: (n: number) => void;
   playing: boolean;
   setPlaying: (b: boolean) => void;
+  onGenerate: () => void | Promise<void>;
+  onCopy: () => void | Promise<void>;
+  onSendAsVoice: () => void;
+  generating: boolean;
+  lastGeneratedAt: string | null;
 }
 
 function ObjectionStudio(props: ObjectionStudioProps) {
@@ -289,6 +382,11 @@ function ObjectionStudio(props: ObjectionStudioProps) {
     setFontScale,
     playing,
     setPlaying,
+    onGenerate,
+    onCopy,
+    onSendAsVoice,
+    generating,
+    lastGeneratedAt,
   } = props;
   return (
     <article
@@ -354,13 +452,27 @@ function ObjectionStudio(props: ObjectionStudioProps) {
             />
           </div>
 
-          <button type="button" className={cx(BUTTON_CLASSES.primary, 'h-11 w-full text-xs')}>
+          <button
+            type="button"
+            onClick={onGenerate}
+            disabled={generating}
+            className={cx(
+              BUTTON_CLASSES.primary,
+              'h-11 w-full text-xs',
+              generating && 'cursor-not-allowed opacity-70',
+            )}
+          >
             <Sparkle className="h-3.5 w-3.5" />
-            Générer le script de closing
+            {generating ? 'Génération…' : 'Générer le script de closing'}
             <span className="ml-1 rounded-md bg-[#0E1512]/10 px-1.5 py-0.5 font-mono text-[10px]">
               Feel · Felt · Found
             </span>
           </button>
+          {lastGeneratedAt && !generating && (
+            <p className="mt-1 text-center font-mono text-[10px] uppercase tracking-widest text-[#6E7A74]">
+              Généré · {new Date(lastGeneratedAt).toLocaleTimeString('fr-FR')}
+            </p>
+          )}
 
           <div className="rounded-[14px] border border-[#E3DDD2] bg-[#FAF8F4] p-3">
             <span className={cx(LABEL_CLASSES.eyebrow, 'mb-2 block')}>Prompt actif · prospect</span>
@@ -462,6 +574,7 @@ function ObjectionStudio(props: ObjectionStudioProps) {
             <div className="flex items-center gap-1">
               <button
                 type="button"
+                onClick={onCopy}
                 className="inline-flex h-7 items-center gap-1 rounded-[8px] border border-[#1F2B26] bg-[#151F1B] px-2 font-mono text-[10px] text-[#F4F1EA] transition hover:border-[#1FD67A]"
               >
                 <Copy className="h-3 w-3" />
@@ -469,6 +582,7 @@ function ObjectionStudio(props: ObjectionStudioProps) {
               </button>
               <button
                 type="button"
+                onClick={onSendAsVoice}
                 className="inline-flex h-7 items-center gap-1 rounded-[8px] bg-[#1FD67A] px-2 font-mono text-[10px] font-semibold text-[#0E1512] transition hover:bg-[#19BE6B]"
               >
                 <Send className="h-3 w-3" />
@@ -542,7 +656,7 @@ function SelectField({
    Active prospect panel
    ======================================================================= */
 
-function ActiveProspectPanel() {
+function ActiveProspectPanel({ locale }: { locale: string }) {
   return (
     <aside
       className="flex h-full flex-col gap-4 rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF] p-5"
@@ -584,14 +698,22 @@ function ActiveProspectPanel() {
         </p>
       </div>
       <div className="flex items-center gap-2">
-        <button type="button" className={cx(BUTTON_CLASSES.secondary, 'h-9 flex-1 text-xs')}>
+        <Link
+          href={`/${locale}/app/network-marketing/inbox`}
+          prefetch={false}
+          className={cx(BUTTON_CLASSES.secondary, 'h-9 flex-1 text-xs')}
+        >
           <MessageSquare className="h-3.5 w-3.5" />
           Chat CRM
-        </button>
-        <button type="button" className={cx(BUTTON_CLASSES.primary, 'h-9 flex-1 text-xs')}>
+        </Link>
+        <Link
+          href={`/${locale}/app/network-marketing/inbox`}
+          prefetch={false}
+          className={cx(BUTTON_CLASSES.primary, 'h-9 flex-1 text-xs')}
+        >
           <Target className="h-3.5 w-3.5" />
           Lancer closing
-        </button>
+        </Link>
       </div>
     </aside>
   );
@@ -745,7 +867,7 @@ function ObjectionLibrary({
    Recent voice notes
    ======================================================================= */
 
-function RecentVoiceNotesCard() {
+function RecentVoiceNotesCard({ locale }: { locale: string }) {
   return (
     <article
       className="overflow-hidden rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF]"
@@ -758,10 +880,14 @@ function RecentVoiceNotesCard() {
             Scellé horodaté · exportables en MP3 via WhatsApp Business
           </p>
         </div>
-        <button type="button" className={cx(BUTTON_CLASSES.ghost, 'h-9 px-3 text-xs')}>
+        <Link
+          href={`/${locale}/app/network-marketing/inbox`}
+          prefetch={false}
+          className={cx(BUTTON_CLASSES.ghost, 'h-9 px-3 text-xs')}
+        >
           Voir tout
           <ArrowUpRight className="h-3 w-3" />
-        </button>
+        </Link>
       </div>
       <ul className="divide-y divide-[#E3DDD2]/70">
         {RECENT_NOTES.map((n) => (
