@@ -2,6 +2,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { getCurrentUser, getCurrentOrg } from '@/lib/syncrolum/current-user';
 import { NetworkMarketingHub } from '@/components/network-marketing/NetworkMarketingHub';
+import { MlmStructuralTabs } from '@/components/network-marketing/MlmStructuralTabs';
 
 /**
  * V14 — Refonte Marketing de Réseau devenue la vue unique.
@@ -26,12 +27,21 @@ export default async function NetworkMarketingPage({
   const org = await getCurrentOrg(user.id);
   if (!org) redirect(`/${locale}/app/onboarding`);
 
+  // V23 — Barre 5-onglets structurels intégrée en tête du module (Vue
+  // d'ensemble / Arbre / Duplication / Commissions / Tools). Le Hub
+  // actuel (KPIs + Flux + Top performers + Historique + nav 12 modules)
+  // reste le contenu complet de l'onglet "Vue d'ensemble & Rangs".
   return (
-    <NetworkMarketingHub
-      locale={locale}
-      orgName={org.name}
-      orgSlug={org.slug}
-      userName={user.name || 'Leader'}
-    />
+    <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
+      <div className="mx-auto w-full max-w-[1600px] px-6 pt-8 lg:px-10">
+        <MlmStructuralTabs locale={locale} />
+      </div>
+      <NetworkMarketingHub
+        locale={locale}
+        orgName={org.name}
+        orgSlug={org.slug}
+        userName={user.name || 'Leader'}
+      />
+    </div>
   );
 }

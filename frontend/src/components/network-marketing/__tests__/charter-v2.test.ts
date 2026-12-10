@@ -23,6 +23,9 @@ const CLIENT_ONLY_COMPONENTS = new Set<string>([
   // code afin de satisfaire le tripwire, on exempte juste ce composant
   // des 3 tests d'intégration — ses règles de charte visuelle restent.
   'MlmProspectionClient.tsx',
+  // V23 : MlmStructuralTabs est une barre de navigation pure (Link +
+  // usePathname). Zéro appel API, zéro useToast — c'est voulu.
+  'MlmStructuralTabs.tsx',
 ]);
 
 function listHubs(): string[] {
@@ -36,9 +39,11 @@ describe('V12 — tripwire: charte v2 sur les Hubs MLM', () => {
   const wiredHubs = hubs.filter((h) => !CLIENT_ONLY_COMPONENTS.has(basename(h)));
 
   it('discovers all MLM components (NetworkMarketingHub + 9 sub-Hubs + composants V21+)', () => {
-    // 10 Hubs V1→V10 câblés API + 1 simulateur V21 + 1 prospection V22.
-    expect(hubs.length).toBe(12);
-    expect(wiredHubs.length).toBe(10);
+    // 10 Hubs V1→V10 câblés API + 1 simulateur V21 + 1 prospection V22
+    // + 1 structural tabs V23 + 1 commissions V23 + 1 tools V23 = 15.
+    // Wired = 10 originaux + MlmCommissions + MlmTools = 12.
+    expect(hubs.length).toBe(15);
+    expect(wiredHubs.length).toBe(12);
   });
 
   // Règles de charte visuelle v2 — s'appliquent à TOUS les composants MLM.
