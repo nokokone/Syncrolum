@@ -126,6 +126,12 @@ export function NetworkMarketingHub({
           onShareWhatsApp={openWhatsAppShare}
         />
 
+        {/* === V15 — Accès rapides remontés juste sous le header (place qu'ils
+            occupaient dans l'ancien NetworkMarketingClient), au-dessus du
+            banner d'erreur, pour matcher la hiérarchie attendue par le
+            Leader : les modules réseau d'abord, les indicateurs ensuite. === */}
+        <QuickLinksCard locale={locale} />
+
         {error && (
           <section
             role="alert"
@@ -194,10 +200,10 @@ export function NetworkMarketingHub({
           <MobileMoneySplitPanel loading={loading} split={split} />
         </section>
 
-        {/* === Row 3 — Top performers + Quick links === */}
-        <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        {/* === Row 3 — Top performers (pleine largeur depuis V15, les Quick
+            links ayant remonté sous le header) === */}
+        <section>
           {loading ? <TableSkeleton rows={5} /> : <TopPerformersCard performers={performers} />}
-          <QuickLinksCard locale={locale} />
         </section>
 
         {/* === Row 4 — Historique transactions === */}
