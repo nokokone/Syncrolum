@@ -399,7 +399,7 @@ function FocusUrgentCard({ focus }: { focus: DailyFocus }) {
       style={{ boxShadow: '0 8px 24px -8px rgba(220,38,38,0.08)' }}
     >
       <div className="flex items-start justify-between">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DC2626]/40 bg-white px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#DC2626]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DC2626]/40 bg-[#FFFFFF] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#DC2626]">
           Priorité haute
         </span>
         <span className="font-mono text-[11px] text-[#DC2626]">{focus.urgentCount} dues</span>
