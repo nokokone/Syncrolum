@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -16,7 +16,9 @@ import {
   ShieldCheck,
   TrendingUp,
   Trophy,
+  UserPlus,
   Users,
+  X,
   Zap,
 } from 'lucide-react';
 import { CardSkeleton, SkeletonBlock } from '@/components/brand/IvorySkeletons';
@@ -27,6 +29,8 @@ import {
   PILL_CLASSES,
   cx,
 } from '@/config/syncrolumDesignSystem';
+import { api, ApiError } from '@/lib/api';
+import { useToast } from '@/contexts/ToastContext';
 
 /* =======================================================================
    Public API
@@ -41,39 +45,106 @@ export interface NetworkTreeProps {
 type ViewMode = 'unilevel' | 'binary';
 
 export function NetworkTree({ locale, userName, orgName }: NetworkTreeProps) {
+  const { toast } = useToast();
   const [mode, setMode] = useState<ViewMode>('binary');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [tree, setTree] = useState<BinaryNode | null>(null);
   const [unilevel, setUnilevel] = useState<UnilevelMember[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>('node-focus');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [placement, setPlacement] = useState<PlacementTarget | null>(null);
+
+  const reload = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await api<GenealogyApi>('/api/syncrolum/network-marketing/genealogy');
+      setTree(data.binaryTree ?? null);
+      setUnilevel(data.unilevelMembers ?? []);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 403) {
+        setError('Module Marketing de réseau désactivé pour cet espace.');
+      } else if (err instanceof ApiError) {
+        setError(err.message || 'Impossible de charger la généalogie.');
+      } else {
+        setError('Impossible de charger la généalogie.');
+      }
+      setTree(DEMO_TREE);
+      setUnilevel(DEMO_UNILEVEL);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    (async () => {
-      try {
-        const res = await fetch('/api/syncrolum/network-marketing/genealogy', {
-          signal: controller.signal,
-          credentials: 'same-origin',
-        });
-        if (!res.ok) throw new Error('API unavailable');
-        const data: GenealogyApi = await res.json();
-        if (data.binaryTree) {
-          setTree(data.binaryTree);
-          setUnilevel(data.unilevelMembers ?? []);
-        } else {
-          setTree(DEMO_TREE);
-          setUnilevel(DEMO_UNILEVEL);
-        }
-      } catch {
-        setTree(DEMO_TREE);
-        setUnilevel(DEMO_UNILEVEL);
-      } finally {
-        setLoading(false);
-      }
-    })();
-    return () => controller.abort();
+    void reload();
+  }, [reload]);
+
+  const centerOnMe = useCallback(() => {
+    setSelectedId(tree?.id ?? 'root-leader');
+  }, [tree]);
+
+  const openPlacement = useCallback((parentId: string, leg: 'LEFT' | 'RIGHT') => {
+    setPlacement({ parentId, leg });
   }, []);
+
+  const closePlacement = useCallback(() => setPlacement(null), []);
+
+  const submitPlacement = useCallback(
+    async (payload: PlacementPayload) => {
+      try {
+        await api('/api/syncrolum/network-marketing/placement', {
+          method: 'POST',
+          body: payload,
+        });
+        toast(
+          `${payload.firstName} placé sur la jambe ${payload.leg === 'LEFT' ? 'gauche' : 'droite'}`,
+          'success',
+        );
+        setPlacement(null);
+        await reload();
+      } catch (err) {
+        const msg =
+          err instanceof ApiError
+            ? err.message || 'Placement impossible'
+            : 'Placement impossible — vérifiez votre connexion.';
+        toast(msg, 'error');
+      }
+    },
+    [reload, toast],
+  );
+
+  const exportCsv = useCallback(() => {
+    const rows = [
+      ['Nom', 'Email', 'Téléphone', 'Rôle', 'Niveau', 'Parrain', 'PV', 'GV', 'Actif', 'Inscrit le'],
+      ...unilevel.map((m) => [
+        m.name,
+        m.email ?? '',
+        m.phone ?? '',
+        m.role,
+        String(m.level),
+        m.sponsorName,
+        String(m.personalVolume),
+        String(m.groupVolume),
+        m.activeStatus ? 'Oui' : 'Non',
+        m.joinDate,
+      ]),
+    ];
+    const csv = rows
+      .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `genealogie-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast(`Export CSV généré · ${unilevel.length} membres`, 'success');
+  }, [unilevel, toast]);
 
   const flatNodes = useMemo(() => flattenBinary(tree), [tree]);
   const selectedNode = useMemo(
@@ -87,6 +158,16 @@ export function NetworkTree({ locale, userName, orgName }: NetworkTreeProps) {
     <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
       <div className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-10 space-y-6">
         <TreeHeader locale={locale} userName={userName} orgName={orgName} />
+
+        {error && (
+          <section
+            role="alert"
+            className="rounded-[20px] border border-[#FCA5A5] bg-[#FEF2F2] p-5 text-sm text-[#991B1B]"
+          >
+            <strong className="font-semibold">Chargement en mode démo · </strong>
+            {error}
+          </section>
+        )}
 
         {/* 3 KPIs */}
         <section
@@ -144,16 +225,32 @@ export function NetworkTree({ locale, userName, orgName }: NetworkTreeProps) {
             </div>
             <button
               type="button"
+              onClick={centerOnMe}
               className="inline-flex h-10 items-center gap-1.5 rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] px-3 text-xs font-medium text-[#0E1512] transition hover:bg-[#F4F1EA]"
             >
               <Crosshair className="h-3.5 w-3.5" />
               Centrer sur moi
             </button>
           </div>
-          <button type="button" className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}>
-            <Download className="h-3.5 w-3.5" />
-            Exporter PDF
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => openPlacement(tree?.id ?? 'root-leader', 'LEFT')}
+              className={cx(BUTTON_CLASSES.primary, 'h-10 px-4 text-xs')}
+            >
+              <UserPlus className="h-3.5 w-3.5" />
+              Placer un filleul
+            </button>
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={unilevel.length === 0}
+              className={cx(BUTTON_CLASSES.secondary, 'h-10 px-4 text-xs')}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Exporter CSV
+            </button>
+          </div>
         </section>
 
         {/* Main grid : tree (2/3) + selected node panel (1/3) */}
@@ -183,6 +280,208 @@ export function NetworkTree({ locale, userName, orgName }: NetworkTreeProps) {
           <SelectedNodePanel loading={loading} node={selectedNode} />
         </section>
       </div>
+
+      {placement && (
+        <PlacementModal target={placement} onClose={closePlacement} onSubmit={submitPlacement} />
+      )}
+    </div>
+  );
+}
+
+/* =======================================================================
+   Placement modal — POST /api/syncrolum/network-marketing/placement
+   ======================================================================= */
+
+interface PlacementTarget {
+  parentId: string;
+  leg: 'LEFT' | 'RIGHT';
+}
+
+interface PlacementPayload extends PlacementTarget {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+}
+
+function PlacementModal({
+  target,
+  onClose,
+  onSubmit,
+}: {
+  target: PlacementTarget;
+  onClose: () => void;
+  onSubmit: (payload: PlacementPayload) => Promise<void>;
+}) {
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [leg, setLeg] = useState<'LEFT' | 'RIGHT'>(target.leg);
+  const [submitting, setSubmitting] = useState(false);
+
+  const canSubmit =
+    firstName.trim().length > 0 &&
+    lastName.trim().length > 0 &&
+    /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) &&
+    !submitting;
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setSubmitting(true);
+    try {
+      const payload: PlacementPayload = {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: email.trim(),
+        parentId: target.parentId,
+        leg,
+      };
+      const trimmedPhone = phone.trim();
+      if (trimmedPhone) payload.phone = trimmedPhone;
+      await onSubmit(payload);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="placement-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/40 p-4"
+      onClick={onClose}
+    >
+      <form
+        onSubmit={submit}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF] p-6 space-y-4"
+        style={{ boxShadow: '0 24px 48px -12px rgba(14,21,18,0.25)' }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className={cx(PILL_CLASSES.signature, 'inline-flex items-center gap-1.5')}>
+              <UserPlus className="h-3 w-3" />
+              Placement binaire
+            </span>
+            <h2
+              id="placement-modal-title"
+              className="mt-2 text-lg font-bold tracking-tight text-[#0E1512]"
+            >
+              Placer un filleul sur ton réseau
+            </h2>
+            <p className="mt-1 text-xs text-[#4A5550]">
+              Parent · <span className="font-mono text-[11px]">{target.parentId}</span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550] transition hover:bg-[#F4F1EA]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Prénom</span>
+            <input
+              type="text"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              placeholder="Ex. Ibrahim"
+              required
+              className={cx(INPUT_CLASSES.base, 'h-10')}
+            />
+          </label>
+          <label className="block">
+            <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Nom</span>
+            <input
+              type="text"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              placeholder="Ex. Konaté"
+              required
+              className={cx(INPUT_CLASSES.base, 'h-10')}
+            />
+          </label>
+        </div>
+
+        <label className="block">
+          <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Email</span>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="partenaire@gmail.com"
+            required
+            className={cx(INPUT_CLASSES.base, 'h-10')}
+          />
+        </label>
+
+        <label className="block">
+          <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Téléphone (optionnel)</span>
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+225 07 00 00 00"
+            className={cx(INPUT_CLASSES.base, 'h-10')}
+          />
+        </label>
+
+        <div>
+          <span className={cx(LABEL_CLASSES.inline, 'mb-1 block')}>Jambe</span>
+          <div className="flex items-center gap-1 rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] p-0.5">
+            <button
+              type="button"
+              onClick={() => setLeg('LEFT')}
+              className={cx(
+                'flex-1 rounded-[10px] px-3 py-2 text-xs font-medium transition',
+                leg === 'LEFT'
+                  ? 'bg-[#FFFFFF] text-[#0E1512] shadow-sm'
+                  : 'text-[#4A5550] hover:text-[#0E1512]',
+              )}
+            >
+              Jambe gauche
+            </button>
+            <button
+              type="button"
+              onClick={() => setLeg('RIGHT')}
+              className={cx(
+                'flex-1 rounded-[10px] px-3 py-2 text-xs font-medium transition',
+                leg === 'RIGHT'
+                  ? 'bg-[#FFFFFF] text-[#0E1512] shadow-sm'
+                  : 'text-[#4A5550] hover:text-[#0E1512]',
+              )}
+            >
+              Jambe droite
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className={cx(BUTTON_CLASSES.ghost, 'h-10 px-4 text-xs')}
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className={cx(BUTTON_CLASSES.primary, 'h-10 px-5 text-xs')}
+          >
+            {submitting ? 'Placement…' : 'Placer le filleul'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
