@@ -485,9 +485,23 @@ export async function executeAskAiTool(
       }
 
       if (targetContactId) {
+        // Isolation : un contactId fourni (ou renvoyé à la confirmation) doit
+        // appartenir à l'organisation courante.
+        const owned = await prisma.contact.findFirst({
+          where: { id: targetContactId, organizationId },
+          select: { id: true },
+        });
+        if (!owned) {
+          return {
+            toolName,
+            success: false,
+            message: 'Contact introuvable dans votre organisation.',
+          };
+        }
+
         // Mise à jour
         const updated = await prisma.contact.update({
-          where: { id: targetContactId },
+          where: { id: owned.id },
           data: {
             ...(firstName !== undefined ? { firstName } : {}),
             ...(lastName !== undefined ? { lastName } : {}),

@@ -2,12 +2,14 @@ export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
+import { prisma } from '@/lib/server/prisma';
 import { requireUserAndOrg, jsonError } from '@/app/api/syncrolum/_helpers';
 import {
   getStaffMember,
   updateStaffMember,
   deleteStaffMember,
   checkUserIsAdmin,
+  SettingsNotFoundError,
 } from '@/lib/server/settings/service';
 
 const UpdateStaffSchema = z.object({
@@ -58,6 +60,18 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return jsonError(400, 'Données invalides', parsed.error.format());
   }
 
+  // Seul le propriétaire de l'organisation peut nommer un autre OWNER :
+  // un administrateur ne peut pas s'auto-promouvoir propriétaire.
+  if (parsed.data.role === 'OWNER') {
+    const org = await prisma.organization.findUnique({
+      where: { id: gate.organizationId },
+      select: { ownerId: true },
+    });
+    if (org?.ownerId !== gate.userId) {
+      return jsonError(403, 'Seul le propriétaire peut attribuer le rôle OWNER');
+    }
+  }
+
   try {
     const updated = await updateStaffMember(gate.organizationId, id, {
       ...parsed.data,
@@ -71,6 +85,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     });
     return NextResponse.json({ success: true, member: updated });
   } catch (err: unknown) {
+    if (err instanceof SettingsNotFoundError) return jsonError(404, err.message);
     return jsonError(
       500,
       (err instanceof Error ? err.message : undefined) || 'Impossible de mettre à jour le membre',

@@ -35,13 +35,18 @@ export async function PATCH(
   const { id } = await params;
 
   try {
-    const body = await req.json();
-    const updated = await prisma.accountSnapshot.update({
-      where: { id },
-      data: {
-        name: body.name,
-        industry: body.industry,
-      },
+    const body = (await req.json()) as { name?: unknown; industry?: unknown };
+    const data: { name?: string; industry?: string } = {};
+    if (typeof body.name === 'string' && body.name.trim()) data.name = body.name.trim();
+    if (typeof body.industry === 'string') data.industry = body.industry;
+    // Isolation : on ne modifie que les snapshots de sa propre agence.
+    const result = await prisma.accountSnapshot.updateMany({
+      where: { id, agencyId: auth.agencyId },
+      data,
+    });
+    if (result.count === 0) return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
+    const updated = await prisma.accountSnapshot.findFirst({
+      where: { id, agencyId: auth.agencyId },
     });
     return NextResponse.json({ success: true, snapshot: updated });
   } catch (err: any) {
@@ -58,9 +63,11 @@ export async function DELETE(
   const { id } = await params;
 
   try {
-    await prisma.accountSnapshot.delete({
-      where: { id },
+    // Isolation : on ne supprime que les snapshots de sa propre agence.
+    const result = await prisma.accountSnapshot.deleteMany({
+      where: { id, agencyId: auth.agencyId },
     });
+    if (result.count === 0) return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 400 });

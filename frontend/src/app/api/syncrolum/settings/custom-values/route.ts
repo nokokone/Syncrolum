@@ -9,6 +9,7 @@ import {
   updateCustomValue,
   deleteCustomValue,
   checkUserIsAdmin,
+  SettingsNotFoundError,
 } from '@/lib/server/settings/service';
 
 const CreateSchema = z.object({
@@ -105,6 +106,7 @@ export async function PATCH(req: NextRequest) {
     });
     return NextResponse.json({ success: true, customValue: updated });
   } catch (err: unknown) {
+    if (err instanceof SettingsNotFoundError) return jsonError(404, err.message);
     return jsonError(
       500,
       (err instanceof Error ? err.message : undefined) || 'Impossible de mettre à jour la valeur',

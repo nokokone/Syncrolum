@@ -73,14 +73,19 @@ export async function requireAgencyAccess(
       });
     } else {
       // Check if user is an ADMIN member in an agency's primary organization
+      // Isolation : seule l'organisation PRINCIPALE de l'agence donne le
+      // contexte agence. Un admin d'un SOUS-COMPTE (qui porte aussi agencyId)
+      // ne doit jamais hériter des droits de l'agence parente.
       const adminMembership = await prisma.organizationMember.findFirst({
         where: {
           userId,
           role: { in: ['OWNER', 'ADMIN'] },
           organization: {
             agencyId: { not: null },
+            kind: 'PRIMARY',
           },
         },
+        orderBy: { createdAt: 'asc' },
         include: {
           organization: {
             include: {

@@ -89,11 +89,29 @@ export async function requireUserAndOrg(
   if (auth instanceof NextResponse) return auth;
   const userId = auth.user.sub;
 
+  const organizationId = await resolveUserOrganization(userId);
+  if (!organizationId) {
+    return NextResponse.json(
+      { error: 'NO_ORGANIZATION', message: 'User has no organization yet.' },
+      { status: 404 },
+    );
+  }
+  return { userId, organizationId };
+}
+
+/**
+ * Résout l'organisation active d'un utilisateur, uniquement côté serveur :
+ *   1. le cookie active-org, seulement si l'utilisateur y a réellement accès ;
+ *   2. sinon sa première organisation possédée (PRIMARY en premier) ;
+ *   3. sinon sa première appartenance.
+ * Renvoie null si l'utilisateur n'a aucune organisation.
+ */
+export async function resolveUserOrganization(userId: string): Promise<string | null> {
   // 1. Honor the active-org cookie when the user actually has access.
   const cookieStore = await cookies();
   const activeOrgCookie = cookieStore.get(ACTIVE_ORG_COOKIE)?.value;
   if (activeOrgCookie && (await userHasOrgAccess(userId, activeOrgCookie))) {
-    return { userId, organizationId: activeOrgCookie };
+    return activeOrgCookie;
   }
 
   // 2. First owned org (PRIMARY preferred — the user's own agency root).
@@ -102,7 +120,7 @@ export async function requireUserAndOrg(
     orderBy: [{ kind: 'asc' }, { createdAt: 'asc' }],
     select: { id: true },
   });
-  if (owned) return { userId, organizationId: owned.id };
+  if (owned) return owned.id;
 
   // 3. First membership.
   const membership = await prisma.organizationMember.findFirst({
@@ -110,13 +128,7 @@ export async function requireUserAndOrg(
     orderBy: { createdAt: 'asc' },
     select: { organizationId: true },
   });
-  if (!membership) {
-    return NextResponse.json(
-      { error: 'NO_ORGANIZATION', message: 'User has no organization yet.' },
-      { status: 404 },
-    );
-  }
-  return { userId, organizationId: membership.organizationId };
+  return membership?.organizationId ?? null;
 }
 
 export { userHasOrgAccess, ACTIVE_ORG_COOKIE };

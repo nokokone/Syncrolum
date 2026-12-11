@@ -25,6 +25,7 @@ vi.mock('@/lib/server/prisma', () => ({
   prisma: {
     smsProviderConfig: {
       findFirst: (...args: unknown[]) => mockFindFirst('smsProviderConfig', ...args),
+      findMany: (...args: unknown[]) => mockFindMany('smsProviderConfig', ...args),
     },
     organization: {
       findFirst: (...args: unknown[]) => mockFindFirst('organization', ...args),
@@ -36,6 +37,7 @@ vi.mock('@/lib/server/prisma', () => ({
     },
     smsMessageLog: {
       findFirst: (...args: unknown[]) => mockFindFirst('smsMessageLog', ...args),
+      findMany: (...args: unknown[]) => mockFindMany('smsMessageLog', ...args),
       create: (...args: unknown[]) => mockCreate('smsMessageLog', ...args),
     },
   },
@@ -45,6 +47,7 @@ beforeEach(() => {
   mockFindUnique.mockReset();
   mockFindFirst.mockReset();
   mockFindMany.mockReset();
+  mockFindMany.mockResolvedValue([]);
   mockCreate.mockReset();
   mockUpdate.mockReset();
   mockProcessInboundMessage.mockReset();
@@ -100,6 +103,11 @@ describe('POST /api/webhooks/sms', () => {
 
   it('receives inbound JSON SMS, resolves org, creates contact, and logs message', async () => {
     // 1. Resolve org via SmsProviderConfig
+    mockFindMany.mockImplementation((model: string) =>
+      Promise.resolve(
+        model === 'smsProviderConfig' ? [{ id: 'cfg_1', organizationId: 'org_1' }] : [],
+      ),
+    );
     mockFindFirst.mockImplementation((model: string) => {
       if (model === 'smsProviderConfig') {
         return Promise.resolve({ id: 'cfg_1', organizationId: 'org_1' });
@@ -146,6 +154,60 @@ describe('POST /api/webhooks/sms', () => {
       'SMS',
     );
     expect(mockWaitUntil).toHaveBeenCalledTimes(1);
+  });
+
+  describe('Isolation multi-tenant du routage entrant', () => {
+    function inbound() {
+      return new NextRequest('http://localhost/api/webhooks/sms', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          From: '+2250102030405',
+          To: '+2250700000000',
+          Body: 'Bonjour',
+        }),
+      });
+    }
+
+    it('rejette un numéro configuré par deux organisations (422 AMBIGUOUS_TENANT_SMS)', async () => {
+      mockFindFirst.mockResolvedValue(null);
+      mockFindMany.mockImplementation((model: string) =>
+        Promise.resolve(
+          model === 'smsProviderConfig'
+            ? [
+                { id: 'cfg_a', organizationId: 'org_a' },
+                { id: 'cfg_b', organizationId: 'org_b' },
+              ]
+            : [],
+        ),
+      );
+      const { POST } = await import('./route');
+      const res = await POST(inbound());
+      expect(res.status).toBe(422);
+      expect((await res.json()).error).toBe('AMBIGUOUS_TENANT_SMS');
+      expect(mockCreate).not.toHaveBeenCalled();
+      expect(mockProcessInboundMessage).not.toHaveBeenCalled();
+    });
+
+    it('le repli par SMS sortant filtre sur le numéro d’envoi et refuse plusieurs organisations', async () => {
+      mockFindFirst.mockResolvedValue(null);
+      mockFindMany.mockImplementation((model: string) =>
+        Promise.resolve(
+          model === 'smsMessageLog'
+            ? [{ organizationId: 'org_a' }, { organizationId: 'org_b' }]
+            : [],
+        ),
+      );
+      const { POST } = await import('./route');
+      const res = await POST(inbound());
+      expect(res.status).toBe(422);
+      expect((await res.json()).error).toBe('AMBIGUOUS_TENANT_SMS');
+      const logCall = mockFindMany.mock.calls.find((c) => c[0] === 'smsMessageLog');
+      expect(logCall?.[1]).toMatchObject({
+        where: { toNumber: '+2250102030405', fromNumber: '+2250700000000' },
+      });
+      expect(mockCreate).not.toHaveBeenCalled();
+    });
   });
 
   describe('Fail-closed in production (fix E-05)', () => {
@@ -243,6 +305,11 @@ describe('POST /api/webhooks/sms', () => {
     });
 
     it('accepts a request with a valid HMAC-SHA256 signature', async () => {
+      mockFindMany.mockImplementation((model: string) =>
+        Promise.resolve(
+          model === 'smsProviderConfig' ? [{ id: 'cfg_1', organizationId: 'org_1' }] : [],
+        ),
+      );
       mockFindFirst.mockImplementation((model: string) => {
         if (model === 'smsProviderConfig') {
           return Promise.resolve({ id: 'cfg_1', organizationId: 'org_1' });

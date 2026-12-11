@@ -11,6 +11,9 @@ vi.mock('@/app/api/syncrolum/_helpers', () => ({
 }));
 
 vi.mock('@/lib/server/settings/service', () => ({
+  SettingsNotFoundError: class SettingsNotFoundError extends Error {
+    readonly status = 404;
+  },
   checkUserIsAdmin: (...args: any[]) => mockCheckUserIsAdmin(...args),
   isUserAgencyAdmin: vi.fn().mockResolvedValue(true),
   getBusinessProfile: vi.fn().mockImplementation((orgId) =>
@@ -44,16 +47,14 @@ vi.mock('@/lib/server/settings/service', () => ({
     .mockImplementation((orgId, data) =>
       Promise.resolve({ id: 'mem-new', organizationId: orgId, ...data }),
     ),
-  getStaffMember: vi
-    .fn()
-    .mockImplementation((orgId, id) =>
-      Promise.resolve({
-        id,
-        organizationId: orgId,
-        email: 'user@syncrolum.com',
-        role: 'ACCOUNT_USER',
-      }),
-    ),
+  getStaffMember: vi.fn().mockImplementation((orgId, id) =>
+    Promise.resolve({
+      id,
+      organizationId: orgId,
+      email: 'user@syncrolum.com',
+      role: 'ACCOUNT_USER',
+    }),
+  ),
   updateStaffMember: vi
     .fn()
     .mockImplementation((orgId, id, data) => Promise.resolve({ id, ...data })),
@@ -84,18 +85,16 @@ vi.mock('@/lib/server/settings/service', () => ({
   deleteCustomField: vi.fn().mockResolvedValue({ count: 1 }),
   restoreCustomField: vi.fn().mockResolvedValue({ count: 1 }),
   reorderCustomFields: vi.fn().mockResolvedValue({ success: true }),
-  listCustomValues: vi
-    .fn()
-    .mockImplementation((orgId) =>
-      Promise.resolve([
-        {
-          id: 'cv-1',
-          name: 'Lien Booking',
-          key: 'custom_values.lien_booking',
-          value: 'https://...',
-        },
-      ]),
-    ),
+  listCustomValues: vi.fn().mockImplementation((orgId) =>
+    Promise.resolve([
+      {
+        id: 'cv-1',
+        name: 'Lien Booking',
+        key: 'custom_values.lien_booking',
+        value: 'https://...',
+      },
+    ]),
+  ),
   createCustomValue: vi
     .fn()
     .mockImplementation((orgId, data) =>

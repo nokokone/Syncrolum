@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError, pickDefined } from '../../_helpers';
+import { findForeignRef, foreignRefMessage } from '@/lib/server/tenant/ownership';
 
 const PatchBody = z.object({
   title: z.string().trim().min(1).max(200).optional(),
@@ -37,6 +38,10 @@ export async function PATCH(
       select: { id: true, status: true },
     });
     if (!row) return jsonError('NOT_FOUND', 404);
+
+    // Isolation : le contact rattaché doit appartenir à l'organisation.
+    const foreign = await findForeignRef(auth.organizationId, { contactId: d.contactId });
+    if (foreign) return jsonError('INVALID_REFERENCE', 400, foreignRefMessage(foreign));
 
     const data = pickDefined({
       title: d.title,

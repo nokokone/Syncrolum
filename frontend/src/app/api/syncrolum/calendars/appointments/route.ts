@@ -7,6 +7,10 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../_helpers';
+import { findForeignRef, foreignRefMessage } from '@/lib/server/tenant/ownership';
+
+// Ne jamais renvoyer l'utilisateur complet (hash du mot de passe, PIN de retrait...).
+const SAFE_ASSIGNED_USER = { select: { id: true, name: true, email: true } } as const;
 import { dispatchAppointmentNotification } from '@/lib/syncrolum/calendars/appointment-notifier';
 
 const CreateAppointmentSchema = z.object({
@@ -100,6 +104,14 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     const d = parsed.data;
 
+    // Isolation : agenda, contact et utilisateur assigné doivent appartenir à l'organisation.
+    const foreign = await findForeignRef(auth.organizationId, {
+      calendarId: d.calendarId,
+      contactId: d.contactId,
+      userId: d.assignedUserId,
+    });
+    if (foreign) return jsonError('INVALID_REFERENCE', 400, foreignRefMessage(foreign));
+
     const rescheduleToken = crypto.randomBytes(24).toString('base64url');
     const cancelToken = crypto.randomBytes(24).toString('base64url');
 
@@ -123,7 +135,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       include: {
         calendar: true,
         contact: true,
-        assignedUser: true,
+        assignedUser: SAFE_ASSIGNED_USER,
       },
     });
 
@@ -153,10 +165,15 @@ export async function PATCH(req: NextRequest): Promise<Response> {
     const d = parsed.data;
     const existing = await prisma.appointment.findFirst({
       where: { id: d.id, organizationId: auth.organizationId },
-      include: { calendar: true, contact: true, assignedUser: true },
+      include: { calendar: true, contact: true, assignedUser: SAFE_ASSIGNED_USER },
     });
 
     if (!existing) return jsonError('APPOINTMENT_NOT_FOUND', 404);
+
+    if (d.assignedUserId) {
+      const foreign = await findForeignRef(auth.organizationId, { userId: d.assignedUserId });
+      if (foreign) return jsonError('INVALID_REFERENCE', 400, foreignRefMessage(foreign));
+    }
 
     const updated = await prisma.appointment.update({
       where: { id: existing.id },
@@ -168,7 +185,7 @@ export async function PATCH(req: NextRequest): Promise<Response> {
         locationUrl: d.locationUrl !== undefined ? d.locationUrl : existing.locationUrl,
         assignedUserId: d.assignedUserId !== undefined ? d.assignedUserId : existing.assignedUserId,
       },
-      include: { calendar: true, contact: true, assignedUser: true },
+      include: { calendar: true, contact: true, assignedUser: SAFE_ASSIGNED_USER },
     });
 
     // Notifications automatiques selon changement de statut

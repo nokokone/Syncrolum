@@ -95,4 +95,61 @@ describe('Resend-Compatible REST API (POST /api/v1/emails)', () => {
     const data = await res.json();
     expect(data.name).toBe('validation_error');
   });
+
+  it("refuse un jeton « sk_sync_<id d'organisation> » sans clé enregistrée (plus de repli)", async () => {
+    mockEmailApiKeyFindFirst.mockResolvedValueOnce(null);
+    mockOrgFindFirst.mockResolvedValueOnce({ id: 'org_victime' });
+
+    const { POST } = await import('./route');
+    const req = new NextRequest('http://localhost/api/v1/emails', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer sk_sync_org_victime',
+      },
+      body: JSON.stringify({
+        from: 'Usurpation <no-reply@exemple.test>',
+        to: 'cible@exemple.test',
+        subject: 'Test',
+        html: '<p>x</p>',
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(401);
+    expect(mockOrgFindFirst).not.toHaveBeenCalled();
+    expect(mockSendEmail).not.toHaveBeenCalled();
+  });
+
+  it('ignore le champ `path` des pièces jointes (pas de lecture de fichier serveur)', async () => {
+    mockEmailApiKeyFindFirst.mockResolvedValueOnce({ id: 'key_1', organizationId: 'org_a' });
+    mockSendEmail.mockResolvedValueOnce({
+      id: 'em_1',
+      from: 'A <a@exemple.test>',
+      to: ['b@exemple.test'],
+      status: 'SENT',
+      createdAt: '2026-12-11T00:00:00.000Z',
+    });
+
+    const { POST } = await import('./route');
+    const req = new NextRequest('http://localhost/api/v1/emails', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer sk_sync_live_valide' },
+      body: JSON.stringify({
+        from: 'A <a@exemple.test>',
+        to: 'b@exemple.test',
+        subject: 'Pièce jointe',
+        html: '<p>x</p>',
+        attachments: [{ filename: 'secret.txt', path: '/etc/passwd' }],
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const sent = mockSendEmail.mock.calls[0]?.[0] as {
+      attachments: Array<Record<string, unknown>>;
+    };
+    expect(sent.attachments[0]).toEqual({ filename: 'secret.txt' });
+    expect(sent.attachments[0]).not.toHaveProperty('path');
+  });
 });
