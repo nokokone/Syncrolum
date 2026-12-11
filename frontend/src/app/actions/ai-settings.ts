@@ -3,6 +3,7 @@
 import { prisma } from '@/lib/server/prisma';
 import type { Prisma } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
+import { requireActionOrg } from '@/lib/server/tenant/action-org';
 
 // Typage strict du Payload envoyé par le front-end
 export interface AISettingsPayload {
@@ -17,7 +18,7 @@ export interface AISettingsPayload {
  * Met à jour la configuration du "Cerveau" IA d'un sous-compte
  */
 export async function updateAISettings(
-  organizationId: string,
+  requestedOrgId: string,
   settings: AISettingsPayload,
 ): Promise<{
   success: boolean;
@@ -26,10 +27,12 @@ export async function updateAISettings(
   error?: string;
 }> {
   try {
-    // 1. Validation de sécurité : vérifier que l'org existe
-    if (!organizationId) {
+    // 1. Validation de sécurité : session + accès réel à l'organisation
+    // (l'identifiant envoyé par le navigateur n'est qu'un candidat).
+    if (!requestedOrgId) {
       throw new Error('Identifiant du sous-compte manquant.');
     }
+    const { organizationId } = await requireActionOrg(requestedOrgId);
 
     // 2. Écriture atomique dans Neon PostgreSQL
     const updatedOrg = await prisma.organization.update({

@@ -23,6 +23,18 @@ export async function checkUserIsAdmin(userId: string, organizationId: string): 
   return member.role === 'OWNER' || member.role === 'ADMIN' || member.role === 'ACCOUNT_ADMIN';
 }
 
+/**
+ * Levée quand l'objet visé n'appartient pas à l'organisation de la session.
+ * Les routes la traduisent en 404 (on ne révèle pas l'existence de l'objet).
+ */
+export class SettingsNotFoundError extends Error {
+  readonly status = 404;
+  constructor(message: string) {
+    super(message);
+    this.name = 'SettingsNotFoundError';
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Business Profile & General Settings
 // ─────────────────────────────────────────────────────────────────────────────
@@ -506,8 +518,16 @@ export async function updateStaffMember(
     if (val !== undefined) updateData[key] = val;
   }
 
+  // Isolation multi-tenant : le membre doit appartenir à l'organisation de la
+  // session (sinon un admin de l'org A pourrait modifier son rôle dans l'org B).
+  const member = await prisma.organizationMember.findFirst({
+    where: { id: memberId, organizationId },
+    select: { id: true },
+  });
+  if (!member) throw new SettingsNotFoundError('Membre introuvable');
+
   return prisma.organizationMember.update({
-    where: { id: memberId },
+    where: { id: member.id },
     data: updateData,
   });
 }
@@ -530,8 +550,14 @@ export async function copyStaffPermissions(
 
   if (!source) throw new Error('Membre source introuvable');
 
+  const target = await prisma.organizationMember.findFirst({
+    where: { id: targetMemberId, organizationId },
+    select: { id: true },
+  });
+  if (!target) throw new SettingsNotFoundError('Membre cible introuvable');
+
   return prisma.organizationMember.update({
-    where: { id: targetMemberId },
+    where: { id: target.id },
     data: {
       ...(source.permissions !== null && source.permissions !== undefined
         ? { permissions: source.permissions as any }
@@ -813,8 +839,21 @@ export async function updateCustomField(
     updateData.position = data.sortOrder;
   }
 
+  const field = await prisma.customField.findFirst({
+    where: { id: fieldId, organizationId },
+    select: { id: true },
+  });
+  if (!field) throw new SettingsNotFoundError('Champ introuvable');
+  if (typeof updateData.folderId === 'string') {
+    const folder = await prisma.customFieldFolder.findFirst({
+      where: { id: updateData.folderId, organizationId },
+      select: { id: true },
+    });
+    if (!folder) throw new SettingsNotFoundError('Dossier introuvable');
+  }
+
   return prisma.customField.update({
-    where: { id: fieldId },
+    where: { id: field.id },
     data: updateData,
     include: { folder: { select: { id: true, name: true } } },
   });
@@ -985,8 +1024,21 @@ export async function updateCustomValue(
   if (data.folderId !== undefined)
     updateData.folderId = data.folderId === '' ? null : data.folderId;
 
+  const existing = await prisma.customValue.findFirst({
+    where: { id: valueId, organizationId },
+    select: { id: true },
+  });
+  if (!existing) throw new SettingsNotFoundError('Valeur introuvable');
+  if (typeof updateData.folderId === 'string') {
+    const folder = await prisma.customValueFolder.findFirst({
+      where: { id: updateData.folderId, organizationId },
+      select: { id: true },
+    });
+    if (!folder) throw new SettingsNotFoundError('Dossier introuvable');
+  }
+
   return prisma.customValue.update({
-    where: { id: valueId },
+    where: { id: existing.id },
     data: updateData,
     include: {
       folder: { select: { id: true, name: true } },

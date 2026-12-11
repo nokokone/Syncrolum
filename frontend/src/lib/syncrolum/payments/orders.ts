@@ -179,6 +179,18 @@ export async function processOrderPaymentSuccess(
     ) {
       for (const courseId of coursesToEnroll) {
         try {
+          // Isolation : on n'inscrit qu'à une formation de l'organisation de la commande.
+          const course = await txOrPrisma.course.findFirst({
+            where: { id: courseId, organizationId: order.organizationId },
+            select: { id: true },
+          });
+          if (!course) {
+            log.warn('orders.payment_success.course_foreign_org', {
+              courseId,
+              orderId: order.id,
+            });
+            continue;
+          }
           await txOrPrisma.courseEnrollment.upsert({
             where: {
               courseId_contactId: {

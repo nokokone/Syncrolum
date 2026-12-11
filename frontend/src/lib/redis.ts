@@ -28,7 +28,8 @@ export function prefixedKey(suffix: string): string {
 }
 
 export const CACHE_KEYS = {
-  workspacesList: () => prefixedKey('workspaces:list:v1'),
+  // Clé par organisation (préfixe appli + organizationId) : voir /api/workspaces.
+  workspacesList: (organizationId: string) => prefixedKey(`${organizationId}:workspaces:list:v1`),
   socialPosts: (workspaceId?: string) => prefixedKey(`social:posts:${workspaceId ?? 'all'}:v1`),
 };
 

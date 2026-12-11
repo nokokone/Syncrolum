@@ -608,6 +608,13 @@ export async function captureAccountSnapshot(
     selectedAssets?: string[] | undefined;
   },
 ) {
+  // Isolation : le compte source doit appartenir à l'agence qui capture.
+  const source = await prisma.organization.findFirst({
+    where: { id: sourceOrganizationId, agencyId },
+    select: { id: true },
+  });
+  if (!source) throw new Error('Compte source introuvable dans votre agence.');
+
   // Capture real assets from source organization
   const [pipelines, forms, customFields, triggerLinks, snippets] = await Promise.all([
     prisma.pipeline.findMany({
@@ -660,10 +667,21 @@ export async function deploySnapshotToSubAccounts(
   selectedAssets: string[],
   conflictStrategy: 'OVERWRITE' | 'SKIP' = 'OVERWRITE',
 ) {
-  const snapshot = await prisma.accountSnapshot.findUnique({
-    where: { id: snapshotId },
+  // Isolation : seul un snapshot de l'agence (ou un modèle public) peut être
+  // déployé, et uniquement vers des comptes rattachés à cette agence.
+  const snapshot = await prisma.accountSnapshot.findFirst({
+    where: { id: snapshotId, OR: [{ agencyId }, { category: 'TEMPLATE' }] },
   });
   if (!snapshot) throw new Error('Snapshot introuvable');
+
+  const uniqueTargets = [...new Set(targetOrganizationIds)];
+  const ownedTargets = await prisma.organization.findMany({
+    where: { id: { in: uniqueTargets }, agencyId },
+    select: { id: true },
+  });
+  if (ownedTargets.length !== uniqueTargets.length) {
+    throw new Error('Un ou plusieurs comptes cibles ne font pas partie de votre agence.');
+  }
 
   const assets: SnapshotAssetsPayload =
     snapshot.assetsPayload && typeof snapshot.assetsPayload === 'object'
@@ -671,7 +689,7 @@ export async function deploySnapshotToSubAccounts(
       : {};
   const results: Array<{ targetOrgId: string; success: boolean; error?: string }> = [];
 
-  for (const targetOrgId of targetOrganizationIds) {
+  for (const targetOrgId of uniqueTargets) {
     const deployment = await prisma.snapshotDeployment.create({
       data: {
         snapshotId,
@@ -783,6 +801,8 @@ export async function createSaasPlan(
 
   const saleLinkSlug = `${slugBase}-${Date.now().toString().slice(-4)}`;
 
+  if (payload.snapshotId) await assertSnapshotUsableByAgency(agencyId, payload.snapshotId);
+
   return prisma.saasPlan.create({
     data: {
       agencyId,
@@ -807,21 +827,63 @@ export async function createSaasPlan(
   });
 }
 
+/** Champs modifiables d'une offre SaaS (liste blanche, jamais le corps brut). */
+export interface SaasPlanUpdatePayload {
+  name?: string | undefined;
+  description?: string | undefined;
+  category?: string | undefined;
+  monthlyPriceCents?: number | undefined;
+  annualPriceCents?: number | undefined;
+  currency?: string | undefined;
+  userLimit?: number | undefined;
+  contactLimit?: number | undefined;
+  features?: Prisma.InputJsonValue | undefined;
+  snapshotId?: string | null | undefined;
+  trialDays?: number | undefined;
+  complimentaryCreditsCents?: number | undefined;
+  creditMode?: 'ONE_TIME' | 'RECURRING' | undefined;
+  rolloverCredits?: boolean | undefined;
+  rebillingMarkups?: Prisma.InputJsonValue | undefined;
+  isDefault?: boolean | undefined;
+}
+
+/** Vérifie qu'un snapshot est utilisable par l'agence (le sien ou un modèle). */
+export async function assertSnapshotUsableByAgency(agencyId: string, snapshotId: string) {
+  const snap = await prisma.accountSnapshot.findFirst({
+    where: { id: snapshotId, OR: [{ agencyId }, { category: 'TEMPLATE' }] },
+    select: { id: true },
+  });
+  if (!snap) throw new Error('Snapshot introuvable dans votre agence.');
+}
+
 export async function updateSaasPlan(
   agencyId: string,
   planId: string,
-  payload: Prisma.SaasPlanUpdateInput,
+  payload: SaasPlanUpdatePayload,
 ) {
-  return prisma.saasPlan.update({
-    where: { id: planId },
-    data: payload,
+  if (payload.snapshotId) await assertSnapshotUsableByAgency(agencyId, payload.snapshotId);
+
+  const data: Prisma.SaasPlanUncheckedUpdateManyInput = {};
+  for (const [key, value] of Object.entries(payload)) {
+    if (value !== undefined) (data as Record<string, unknown>)[key] = value;
+  }
+
+  // Isolation : l'offre doit appartenir à l'agence appelante.
+  const result = await prisma.saasPlan.updateMany({
+    where: { id: planId, agencyId },
+    data,
   });
+  if (result.count === 0) throw new Error('Offre introuvable dans votre agence.');
+  return prisma.saasPlan.findFirst({ where: { id: planId, agencyId } });
 }
 
 export async function deleteSaasPlan(agencyId: string, planId: string) {
-  return prisma.saasPlan.delete({
-    where: { id: planId },
+  // Isolation : on ne supprime que les offres de sa propre agence.
+  const result = await prisma.saasPlan.deleteMany({
+    where: { id: planId, agencyId },
   });
+  if (result.count === 0) throw new Error('Offre introuvable dans votre agence.');
+  return result;
 }
 
 // ============================================================================
@@ -1207,10 +1269,59 @@ export async function getAgencySettings(agencyId: string) {
   return agency;
 }
 
-export async function updateAgencySettings(agencyId: string, payload: Prisma.AgencyUpdateInput) {
+/**
+ * Champs de l'agence modifiables depuis les paramètres. Tout le reste (ownerId,
+ * slug, relations comme `organizations`, ...) est ignoré : sans cette liste
+ * blanche, un PATCH pouvait rattacher l'organisation d'un autre client à son agence.
+ */
+const AGENCY_SETTINGS_STRING_FIELDS = [
+  'name',
+  'logoUrl',
+  'whiteLabelDomain',
+  'apiDomain',
+  'privacyPolicyUrl',
+  'termsUrl',
+  'mobileAppMode',
+  'mobileIconLightUrl',
+  'mobileIconDarkUrl',
+] as const;
+const AGENCY_SETTINGS_BOOLEAN_FIELDS = [
+  'enhancedSecurity',
+  'supportAccessEnabled',
+  'showMobileDownloadLink',
+  'stripeConnected',
+  'saspayConnected',
+] as const;
+
+export function pickAgencySettings(payload: unknown): Prisma.AgencyUpdateInput {
+  const input = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
+  const data: Record<string, unknown> = {};
+  for (const key of AGENCY_SETTINGS_STRING_FIELDS) {
+    const value = input[key];
+    if (
+      typeof value === 'string' ||
+      (value === null && key !== 'name' && key !== 'mobileAppMode')
+    ) {
+      data[key] = value;
+    }
+  }
+  for (const key of AGENCY_SETTINGS_BOOLEAN_FIELDS) {
+    if (typeof input[key] === 'boolean') data[key] = input[key];
+  }
+  const timeout = input.sessionTimeoutMinutes;
+  if (
+    timeout === null ||
+    (typeof timeout === 'number' && Number.isInteger(timeout) && timeout > 0)
+  ) {
+    data.sessionTimeoutMinutes = timeout;
+  }
+  return data as Prisma.AgencyUpdateInput;
+}
+
+export async function updateAgencySettings(agencyId: string, payload: unknown) {
   return prisma.agency.update({
     where: { id: agencyId },
-    data: payload,
+    data: pickAgencySettings(payload),
   });
 }
 
