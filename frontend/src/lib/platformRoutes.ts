@@ -51,6 +51,13 @@ export const PLATFORM_ROUTES = {
   withdrawals: '/app/wallet/withdrawals',
   subAccounts: '/app/agency',
   settings: '/app/settings',
+  // V35 surface All-in-One (cohabite avec les modules /app/* existants).
+  appDashboard: '/app/os',
+  appCrm: '/app/os/crm',
+  appFunnels: '/app/os/funnels',
+  appWallet: '/app/os/wallet',
+  appNetworkMarketing: '/app/os/network',
+  appSubAccounts: '/app/os/sub-accounts',
 } as const;
 
 export type PlatformRoute = (typeof PLATFORM_ROUTES)[keyof typeof PLATFORM_ROUTES];
@@ -62,6 +69,8 @@ export type SupportedLocale = 'fr' | 'en' | 'es' | 'de' | 'ar';
 export interface LocaleMetadata {
   code: SupportedLocale;
   label: string;
+  /** Alias historique conservé pour les composants /app/os (V35). */
+  shortLabel: string;
   nativeLabel: string;
   dir: 'ltr' | 'rtl';
   flag: string;
@@ -72,11 +81,11 @@ export interface LocaleMetadata {
  * phase avec `src/i18n/routing.ts` (routing.locales + defaultLocale).
  */
 export const SUPPORTED_LOCALES: readonly LocaleMetadata[] = [
-  { code: 'fr', label: 'FR', nativeLabel: 'Français', dir: 'ltr', flag: '🇫🇷' },
-  { code: 'en', label: 'EN', nativeLabel: 'English', dir: 'ltr', flag: '🇬🇧' },
-  { code: 'es', label: 'ES', nativeLabel: 'Español', dir: 'ltr', flag: '🇪🇸' },
-  { code: 'de', label: 'DE', nativeLabel: 'Deutsch', dir: 'ltr', flag: '🇩🇪' },
-  { code: 'ar', label: 'AR', nativeLabel: 'العربية', dir: 'rtl', flag: '🇸🇦' },
+  { code: 'fr', label: 'FR', shortLabel: 'FR', nativeLabel: 'Français', dir: 'ltr', flag: '🇫🇷' },
+  { code: 'en', label: 'EN', shortLabel: 'EN', nativeLabel: 'English', dir: 'ltr', flag: '🇬🇧' },
+  { code: 'es', label: 'ES', shortLabel: 'ES', nativeLabel: 'Español', dir: 'ltr', flag: '🇪🇸' },
+  { code: 'de', label: 'DE', shortLabel: 'DE', nativeLabel: 'Deutsch', dir: 'ltr', flag: '🇩🇪' },
+  { code: 'ar', label: 'AR', shortLabel: 'AR', nativeLabel: 'العربية', dir: 'rtl', flag: '🇸🇦' },
 ] as const;
 
 export function getLocaleMeta(code: string): LocaleMetadata {
@@ -254,4 +263,52 @@ export function buildAuthRedirect(
 export function defaultNextFor(plan?: PlanSlug): string {
   if (!plan) return PLATFORM_ROUTES.dashboard;
   return getPlan(plan).defaultNextPath;
+}
+
+/* ===== V35 — Helpers surface /app/os ===== */
+
+/**
+ * Alias de PLANS avec les champs `monthlyUsd`/`annualUsd` attendus par
+ * le shell `AppWorkspaceShell` (nommage aligné sur PRICING_TIERS côté
+ * landing). Pas de duplication de données : lecture dérivée de PLANS.
+ */
+export interface PricingTierMeta {
+  id: PlanSlug;
+  name: string;
+  monthlyUsd: number;
+  annualUsd: number;
+  featured: boolean;
+}
+
+export const PRICING_TIERS: readonly PricingTierMeta[] = PLANS.map((plan) => ({
+  id: plan.id,
+  name: plan.name,
+  monthlyUsd: plan.monthlyPriceUsd,
+  annualUsd: plan.annualPriceUsd,
+  featured: plan.featured,
+}));
+
+export interface PlatformTargetOptions {
+  /** Chemin cible (ex: `/app/os/crm`). */
+  nextPath: string;
+  plan?: PlanSlug;
+  billingCycle?: BillingCycle;
+  locale?: SupportedLocale;
+}
+
+/**
+ * Construit une URL `/app/os/*` en conservant les intents utilisateurs
+ * (plan, cycle, langue) via query-string. Utilisé par le shell V35
+ * pour que la navigation inter-modules préserve le contexte.
+ *
+ * Exemple : buildPlatformTargetUrl({ nextPath: '/app/os/crm', plan: 'growth', billingCycle: 'annual', locale: 'fr' })
+ *        → '/app/os/crm?plan=growth&billing=annual&lang=fr'
+ */
+export function buildPlatformTargetUrl(opts: PlatformTargetOptions): string {
+  const params = new URLSearchParams();
+  if (opts.plan) params.set('plan', opts.plan);
+  if (opts.billingCycle) params.set('billing', opts.billingCycle);
+  if (opts.locale) params.set('lang', opts.locale);
+  const qs = params.toString();
+  return qs ? `${opts.nextPath}?${qs}` : opts.nextPath;
 }
