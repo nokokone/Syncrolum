@@ -18,6 +18,8 @@ jobs:
       COOKIE_PREFIX: app
       NEXT_PUBLIC_COOKIE_PREFIX: app
       AUTH_FORGOT_TARGET_LATENCY_MS: '0'
+      # next build lance TypeScript, qui dépasse la mémoire par défaut de Node (2 Go).
+      NODE_OPTIONS: --max-old-space-size=4096
 
     steps:
       - uses: actions/checkout@v4

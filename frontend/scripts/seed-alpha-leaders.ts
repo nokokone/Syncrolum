@@ -150,7 +150,10 @@ export async function seedAlphaLeaders(
   leaders: AlphaLeaderInput[] = DEFAULT_ALPHA_LEADERS,
   options: { dryRun?: boolean } = {},
   deps: SeedDeps = {},
-): Promise<{ success: boolean; provisioned: Array<{ email: string; orgSlug: string; orgId: string }> }> {
+): Promise<{
+  success: boolean;
+  provisioned: Array<{ email: string; orgSlug: string; orgId: string }>;
+}> {
   const prisma = deps.prisma ?? new PrismaClient();
   const dryRun = options.dryRun ?? false;
   const provisioned: Array<{ email: string; orgSlug: string; orgId: string }> = [];
@@ -277,4 +280,3 @@ if (process.argv[1]?.endsWith('seed-alpha-leaders.ts')) {
       process.exit(1);
     });
 }
-

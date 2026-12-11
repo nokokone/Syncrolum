@@ -2,24 +2,22 @@
 @import '../styles/syncrolum-brand.css';
 
 @layer base {
-
   html,
   body {
-    background-color: #F4F1EA;
-    color: #0E1512;
+    background-color: #f4f1ea;
+    color: #0e1512;
     font-family: var(--font-inter), Inter, system-ui, sans-serif;
   }
 
   code,
   pre,
   .font-mono {
-    font-family: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+    font-family: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace;
   }
 }
 
 /* Normalisation globale des surfaces, bordures et boutons sur toute la plateforme */
 @layer utilities {
-
   .bg-slate-50,
   .bg-slate-100,
   .bg-ink-50,
@@ -27,7 +25,7 @@
   .bg-\[\#F8FAFC\],
   .bg-\[\#F1F5F9\],
   .bg-\[\#faf8ff\] {
-    background-color: #F4F1EA !important;
+    background-color: #f4f1ea !important;
   }
 
   /* Legacy "slate-900 shell" → charter dark panel #0E1512. Keeps Super
@@ -37,38 +35,38 @@
   .bg-ink-900,
   .bg-\[\#0F172A\],
   .bg-\[\#0B1120\] {
-    background-color: #0E1512 !important;
+    background-color: #0e1512 !important;
   }
 
   .bg-slate-800,
   .bg-ink-800,
   .bg-\[\#1E293B\] {
-    background-color: #151F1B !important;
+    background-color: #151f1b !important;
   }
 
   .border-slate-800,
   .border-ink-800,
   .border-slate-700 {
-    border-color: #1F2B26 !important;
+    border-color: #1f2b26 !important;
   }
 
   .text-slate-100,
   .text-ink-100,
   .text-ink-50 {
-    color: #F4F1EA !important;
+    color: #f4f1ea !important;
   }
 
   .text-slate-400,
   .text-slate-500,
   .text-ink-400,
   .text-ink-500 {
-    color: #9AA6A0 !important;
+    color: #9aa6a0 !important;
   }
 
   .text-teal-400,
   .text-emerald-400,
   .text-cyan-400 {
-    color: #1FD67A !important;
+    color: #1fd67a !important;
   }
 
   .bg-teal-600,
@@ -76,8 +74,8 @@
   .bg-emerald-600,
   .bg-\[\#00685f\],
   .bg-\[\#0F766E\] {
-    background-color: #1FD67A !important;
-    color: #0E1512 !important;
+    background-color: #1fd67a !important;
+    color: #0e1512 !important;
   }
 
   .bg-teal-600:hover,
@@ -85,8 +83,8 @@
   .bg-emerald-600:hover,
   .bg-\[\#00685f\]:hover,
   .bg-\[\#0F766E\]:hover {
-    background-color: #19BE6B !important;
-    color: #0E1512 !important;
+    background-color: #19be6b !important;
+    color: #0e1512 !important;
   }
 
   .bg-teal-50,
@@ -100,7 +98,7 @@
   .text-emerald-700,
   .text-emerald-800,
   .text-\[\#00685f\] {
-    color: #0B5D35 !important;
+    color: #0b5d35 !important;
   }
 
   .border-teal-200,
@@ -111,25 +109,25 @@
 
   .border-slate-200,
   .border-slate-100 {
-    border-color: #E3DDD2 !important;
+    border-color: #e3ddd2 !important;
   }
 
   /* Harmonisation des anneaux de chargement et barres de progression */
   .border-teal-600,
   .border-blue-600 {
-    border-color: #0E1512 !important;
+    border-color: #0e1512 !important;
   }
 
   .border-t-teal-600,
   .border-t-blue-600 {
-    border-top-color: #1FD67A !important;
+    border-top-color: #1fd67a !important;
   }
 
   .bg-blue-600,
   .bg-cyan-500,
   .bg-cyan-600 {
-    background-color: #1FD67A !important;
-    color: #0E1512 !important;
+    background-color: #1fd67a !important;
+    color: #0e1512 !important;
   }
 
   /* === Extensions charter (Vague C — Super Admin pages) ===
@@ -141,48 +139,48 @@
   /* Text slate — ink hierarchy (600/700 = secondary, 800/900 = primary) */
   .text-slate-600,
   .text-slate-700 {
-    color: #4A5550 !important;
+    color: #4a5550 !important;
   }
 
   .text-slate-800,
   .text-slate-900 {
-    color: #0E1512 !important;
+    color: #0e1512 !important;
   }
 
   .text-slate-200,
   .text-slate-300 {
-    color: #E3DDD2 !important;
+    color: #e3ddd2 !important;
   }
 
   /* Bg slate — surface hierarchy */
   .bg-slate-200,
   .bg-slate-300 {
-    background-color: #E3DDD2 !important;
+    background-color: #e3ddd2 !important;
   }
 
   .bg-slate-400,
   .bg-slate-500 {
-    background-color: #9AA6A0 !important;
+    background-color: #9aa6a0 !important;
   }
 
   .bg-slate-600,
   .bg-slate-700 {
-    background-color: #4A5550 !important;
+    background-color: #4a5550 !important;
   }
 
   /* Border slate — full ink scale */
   .border-slate-300,
   .border-slate-400 {
-    border-color: #E3DDD2 !important;
+    border-color: #e3ddd2 !important;
   }
 
   .border-slate-500,
   .border-slate-600 {
-    border-color: #4A5550 !important;
+    border-color: #4a5550 !important;
   }
 
   .border-slate-900 {
-    border-color: #1F2B26 !important;
+    border-color: #1f2b26 !important;
   }
 
   /* Teal/Emerald 100 surface pales → signature green tint */
@@ -198,8 +196,8 @@
   .bg-teal-500,
   .bg-emerald-400,
   .bg-emerald-500 {
-    background-color: #1FD67A !important;
-    color: #0E1512 !important;
+    background-color: #1fd67a !important;
+    color: #0e1512 !important;
   }
 
   /* Teal/Emerald 500/600 text → signature green ink */
@@ -207,7 +205,7 @@
   .text-teal-600,
   .text-emerald-500,
   .text-emerald-600 {
-    color: #0B5D35 !important;
+    color: #0b5d35 !important;
   }
 
   /* Teal/Emerald borders 400/500/600 → signature green accent */
@@ -217,7 +215,7 @@
   .border-emerald-400,
   .border-emerald-500,
   .border-emerald-600 {
-    border-color: #1FD67A !important;
+    border-color: #1fd67a !important;
   }
 
   /* Focus rings (accessibility) → ink on light, signature green on dark */
@@ -227,28 +225,28 @@
   .ring-emerald-400,
   .ring-emerald-500,
   .ring-emerald-600 {
-    --tw-ring-color: #1FD67A !important;
+    --tw-ring-color: #1fd67a !important;
   }
 
   .ring-slate-200,
   .ring-slate-300 {
-    --tw-ring-color: #E3DDD2 !important;
+    --tw-ring-color: #e3ddd2 !important;
   }
 
   .ring-slate-800,
   .ring-slate-900 {
-    --tw-ring-color: #1F2B26 !important;
+    --tw-ring-color: #1f2b26 !important;
   }
 
   /* Divide (horizontal / vertical table separators) */
   .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
   .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-    border-color: #E3DDD2 !important;
+    border-color: #e3ddd2 !important;
   }
 
   .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
   .divide-slate-700 > :not([hidden]) ~ :not([hidden]) {
-    border-color: #1F2B26 !important;
+    border-color: #1f2b26 !important;
   }
 
   /* Désactivation visuelle des spinners ronds classiques au profit des squelettes */
@@ -264,8 +262,8 @@
      feature callouts, pricing hero. Pair with the inline radial-gradient
      dot style exported from syncrolumDesignSystem.panelStrategicStyle. */
   .panel-strategic {
-    background-color: #0E1512;
-    color: #F4F1EA;
+    background-color: #0e1512;
+    color: #f4f1ea;
     border-radius: 20px;
     position: relative;
     overflow: hidden;
@@ -277,20 +275,20 @@
      headings, nav groups. 10px/tracking-widest/mono. */
   .label-eyebrow {
     display: block;
-    font-family: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+    font-family: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace;
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: #4A5550;
+    color: #4a5550;
   }
 
   /* Page shell — ivory canvas. Apply on the outermost div of any auth,
      public or app page that is not already inside a dashboard layout. */
   .shell-ivory {
     min-height: 100vh;
-    background-color: #F4F1EA;
-    color: #0E1512;
+    background-color: #f4f1ea;
+    color: #0e1512;
   }
 
   /* Signature CTA shadow — the green-tinted drop that gives primary
@@ -312,7 +310,7 @@
     gap: 0.5rem;
     padding: 0.25rem 0.75rem;
     border-radius: 9999px;
-    font-family: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+    font-family: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace;
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.1em;
@@ -446,11 +444,11 @@
 }
 
 :root {
-  --background: #F4F1EA;
-  --foreground: #0E1512;
-  --muted: #FAF8F4;
-  --muted-foreground: #6E7A74;
-  --border: #E3DDD2;
+  --background: #f4f1ea;
+  --foreground: #0e1512;
+  --muted: #faf8f4;
+  --muted-foreground: #6e7a74;
+  --border: #e3ddd2;
 }
 
 html {
@@ -466,15 +464,14 @@ body {
 }
 
 /* Typographie arabe dédiée & compatibilité RTL */
-[dir="rtl"],
-html[lang="ar"],
-html[lang="ar"] body {
+[dir='rtl'],
+html[lang='ar'],
+html[lang='ar'] body {
   font-family: 'Noto Sans Arabic', 'Segoe UI Arabic', 'Geeza Pro', 'Tahoma', var(--font-sans);
 }
 
 /* Reduced motion — respects user system preference */
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {
@@ -508,15 +505,15 @@ html[lang="ar"] body {
 }
 
 .btn-primary {
-  background: #1FD67A;
-  color: #0E1512;
+  background: #1fd67a;
+  color: #0e1512;
   font-weight: 600;
   box-shadow: 0 4px 12px rgba(31, 214, 122, 0.25);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #19BE6B;
-  color: #0E1512;
+  background: #19be6b;
+  color: #0e1512;
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(31, 214, 122, 0.35);
 }
@@ -562,7 +559,7 @@ html[lang="ar"] body {
 .input:focus {
   outline: none;
   /* Charter: focus ring stays monochrome ink, NOT the legacy cyan brand-500. */
-  border-color: #0E1512;
+  border-color: #0e1512;
   box-shadow: 0 0 0 3px rgba(14, 21, 18, 0.08);
 }
 
