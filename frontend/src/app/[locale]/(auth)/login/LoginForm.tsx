@@ -2,14 +2,13 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Link, useRouter } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
 import { storeCsrfToken } from '@/lib/api';
 
 export function LoginForm() {
   const t = useTranslations('auth.login');
   const tErr = useTranslations('auth.errors');
-  const router = useRouter();
   const searchParams = useSearchParams();
   // `next` from middleware already carries the locale prefix (/fr/app/...),
   // so we bypass next-intl's localized router by using window.location.assign
@@ -53,15 +52,13 @@ export function LoginForm() {
         } catch {
           /* ignore — the fallback cookie is still set by the server */
         }
-        // Full-URL navigation when `next` is a locale-prefixed path from the
-        // middleware (avoids /fr/fr/... double-prefix). Otherwise let the
-        // next-intl router add the locale.
-        if (rawNext && rawNext.startsWith('/')) {
-          window.location.assign(rawNext);
-        } else {
-          router.push('/app/dashboard');
-          router.refresh();
-        }
+        // V25 fix : navigation plein URL systématique (pas de `router.push
+        // + router.refresh` qui créait une race — le refresh écrasait le
+        // push, obligeant l'utilisateur à cliquer 2-3 fois). Comme la
+        // middleware ajoute le préfixe locale aux paths sans préfixe, on
+        // laisse le browser suivre le Set-Cookie dans tous les cas.
+        const target = rawNext && rawNext.startsWith('/') ? rawNext : '/app/dashboard';
+        window.location.assign(target);
         return;
       }
     } catch {
