@@ -1288,29 +1288,15 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
             <span className="font-mono text-xs text-[#6E7A74]">© 2026</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[#4A5550]">
-            <button
-              type="button"
-              onClick={() =>
-                setToast('Conditions Générales de Vente disponibles dans votre espace.')
-              }
-              className="cursor-pointer transition hover:text-[#0E1512]"
-            >
+            <a href="/legal#cgv" className="transition hover:text-[#0E1512]">
               CGV
-            </button>
-            <button
-              type="button"
-              onClick={() => setToast('Politique de confidentialité et protection des données.')}
-              className="cursor-pointer transition hover:text-[#0E1512]"
-            >
+            </a>
+            <a href="/legal#confidentialite" className="transition hover:text-[#0E1512]">
               Confidentialité
-            </button>
-            <button
-              type="button"
-              onClick={() => setToast('Mentions légales de la plateforme Syncrolum.')}
-              className="cursor-pointer transition hover:text-[#0E1512]"
-            >
+            </a>
+            <a href="/legal#mentions-legales" className="transition hover:text-[#0E1512]">
               Mentions légales
-            </button>
+            </a>
             <a
               href="mailto:konenoko83@gmail.com"
               className="font-mono font-semibold text-[#0B5D35] transition hover:underline"
