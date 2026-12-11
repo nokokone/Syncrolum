@@ -299,6 +299,12 @@ interface PricingTier {
   monthlyUsd: number;
   annualUsd: number;
   featured?: boolean;
+  /**
+   * Ligne d'héritage cumulatif affichée en tête de liste
+   * (Growth/Scale) ; absente sur Starter qui est le socle.
+   * Ex. « Tout le plan Starter + les autres avantages ».
+   */
+  includesPrevious?: string;
   features: readonly string[];
 }
 
@@ -311,9 +317,12 @@ const PRICING_TIERS: readonly PricingTier[] = [
     monthlyUsd: 29,
     annualUsd: 23,
     features: [
-      '1 organisation (jusqu’à 3 sous-comptes)',
-      'CRM Kanban & contacts',
-      'Tunnels de conversion',
+      'Capture de leads & formulaires illimités',
+      'Nurture & Close : convertir les leads en clients',
+      'Réservation en ligne, pipelines, calendrier social',
+      'Création de pages & sites web intégrée',
+      'Contacts & utilisateurs illimités',
+      'Jusqu’à 3 sous-comptes / espaces',
       'Wave, Orange Money, MTN MoMo + Stripe & PayPal',
     ],
   },
@@ -325,12 +334,13 @@ const PRICING_TIERS: readonly PricingTier[] = [
     monthlyUsd: 69,
     annualUsd: 55,
     featured: true,
+    includesPrevious: 'Tout le plan Starter + les autres avantages',
     features: [
-      'Sous-comptes étendus & collaboration d’équipe',
-      'Modèles / Share Funnels clonables',
-      'Automatisations de relance',
+      'Accès API & intégrations étendues',
+      'Sous-comptes illimités',
+      'Domaines personnalisés',
+      'Personnalisation avancée de l’espace (branding)',
       'Module Réseau complet (rangs, simulateur, duplication)',
-      'Portefeuille & suivi des retraits',
     ],
   },
   {
@@ -340,11 +350,13 @@ const PRICING_TIERS: readonly PricingTier[] = [
     target: 'Agences, organisations multi-équipes et gestion multi-comptes.',
     monthlyUsd: 129,
     annualUsd: 103,
+    includesPrevious: 'Tout le plan Unlimited / Growth + les autres avantages',
     features: [
-      'Multi-tenant avec sous-comptes cloisonnés',
-      'Rôles & permissions avancés',
-      'Quotas & volumes étendus',
-      'Support prioritaire & onboarding',
+      'Création automatisée de sous-comptes locataires',
+      'Refacturation activée avec balisage dédié',
+      'Refacturation sur les modules IA / conversation',
+      'Rôles & permissions cloisonnés par locataire',
+      'Reporting multi-espaces & support prioritaire',
     ],
   },
 ];
@@ -1553,6 +1565,27 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
                           tier.featured ? 'text-[#F4F1EA]/90' : 'text-[#0E1512]'
                         }`}
                       >
+                        {tier.includesPrevious && (
+                          <li className="flex items-start gap-2.5 pb-3">
+                            <span
+                              className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full font-mono text-[11px] font-bold ${
+                                tier.featured
+                                  ? 'bg-[#1FD67A] text-[#0E1512]'
+                                  : 'bg-[#1FD67A]/20 text-[#0B5D35]'
+                              }`}
+                              aria-hidden="true"
+                            >
+                              ✓
+                            </span>
+                            <span
+                              className={`font-bold ${
+                                tier.featured ? 'text-white' : 'text-[#0E1512]'
+                              }`}
+                            >
+                              {tier.includesPrevious}
+                            </span>
+                          </li>
+                        )}
                         {tier.features.map((feat) => (
                           <li key={feat} className="flex items-start gap-2.5">
                             <span

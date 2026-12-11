@@ -117,6 +117,12 @@ export interface PlanMetadata {
     support: string;
   };
   defaultNextPath: string;
+  /**
+   * Ligne d'héritage affichée en tête de liste (Growth/Scale),
+   * ex. "Tout le plan Starter + les autres avantages". Absente
+   * sur Starter qui est le socle.
+   */
+  includesPrevious?: string;
 }
 
 export const PLANS: readonly PlanMetadata[] = [
@@ -130,11 +136,13 @@ export const PLANS: readonly PlanMetadata[] = [
     currency: 'USD',
     featured: false,
     features: [
-      '1 organisation (jusqu’à 3 sous-comptes)',
-      'CRM Kanban & contacts',
-      'Tunnels de conversion',
+      'Capture de leads & formulaires illimités',
+      'Nurture & Close : convertir les leads en clients',
+      'Réservation en ligne, pipelines, calendrier social',
+      'Création de pages & sites web intégrée',
+      'Contacts & utilisateurs illimités',
+      'Jusqu’à 3 sous-comptes / espaces',
       'Wave / Orange Money / MTN MoMo + Stripe & PayPal',
-      'Garantie 14 jours satisfait ou remboursé',
     ],
     comparison: {
       organizations: '1 + 3 sous-comptes',
@@ -155,19 +163,20 @@ export const PLANS: readonly PlanMetadata[] = [
     annualPriceUsd: 55,
     currency: 'USD',
     featured: true,
+    includesPrevious: 'Tout le plan Starter + les autres avantages',
     features: [
-      'Sous-comptes étendus & collaboration d’équipe',
-      'Modèles / Share Funnels clonables',
-      'Automatisations de relance',
+      'Accès API & intégrations étendues',
+      'Sous-comptes illimités',
+      'Domaines personnalisés',
+      'Personnalisation avancée de l’espace (branding)',
       'Module Réseau complet (rangs, simulateur, duplication)',
-      'Portefeuille & suivi des retraits',
     ],
     comparison: {
-      organizations: '1 + sous-comptes étendus',
+      organizations: '1 + sous-comptes illimités',
       crm: 'Avancé',
       network: '✓ Complet',
       automations: '✓ Avancées',
-      subAccounts: 'Étendus',
+      subAccounts: 'Illimités',
       support: 'Email prioritaire',
     },
     defaultNextPath: PLATFORM_ROUTES.networkMarketing,
@@ -181,12 +190,13 @@ export const PLANS: readonly PlanMetadata[] = [
     annualPriceUsd: 103,
     currency: 'USD',
     featured: false,
+    includesPrevious: 'Tout le plan Unlimited / Growth + les autres avantages',
     features: [
-      'Architecture multi-tenant avec sous-comptes cloisonnés',
-      'Gestion avancée des rôles & permissions',
-      'Quotas & volumes étendus',
-      'Support prioritaire & onboarding',
-      'Collaboration & reporting agence',
+      'Création automatisée de sous-comptes locataires',
+      'Refacturation activée avec balisage dédié',
+      'Refacturation sur les modules IA / conversation',
+      'Rôles & permissions cloisonnés par locataire',
+      'Reporting multi-espaces & support prioritaire',
     ],
     comparison: {
       organizations: 'Illimité',
