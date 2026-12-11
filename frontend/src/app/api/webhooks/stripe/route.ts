@@ -98,6 +98,27 @@ async function applySubscription(
   // Un abonnement résilié ramène l'organisation au socle Starter.
   const effectiveTier = PLAN_GRANTING_STATUSES.has(status) ? tier : 'starter';
 
+  // Un ancien abonnement remplacé par un nouveau encore valide : sa
+  // résiliation (ou son impayé) ne doit pas écraser le nouveau ni ramener
+  // l'organisation en Starter.
+  const existing = await tx.agencySubscription.findUnique({
+    where: { organizationId: orgId },
+    select: { stripeSubscriptionId: true, status: true },
+  });
+  if (
+    existing?.stripeSubscriptionId &&
+    existing.stripeSubscriptionId !== sub.id &&
+    PLAN_GRANTING_STATUSES.has(existing.status) &&
+    !PLAN_GRANTING_STATUSES.has(status)
+  ) {
+    log.info('stripe.webhook.stale_subscription_ignored', {
+      subId: sub.id,
+      currentSubId: existing.stripeSubscriptionId,
+      status,
+    });
+    return;
+  }
+
   await tx.agencySubscription.upsert({
     where: { organizationId: orgId },
     create: {

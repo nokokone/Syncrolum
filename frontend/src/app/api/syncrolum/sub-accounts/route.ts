@@ -14,7 +14,7 @@ import { requireAuth } from '@/lib/server/middleware';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { log } from '@/lib/server/observability/log';
 import { planLimitErrorResponse } from '@/lib/server/middleware/require-capability';
-import { assertParentSubAccountSlot } from '@/lib/server/plans/resolve-plan';
+import { withParentSubAccountSlot } from '@/lib/server/plans/resolve-plan';
 import { importSnapshotIntoOrganization, type SnapshotContent } from '@/lib/syncrolum/snapshots';
 
 function slugify(s: string): string {
@@ -107,16 +107,6 @@ export async function POST(req: NextRequest): Promise<Response> {
       return NextResponse.json({ error: 'NO_AGENCY_ROOT' }, { status: 400 });
     }
 
-    // Quota de sous-comptes dérivé de la matrice (Starter : 3, Growth et
-    // Scale : illimité). 403 PLAN_REQUIRED quand le plafond est atteint.
-    try {
-      await assertParentSubAccountSlot(agency.id);
-    } catch (err) {
-      const denied = planLimitErrorResponse(err);
-      if (denied) return denied;
-      throw err;
-    }
-
     const base = parsed.data.slug ?? slugify(parsed.data.name) ?? '';
     let slug = base || 'sub';
     for (let i = 0; i < 30; i++) {
@@ -128,29 +118,39 @@ export async function POST(req: NextRequest): Promise<Response> {
       slug = `${base || 'sub'}-${i + 2}`;
     }
 
-    const sub = await prisma.$transaction(async (tx) => {
-      const created = await tx.organization.create({
-        data: {
-          slug,
-          name: parsed.data.name,
-          ownerId: userId,
-          kind: 'SUB_ACCOUNT',
-          parentOrganizationId: agency.id,
-          plan: 'STARTER',
-          billingStatus: 'ACTIVE',
-        },
+    // Quota de sous-comptes dérivé de la matrice (Starter : 3, Growth et
+    // Scale : illimité), vérifié dans la même transaction que la création,
+    // sous verrou par agence. 403 PLAN_REQUIRED quand le plafond est atteint.
+    let sub;
+    try {
+      sub = await withParentSubAccountSlot(agency.id, async (tx) => {
+        const created = await tx.organization.create({
+          data: {
+            slug,
+            name: parsed.data.name,
+            ownerId: userId,
+            kind: 'SUB_ACCOUNT',
+            parentOrganizationId: agency.id,
+            plan: 'STARTER',
+            billingStatus: 'ACTIVE',
+          },
+        });
+        // The agency owner gets an explicit OWNER membership in the
+        // sub-account too, mirroring the onboarding flow.
+        await tx.organizationMember.create({
+          data: {
+            organizationId: created.id,
+            userId,
+            role: 'OWNER',
+          },
+        });
+        return created;
       });
-      // The agency owner gets an explicit OWNER membership in the
-      // sub-account too, mirroring the onboarding flow.
-      await tx.organizationMember.create({
-        data: {
-          organizationId: created.id,
-          userId,
-          role: 'OWNER',
-        },
-      });
-      return created;
-    });
+    } catch (err) {
+      const denied = planLimitErrorResponse(err);
+      if (denied) return denied;
+      throw err;
+    }
 
     log.info('sub-account created', {
       agencyId: agency.id,

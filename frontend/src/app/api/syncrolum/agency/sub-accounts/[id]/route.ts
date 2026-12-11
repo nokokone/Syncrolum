@@ -3,6 +3,7 @@ export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireAgencyAccess } from '@/lib/server/agency/auth';
+import { requireAgencyCapability } from '@/lib/server/middleware/require-capability';
 import {
   getAgencySubAccountDetail,
   updateAgencySubAccount,
@@ -60,6 +61,13 @@ export async function PATCH(
         { error: 'INVALID_DATA', details: parsed.error.format() },
         { status: 400 },
       );
+    }
+
+    // Activer la refacturation d'un sous-compte demande le plan Scale /
+    // SaaS Pro, comme les routes reselling et saas-plans.
+    if (parsed.data.rebillingEnabled === true) {
+      const gate = await requireAgencyCapability(auth.agencyId, 'CAN_REBILL_SUBACCOUNTS');
+      if (gate instanceof NextResponse) return gate;
     }
 
     if (parsed.data.action) {

@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 const mockWebhookLogCreate = vi.fn();
 const mockAgencySubscriptionUpsert = vi.fn();
 const mockAgencySubscriptionUpdateMany = vi.fn();
+const mockAgencySubscriptionFindUnique = vi.fn();
 const mockOrganizationUpdateMany = vi.fn();
 const mockProcessOrderPaymentSuccess = vi.fn();
 const mockProcessOrderPaymentFailure = vi.fn();
@@ -15,6 +16,7 @@ const $transaction = vi.fn(async (fn: (tx: unknown) => Promise<unknown>, _opts?:
     agencySubscription: {
       upsert: mockAgencySubscriptionUpsert,
       updateMany: mockAgencySubscriptionUpdateMany,
+      findUnique: mockAgencySubscriptionFindUnique,
     },
     organization: { updateMany: mockOrganizationUpdateMany },
   }),
@@ -281,6 +283,79 @@ describe('POST /api/webhooks/stripe (Stripe Webhook Hardening & Idempotency P-01
     expect(res.status).toBe(200);
     expect(mockOrganizationUpdateMany).toHaveBeenCalledWith({
       where: { id: 'org_500' },
+      data: { plan: 'STARTER', billingStatus: 'CANCELLED' },
+    });
+  });
+
+  it('ignore la résiliation d’un ancien abonnement quand un nouveau est en cours', async () => {
+    process.env.STRIPE_AGENCY_PRICE_STARTER = 'price_starter';
+    const { POST } = await import('./route');
+    const event = {
+      id: 'evt_old_sub_deleted',
+      type: 'customer.subscription.deleted',
+      data: {
+        object: {
+          id: 'sub_old',
+          customer: 'cus_600',
+          status: 'canceled',
+          items: { data: [{ price: { id: 'price_starter' } }] },
+          metadata: { organizationId: 'org_600' },
+        },
+      },
+    };
+    const bodyStr = JSON.stringify(event);
+    mockWebhookLogCreate.mockResolvedValueOnce({ id: 'wl_600' });
+    mockAgencySubscriptionFindUnique.mockResolvedValueOnce({
+      stripeSubscriptionId: 'sub_new',
+      status: 'ACTIVE',
+    });
+
+    const res = await POST(
+      new NextRequest('http://localhost/api/webhooks/stripe', {
+        method: 'POST',
+        headers: { 'stripe-signature': signPayload(bodyStr, SECRET) },
+        body: bodyStr,
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(mockAgencySubscriptionUpsert).not.toHaveBeenCalled();
+    expect(mockOrganizationUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it('applique la résiliation quand elle concerne l’abonnement en cours', async () => {
+    process.env.STRIPE_AGENCY_PRICE_STARTER = 'price_starter';
+    const { POST } = await import('./route');
+    const event = {
+      id: 'evt_current_sub_deleted',
+      type: 'customer.subscription.deleted',
+      data: {
+        object: {
+          id: 'sub_current',
+          customer: 'cus_700',
+          status: 'canceled',
+          items: { data: [{ price: { id: 'price_starter' } }] },
+          metadata: { organizationId: 'org_700' },
+        },
+      },
+    };
+    const bodyStr = JSON.stringify(event);
+    mockWebhookLogCreate.mockResolvedValueOnce({ id: 'wl_700' });
+    mockAgencySubscriptionFindUnique.mockResolvedValueOnce({
+      stripeSubscriptionId: 'sub_current',
+      status: 'ACTIVE',
+    });
+    mockAgencySubscriptionUpsert.mockResolvedValueOnce({});
+
+    const res = await POST(
+      new NextRequest('http://localhost/api/webhooks/stripe', {
+        method: 'POST',
+        headers: { 'stripe-signature': signPayload(bodyStr, SECRET) },
+        body: bodyStr,
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(mockOrganizationUpdateMany).toHaveBeenCalledWith({
+      where: { id: 'org_700' },
       data: { plan: 'STARTER', billingStatus: 'CANCELLED' },
     });
   });

@@ -78,8 +78,10 @@ vi.mock('@/lib/server/plans/resolve-plan', async (importOriginal) => {
     ...actual,
     resolveOrganizationPlan: async () => 'agency',
     resolveAgencyPlan: async () => 'agency',
-    assertAgencySubAccountSlot: async () => undefined,
-    assertParentSubAccountSlot: async () => undefined,
+    withAgencySubAccountSlot: async (_id: string, create: (tx: unknown) => unknown) =>
+      create((await import('@/lib/server/prisma')).prisma),
+    withParentSubAccountSlot: async (_id: string, create: (tx: unknown) => unknown) =>
+      create((await import('@/lib/server/prisma')).prisma),
   };
 });
 

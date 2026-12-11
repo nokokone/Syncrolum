@@ -13,6 +13,7 @@ import {
   createPortalSession,
   stripeConfigured,
 } from '@/lib/syncrolum/billing/stripe-client';
+import { PLAN_GRANTING_STATUSES } from '@/lib/plans/entitlements';
 
 const BodySchema = z
   .object({
@@ -49,11 +50,13 @@ export async function POST(req: NextRequest): Promise<Response> {
     const base = process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin;
     const returnUrl = `${base.replace(/\/+$/, '')}/app/agency-billing`;
 
-    // 2. CORRECTION P-04 : Si abonnement actif existant -> Redirection Portail Client
-    // Empêche la création d'abonnements doublons facturés en parallèle.
+    // 2. CORRECTION P-04 : Si abonnement en cours (essai, actif ou impayé)
+    // -> Redirection Portail Client. Empêche la création d'un second
+    // abonnement facturé en parallèle, dont la résiliation de l'ancien
+    // ferait ensuite perdre ses droits au client.
     if (
       agencySub?.stripeSubscriptionId &&
-      agencySub.status === 'ACTIVE' &&
+      PLAN_GRANTING_STATUSES.has(agencySub.status) &&
       agencySub.stripeCustomerId
     ) {
       const portalResult = await createPortalSession({
