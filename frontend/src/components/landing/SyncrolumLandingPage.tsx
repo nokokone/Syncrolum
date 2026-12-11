@@ -1,289 +1,706 @@
 'use client';
 
 /* =======================================================================
-   V28 — Landing publique Syncrolum OS V2 (RezoFlow).
+   V33 — Landing publique Syncrolum OS V2.
 
-   Porté depuis le mockup HTML fourni (10 sections + 2 modales + toast)
-   vers React 19 avec useState pour toutes les micro-interactions :
-   - Menu burger mobile
-   - FAQ accordion (1 ouvert à la fois)
-   - Modale démo vidéo (progress bar + auto-tick)
-   - Modale action (connexion / essentiel / pro)
-   - Toast auto-hide 3,8 s
+   Base = composant complet fourni par le user (dictionnaire I18N 5
+   langues + 3 paliers USD + toggle Mensuel/Annuel + modale auth).
 
-   Charte v2 stricte : palette ivoire #F4F1EA / dark #0E1512 / signature
-   green #1FD67A ; typo Inter + JetBrains Mono (tabular-nums) ; zéro
-   spinner rond, zéro Sparkles décoratif, radii 24/20/12/10. Icônes
-   Lucide pour la nav et les chevrons.
+   Adaptation clé pour rester compatible avec le pipeline PROTECTED du
+   CLAUDE.md : les POST /api/auth/login et /api/auth/signup passent par
+   le wrapper api() de @/lib/api, qui attache automatiquement le token
+   CSRF (double-submit cookie) et gère auto-refresh + credentials.
+   Un fetch() direct serait refusé en 403 CSRF_INVALID.
+
+   L'endpoint register n'existe pas dans ce codebase — on cible donc
+   directement /api/auth/signup (le fallback 404 hérité du code source
+   initial a été retiré).
    ======================================================================= */
 
-import { useEffect, useState } from 'react';
-import { Check, ChevronDown, Menu, Play, X, Zap } from 'lucide-react';
-import {
-  PLANS,
-  PLATFORM_ROUTES,
-  annualSavingsPct,
-  buildAuthRedirect,
-  getLocaleMeta,
-  getPlan,
-  planPrice,
-  type BillingCycle,
-  type PlanSlug,
-  type SupportedLocale,
-} from '@/lib/platformRoutes';
-import { LanguageSwitcher } from './LanguageSwitcher';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight, Check, ChevronDown, Globe, Menu, Play, X } from 'lucide-react';
+import { api, ApiError } from '@/lib/api';
 
-interface SyncrolumLandingPageProps {
-  locale: SupportedLocale | string;
+export type SupportedLocale = 'fr' | 'en' | 'es' | 'de' | 'ar';
+export type PlanSlug = 'starter' | 'growth' | 'agency';
+export type BillingCycle = 'monthly' | 'annual';
+export type ModalActionType = 'connexion' | PlanSlug;
+
+export const SUPPORTED_LOCALES: {
+  code: SupportedLocale;
+  label: string;
+  shortLabel: string;
+  dir: 'ltr' | 'rtl';
+}[] = [
+  { code: 'fr', label: 'Français (FR)', shortLabel: 'FR', dir: 'ltr' },
+  { code: 'en', label: 'English (EN)', shortLabel: 'EN', dir: 'ltr' },
+  { code: 'es', label: 'Español (ES)', shortLabel: 'ES', dir: 'ltr' },
+  { code: 'de', label: 'Deutsch (DE / ALL)', shortLabel: 'DE', dir: 'ltr' },
+  { code: 'ar', label: 'العربية (AR)', shortLabel: 'AR', dir: 'rtl' },
+];
+
+interface LandingCopy {
+  eyebrow: string;
+  heroTitlePrefix: string;
+  heroTitleHighlight: string;
+  heroSubtitle: string;
+  heroBenefits: [string, string, string];
+  heroCta: string;
+  heroTrustLine: string;
+  ratingLabel: string;
+  navHowItWorks: string;
+  navFeatures: string;
+  navTestimonials: string;
+  navPricing: string;
+  navFaq: string;
+  navLogin: string;
+  navStart: string;
+  multilingualCardTitle: string;
+  multilingualCardDesc: string;
+  pricingEyebrow: string;
+  pricingTitle: string;
+  pricingSubtitle: string;
+  monthlyLabel: string;
+  annualLabel: string;
+  annualBadge: string;
+  perMonthSuffix: string;
+  guaranteeLine: string;
+  finalCtaEyebrow: string;
+  finalCtaTitle: string;
+  finalCtaSubtitle: string;
+  finalCtaButton: string;
+  legalCgv: string;
+  legalPrivacy: string;
+  legalNotice: string;
 }
 
-type ActionType = 'connexion' | PlanSlug;
+const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
+  fr: {
+    eyebrow: "SYSTÈME D'EXPLOITATION MULTI-TENANT · CRM, RÉSEAU & MOBILE MONEY",
+    heroTitlePrefix: 'Pilotez votre croissance, votre réseau et vos paiements',
+    heroTitleHighlight: 'en un seul espace',
+    heroSubtitle:
+      "Syncrolum OS V2 centralise votre CRM, vos tunnels de conversion, la duplication d'équipe MLM et les encaissements Wave, Orange Money et MTN MoMo pour lancer votre activité en moins de 48 heures.",
+    heroBenefits: [
+      'Mobile Money natif (Wave, Orange, MTN)',
+      "Duplication d'équipe & Share Funnels",
+      'Cloisonnement strict par organisation',
+    ],
+    heroCta: 'Démarrer avec Syncrolum OS V2',
+    heroTrustLine: '✓ Mise en place rapide · ✓ Agences & sous-comptes inclus · ✓ Garantie 14 jours',
+    ratingLabel: '4.9/5 · Déjà adopté par des leaders, agences et équipes commerciales',
+    navHowItWorks: 'Comment ça marche',
+    navFeatures: 'Fonctionnalités',
+    navTestimonials: 'Témoignages',
+    navPricing: 'Tarifs',
+    navFaq: 'FAQ',
+    navLogin: 'Connexion',
+    navStart: 'Lancer mon espace',
+    multilingualCardTitle: 'SaaS Multilingue (FR par défaut, EN, ES, DE/ALL, AR)',
+    multilingualCardDesc:
+      "Déployez vos espaces, parcours et campagnes en français par défaut ainsi qu'en anglais, espagnol, allemand et arabe (avec prise en charge RTL).",
+    pricingEyebrow: 'TARIFICATION ADAPTÉE · FACTURATION EN USD ($)',
+    pricingTitle: "Trois formules pensées pour l'Afrique et l'international",
+    pricingSubtitle:
+      'Démarrez dès $19/mois ou passez à Growth et Agency avec paiement Mobile Money (Wave, Orange Money, MTN MoMo), carte ou PayPal.',
+    monthlyLabel: 'Mensuel',
+    annualLabel: 'Annuel',
+    annualBadge: '-20 % ENV.',
+    perMonthSuffix: '/ MOIS',
+    guaranteeLine:
+      '✓ GARANTIE SATISFAIT OU REMBOURSÉ 14 JOURS · PAIEMENT EN $ VIA MOBILE MONEY, CARTE & PAYPAL',
+    finalCtaEyebrow: 'PRÊT À DÉMARRER',
+    finalCtaTitle: "Centralisez vos opérations et accélérez votre réseau dès aujourd'hui",
+    finalCtaSubtitle:
+      'Déployez votre espace Syncrolum OS V2 avec CRM, duplication réseau, tunnels, support multilingue et encaissements Mobile Money.',
+    finalCtaButton: 'Accéder aux formules Syncrolum',
+    legalCgv: 'CGV',
+    legalPrivacy: 'Confidentialité',
+    legalNotice: 'Mentions légales',
+  },
+  en: {
+    eyebrow: 'MULTI-TENANT OPERATING SYSTEM · CRM, NETWORK & MOBILE MONEY',
+    heroTitlePrefix: 'Run your growth, your network, and your payments',
+    heroTitleHighlight: 'in one workspace',
+    heroSubtitle:
+      'Syncrolum OS V2 unifies your CRM, conversion funnels, MLM team duplication, and Wave, Orange Money, and MTN MoMo checkouts so you can launch in under 48 hours.',
+    heroBenefits: [
+      'Native Mobile Money (Wave, Orange, MTN)',
+      'Team duplication & Share Funnels',
+      'Strict organization data isolation',
+    ],
+    heroCta: 'Start with Syncrolum OS V2',
+    heroTrustLine: '✓ Fast setup · ✓ Agencies & sub-accounts included · ✓ 14-day guarantee',
+    ratingLabel: '4.9/5 · Trusted by network leaders, agencies, and growth teams',
+    navHowItWorks: 'How it works',
+    navFeatures: 'Features',
+    navTestimonials: 'Reviews',
+    navPricing: 'Pricing',
+    navFaq: 'FAQ',
+    navLogin: 'Sign in',
+    navStart: 'Launch workspace',
+    multilingualCardTitle: 'Multilingual SaaS (FR default, EN, ES, DE/ALL, AR)',
+    multilingualCardDesc:
+      'Launch workspaces, funnels, and campaigns in French by default as well as English, Spanish, German, and Arabic (with full RTL support).',
+    pricingEyebrow: 'AFRICA-READY PRICING · BILLED IN USD ($)',
+    pricingTitle: 'Three clear tiers built for African and global teams',
+    pricingSubtitle:
+      'Start at $19/month or scale with Growth and Agency using Mobile Money (Wave, Orange Money, MTN MoMo), card, or PayPal.',
+    monthlyLabel: 'Monthly',
+    annualLabel: 'Annual',
+    annualBadge: '~20% OFF',
+    perMonthSuffix: '/ MONTH',
+    guaranteeLine: '✓ 14-DAY MONEY-BACK GUARANTEE · USD PRICING WITH MOBILE MONEY, CARD & PAYPAL',
+    finalCtaEyebrow: 'READY TO LAUNCH',
+    finalCtaTitle: 'Centralize operations and accelerate your network today',
+    finalCtaSubtitle:
+      'Deploy Syncrolum OS V2 with CRM, network duplication, funnels, multilingual support, and Mobile Money payments.',
+    finalCtaButton: 'View Syncrolum plans',
+    legalCgv: 'Terms of Sale',
+    legalPrivacy: 'Privacy',
+    legalNotice: 'Legal Notice',
+  },
+  es: {
+    eyebrow: 'SISTEMA OPERATIVO MULTI-TENANT · CRM, RED Y MOBILE MONEY',
+    heroTitlePrefix: 'Gestiona tu crecimiento, tu red y tus cobros',
+    heroTitleHighlight: 'en un solo espacio',
+    heroSubtitle:
+      'Syncrolum OS V2 centraliza tu CRM, embudos de conversión, duplicación de equipos MLM y cobros con Wave, Orange Money y MTN MoMo para lanzar en menos de 48 horas.',
+    heroBenefits: [
+      'Mobile Money nativo (Wave, Orange, MTN)',
+      'Duplicación de equipo y Share Funnels',
+      'Aislamiento estricto por organización',
+    ],
+    heroCta: 'Empezar con Syncrolum OS V2',
+    heroTrustLine: '✓ Puesta en marcha rápida · ✓ Agencias y subcuentas · ✓ Garantía de 14 días',
+    ratingLabel: '4.9/5 · Elegido por líderes de red, agencias y equipos comerciales',
+    navHowItWorks: 'Cómo funciona',
+    navFeatures: 'Funciones',
+    navTestimonials: 'Testimonios',
+    navPricing: 'Precios',
+    navFaq: 'FAQ',
+    navLogin: 'Iniciar sesión',
+    navStart: 'Crear espacio',
+    multilingualCardTitle: 'SaaS Multilingüe (FR por defecto, EN, ES, DE/ALL, AR)',
+    multilingualCardDesc:
+      'Configura espacios y embudos en francés por defecto, además de inglés, español, alemán y árabe (con soporte RTL).',
+    pricingEyebrow: 'PRECIOS ADAPTADOS · FACTURACIÓN EN USD ($)',
+    pricingTitle: 'Tres planes diseñados para África y mercados globales',
+    pricingSubtitle:
+      'Comienza desde $19/mes o escala con Growth y Agency mediante Mobile Money (Wave, Orange Money, MTN MoMo), tarjeta o PayPal.',
+    monthlyLabel: 'Mensual',
+    annualLabel: 'Anual',
+    annualBadge: '~20% DTO.',
+    perMonthSuffix: '/ MES',
+    guaranteeLine:
+      '✓ GARANTÍA DE DEVOLUCIÓN DE 14 DÍAS · PRECIOS EN USD CON MOBILE MONEY, TARJETA Y PAYPAL',
+    finalCtaEyebrow: 'LISTO PARA EMPEZAR',
+    finalCtaTitle: 'Centraliza tus operaciones y acelera tu red desde hoy',
+    finalCtaSubtitle:
+      'Despliega Syncrolum OS V2 con CRM, duplicación de red, embudos, soporte multilingüe y cobros Mobile Money.',
+    finalCtaButton: 'Ver planes de Syncrolum',
+    legalCgv: 'Términos de Venta',
+    legalPrivacy: 'Privacidad',
+    legalNotice: 'Aviso Legal',
+  },
+  de: {
+    eyebrow: 'MULTI-TENANT-BETRIEBSSYSTEM · CRM, NETZWERK & MOBILE MONEY',
+    heroTitlePrefix: 'Steuern Sie Wachstum, Netzwerk und Zahlungen',
+    heroTitleHighlight: 'in einem einzigen Bereich',
+    heroSubtitle:
+      'Syncrolum OS V2 bündelt CRM, Funnels, MLM-Teamduplizierung sowie Wave, Orange Money und MTN MoMo für den Start in unter 48 Stunden.',
+    heroBenefits: [
+      'Natives Mobile Money (Wave, Orange, MTN)',
+      'Teamduplizierung & Share Funnels',
+      'Strikt getrennte Organisationsdaten',
+    ],
+    heroCta: 'Mit Syncrolum OS V2 starten',
+    heroTrustLine: '✓ Schnelle Einrichtung · ✓ Agenturen & Subkonten · ✓ 14 Tage Garantie',
+    ratingLabel: '4.9/5 · Genutzt von Netzwerkleitern, Agenturen und Vertriebsteams',
+    navHowItWorks: "So funktioniert's",
+    navFeatures: 'Funktionen',
+    navTestimonials: 'Stimmen',
+    navPricing: 'Preise',
+    navFaq: 'FAQ',
+    navLogin: 'Login',
+    navStart: 'Workspace starten',
+    multilingualCardTitle: 'Mehrsprachiges SaaS (FR Standard, EN, ES, DE/ALL, AR)',
+    multilingualCardDesc:
+      'Nutzen Sie Workspaces und Funnels standardmäßig auf Französisch sowie auf Englisch, Spanisch, Deutsch und Arabisch (inkl. RTL).',
+    pricingEyebrow: 'PREISMODELLE IN USD ($)',
+    pricingTitle: 'Drei Pakete für Afrika und internationale Teams',
+    pricingSubtitle:
+      'Starten Sie ab $19/Monat oder wachsen Sie mit Growth und Agency über Mobile Money (Wave, Orange Money, MTN MoMo), Karte oder PayPal.',
+    monthlyLabel: 'Monatlich',
+    annualLabel: 'Jährlich',
+    annualBadge: '~20 % SPAREN',
+    perMonthSuffix: '/ MONAT',
+    guaranteeLine: '✓ 14 TAGE GELD-ZURÜCK-GARANTIE · USD-PREISE MIT MOBILE MONEY, KARTE & PAYPAL',
+    finalCtaEyebrow: 'BEREIT ZUM START',
+    finalCtaTitle: 'Zentralisieren Sie Abläufe und beschleunigen Sie Ihr Netzwerk',
+    finalCtaSubtitle:
+      'Starten Sie Syncrolum OS V2 mit CRM, Netzwerkduplizierung, Funnels, Mehrsprachigkeit und Mobile-Money-Zahlungen.',
+    finalCtaButton: 'Pakete ansehen',
+    legalCgv: 'AGB',
+    legalPrivacy: 'Datenschutz',
+    legalNotice: 'Impressum',
+  },
+  ar: {
+    eyebrow: 'نظام تشغيل متعدد المستأجرين · CRM والشبكات وMOBILE MONEY',
+    heroTitlePrefix: 'أدِر نموك وشبكتك ومدفوعاتك',
+    heroTitleHighlight: 'في مساحة عمل واحدة',
+    heroSubtitle:
+      'يجمع Syncrolum OS V2 بين إدارة العملاء CRM ومسارات التحويل ومضاعفة فرق الشبكات ومدفوعات Wave وOrange Money وMTN MoMo للانطلاق خلال أقل من 48 ساعة.',
+    heroBenefits: [
+      'دعم أصلي لـ Mobile Money (Wave وOrange وMTN)',
+      'مضاعفة الفريق ومشاركة المسارات Share Funnels',
+      'عزل صارم لبيانات كل منظمة',
+    ],
+    heroCta: 'ابدأ مع Syncrolum OS V2',
+    heroTrustLine: '✓ إعداد سريع · ✓ دعم الوكالات والحسابات الفرعية · ✓ ضمان 14 يوماً',
+    ratingLabel: '4.9/5 · موثوق من قادة الشبكات والوكالات وفرق المبيعات',
+    navHowItWorks: 'كيف يعمل',
+    navFeatures: 'المزايا',
+    navTestimonials: 'الآراء',
+    navPricing: 'الأسعار',
+    navFaq: 'الأسئلة',
+    navLogin: 'تسجيل الدخول',
+    navStart: 'ابدأ مساحتك',
+    multilingualCardTitle: 'نظام متعدد اللغات (الفرنسية افتراضياً، EN، ES، DE/ALL، AR)',
+    multilingualCardDesc:
+      'أطلق مساحات العمل والمسارات بالفرنسية افتراضياً مع دعم الإنجليزية والإسبانية والألمانية والعربية (بما في ذلك اتجاه RTL).',
+    pricingEyebrow: 'باقات تسعير بالدولار الأمريكي ($)',
+    pricingTitle: 'ثلاث باقات مرنة للأسواق الأفريقية والدولية',
+    pricingSubtitle:
+      'ابدأ من $19/شهرياً أو انتقل إلى Growth وAgency عبر Mobile Money وبطاقات الدفع وPayPal.',
+    monthlyLabel: 'شهري',
+    annualLabel: 'سنوي',
+    annualBadge: 'خصم ~20%',
+    perMonthSuffix: '/ شهرياً',
+    guaranteeLine:
+      '✓ ضمان استرداد خلال 14 يوماً · تسعير بالدولار مع MOBILE MONEY والبطاقات وPAYPAL',
+    finalCtaEyebrow: 'جاهز للانطلاق',
+    finalCtaTitle: 'وحّد عملياتك وسرّع نمو شبكتك من اليوم',
+    finalCtaSubtitle:
+      'فعّل Syncrolum OS V2 مع CRM ومضاعفة الشبكة والمسارات والدعم متعدد اللغات ومدفوعات Mobile Money.',
+    finalCtaButton: 'استعراض الباقات',
+    legalCgv: 'شروط البيع',
+    legalPrivacy: 'الخصوصية',
+    legalNotice: 'الإشعار القانوني',
+  },
+};
 
-function appendEmailHint(url: string, email: string): string {
-  if (!email) return url;
-  const sep = url.includes('?') ? '&' : '?';
-  return `${url}${sep}email=${encodeURIComponent(email)}`;
+interface PricingTier {
+  id: PlanSlug;
+  name: string;
+  badge: string;
+  target: string;
+  monthlyUsd: number;
+  annualUsd: number;
+  featured?: boolean;
+  features: readonly string[];
 }
 
-interface FaqItem {
-  question: string;
-  answer: string;
-}
-
-const FAQS: readonly FaqItem[] = [
+const PRICING_TIERS: readonly PricingTier[] = [
   {
+    id: 'starter',
+    name: 'Starter',
+    badge: 'DÉMARRAGE',
+    target: 'Solo-entrepreneurs, nouveaux prospecteurs et petites boutiques en démarrage.',
+    monthlyUsd: 19,
+    annualUsd: 15,
+    features: [
+      '1 organisation (espace principal)',
+      'CRM Kanban de base & suivi des prospects',
+      'Tunnels de conversion essentiels',
+      'Wave, Orange Money, MTN MoMo, carte & PayPal',
+    ],
+  },
+  {
+    id: 'growth',
+    name: 'Growth / Leader',
+    badge: 'RECOMMANDÉ',
+    target: 'Leaders MLM actifs, équipes structurées et vendeurs en croissance.',
+    monthlyUsd: 49,
+    annualUsd: 39,
+    featured: true,
+    features: [
+      'Module Marketing de Réseau complet',
+      "Duplication d'équipe & Share Funnels",
+      'Simulateur de rangs & commissions',
+      'Automatisations, portefeuille & suivi des retraits',
+    ],
+  },
+  {
+    id: 'agency',
+    name: 'Agency / Scale',
+    badge: 'MULTI-COMPTES',
+    target: 'Agences, top leaders multi-équipes et organisations avec sous-comptes.',
+    monthlyUsd: 99,
+    annualUsd: 79,
+    features: [
+      'Multi-tenant complet avec sous-comptes cloisonnés',
+      'Gestion avancée des rôles & permissions',
+      'Volumes et quotas étendus',
+      'Support prioritaire & accompagnement dédié',
+    ],
+  },
+];
+
+const FAQ_ITEMS = [
+  {
+    id: 'isolation',
     question: "Comment fonctionne l'isolation entre organisations et sous-comptes ?",
     answer:
       "Chaque organisation (principale ou sous-compte agence) dispose d'un périmètre cloisonné et d'un contrôle d'accès par rôle (OWNER, ADMIN, MEMBER) afin que les données restent séparées.",
   },
   {
+    id: 'paiements',
     question: 'Quels moyens de paiement sont pris en charge ?',
     answer:
-      'Syncrolum intègre les solutions Mobile Money (Wave, Orange Money, MTN MoMo) ainsi que les paiements internationaux par carte et PayPal selon la configuration de votre espace.',
+      'Les tarifs sont affichés en USD ($) pour stabiliser la valeur, avec encaissement via Mobile Money (Wave, Orange Money, MTN MoMo) ainsi que par carte bancaire et PayPal.',
   },
   {
+    id: 'multilingue',
+    question: 'Quelles langues sont disponibles dans Syncrolum ?',
+    answer:
+      "Le français (FR) est configuré par défaut, avec prise en charge multilingue de l'anglais (EN), l'espagnol (ES), l'allemand (DE / ALL) et l'arabe (AR avec direction RTL).",
+  },
+  {
+    id: 'duplication',
     question: 'Comment fonctionne la duplication de système et les Share Funnels ?',
     answer:
-      "Les leaders et membres peuvent partager des codes de duplication ou cloner des modèles de tunnels prêts à l'emploi pour permettre à leur équipe de démarrer rapidement avec une structure éprouvée.",
+      "Les leaders et membres peuvent partager des codes de duplication ou cloner des modèles de tunnels prêts à l'emploi pour permettre à leur équipe de démarrer rapidement.",
   },
   {
-    question: "Puis-je activer ou désactiver le module Marketing de Réseau selon l'espace ?",
-    answer:
-      "Oui. L'activation du module réseau est pilotée par organisation afin de s'adapter aussi bien aux structures MLM qu'aux agences ou entreprises qui n'en ont pas besoin.",
-  },
-  {
+    id: 'garantie',
     question: 'Comment fonctionne la garantie de 14 jours ?',
     answer:
-      "Vous disposez de 14 jours après votre commande pour tester l'environnement et demander un remboursement intégral par contact direct si la solution ne répond pas à vos besoins.",
+      'Vous disposez de 14 jours après votre commande pour tester la plateforme et demander un remboursement intégral par contact direct si la solution ne correspond pas à vos besoins.',
   },
 ];
 
-export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
-  const localeMeta = getLocaleMeta(locale);
-  const activeLocale = localeMeta.code;
-  const dir = localeMeta.dir;
+const TESTIMONIALS = [
+  {
+    name: 'Yannick B.',
+    role: 'LEADER RÉSEAU · ABIDJAN',
+    tag: 'RÉSEAU',
+    accent: true,
+    quote:
+      "La visibilité sur les volumes de branche, les rangs et les Share Funnels simplifie énormément l'accompagnement des nouveaux partenaires.",
+  },
+  {
+    name: 'Sonia K.',
+    role: "FONDATRICE D'AGENCE",
+    tag: 'AGENCE',
+    accent: false,
+    quote:
+      'Gérer plusieurs sous-comptes clients avec des données cloisonnées nous évite toute confusion entre les campagnes et les pipelines.',
+  },
+  {
+    name: 'Moussa D.',
+    role: 'E-COMMERÇANT · DAKAR',
+    tag: 'MOBILE MONEY',
+    accent: true,
+    quote:
+      "Le suivi des encaissements Mobile Money et des retraits depuis un seul portefeuille est clair et rassurant pour l'équipe.",
+  },
+  {
+    name: 'Élodie T.',
+    role: 'CONSULTANTE & FORMATRICE',
+    tag: 'MULTILINGUE',
+    accent: false,
+    quote:
+      "Basculer les parcours entre le français par défaut, l'anglais ou l'arabe selon l'équipe est très pratique sur le terrain.",
+  },
+  {
+    name: 'Karim O.',
+    role: 'DÉVELOPPEUR PARTENAIRE',
+    tag: 'STACK',
+    accent: true,
+    quote:
+      "Une base Next.js, TypeScript et PostgreSQL structurée qui permet d'itérer proprement sur les besoins métier.",
+  },
+  {
+    name: 'Fatoumata S.',
+    role: 'ENTREPRENEURE · BAMAKO',
+    tag: 'DUPLICATION',
+    accent: false,
+    quote:
+      "Les scripts d'approche et le simulateur de projection aident les nouveaux membres à se fixer des objectifs concrets dès leur arrivée.",
+  },
+];
+
+function normalizeLocale(input: string | undefined): SupportedLocale {
+  const match = SUPPORTED_LOCALES.find((l) => l.code === input);
+  return match?.code ?? 'fr';
+}
+
+interface SyncrolumLandingPageProps {
+  locale?: string;
+}
+
+export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLandingPageProps = {}) {
+  const [locale, setLocale] = useState<SupportedLocale>(normalizeLocale(localeFromUrl));
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [faqOpen, setFaqOpen] = useState<number>(0);
+  const [openFaqId, setOpenFaqId] = useState<string | null>('isolation');
   const [demoOpen, setDemoOpen] = useState(false);
   const [demoSeconds, setDemoSeconds] = useState(0);
-  const [actionOpen, setActionOpen] = useState(false);
-  const [actionType, setActionType] = useState<ActionType>('growth');
-  const [actionEmail, setActionEmail] = useState('');
-  const [toast, setToast] = useState<string | null>(null);
-  const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
+  const [actionModalType, setActionModalType] = useState<ModalActionType | null>(null);
+  const [emailInput, setEmailInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [fullNameInput, setFullNameInput] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Demo video progress ticker (auto-stop à 2:30 = 150s)
+  const t = I18N_DICTIONARY[locale];
+  const currentLocaleMeta =
+    SUPPORTED_LOCALES.find((item) => item.code === locale) ?? SUPPORTED_LOCALES[0]!;
+
+  const showToast = (msg: string) => setToastMessage(msg);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = window.setTimeout(() => setToastMessage(null), 3800);
+    return () => window.clearTimeout(timer);
+  }, [toastMessage]);
+
   useEffect(() => {
     if (!demoOpen) {
       setDemoSeconds(0);
       return;
     }
-    const id = window.setInterval(() => {
-      setDemoSeconds((s) => Math.min(s + 1, 150));
+    const interval = window.setInterval(() => {
+      setDemoSeconds((prev) => (prev < 150 ? prev + 1 : 150));
     }, 1000);
-    return () => window.clearInterval(id);
+    return () => window.clearInterval(interval);
   }, [demoOpen]);
 
-  // Toast auto-hide 3,8 s
   useEffect(() => {
-    if (!toast) return;
-    const id = window.setTimeout(() => setToast(null), 3800);
-    return () => window.clearTimeout(id);
-  }, [toast]);
-
-  // ESC ferme les modales ouvertes
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setDemoOpen(false);
-        setActionOpen(false);
+        setActionModalType(null);
         setMobileMenuOpen(false);
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Body scroll lock quand modale ouverte
-  useEffect(() => {
-    const anyOpen = demoOpen || actionOpen;
-    document.body.style.overflow = anyOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [demoOpen, actionOpen]);
-
-  const openAction = (type: ActionType) => {
-    setActionType(type);
-    setActionEmail('');
-    setActionOpen(true);
+  const openAuthModal = (type: ModalActionType) => {
+    setFormError(null);
+    setActionModalType(type);
   };
 
-  const handleActionSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  interface AuthResponse {
+    message?: string;
+    redirectTo?: string;
+  }
+
+  const handleActionSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const email = actionEmail.trim();
-    setActionOpen(false);
-    setActionEmail('');
+    const cleanEmail = emailInput.trim();
+    if (!cleanEmail || !actionModalType || submitting) return;
 
-    // Redirect vers la page d'auth existante — ne JAMAIS poster
-    // directement vers /api/auth/* depuis la landing (pipeline PROTECTED :
-    // CSRF double-submit, rate-limit par email, verify-email flow).
-    // Les pages /login et /signup consomment ce pipeline via api().
-    if (actionType === 'connexion') {
-      const target = buildAuthRedirect('login', { next: PLATFORM_ROUTES.home });
-      window.location.assign(appendEmailHint(target, email));
-      return;
+    setSubmitting(true);
+    setFormError(null);
+
+    const isLogin = actionModalType === 'connexion';
+    const endpoint = isLogin ? '/api/auth/login' : '/api/auth/signup';
+    const payload = isLogin
+      ? {
+          email: cleanEmail,
+          locale,
+          ...(passwordInput ? { password: passwordInput } : {}),
+        }
+      : {
+          email: cleanEmail,
+          plan: actionModalType,
+          billingCycle,
+          locale,
+          ...(fullNameInput.trim() ? { fullName: fullNameInput.trim() } : {}),
+          ...(passwordInput ? { password: passwordInput } : {}),
+        };
+
+    try {
+      // api() wrapper: CSRF auto-attached (double-submit), credentials included,
+      // auto-refresh on 401 — bypasser le wrapper = 403 CSRF_INVALID garanti.
+      const data = await api<AuthResponse>(endpoint, {
+        method: 'POST',
+        body: payload,
+      });
+
+      setActionModalType(null);
+      setEmailInput('');
+      setPasswordInput('');
+      setFullNameInput('');
+      showToast(
+        data.message ||
+          (isLogin
+            ? `Connexion réussie (${currentLocaleMeta.shortLabel}).`
+            : `Accès ${actionModalType.toUpperCase()} préparé (${currentLocaleMeta.shortLabel}).`),
+      );
+
+      if (data.redirectTo) {
+        window.location.assign(data.redirectTo);
+      }
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setFormError(
+          err.message || (isLogin ? 'Connexion impossible.' : 'Inscription impossible.'),
+        );
+      } else {
+        setFormError('Erreur réseau lors de la connexion à /api/auth.');
+      }
+    } finally {
+      setSubmitting(false);
     }
-    const target = buildAuthRedirect('signup', {
-      plan: actionType,
-      billingCycle,
-      next: getPlan(actionType).defaultNextPath,
-    });
-    window.location.assign(appendEmailHint(target, email));
   };
 
-  const demoMins = Math.floor(demoSeconds / 60);
-  const demoSecs = String(demoSeconds % 60).padStart(2, '0');
-  const demoProgressPct = (demoSeconds / 150) * 100;
+  const formatDemoTime = (sec: number) => {
+    const mins = Math.floor(sec / 60);
+    const rem = String(sec % 60).padStart(2, '0');
+    return `${mins}:${rem} / 2:30`;
+  };
 
-  const actionCopy = (() => {
-    if (actionType === 'connexion') {
-      return {
-        title: 'Connexion à Syncrolum OS V2',
-        desc: 'Recevez un lien de connexion sécurisé directement par email.',
-        submit: 'Envoyer mon lien de connexion',
-      };
-    }
-    const plan = getPlan(actionType);
-    const price = planPrice(actionType, billingCycle);
-    const cycleLabel = billingCycle === 'annual' ? '/mois · facturé annuellement' : '/mois';
-    return {
-      title: `Offre ${plan.name} — $${price}${cycleLabel}`,
-      desc: plan.target,
-      submit: `Continuer avec ${plan.name} ($${price}${cycleLabel})`,
-    };
-  })();
+  const primaryCtaClass =
+    'inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#1FD67A] px-5 py-2.5 text-sm font-bold text-[#0E1512] shadow-[0_10px_26px_-6px_rgba(31,214,122,0.35)] transition hover:bg-[#19BE6B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E1512]';
+  const secondaryCtaClass =
+    'inline-flex items-center justify-center gap-2 rounded-[12px] border border-[#E3DDD2] bg-white px-4 py-2 text-sm font-semibold text-[#0E1512] transition hover:bg-[#FAF8F4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E1512]';
+  const cardClass =
+    'rounded-[20px] border border-[#E3DDD2] bg-white shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]';
+  const darkPanelClass =
+    'rounded-[20px] border border-[#1F2B26] bg-[#0E1512] text-[#F4F1EA] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]';
+  const inputClass =
+    'w-full rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] px-4 py-3 text-sm text-[#0E1512] placeholder:text-[#6E7A74] focus:border-[#0E1512] focus:bg-white focus:outline-none';
+  const shellClass = 'min-h-screen bg-[#F4F1EA] text-[#0E1512] overflow-x-hidden';
 
   return (
-    <div
-      dir={dir}
-      lang={activeLocale}
-      className="min-h-screen bg-[#F4F1EA] font-sans text-[#0E1512] antialiased selection:bg-[#1FD67A]/25 selection:text-[#0E1512]"
-    >
-      {/* ===== NAVBAR STICKY ===== */}
+    <div dir={currentLocaleMeta.dir} lang={locale} className={shellClass}>
+      {/* NAVBAR + SÉLECTEUR MULTILINGUE */}
       <header className="sticky top-0 z-40 border-b border-[#E3DDD2] bg-[#F4F1EA]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-          <a href="#" className="group flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-[#1F2B26] bg-[#0E1512] text-[#1FD67A] transition-transform group-hover:scale-105">
-              <Zap className="h-5 w-5" strokeWidth={2.2} />
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+          <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-[#1F2B26] bg-[#0E1512] font-mono text-sm font-extrabold text-[#1FD67A] transition-transform group-hover:scale-105">
+              S
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-lg font-extrabold tracking-tight text-[#0E1512]">
                 Syncrolum
               </span>
-              <span className="hidden rounded-[10px] bg-[#1FD67A]/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0B5D35] sm:inline-block">
+              <span className="hidden rounded-[10px] bg-[#1FD67A]/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35] sm:inline-block">
                 OS V2
               </span>
             </div>
-          </a>
+          </Link>
 
-          <nav className="hidden items-center gap-7 md:flex" aria-label="Navigation principale">
+          <nav className="hidden items-center gap-6 lg:flex" aria-label="Navigation principale">
             <a
               href="#comment-ca-marche"
               className="text-sm font-medium text-[#4A5550] transition-colors hover:text-[#0E1512]"
             >
-              Comment ça marche
+              {t.navHowItWorks}
             </a>
             <a
               href="#fonctionnalites"
               className="text-sm font-medium text-[#4A5550] transition-colors hover:text-[#0E1512]"
             >
-              Fonctionnalités
+              {t.navFeatures}
             </a>
             <a
               href="#temoignages"
               className="text-sm font-medium text-[#4A5550] transition-colors hover:text-[#0E1512]"
             >
-              Témoignages
+              {t.navTestimonials}
             </a>
             <a
               href="#tarifs"
               className="text-sm font-medium text-[#4A5550] transition-colors hover:text-[#0E1512]"
             >
-              Tarifs
+              {t.navPricing}
             </a>
             <a
               href="#faq"
               className="text-sm font-medium text-[#4A5550] transition-colors hover:text-[#0E1512]"
             >
-              FAQ
+              {t.navFaq}
             </a>
           </nav>
 
-          <div className="hidden items-center gap-3 md:flex">
-            <LanguageSwitcher locale={activeLocale} tone="light" />
+          <div className="hidden items-center gap-2.5 md:flex">
+            <label htmlFor="locale-select" className="sr-only">
+              Langue
+            </label>
+            <div className="relative flex items-center">
+              <Globe className="pointer-events-none absolute start-2.5 h-3.5 w-3.5 text-[#0B5D35]" />
+              <select
+                id="locale-select"
+                value={locale}
+                onChange={(e) => setLocale(e.target.value as SupportedLocale)}
+                aria-label="Sélecteur de langue"
+                className="rounded-[12px] border border-[#E3DDD2] bg-white py-2 ps-8 pe-3 font-mono text-xs font-semibold text-[#0E1512] transition hover:bg-[#FAF8F4]"
+              >
+                {SUPPORTED_LOCALES.map((loc) => (
+                  <option key={loc.code} value={loc.code}>
+                    {loc.shortLabel}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <button
               type="button"
-              onClick={() => openAction('connexion')}
-              className="rounded-[12px] border border-[#E3DDD2] bg-white px-4 py-2 text-sm font-semibold text-[#0E1512] transition hover:bg-[#FAF8F4]"
+              onClick={() => openAuthModal('connexion')}
+              className={secondaryCtaClass}
             >
-              Connexion
+              {t.navLogin}
             </button>
-            <a
-              href="#tarifs"
-              className="rounded-[12px] bg-[#1FD67A] px-4 py-2.5 text-sm font-bold text-[#0E1512] shadow-[0_10px_26px_-6px_rgba(31,214,122,0.35)] transition-colors hover:bg-[#19BE6B]"
-            >
-              Lancer mon espace
+            <a href="#tarifs" className={primaryCtaClass}>
+              {t.navStart}
             </a>
           </div>
 
-          <div className="flex items-center gap-2 md:hidden">
-            <LanguageSwitcher locale={activeLocale} tone="light" />
-            <button
-              type="button"
-              aria-label="Ouvrir le menu"
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="inline-flex items-center justify-center rounded-[12px] border border-[#E3DDD2] bg-white p-2.5 text-[#0E1512] transition hover:bg-[#FAF8F4]"
-            >
-              {mobileMenuOpen ? (
-                <X className="h-5 w-5" strokeWidth={2} />
-              ) : (
-                <Menu className="h-5 w-5" strokeWidth={2} />
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="inline-flex items-center justify-center rounded-[12px] border border-[#E3DDD2] bg-white p-2.5 text-[#0E1512] transition hover:bg-[#FAF8F4] md:hidden"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
 
         {mobileMenuOpen && (
           <div className="border-t border-[#E3DDD2] bg-[#FAF8F4] px-4 pb-6 pt-4 md:hidden">
+            <div className="mb-4 flex flex-wrap gap-1.5">
+              {SUPPORTED_LOCALES.map((loc) => (
+                <button
+                  key={loc.code}
+                  type="button"
+                  onClick={() => setLocale(loc.code)}
+                  className={`rounded-[10px] px-2.5 py-1 font-mono text-xs font-semibold ${
+                    locale === loc.code
+                      ? 'bg-[#0E1512] text-[#1FD67A]'
+                      : 'border border-[#E3DDD2] bg-white text-[#4A5550]'
+                  }`}
+                >
+                  {loc.shortLabel}
+                </button>
+              ))}
+            </div>
+
             <nav className="flex flex-col space-y-1.5">
               {[
-                ['#comment-ca-marche', 'Comment ça marche'],
-                ['#fonctionnalites', 'Fonctionnalités'],
-                ['#temoignages', 'Témoignages'],
-                ['#tarifs', 'Tarifs'],
-                ['#faq', 'FAQ'],
+                ['#comment-ca-marche', t.navHowItWorks],
+                ['#fonctionnalites', t.navFeatures],
+                ['#temoignages', t.navTestimonials],
+                ['#tarifs', t.navPricing],
+                ['#faq', t.navFaq],
               ].map(([href, label]) => (
                 <a
                   key={href}
@@ -295,23 +712,24 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
                 </a>
               ))}
             </nav>
+
             <div className="mt-4 flex flex-col gap-2.5 border-t border-[#E3DDD2] pt-4">
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  openAction('connexion');
+                  openAuthModal('connexion');
                 }}
-                className="w-full rounded-[12px] border border-[#E3DDD2] bg-white py-2.5 text-sm font-semibold text-[#0E1512] hover:bg-[#F4F1EA]"
+                className={`${secondaryCtaClass} w-full justify-center py-2.5`}
               >
-                Connexion
+                {t.navLogin}
               </button>
               <a
                 href="#tarifs"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full rounded-[12px] bg-[#1FD67A] py-3 text-center text-sm font-bold text-[#0E1512] shadow-[0_10px_26px_-6px_rgba(31,214,122,0.35)]"
+                className={`${primaryCtaClass} w-full py-3`}
               >
-                Lancer mon espace
+                {t.navStart}
               </a>
             </div>
           </div>
@@ -319,97 +737,64 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
       </header>
 
       <main>
-        {/* ===== 1. HERO ===== */}
+        {/* HERO */}
         <section className="px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pb-24">
           <div className="mx-auto max-w-5xl text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-[10px] border border-[#E3DDD2] bg-white px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]">
               <span className="h-2 w-2 rounded-full bg-[#1FD67A]" />
-              <span>SYSTÈME D&apos;EXPLOITATION MULTI-TENANT · CRM, RÉSEAU &amp; MOBILE MONEY</span>
+              <span>{t.eyebrow}</span>
             </div>
 
             <h1 className="mx-auto max-w-4xl text-4xl font-extrabold leading-[1.1] tracking-tight text-[#0E1512] sm:text-5xl lg:text-[56px]">
-              Pilotez votre croissance, votre réseau et vos paiements{' '}
-              <span className="text-[#0B5D35]">en un seul espace</span>
+              {t.heroTitlePrefix} <span className="text-[#0B5D35]">{t.heroTitleHighlight}</span>
             </h1>
 
             <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#4A5550] sm:text-lg">
-              Syncrolum OS V2 centralise votre CRM, vos tunnels de conversion, la duplication
-              d&apos;équipe MLM et les encaissements Wave, Orange Money et MTN MoMo pour lancer
-              votre activité en moins de 48 heures.
+              {t.heroSubtitle}
             </p>
 
             <ul className="mx-auto mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-sm font-semibold text-[#0E1512]">
-              {[
-                'Mobile Money natif (Wave, Orange, MTN)',
-                "Duplication d'équipe & Share Funnels",
-                'Cloisonnement strict par organisation',
-              ].map((b) => (
-                <li key={b} className="flex items-center gap-2">
+              {t.heroBenefits.map((benefit) => (
+                <li key={benefit} className="flex items-center gap-2">
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1FD67A]/20 text-[#0B5D35]">
                     <Check className="h-3.5 w-3.5" strokeWidth={3} />
                   </span>
-                  {b}
+                  <span>{benefit}</span>
                 </li>
               ))}
             </ul>
 
             <div className="mt-8 flex flex-col items-center">
-              <a
-                href="#tarifs"
-                className="inline-flex items-center justify-center gap-2.5 rounded-[12px] bg-[#1FD67A] px-8 py-4 text-base font-bold text-[#0E1512] shadow-[0_10px_26px_-6px_rgba(31,214,122,0.35)] transition hover:-translate-y-0.5 hover:bg-[#19BE6B]"
-              >
-                <span>Démarrer avec Syncrolum OS V2</span>
-                <svg
-                  className="h-5 w-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2.2}
-                  aria-hidden="true"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
+              <a href="#tarifs" className={`${primaryCtaClass} px-8 py-4 text-base`}>
+                <span>{t.heroCta}</span>
+                <ArrowRight className="h-5 w-5" />
               </a>
-              <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-xs text-[#6E7A74]">
-                <span>✓ Mise en place rapide</span>
-                <span>•</span>
-                <span>✓ Agences &amp; sous-comptes inclus</span>
-                <span>•</span>
-                <span>✓ Garantie 14 jours</span>
-              </p>
+              <p className="mt-3 font-mono text-xs text-[#6E7A74]">{t.heroTrustLine}</p>
             </div>
 
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
               <div className="flex -space-x-2.5">
-                {[
-                  ['KN', 'bg-[#0E1512] text-[#1FD67A]'],
-                  ['AD', 'bg-[#FAF8F4] text-[#0E1512]'],
-                  ['SL', 'bg-[#0E1512] text-white'],
-                  ['IB', 'bg-[#FAF8F4] text-[#0E1512]'],
-                  ['+', 'bg-[#1FD67A] text-[#0E1512]'],
-                ].map(([label, cls]) => (
+                {['KN', 'AD', 'SL', 'IB'].map((initials, idx) => (
                   <span
-                    key={label}
-                    className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F4F1EA] font-mono text-xs font-bold ${cls}`}
+                    key={initials}
+                    className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F4F1EA] font-mono text-xs font-bold ${
+                      idx % 2 === 0 ? 'bg-[#0E1512] text-[#1FD67A]' : 'bg-[#FAF8F4] text-[#0E1512]'
+                    }`}
                   >
-                    {label}
+                    {initials}
                   </span>
                 ))}
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F4F1EA] bg-[#1FD67A] font-mono text-xs font-bold text-[#0E1512]">
+                  +
+                </span>
               </div>
-              <div className="text-center sm:text-left">
-                <p className="font-mono text-xs font-bold text-[#0E1512]">
-                  4.9/5{' '}
-                  <span className="font-sans font-normal text-[#4A5550]">
-                    · Déjà adopté par des leaders, agences et équipes commerciales
-                  </span>
-                </p>
-              </div>
+              <p className="font-mono text-xs font-bold text-[#0E1512]">{t.ratingLabel}</p>
             </div>
           </div>
 
-          {/* Mockup dashboard */}
+          {/* Mockup Dashboard */}
           <div className="mx-auto mt-12 max-w-6xl">
-            <div className="overflow-hidden rounded-[24px] border border-[#E3DDD2] bg-white shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]">
+            <div className={`${cardClass} overflow-hidden rounded-[24px]`}>
               <div className="flex items-center justify-between border-b border-[#E3DDD2] bg-[#FAF8F4] px-4 py-3">
                 <div className="flex items-center gap-2">
                   <span className="h-3 w-3 rounded-full bg-[#E3DDD2]" />
@@ -422,13 +807,13 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-[#1FD67A]" />
                   <span className="font-mono text-[11px] font-semibold text-[#0B5D35]">
-                    LIVE · MOBILE MONEY
+                    {currentLocaleMeta.shortLabel} · MOBILE MONEY
                   </span>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12">
-                <aside className="hidden border-r border-[#E3DDD2] bg-[#F9F7F2] p-4 lg:col-span-3 lg:block">
+                <aside className="hidden border-e border-[#E3DDD2] bg-[#F9F7F2] p-4 lg:col-span-3 lg:block">
                   <p className="px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E7A74]">
                     MODULES ACTIFS
                   </p>
@@ -449,7 +834,7 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
                     ))}
                   </div>
 
-                  <div className="mt-6 rounded-[16px] border border-[#1F2B26] bg-[#0E1512] p-4 text-[#F4F1EA]">
+                  <div className={`${darkPanelClass} mt-6 rounded-[16px] p-4`}>
                     <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#1FD67A]">
                       RANG ACTUEL
                     </p>
@@ -474,7 +859,7 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
                       },
                       {
                         label: 'COMMISSIONS MOIS',
-                        value: '355 750 FCFA',
+                        value: '$590',
                         chip: 'Wave / OM',
                         chipBg: 'bg-[#1FD67A]/15 text-[#0B5D35]',
                       },
@@ -587,7 +972,7 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
           </div>
         </section>
 
-        {/* ===== 2. AVANT / APRÈS ===== */}
+        {/* AVANT / APRÈS */}
         <section className="px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
             <div className="mx-auto max-w-3xl text-center">
@@ -597,14 +982,10 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
               <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#0E1512] sm:text-4xl">
                 Fini l&apos;éparpillement entre dix outils qui ralentissent votre équipe
               </h2>
-              <p className="mt-3.5 text-base text-[#4A5550]">
-                Comparez la gestion fragmentée avec un système d&apos;exploitation unifié conçu pour
-                l&apos;exécution rapide et le suivi clair.
-              </p>
             </div>
 
             <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
-              <div className="rounded-[20px] border border-[#E3DDD2] bg-white p-6 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] sm:p-8">
+              <div className={`${cardClass} p-6 sm:p-8`}>
                 <div className="mb-6 flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] font-mono text-sm font-bold text-[#4A5550]">
                     ✕
@@ -616,23 +997,36 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
                 </div>
                 <ul className="space-y-3.5 text-sm text-[#4A5550] sm:text-base">
                   {[
-                    'Vos prospects, tunnels et paiements sont éparpillés sur plusieurs plateformes non connectées.',
-                    'Les calculs de volumes, rangs et commissions réseau prennent des heures sur des tableurs.',
-                    'Vos nouveaux partenaires mettent des semaines à reproduire vos tunnels et scripts de vente.',
-                    'Les encaissements Mobile Money et retraits manquent de traçabilité en temps réel.',
-                    'Vous cumulez des abonnements coûteux sans cloisonnement clair pour vos sous-comptes clients.',
-                  ].map((line, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <span className="mt-1 font-mono text-xs font-bold text-[#6E7A74]">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <span>{line}</span>
+                    [
+                      '01',
+                      'Vos prospects, tunnels et paiements sont éparpillés sur plusieurs plateformes non connectées.',
+                    ],
+                    [
+                      '02',
+                      'Les calculs de volumes, rangs et commissions réseau prennent des heures sur des tableurs.',
+                    ],
+                    [
+                      '03',
+                      'Vos nouveaux partenaires mettent des semaines à reproduire vos tunnels et scripts de vente.',
+                    ],
+                    [
+                      '04',
+                      'Les encaissements Mobile Money et retraits manquent de traçabilité en temps réel.',
+                    ],
+                    [
+                      '05',
+                      'Vous cumulez des abonnements coûteux sans cloisonnement clair pour vos sous-comptes clients.',
+                    ],
+                  ].map(([num, text]) => (
+                    <li key={num} className="flex items-start gap-3">
+                      <span className="mt-1 font-mono text-xs font-bold text-[#6E7A74]">{num}</span>
+                      <span>{text}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="rounded-[20px] border border-[#1F2B26] bg-[#0E1512] p-6 text-[#F4F1EA] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] sm:p-8">
+              <div className={`${darkPanelClass} p-6 sm:p-8`}>
                 <div className="mb-6 flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#1FD67A] font-mono text-sm font-bold text-[#0E1512]">
                     ✓
@@ -663,14 +1057,14 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
                       'Wave, Orange Money, MTN MoMo, Stripe et PayPal avec suivi des retraits.',
                     ],
                     [
-                      'Multi-tenant & Agence :',
-                      'gérez votre organisation principale et vos sous-comptes cloisonnés.',
+                      'Multi-tenant & Multilingue :',
+                      'sous-comptes cloisonnés et prise en charge FR, EN, ES, DE/ALL, AR.',
                     ],
-                  ].map(([strong, rest], i) => (
-                    <li key={i} className="flex items-start gap-3">
+                  ].map(([lead, rest]) => (
+                    <li key={lead} className="flex items-start gap-3">
                       <span className="mt-1 font-mono text-xs font-bold text-[#1FD67A]">✓</span>
                       <span>
-                        <strong className="text-white">{strong}</strong> {rest}
+                        <strong className="text-white">{lead}</strong> {rest}
                       </span>
                     </li>
                   ))}
@@ -680,18 +1074,7 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
           </div>
         </section>
 
-        <Interlude
-          quote={
-            <>
-              « Avoir le CRM, les tunnels et le suivi Mobile Money réunis au même endroit nous a
-              permis de lancer nos campagnes en{' '}
-              <span className="font-semibold text-[#0B5D35]">moins de 48 heures</span>. »
-            </>
-          }
-          author="KONE N. — FONDATEUR & LEADER RÉSEAU · ABIDJAN"
-        />
-
-        {/* ===== 3. COMMENT ÇA MARCHE ===== */}
+        {/* COMMENT ÇA MARCHE */}
         <section id="comment-ca-marche" className="px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
             <div className="mx-auto max-w-2xl text-center">
@@ -701,82 +1084,60 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
               <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#0E1512] sm:text-4xl">
                 Comment lancer votre système en 3 étapes simples
               </h2>
-              <p className="mt-3.5 text-base text-[#4A5550]">
-                Une architecture pensée pour aller vite dès l&apos;ouverture de votre espace.
-              </p>
             </div>
 
             <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
               {[
                 {
-                  step: '01',
-                  meta: '~ 2 MIN',
-                  mockTitle: 'Organisation & Sous-comptes',
-                  mockDesc:
-                    'Espace principal prêt avec permissions par rôle et activation des modules.',
+                  step: 'ÉTAPE 01',
+                  eta: '~ 2 MIN',
+                  boxTitle: 'Organisation & Langue (FR par défaut)',
+                  boxDesc: 'Espace principal prêt avec permissions par rôle, langue et modules.',
                   title: '1. Créez votre organisation',
-                  body: 'Paramétrez votre espace principal, vos membres ou vos sous-comptes clients avec une isolation stricte des données.',
+                  desc: 'Paramétrez votre espace principal, vos membres ou sous-comptes clients avec isolation stricte.',
                 },
                 {
-                  step: '02',
-                  meta: '1 CLIC',
-                  mockTitle: 'Share Funnels & Scripts',
-                  mockDesc:
-                    "Clonez des tunnels prêts à l'emploi et activez vos séquences de prospection.",
+                  step: 'ÉTAPE 02',
+                  eta: '1 CLIC',
+                  boxTitle: 'Share Funnels & Scripts',
+                  boxDesc: "Clonez des tunnels prêts à l'emploi et activez vos relances.",
                   title: '2. Clonez & dupliquez vos tunnels',
-                  body: 'Déployez des tunnels de recrutement ou de vente et partagez votre code de duplication à votre équipe.',
+                  desc: 'Déployez des tunnels de recrutement ou de vente et partagez votre code à votre équipe.',
                 },
                 {
-                  step: '03',
-                  meta: 'TEMPS RÉEL',
-                  mockTitle: 'Encaissements & Portefeuille',
-                  mockDesc: 'Suivez vos prospects, commissions, volumes BV et demandes de retrait.',
+                  step: 'ÉTAPE 03',
+                  eta: 'TEMPS RÉEL',
+                  boxTitle: 'Encaissements & Portefeuille',
+                  boxDesc: 'Suivez prospects, commissions, volumes BV et retraits.',
                   title: '3. Encaissez & suivez votre croissance',
-                  body: 'Pilotez vos ventes et commissions en temps réel via Mobile Money, carte bancaire ou PayPal.',
+                  desc: 'Pilotez vos encaissements en temps réel via Mobile Money, carte bancaire ou PayPal.',
                 },
-              ].map((s) => (
+              ].map((item) => (
                 <div
-                  key={s.step}
-                  className="rounded-[20px] border border-[#E3DDD2] bg-white p-6 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] transition hover:-translate-y-0.5"
+                  key={item.step}
+                  className={`${cardClass} p-6 transition hover:-translate-y-0.5`}
                 >
                   <div className="mb-4 flex items-center justify-between">
                     <span className="rounded-[10px] bg-[#1FD67A]/15 px-3 py-1 font-mono text-xs font-bold text-[#0B5D35]">
-                      ÉTAPE {s.step}
+                      {item.step}
                     </span>
-                    <span className="font-mono text-xs text-[#6E7A74]">{s.meta}</span>
+                    <span className="font-mono text-xs text-[#6E7A74]">{item.eta}</span>
                   </div>
                   <div className="mb-5 flex h-32 flex-col justify-center rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] p-4">
                     <p className="font-mono text-[11px] font-semibold text-[#0E1512]">
-                      {s.mockTitle}
+                      {item.boxTitle}
                     </p>
-                    <p className="mt-1 text-xs text-[#4A5550]">{s.mockDesc}</p>
+                    <p className="mt-1 text-xs text-[#4A5550]">{item.boxDesc}</p>
                   </div>
-                  <h3 className="text-lg font-bold text-[#0E1512]">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#4A5550]">{s.body}</p>
+                  <h3 className="text-lg font-bold text-[#0E1512]">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#4A5550]">{item.desc}</p>
                 </div>
               ))}
-            </div>
-
-            <div className="mt-10 flex flex-col items-center text-center">
-              <a
-                href="#tarifs"
-                className="rounded-[12px] bg-[#1FD67A] px-8 py-4 text-base font-bold text-[#0E1512] shadow-[0_10px_26px_-6px_rgba(31,214,122,0.35)] transition hover:-translate-y-0.5 hover:bg-[#19BE6B]"
-              >
-                Activer mon accès Syncrolum
-              </a>
-              <p className="mt-3 font-mono text-xs text-[#6E7A74]">
-                Interface claire · Aucune configuration complexe requise
-              </p>
             </div>
           </div>
         </section>
 
-        <Interlude
-          quote="« Nos nouveaux partenaires démarrent avec les mêmes tunnels et scripts dès le premier jour, sans perdre de temps à tout reconstruire. »"
-          author="MARC K. — DIRECTEUR D'ÉQUIPE & FONDATEUR D'AGENCE"
-        />
-
-        {/* ===== 4. DÉMO VIDÉO ===== */}
+        {/* DÉMO VIDÉO */}
         <section className="px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-4xl text-center">
             <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35]">
@@ -785,10 +1146,6 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
             <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#0E1512] sm:text-4xl">
               Découvrez Syncrolum OS V2 en action en 2 min 30
             </h2>
-            <p className="mx-auto mt-3.5 max-w-xl text-base text-[#4A5550]">
-              Voyez comment le tableau de bord, la duplication réseau et le suivi des paiements
-              s&apos;articulent au quotidien.
-            </p>
 
             <div className="mx-auto mt-9 max-w-3xl">
               <div
@@ -802,7 +1159,7 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
                 role="button"
                 tabIndex={0}
                 aria-label="Lancer la démonstration vidéo de Syncrolum en 2 minutes 30"
-                className="group relative aspect-video w-full cursor-pointer overflow-hidden rounded-[20px] border border-[#1F2B26] bg-[#0E1512] text-[#F4F1EA] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]"
+                className={`${darkPanelClass} group relative aspect-video w-full cursor-pointer overflow-hidden text-start`}
               >
                 <div className="flex h-full flex-col justify-between p-6 sm:p-8">
                   <div className="flex items-center justify-between">
@@ -811,14 +1168,16 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
                     </span>
                     <span className="font-mono text-xs text-[#9AA6A0]">CRM · RÉSEAU · MOMO</span>
                   </div>
+
                   <div className="flex flex-col items-center justify-center text-center">
                     <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#1FD67A] text-[#0E1512] shadow-[0_10px_26px_-6px_rgba(31,214,122,0.35)] transition-transform duration-200 group-hover:scale-105 sm:h-20 sm:w-20">
-                      <Play className="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" strokeWidth={0} />
+                      <Play className="ms-1 h-7 w-7 fill-current sm:h-8 sm:w-8" />
                     </div>
                     <p className="mt-4 text-sm font-bold text-white sm:text-base">
                       Lancer la visite interactive de la plateforme
                     </p>
                   </div>
+
                   <div className="flex items-center justify-between border-t border-[#1F2B26] pt-3 font-mono text-[11px] text-[#9AA6A0]">
                     <span>01. Pipeline &amp; Leads</span>
                     <span>02. Share Funnels &amp; Rangs</span>
@@ -830,7 +1189,7 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
           </div>
         </section>
 
-        {/* ===== 5. BENTO GRID ===== */}
+        {/* BENTO GRID */}
         <section id="fonctionnalites" className="px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
             <div className="mx-auto max-w-2xl text-center">
@@ -840,81 +1199,114 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
               <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#0E1512] sm:text-4xl">
                 Les piliers essentiels réunis dans un seul OS
               </h2>
-              <p className="mt-3.5 text-base text-[#4A5550]">
-                Chaque module est conçu pour accélérer la conversion, structurer l&apos;équipe et
-                sécuriser vos flux financiers.
-              </p>
             </div>
 
             <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-12">
-              <BentoCard
-                span="md:col-span-7"
-                tone="light"
-                href={buildAuthRedirect('login', { next: PLATFORM_ROUTES.networkMarketing })}
-                title="Marketing de Réseau & Duplication d'Équipe"
-                body="Généalogie, échelle des 6 paliers, simulateur de volumes et commissions, scripts d'approche et tunnels prêts à cloner en un clic."
-                mock={
-                  <>
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35]">
-                        DUPLICATION &amp; 6 PALIERS
-                      </span>
-                      <span className="font-mono text-xs font-bold tabular-nums text-[#0E1512]">
-                        15 % MOY.
-                      </span>
-                    </div>
-                    <div className="mt-3 grid grid-cols-3 gap-2.5 font-mono text-xs">
-                      {[
-                        ['SHARE FUNNELS', '48H · BIO · EVG', 'text-[#0E1512]'],
-                        ['SIMULATEUR', '6 RANGS', 'text-[#0B5D35]'],
-                        ['PROSPECTION', 'SCRIPTS', 'text-[#0E1512]'],
-                      ].map(([label, value, cls]) => (
-                        <div
-                          key={label}
-                          className="rounded-[12px] border border-[#E3DDD2] bg-white p-3"
-                        >
-                          <p className="text-[10px] text-[#6E7A74]">{label}</p>
-                          <p className={`mt-1 font-bold ${cls}`}>{value}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                }
-              />
-              <BentoCard
-                span="md:col-span-5"
-                tone="dark"
-                href={buildAuthRedirect('login', { next: PLATFORM_ROUTES.wallet })}
-                title="Encaissements Mobile Money & Retraits"
-                body="Acceptez les paiements locaux (Wave, Orange Money, MTN MoMo) et internationaux avec suivi du portefeuille et demandes de retrait."
-                mock={
-                  <>
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#1FD67A]">
-                        PASSERELLES &amp; RETRAITS
-                      </span>
-                      <span className="font-mono text-xs font-bold text-white">XOF / USD</span>
-                    </div>
-                    <div className="mt-3 space-y-2 font-mono text-xs">
-                      <div className="flex items-center justify-between rounded-[10px] bg-[#0E1512] px-3 py-2">
-                        <span>Wave · Orange · MTN</span>
-                        <span className="text-[#1FD67A]">ACTIF</span>
+              <div
+                className={`${cardClass} flex flex-col justify-between p-6 sm:p-7 md:col-span-7`}
+              >
+                <div className="mb-6 rounded-[16px] border border-[#E3DDD2] bg-[#FAF8F4] p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35]">
+                      DUPLICATION &amp; 6 PALIERS
+                    </span>
+                    <span className="font-mono text-xs font-bold tabular-nums text-[#0E1512]">
+                      15 % MOY.
+                    </span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-3 gap-2.5 font-mono text-xs">
+                    {[
+                      ['SHARE FUNNELS', '48H · BIO · EVG', 'text-[#0E1512]'],
+                      ['SIMULATEUR', '6 RANGS', 'text-[#0B5D35]'],
+                      ['PROSPECTION', 'SCRIPTS', 'text-[#0E1512]'],
+                    ].map(([label, value, cls]) => (
+                      <div
+                        key={label}
+                        className="rounded-[12px] border border-[#E3DDD2] bg-white p-3"
+                      >
+                        <p className="text-[10px] text-[#6E7A74]">{label}</p>
+                        <p className={`mt-1 font-bold ${cls}`}>{value}</p>
                       </div>
-                      <div className="flex items-center justify-between rounded-[10px] bg-[#0E1512] px-3 py-2">
-                        <span>Stripe · PayPal</span>
-                        <span className="text-[#9AA6A0]">GLOBAL</span>
-                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-[#0E1512]">
+                    Marketing de Réseau &amp; Duplication d&apos;Équipe
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#4A5550]">
+                    Généalogie, échelle des 6 paliers, simulateur de volumes et commissions, scripts
+                    d&apos;approche et tunnels prêts à cloner en un clic.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                className={`${darkPanelClass} flex flex-col justify-between p-6 sm:p-7 md:col-span-5`}
+              >
+                <div className="mb-6 rounded-[16px] border border-[#1F2B26] bg-[#151F1B] p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#1FD67A]">
+                      PASSERELLES &amp; RETRAITS
+                    </span>
+                    <span className="font-mono text-xs font-bold text-white">USD · MOMO</span>
+                  </div>
+                  <div className="mt-3 space-y-2 font-mono text-xs">
+                    <div className="flex items-center justify-between rounded-[10px] bg-[#0E1512] px-3 py-2">
+                      <span>Wave · Orange · MTN</span>
+                      <span className="text-[#1FD67A]">ACTIF</span>
                     </div>
-                  </>
-                }
-              />
-              <BentoCard
-                span="md:col-span-5"
-                tone="light"
-                href={buildAuthRedirect('login', { next: PLATFORM_ROUTES.crm })}
-                title="CRM & Kanban Prospects"
-                body="Suivez chaque contact, opportunité et étape de conversion sur un tableau Kanban clair pour ne laisser aucun prospect sans suivi."
-                mock={
+                    <div className="flex items-center justify-between rounded-[10px] bg-[#0E1512] px-3 py-2">
+                      <span>Stripe · PayPal</span>
+                      <span className="text-[#9AA6A0]">GLOBAL</span>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-white">
+                    Encaissements Mobile Money &amp; Retraits
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#9AA6A0]">
+                    Acceptez Wave, Orange Money, MTN MoMo, carte et PayPal avec suivi du
+                    portefeuille et des retraits.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                className={`${cardClass} flex flex-col justify-between p-6 sm:p-7 md:col-span-6`}
+              >
+                <div className="mb-6 rounded-[16px] border border-[#E3DDD2] bg-[#FAF8F4] p-4">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                    {SUPPORTED_LOCALES.map((loc) => (
+                      <button
+                        key={loc.code}
+                        type="button"
+                        onClick={() => setLocale(loc.code)}
+                        dir={loc.dir}
+                        className={`rounded-[10px] px-2.5 py-1 font-semibold transition ${
+                          locale === loc.code
+                            ? 'border border-[#1FD67A]/50 bg-[#1FD67A]/20 text-[#0B5D35]'
+                            : 'border border-[#E3DDD2] bg-white text-[#4A5550]'
+                        }`}
+                      >
+                        {loc.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-[#0E1512]">{t.multilingualCardTitle}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#4A5550]">
+                    {t.multilingualCardDesc}
+                  </p>
+                </div>
+              </div>
+
+              <div
+                className={`${cardClass} flex flex-col justify-between p-6 sm:p-7 md:col-span-6`}
+              >
+                <div className="mb-6 rounded-[16px] border border-[#E3DDD2] bg-[#FAF8F4] p-4">
                   <div className="grid grid-cols-3 gap-2 font-mono text-[11px]">
                     {[
                       ['NOUVEAUX', '42', false],
@@ -931,90 +1323,37 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
                       >
                         <p className={highlight ? 'text-[#0B5D35]' : 'text-[#6E7A74]'}>{label}</p>
                         <p
-                          className={`mt-1 font-bold tabular-nums ${highlight ? 'text-[#0B5D35]' : 'text-[#0E1512]'}`}
+                          className={`mt-1 font-bold tabular-nums ${
+                            highlight ? 'text-[#0B5D35]' : 'text-[#0E1512]'
+                          }`}
                         >
                           {value}
                         </p>
                       </div>
                     ))}
                   </div>
-                }
-              />
-              <BentoCard
-                span="md:col-span-7"
-                tone="light"
-                href={buildAuthRedirect('login', { next: PLATFORM_ROUTES.subAccounts })}
-                title="Architecture Multi-Tenant & Mode Agence"
-                body="Déployez et administrez des sous-comptes dédiés pour vos équipes ou clients avec un cloisonnement strict des données par organisation."
-                mock={
-                  <>
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                      <span className="font-semibold text-[#0E1512]">ORGANISATION PRINCIPALE</span>
-                      <span className="rounded-[10px] border border-[#E3DDD2] bg-white px-2.5 py-1 text-[11px] text-[#4A5550]">
-                        SOUS-COMPTES CLOISONNÉS
-                      </span>
-                    </div>
-                    <p className="mt-2.5 text-xs text-[#4A5550]">
-                      Chaque espace dispose de ses propres membres, rôles et paramètres afin de
-                      gérer votre propre activité ou celle de vos clients en toute sécurité.
-                    </p>
-                  </>
-                }
-              />
-
-              <BentoCard
-                span="md:col-span-12"
-                tone="light"
-                title="Interface & Tunnels Multilingues"
-                body="Basculez instantanément votre espace entre Français, Anglais, Espagnol, Allemand et Arabe (avec support RTL complet). Prospectez vos équipes internationales dans leur langue sans recréer un tunnel par pays."
-                mock={
-                  <div className="grid grid-cols-2 gap-2 font-mono text-[11px] sm:grid-cols-5">
-                    {[
-                      ['🇫🇷', 'FR', 'Défaut', true],
-                      ['🇬🇧', 'EN', 'English', false],
-                      ['🇪🇸', 'ES', 'Español', false],
-                      ['🇩🇪', 'DE', 'Deutsch', false],
-                      ['🇸🇦', 'AR', 'العربية · RTL', false],
-                    ].map(([flag, code, native, isDefault]) => (
-                      <div
-                        key={code as string}
-                        dir={code === 'AR' ? 'rtl' : 'ltr'}
-                        className={`rounded-[10px] border p-2.5 text-center ${
-                          isDefault
-                            ? 'border-[#1FD67A]/40 bg-[#1FD67A]/15'
-                            : 'border-[#E3DDD2] bg-white'
-                        }`}
-                      >
-                        <p className="text-base" aria-hidden="true">
-                          {flag}
-                        </p>
-                        <p
-                          className={`mt-1 font-bold ${isDefault ? 'text-[#0B5D35]' : 'text-[#0E1512]'}`}
-                        >
-                          {code}
-                        </p>
-                        <p className="mt-0.5 text-[10px] text-[#6E7A74]">{native}</p>
-                      </div>
-                    ))}
-                  </div>
-                }
-              />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-[#0E1512]">
+                    CRM Kanban &amp; Multi-Tenant Agence
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#4A5550]">
+                    Pilotez vos opportunités et gérez des sous-comptes cloisonnés avec contrôle
+                    d&apos;accès par rôle.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <Interlude
-          quote="« Les encaissements via Wave et Orange Money s'intègrent naturellement au parcours client, ce qui réduit nettement les abandons au paiement. »"
-          author="AMINA T. — ENTREPRENEURE E-COMMERCE & RÉSEAU"
-        />
-
-        {/* ===== 6. STORYTELLING FONDATEUR ===== */}
+        {/* STORYTELLING */}
         <section className="px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-5xl">
-            <div className="rounded-[24px] border border-[#E3DDD2] bg-white p-6 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] sm:p-10 lg:p-12">
+            <div className={`${cardClass} rounded-[24px] p-6 sm:p-10 lg:p-12`}>
               <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-10">
                 <div className="flex flex-col items-center md:col-span-5">
-                  <div className="w-full max-w-[280px] rounded-[20px] border border-[#1F2B26] bg-[#0E1512] p-6 text-center text-[#F4F1EA]">
+                  <div className={`${darkPanelClass} w-full max-w-[280px] p-6 text-center`}>
                     <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#1FD67A] font-mono text-xl font-extrabold text-[#0E1512]">
                       KN
                     </div>
@@ -1036,269 +1375,160 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
                   <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0E1512] sm:text-3xl">
                     Un outil né du terrain pour structurer et dupliquer sans friction
                   </h2>
-                  <div className="mt-4 space-y-3.5 text-sm leading-relaxed text-[#4A5550] sm:text-base">
-                    <p>
-                      En développant des équipes, des campagnes et des projets numériques, le même
-                      constat revenait sans cesse : trop d&apos;outils séparés, des suivis manuels
-                      chronophages et des moyens de paiement mal adaptés aux réalités locales.
-                    </p>
-                    <p>
-                      Les solutions génériques obligeaient souvent à multiplier les abonnements ou à
-                      bricoler des passerelles complexes entre tunnels, prospects, commissions et
-                      encaissements Mobile Money.
-                    </p>
-                    <p>
-                      Syncrolum OS V2 a été conçu pour rassembler l&apos;essentiel dans un socle
-                      clair, multi-tenant et orienté exécution — afin que chaque leader,
-                      entrepreneur ou agence puisse lancer, suivre et dupliquer son activité
-                      efficacement.
-                    </p>
-                  </div>
+                  <p className="mt-4 text-sm leading-relaxed text-[#4A5550] sm:text-base">
+                    Syncrolum OS V2 rassemble CRM, tunnels, duplication réseau, support multilingue
+                    et encaissements Mobile Money dans un socle clair, multi-tenant et orienté
+                    exécution.
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <Interlude
-          quote="« Avoir une vision nette des volumes, des filleuls et des retraits sur un seul écran change la façon dont on anime une équipe au quotidien. »"
-          author="IBRAHIM B. — LEADER RÉSEAU & ENTREPRENEUR"
-        />
-
-        {/* ===== 7. TARIFS ===== */}
+        {/* TARIFS */}
         <section id="tarifs" className="px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
             <div className="text-center">
               <div className="mb-4 inline-flex items-center gap-2 rounded-[10px] border border-[#1FD67A]/40 bg-[#1FD67A]/15 px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[#0B5D35]">
-                <span>FORMULES · USD · PAIEMENT MOBILE MONEY &amp; CARTE</span>
+                <span>{t.pricingEyebrow}</span>
               </div>
+
               <h2 className="text-3xl font-extrabold tracking-tight text-[#0E1512] sm:text-4xl lg:text-5xl">
-                Choisissez la formule adaptée à votre rythme
+                {t.pricingTitle}
               </h2>
-              <p className="mx-auto mt-3.5 max-w-xl text-base text-[#4A5550]">
-                Facturation en <strong className="text-[#0E1512]">dollars américains ($)</strong>{' '}
-                pour stabiliser la valeur face aux fluctuations monétaires — règlement local Wave,
-                Orange Money, MTN MoMo ou international Stripe / PayPal.
+              <p className="mx-auto mt-3.5 max-w-2xl text-base text-[#4A5550]">
+                {t.pricingSubtitle}
               </p>
 
-              {/* Toggle Mensuel / Annuel */}
-              <div
-                className="mt-7 inline-flex items-center gap-1 rounded-[12px] border border-[#E3DDD2] bg-white p-1 font-mono text-xs font-semibold"
-                role="tablist"
-                aria-label="Cycle de facturation"
-              >
+              <div className="mt-7 inline-flex items-center gap-2 rounded-[14px] border border-[#E3DDD2] bg-white p-1.5 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]">
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={billingCycle === 'monthly'}
                   onClick={() => setBillingCycle('monthly')}
-                  className={`rounded-[10px] px-4 py-2 transition ${
+                  className={`rounded-[10px] px-4 py-2 font-mono text-xs font-bold transition ${
                     billingCycle === 'monthly'
-                      ? 'bg-[#0E1512] text-[#F4F1EA]'
+                      ? 'bg-[#0E1512] text-white'
                       : 'text-[#4A5550] hover:text-[#0E1512]'
                   }`}
                 >
-                  MENSUEL
+                  {t.monthlyLabel}
                 </button>
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={billingCycle === 'annual'}
                   onClick={() => setBillingCycle('annual')}
-                  className={`flex items-center gap-2 rounded-[10px] px-4 py-2 transition ${
+                  className={`flex items-center gap-2 rounded-[10px] px-4 py-2 font-mono text-xs font-bold transition ${
                     billingCycle === 'annual'
-                      ? 'bg-[#0E1512] text-[#F4F1EA]'
+                      ? 'bg-[#0E1512] text-white'
                       : 'text-[#4A5550] hover:text-[#0E1512]'
                   }`}
                 >
-                  ANNUEL
-                  <span className="rounded-[6px] bg-[#1FD67A]/20 px-1.5 py-0.5 text-[10px] text-[#0B5D35] tabular-nums">
-                    −{annualSavingsPct('growth')}%
+                  <span>{t.annualLabel}</span>
+                  <span className="rounded-[8px] bg-[#1FD67A]/20 px-2 py-0.5 text-[10px] text-[#0B5D35]">
+                    {t.annualBadge}
                   </span>
                 </button>
               </div>
             </div>
 
-            {/* 3 cartes */}
-            <div className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
-              {PLANS.map((plan) => {
-                const price = planPrice(plan.id, billingCycle);
-                const strike = billingCycle === 'annual' ? plan.monthlyPriceUsd : null;
-                const isDark = plan.featured;
+            <div className="mt-12 grid grid-cols-1 items-stretch gap-7 lg:grid-cols-3">
+              {PRICING_TIERS.map((tier) => {
+                const displayPrice = billingCycle === 'annual' ? tier.annualUsd : tier.monthlyUsd;
+                const containerClass = tier.featured ? darkPanelClass : cardClass;
+
                 return (
                   <div
-                    key={plan.id}
-                    className={`flex flex-col justify-between rounded-[20px] p-6 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] sm:p-7 ${
-                      isDark
-                        ? 'border border-[#1F2B26] bg-[#0E1512] text-[#F4F1EA]'
-                        : 'border border-[#E3DDD2] bg-white'
-                    }`}
+                    key={tier.id}
+                    className={`${containerClass} flex flex-col justify-between p-7 sm:p-8`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <h3
-                          className={`text-xl font-bold ${
-                            isDark ? 'text-white' : 'text-[#0E1512]'
-                          }`}
+                          className={`text-xl font-bold ${tier.featured ? 'text-white' : 'text-[#0E1512]'}`}
                         >
-                          {plan.name}
+                          {tier.name}
                         </h3>
                         <span
-                          className={`rounded-[10px] px-3 py-1 font-mono text-[11px] font-semibold ${
-                            isDark
+                          className={`rounded-[10px] px-3 py-1 font-mono text-[10px] font-semibold uppercase ${
+                            tier.featured
                               ? 'bg-[#1FD67A]/15 text-[#1FD67A]'
                               : 'border border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550]'
                           }`}
                         >
-                          {plan.featured ? 'RECOMMANDÉ' : plan.tagline.toUpperCase()}
+                          {tier.badge}
                         </span>
                       </div>
-                      <p className={`mt-2 text-sm ${isDark ? 'text-[#9AA6A0]' : 'text-[#4A5550]'}`}>
-                        {plan.target}
+
+                      <p
+                        className={`mt-2 text-sm ${tier.featured ? 'text-[#9AA6A0]' : 'text-[#4A5550]'}`}
+                      >
+                        {tier.target}
                       </p>
-                      <div className="mt-6 flex items-baseline gap-2.5">
-                        {strike !== null && (
+
+                      <div className="mt-6 flex items-baseline gap-2">
+                        {billingCycle === 'annual' && (
                           <span className="font-mono text-base tabular-nums text-[#6E7A74] line-through">
-                            ${strike}
+                            ${tier.monthlyUsd}
                           </span>
                         )}
                         <span
                           className={`font-mono text-4xl font-extrabold tabular-nums ${
-                            isDark ? 'text-white' : 'text-[#0E1512]'
+                            tier.featured ? 'text-white' : 'text-[#0E1512]'
                           }`}
                         >
-                          ${price}
+                          ${displayPrice}
                         </span>
                         <span
-                          className={`font-mono text-xs ${
-                            isDark ? 'text-[#1FD67A]' : 'text-[#6E7A74]'
-                          }`}
+                          className={`font-mono text-xs ${tier.featured ? 'text-[#1FD67A]' : 'text-[#6E7A74]'}`}
                         >
-                          /MOIS
+                          {t.perMonthSuffix}
                         </span>
                       </div>
-                      {billingCycle === 'annual' && (
-                        <p
-                          className={`mt-1 font-mono text-[11px] ${
-                            isDark ? 'text-[#9AA6A0]' : 'text-[#6E7A74]'
-                          }`}
-                        >
-                          Facturé annuellement · ${price * 12}/an
-                        </p>
-                      )}
+
                       <ul
                         className={`mt-6 space-y-3 text-sm ${
-                          isDark ? 'text-[#F4F1EA]/90' : 'text-[#0E1512]'
+                          tier.featured ? 'text-[#F4F1EA]/90' : 'text-[#0E1512]'
                         }`}
                       >
-                        {plan.features.map((f, i) => (
-                          <li key={f} className="flex items-start gap-2.5">
+                        {tier.features.map((feat) => (
+                          <li key={feat} className="flex items-start gap-2.5">
                             <span
                               className={`mt-0.5 font-mono font-bold ${
-                                isDark ? 'text-[#1FD67A]' : 'text-[#0B5D35]'
+                                tier.featured ? 'text-[#1FD67A]' : 'text-[#0B5D35]'
                               }`}
                             >
                               ✓
                             </span>
-                            {i === 0 && plan.featured ? (
-                              <strong className="text-white">{f}</strong>
-                            ) : (
-                              <span>{f}</span>
-                            )}
+                            <span>{feat}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
+
                     <button
                       type="button"
-                      onClick={() => openAction(plan.id)}
-                      className={`mt-8 w-full rounded-[12px] py-3.5 text-sm font-bold transition ${
-                        isDark
-                          ? 'bg-[#1FD67A] py-4 text-[#0E1512] shadow-[0_10px_26px_-6px_rgba(31,214,122,0.35)] hover:-translate-y-0.5 hover:bg-[#19BE6B]'
-                          : 'border border-[#E3DDD2] bg-[#FAF8F4] text-[#0E1512] hover:bg-[#F4F1EA]'
-                      }`}
+                      onClick={() => openAuthModal(tier.id)}
+                      className={
+                        tier.featured
+                          ? `${primaryCtaClass} mt-8 w-full py-3.5`
+                          : 'mt-8 w-full rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] py-3.5 text-sm font-bold text-[#0E1512] transition hover:bg-[#F4F1EA]'
+                      }
                     >
-                      Choisir {plan.name}
+                      Choisir {tier.name} (${displayPrice}/mo)
                     </button>
                   </div>
                 );
               })}
             </div>
 
-            {/* Tableau comparatif */}
-            <div className="mt-10 overflow-hidden rounded-[20px] border border-[#E3DDD2] bg-white shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]">
-              <div className="border-b border-[#E3DDD2] bg-[#FAF8F4] px-6 py-4">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35]">
-                  COMPARATIF RAPIDE · 3 PALIERS
-                </span>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-[#E3DDD2] text-left font-mono text-[11px] font-semibold uppercase tracking-wider text-[#6E7A74]">
-                      <th scope="col" className="px-6 py-3">
-                        Fonctionnalité
-                      </th>
-                      {PLANS.map((p) => (
-                        <th
-                          key={p.id}
-                          scope="col"
-                          className={`px-4 py-3 text-center ${
-                            p.featured ? 'bg-[#1FD67A]/10 text-[#0B5D35]' : ''
-                          }`}
-                        >
-                          {p.name}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E3DDD2] text-[#4A5550]">
-                    {(
-                      [
-                        ['Organisations', 'organizations'],
-                        ['CRM & pipelines', 'crm'],
-                        ['Marketing de Réseau', 'network'],
-                        ['Automatisations', 'automations'],
-                        ['Sous-comptes agence', 'subAccounts'],
-                        ['Support', 'support'],
-                      ] as const
-                    ).map(([label, key]) => (
-                      <tr key={key}>
-                        <th
-                          scope="row"
-                          className="px-6 py-3 text-left font-semibold text-[#0E1512]"
-                        >
-                          {label}
-                        </th>
-                        {PLANS.map((p) => (
-                          <td
-                            key={p.id}
-                            className={`px-4 py-3 text-center font-mono text-xs tabular-nums ${
-                              p.featured ? 'bg-[#1FD67A]/5 text-[#0B5D35]' : ''
-                            }`}
-                          >
-                            {p.comparison[key]}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Bandeau garantie + moyens de paiement */}
-            <div className="mt-8 rounded-[20px] border border-[#E3DDD2] bg-white p-6 text-center shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]">
-              <p className="font-mono text-xs font-semibold text-[#0B5D35]">
-                ✓ GARANTIE SATISFAIT OU REMBOURSÉ 14 JOURS · PAIEMENT SÉCURISÉ · USD STABLE
-              </p>
+            <div className={`${cardClass} mt-8 p-6 text-center`}>
+              <p className="font-mono text-xs font-semibold text-[#0B5D35]">{t.guaranteeLine}</p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2 font-mono text-xs font-semibold text-[#0E1512]">
-                {['Wave', 'Orange Money', 'MTN MoMo', 'Carte (Stripe)', 'PayPal'].map((p) => (
+                {['Wave', 'Orange Money', 'MTN MoMo', 'Carte (Stripe)', 'PayPal'].map((method) => (
                   <span
-                    key={p}
+                    key={method}
                     className="rounded-[10px] border border-[#E3DDD2] bg-[#FAF8F4] px-3 py-1.5"
                   >
-                    {p}
+                    {method}
                   </span>
                 ))}
               </div>
@@ -1306,12 +1536,7 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
           </div>
         </section>
 
-        <Interlude
-          quote="« La duplication des tunnels et le suivi des volumes d'équipe nous font gagner un temps précieux chaque semaine. »"
-          author="CLAIRE D. — RESPONSABLE DÉVELOPPEMENT & CAMPAGNES"
-        />
-
-        {/* ===== 8. FAQ ===== */}
+        {/* FAQ */}
         <section id="faq" className="px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl">
             <div className="text-center">
@@ -1321,28 +1546,24 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
               <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#0E1512] sm:text-4xl">
                 Foire aux questions
               </h2>
-              <p className="mt-3 text-base text-[#4A5550]">
-                Les réponses directes sur l&apos;organisation, le réseau, les paiements et les
-                sous-comptes.
-              </p>
             </div>
 
             <div className="mt-9 space-y-3">
-              {FAQS.map((item, idx) => {
-                const isOpen = faqOpen === idx;
+              {FAQ_ITEMS.map((faq) => {
+                const isOpen = openFaqId === faq.id;
                 return (
                   <div
-                    key={item.question}
+                    key={faq.id}
                     className="rounded-[16px] border border-[#E3DDD2] bg-white shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]"
                   >
                     <button
                       type="button"
                       aria-expanded={isOpen}
-                      onClick={() => setFaqOpen(isOpen ? -1 : idx)}
-                      className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left"
+                      onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
+                      className="flex w-full items-center justify-between gap-4 px-6 py-4 text-start"
                     >
                       <span className="text-sm font-bold text-[#0E1512] sm:text-base">
-                        {item.question}
+                        {faq.question}
                       </span>
                       <ChevronDown
                         className={`h-5 w-5 shrink-0 text-[#0B5D35] transition-transform duration-200 ${
@@ -1353,7 +1574,7 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
                     </button>
                     {isOpen && (
                       <div className="overflow-hidden px-6 pb-4 text-sm leading-relaxed text-[#4A5550]">
-                        {item.answer}
+                        {faq.answer}
                       </div>
                     )}
                   </div>
@@ -1363,7 +1584,7 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
           </div>
         </section>
 
-        {/* ===== 9. WALL OF LOVE ===== */}
+        {/* TÉMOIGNAGES */}
         <section id="temoignages" className="px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
             <div className="mx-auto max-w-2xl text-center">
@@ -1376,129 +1597,74 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
             </div>
 
             <div className="mt-12 columns-1 gap-6 space-y-6 md:columns-2 lg:columns-3">
-              {[
-                [
-                  'Yannick B.',
-                  'LEADER RÉSEAU · ABIDJAN',
-                  'RÉSEAU',
-                  'bg-[#1FD67A]/15 text-[#0B5D35]',
-                  "La visibilité sur les volumes de branche, les rangs et les Share Funnels simplifie énormément l'accompagnement des nouveaux partenaires.",
-                ],
-                [
-                  'Sonia K.',
-                  "FONDATRICE D'AGENCE",
-                  'AGENCE',
-                  'bg-[#FAF8F4] text-[#0E1512] border border-[#E3DDD2]',
-                  'Gérer plusieurs sous-comptes clients avec des données cloisonnées nous évite toute confusion entre les campagnes et les pipelines.',
-                ],
-                [
-                  'Moussa D.',
-                  'E-COMMERÇANT · DAKAR',
-                  'PAIEMENTS',
-                  'bg-[#1FD67A]/15 text-[#0B5D35]',
-                  "Le suivi des encaissements Mobile Money et des retraits depuis un seul portefeuille est clair et rassurant pour l'équipe.",
-                ],
-                [
-                  'Élodie T.',
-                  'CONSULTANTE & FORMATRICE',
-                  'CRM',
-                  'bg-[#FAF8F4] text-[#0E1512] border border-[#E3DDD2]',
-                  "Les colonnes Kanban permettent de voir d'un coup d'œil où en est chaque prospect et quelle relance déclencher aujourd'hui.",
-                ],
-                [
-                  'Karim O.',
-                  'DÉVELOPPEUR PARTENAIRE',
-                  'STACK',
-                  'bg-[#1FD67A]/15 text-[#0B5D35]',
-                  "Une base Next.js, TypeScript et PostgreSQL structurée qui permet d'itérer proprement sur les besoins métier.",
-                ],
-                [
-                  'Fatoumata S.',
-                  'ENTREPRENEURE · BAMAKO',
-                  'DUPLICATION',
-                  'bg-[#FAF8F4] text-[#0E1512] border border-[#E3DDD2]',
-                  "Les scripts d'approche et le simulateur de projection aident les nouveaux membres à se fixer des objectifs concrets dès leur arrivée.",
-                ],
-              ].map(([name, role, tag, tagCls, body]) => (
-                <article
-                  key={name}
-                  className="break-inside-avoid rounded-[20px] border border-[#E3DDD2] bg-white p-6 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]"
-                >
-                  <div className="flex items-center justify-between">
+              {TESTIMONIALS.map((item) => (
+                <article key={item.name} className={`${cardClass} break-inside-avoid p-6`}>
+                  <div className="flex items-center justify-between gap-2">
                     <div>
-                      <p className="text-sm font-bold text-[#0E1512]">{name}</p>
-                      <p className="font-mono text-[11px] text-[#6E7A74]">{role}</p>
+                      <p className="text-sm font-bold text-[#0E1512]">{item.name}</p>
+                      <p className="font-mono text-[11px] text-[#6E7A74]">{item.role}</p>
                     </div>
                     <span
-                      className={`rounded-[10px] px-2.5 py-0.5 font-mono text-[10px] font-semibold ${tagCls}`}
+                      className={`rounded-[10px] px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                        item.accent
+                          ? 'bg-[#1FD67A]/15 text-[#0B5D35]'
+                          : 'border border-[#E3DDD2] bg-[#FAF8F4] text-[#0E1512]'
+                      }`}
                     >
-                      {tag}
+                      {item.tag}
                     </span>
                   </div>
-                  <p className="mt-3.5 text-sm leading-relaxed text-[#4A5550]">{body}</p>
+                  <p className="mt-3.5 text-sm leading-relaxed text-[#4A5550]">{item.quote}</p>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ===== 10. CTA FINAL ===== */}
+        {/* CTA FINAL */}
         <section className="px-4 pb-20 pt-8 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-5xl rounded-[24px] border border-[#1F2B26] bg-[#0E1512] px-6 py-14 text-center text-[#F4F1EA] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] sm:px-12 sm:py-16">
+          <div
+            className={`${darkPanelClass} mx-auto max-w-5xl rounded-[24px] px-6 py-14 text-center sm:px-12 sm:py-16`}
+          >
             <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#1FD67A]">
-              PRÊT À DÉMARRER
+              {t.finalCtaEyebrow}
             </span>
             <h2 className="mx-auto mt-3 max-w-3xl text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Centralisez vos opérations et accélérez votre réseau dès aujourd&apos;hui
+              {t.finalCtaTitle}
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-base text-[#9AA6A0]">
-              Déployez votre espace Syncrolum OS V2 avec CRM, duplication réseau, tunnels et
-              encaissements Mobile Money.
-            </p>
+            <p className="mx-auto mt-4 max-w-xl text-base text-[#9AA6A0]">{t.finalCtaSubtitle}</p>
+
             <div className="mt-8 flex flex-col items-center">
-              <a
-                href="#tarifs"
-                className="inline-flex items-center gap-2.5 rounded-[12px] bg-[#1FD67A] px-8 py-4 text-base font-bold text-[#0E1512] shadow-[0_10px_26px_-6px_rgba(31,214,122,0.35)] transition hover:-translate-y-0.5 hover:bg-[#19BE6B]"
-              >
-                <span>Accéder aux formules Syncrolum</span>
-                <svg
-                  className="h-5 w-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2.2}
-                  aria-hidden="true"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
+              <a href="#tarifs" className={`${primaryCtaClass} px-8 py-4 text-base`}>
+                <span>{t.finalCtaButton}</span>
+                <ArrowRight className="h-5 w-5" />
               </a>
-              <p className="mt-3.5 font-mono text-xs text-[#9AA6A0]">
-                Garantie 14 jours · Multi-tenant sécurisé · Mobile Money &amp; cartes
-              </p>
             </div>
           </div>
         </section>
       </main>
 
+      {/* FOOTER */}
       <footer className="border-t border-[#E3DDD2] bg-[#F9F7F2] px-4 py-10 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 md:flex-row">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#0E1512] text-[#1FD67A]">
-              <Zap className="h-4 w-4" strokeWidth={2.2} />
+            <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#0E1512] font-mono text-xs font-extrabold text-[#1FD67A]">
+              S
             </div>
             <span className="text-sm font-bold text-[#0E1512]">Syncrolum OS V2</span>
-            <span className="font-mono text-xs text-[#6E7A74]">© 2026</span>
+            <span className="font-mono text-xs text-[#6E7A74]">© 2026 DIGIPROS MEDIA LLP</span>
           </div>
+
           <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[#4A5550]">
-            <a href="/legal#cgv" className="transition hover:text-[#0E1512]">
-              CGV
-            </a>
-            <a href="/legal#confidentialite" className="transition hover:text-[#0E1512]">
-              Confidentialité
-            </a>
-            <a href="/legal#mentions-legales" className="transition hover:text-[#0E1512]">
-              Mentions légales
-            </a>
+            <Link href="/legal#cgv" className="transition hover:text-[#0E1512]">
+              {t.legalCgv}
+            </Link>
+            <Link href="/legal#confidentialite" className="transition hover:text-[#0E1512]">
+              {t.legalPrivacy}
+            </Link>
+            <Link href="/legal#mentions-legales" className="transition hover:text-[#0E1512]">
+              {t.legalNotice}
+            </Link>
             <a
               href="mailto:konenoko83@gmail.com"
               className="font-mono font-semibold text-[#0B5D35] transition hover:underline"
@@ -1509,19 +1675,18 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
         </div>
       </footer>
 
-      {/* ===== MODALE DÉMO ===== */}
+      {/* MODALE DÉMO */}
       {demoOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/80 p-4 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDemoOpen(false);
+          }}
           role="dialog"
           aria-modal="true"
           aria-labelledby="demo-modal-title"
-          onClick={() => setDemoOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/80 p-4 backdrop-blur-sm"
         >
-          <div
-            className="relative w-full max-w-3xl overflow-hidden rounded-[20px] border border-[#1F2B26] bg-[#0E1512] text-[#F4F1EA] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className={`${darkPanelClass} relative w-full max-w-3xl overflow-hidden`}>
             <div className="flex items-center justify-between border-b border-[#1F2B26] px-5 py-3.5">
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#1FD67A]" />
@@ -1531,43 +1696,41 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
               </div>
               <button
                 type="button"
-                onClick={() => setDemoOpen(false)}
                 aria-label="Fermer la démo"
+                onClick={() => setDemoOpen(false)}
                 className="rounded-[10px] px-2.5 py-1 font-mono text-xs text-[#9AA6A0] transition hover:bg-[#151F1B] hover:text-white"
               >
                 FERMER
               </button>
             </div>
+
             <div className="flex aspect-video flex-col items-center justify-center bg-[#151F1B] p-6 text-center">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[#1FD67A]">
                 APERÇU STUDIO / DÉMO
               </p>
-              <p className="mt-2 text-lg font-bold text-white">Emplacement vidéo démo Syncrolum</p>
-              <p className="mt-2 max-w-md text-xs text-[#9AA6A0] sm:text-sm">
-                Intégrez ici votre lecteur vidéo ou capture produit pour présenter le CRM, la
-                duplication réseau et les paiements Mobile Money.
+              <p className="mt-2 text-lg font-bold text-white">
+                Emplacement vidéo démo Syncrolum (Loom / YouTube / MP4)
               </p>
               <div className="mt-7 w-full max-w-md">
                 <div className="mb-1.5 flex justify-between font-mono text-[11px] text-[#9AA6A0]">
-                  <span>
-                    {demoMins}:{demoSecs} / 2:30
-                  </span>
+                  <span>{formatDemoTime(demoSeconds)}</span>
                   <span className="text-[#1FD67A]">1080P</span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-[#0E1512]">
                   <div
                     className="h-full rounded-full bg-[#1FD67A] transition-all duration-300"
-                    style={{ width: `${demoProgressPct}%` }}
+                    style={{ width: `${(demoSeconds / 150) * 100}%` }}
                   />
                 </div>
               </div>
             </div>
+
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1F2B26] px-5 py-3.5">
               <p className="text-xs text-[#9AA6A0]">Prêt à déployer votre propre espace ?</p>
               <a
                 href="#tarifs"
                 onClick={() => setDemoOpen(false)}
-                className="rounded-[12px] bg-[#1FD67A] px-4 py-2 text-xs font-bold text-[#0E1512] shadow-[0_10px_26px_-6px_rgba(31,214,122,0.35)] transition hover:bg-[#19BE6B]"
+                className={`${primaryCtaClass} px-4 py-2 text-xs`}
               >
                 Voir les formules →
               </a>
@@ -1576,32 +1739,70 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
         </div>
       )}
 
-      {/* ===== MODALE ACTION ===== */}
-      {actionOpen && (
+      {/* MODALE AUTH */}
+      {actionModalType && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/80 p-4 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !submitting) setActionModalType(null);
+          }}
           role="dialog"
           aria-modal="true"
           aria-labelledby="action-modal-title"
-          onClick={() => setActionOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1512]/80 p-4 backdrop-blur-sm"
         >
           <div
-            className="relative w-full max-w-md rounded-[20px] border border-[#E3DDD2] bg-white p-6 text-[#0E1512] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]"
-            onClick={(e) => e.stopPropagation()}
+            className={`${cardClass} relative w-full max-w-md overflow-hidden p-6 text-[#0E1512]`}
           >
+            {submitting && (
+              <div className="absolute inset-x-0 top-0 h-1 bg-[#1FD67A]/25">
+                <div className="h-full w-2/3 animate-pulse bg-[#1FD67A]" />
+              </div>
+            )}
+
             <button
               type="button"
-              onClick={() => setActionOpen(false)}
               aria-label="Fermer"
-              className="absolute right-4 top-4 rounded-[10px] border border-[#E3DDD2] bg-[#FAF8F4] px-2.5 py-1 font-mono text-xs text-[#4A5550] transition hover:bg-[#F4F1EA] hover:text-[#0E1512]"
+              disabled={submitting}
+              onClick={() => setActionModalType(null)}
+              className="absolute end-4 top-4 rounded-[10px] border border-[#E3DDD2] bg-[#FAF8F4] p-1.5 text-[#4A5550] transition hover:bg-[#F4F1EA] hover:text-[#0E1512] disabled:opacity-50"
             >
-              ✕
+              <X className="h-4 w-4" />
             </button>
+
             <h3 id="action-modal-title" className="text-xl font-bold text-[#0E1512]">
-              {actionCopy.title}
+              {actionModalType === 'connexion'
+                ? 'Connexion à Syncrolum OS V2'
+                : actionModalType === 'starter'
+                  ? `Starter — $${billingCycle === 'annual' ? 15 : 19}/mo`
+                  : actionModalType === 'growth'
+                    ? `Growth / Leader — $${billingCycle === 'annual' ? 39 : 49}/mo`
+                    : `Agency / Scale — $${billingCycle === 'annual' ? 79 : 99}/mo`}
             </h3>
-            <p className="mt-1.5 text-sm text-[#4A5550]">{actionCopy.desc}</p>
+
+            <p className="mt-1.5 text-sm text-[#4A5550]">
+              Langue sélectionnée : <strong className="font-mono">{currentLocaleMeta.label}</strong>
+            </p>
+
             <form onSubmit={handleActionSubmit} className="mt-5 space-y-4">
+              {actionModalType !== 'connexion' && (
+                <div>
+                  <label
+                    htmlFor="modal-fullname"
+                    className="block text-xs font-semibold text-[#0E1512]"
+                  >
+                    Nom complet ou organisation
+                  </label>
+                  <input
+                    id="modal-fullname"
+                    type="text"
+                    value={fullNameInput}
+                    onChange={(e) => setFullNameInput(e.target.value)}
+                    placeholder="Koné Noko"
+                    className={`${inputClass} mt-1.5`}
+                  />
+                </div>
+              )}
+
               <div>
                 <label htmlFor="modal-email" className="block text-xs font-semibold text-[#0E1512]">
                   Adresse email professionnelle
@@ -1610,91 +1811,68 @@ export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
                   id="modal-email"
                   type="email"
                   required
-                  value={actionEmail}
-                  onChange={(e) => setActionEmail(e.target.value)}
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="vous@organisation.com"
-                  className="mt-1.5 w-full rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] px-4 py-3 text-sm text-[#0E1512] placeholder-[#6E7A74] focus:border-[#0E1512] focus:bg-white focus:outline-none"
+                  className={`${inputClass} mt-1.5`}
                 />
               </div>
+
+              <div>
+                <label
+                  htmlFor="modal-password"
+                  className="block text-xs font-semibold text-[#0E1512]"
+                >
+                  Mot de passe{' '}
+                  <span className="font-normal text-[#6E7A74]">(optionnel si OTP/magic link)</span>
+                </label>
+                <input
+                  id="modal-password"
+                  type="password"
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  placeholder="••••••••"
+                  className={`${inputClass} mt-1.5`}
+                />
+              </div>
+
+              {formError && (
+                <p
+                  role="alert"
+                  className="rounded-[10px] border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+                >
+                  {formError}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="w-full rounded-[12px] bg-[#1FD67A] py-3.5 text-sm font-bold text-[#0E1512] shadow-[0_10px_26px_-6px_rgba(31,214,122,0.35)] transition hover:-translate-y-0.5 hover:bg-[#19BE6B]"
+                disabled={submitting}
+                className={`${primaryCtaClass} w-full py-3.5 disabled:cursor-not-allowed disabled:opacity-60`}
               >
-                {actionCopy.submit}
+                {submitting
+                  ? 'Traitement en cours...'
+                  : actionModalType === 'connexion'
+                    ? 'Se connecter'
+                    : 'Créer mon espace'}
               </button>
             </form>
             <p className="mt-3 text-center font-mono text-[11px] text-[#6E7A74]">
-              GARANTIE 14 JOURS · PAIEMENT SÉCURISÉ
+              GARANTIE 14 JOURS · WAVE · ORANGE MONEY · MTN MOMO · STRIPE · PAYPAL
             </p>
           </div>
         </div>
       )}
 
-      {/* ===== TOAST ===== */}
-      <div
-        className={`pointer-events-none fixed bottom-5 right-5 z-50 rounded-[12px] border border-[#1F2B26] bg-[#0E1512] px-4 py-3 font-mono text-xs font-medium text-[#F4F1EA] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] transition-all duration-300 ${
-          toast ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-        }`}
-      >
-        <span>{toast}</span>
-      </div>
-    </div>
-  );
-}
-
-function Interlude({ quote, author }: { quote: React.ReactNode; author: string }) {
-  return (
-    <div className="mx-auto max-w-3xl px-4 py-4">
-      <div className="border-y border-dashed border-[#E3DDD2] py-6 text-center">
-        <p className="text-base font-medium italic text-[#0E1512] sm:text-lg">{quote}</p>
-        <p className="mt-3 font-mono text-xs font-semibold text-[#4A5550]">{author}</p>
-      </div>
-    </div>
-  );
-}
-
-function BentoCard({
-  span,
-  tone,
-  title,
-  body,
-  mock,
-  href,
-}: {
-  span: string;
-  tone: 'light' | 'dark';
-  title: string;
-  body: string;
-  mock: React.ReactNode;
-  href?: string;
-}) {
-  const isDark = tone === 'dark';
-  const Wrapper: 'a' | 'div' = href ? 'a' : 'div';
-  const wrapperProps = href ? { href } : {};
-  return (
-    <Wrapper
-      {...wrapperProps}
-      className={`flex flex-col justify-between rounded-[20px] p-6 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] sm:p-7 ${span} ${
-        isDark
-          ? 'border border-[#1F2B26] bg-[#0E1512] text-[#F4F1EA]'
-          : 'border border-[#E3DDD2] bg-white'
-      } ${href ? 'cursor-pointer transition hover:-translate-y-0.5' : ''}`}
-    >
-      <div
-        className={`mb-6 rounded-[16px] p-4 ${
-          isDark ? 'border border-[#1F2B26] bg-[#151F1B]' : 'border border-[#E3DDD2] bg-[#FAF8F4]'
-        }`}
-      >
-        {mock}
-      </div>
-      <div>
-        <h3 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-[#0E1512]'}`}>{title}</h3>
-        <p
-          className={`mt-2 text-sm leading-relaxed ${isDark ? 'text-[#9AA6A0]' : 'text-[#4A5550]'}`}
+      {/* TOAST */}
+      {toastMessage && (
+        <div
+          role="status"
+          className="fixed bottom-5 end-5 z-50 rounded-[12px] border border-[#1F2B26] bg-[#0E1512] px-4 py-3 font-mono text-xs font-medium text-[#F4F1EA] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]"
         >
-          {body}
-        </p>
-      </div>
-    </Wrapper>
+          ✓ {toastMessage}
+        </div>
+      )}
+    </div>
   );
 }
