@@ -164,6 +164,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'AMBIGUOUS_TENANT_SMS' }, { status: 422 });
   }
 
+  const matchedConfig = matchedConfigs[0];
   let organizationId = configOrgIds[0];
 
   // Repli : corrélation avec un SMS sortant récent envoyé DEPUIS ce numéro vers
