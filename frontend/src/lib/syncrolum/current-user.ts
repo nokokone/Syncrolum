@@ -77,21 +77,78 @@ export async function getCurrentUserOrRedirect(redirectUrl: string = '/login') {
  *
  * Multi-org users will later get an active-org picker in the UI; for now
  * every call returns the first row — simple, enough for MVP.
+ *
+ * V25 resilience net: if the DB has not yet received migration 25 (the
+ * one that adds `mlmEnabled`), Prisma throws P2022 on the default SELECT.
+ * We catch that specific error and retry with an explicit select of the
+ * columns known to exist, then stitch `mlmEnabled: true` back in memory
+ * (true = default per schema). Fixes the dashboard crash seen when the
+ * code is ahead of the DB.
  */
+const ORG_FALLBACK_SELECT = {
+  id: true,
+  slug: true,
+  name: true,
+  ownerId: true,
+  kind: true,
+  parentOrganizationId: true,
+  plan: true,
+  billingStatus: true,
+  trialEndsAt: true,
+  ai_settings: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
+function isMlmEnabledMissingError(err: unknown): boolean {
+  const e = err as { code?: string; meta?: { column?: string; message?: string } };
+  if (e?.code !== 'P2022') return false;
+  const column = String(e?.meta?.column ?? '');
+  const message = String(e?.meta?.message ?? '');
+  return column.includes('mlmEnabled') || message.includes('mlmEnabled');
+}
+
 export async function getCurrentOrg(userId: string) {
   // Prefer an owned org; fall back to any membership.
-  const owned = await prisma.organization.findFirst({
-    where: { ownerId: userId },
-    orderBy: { createdAt: 'asc' },
-  });
-  if (owned) return owned;
+  try {
+    const owned = await prisma.organization.findFirst({
+      where: { ownerId: userId },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (owned) return owned;
 
-  const membership = await prisma.organizationMember.findFirst({
-    where: { userId },
-    include: { organization: true },
-    orderBy: { createdAt: 'asc' },
-  });
-  if (membership) return membership.organization;
+    const membership = await prisma.organizationMember.findFirst({
+      where: { userId },
+      include: { organization: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (membership) return membership.organization;
 
-  return null;
+    return null;
+  } catch (err) {
+    if (!isMlmEnabledMissingError(err)) throw err;
+
+    // Fallback path — DB has not received migration 25 yet.
+    const owned = await prisma.organization.findFirst({
+      where: { ownerId: userId },
+      orderBy: { createdAt: 'asc' },
+      select: ORG_FALLBACK_SELECT,
+    });
+    if (owned)
+      return { ...owned, mlmEnabled: true } as unknown as NonNullable<
+        Awaited<ReturnType<typeof prisma.organization.findFirst>>
+      >;
+
+    const membership = await prisma.organizationMember.findFirst({
+      where: { userId },
+      include: { organization: { select: ORG_FALLBACK_SELECT } },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (membership) {
+      return { ...membership.organization, mlmEnabled: true } as unknown as NonNullable<
+        Awaited<ReturnType<typeof prisma.organization.findFirst>>
+      >;
+    }
+    return null;
+  }
 }
