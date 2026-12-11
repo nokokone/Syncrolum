@@ -35,15 +35,18 @@
  *   'AGENCY' + un legacy 'ENTERPRISE' non exposé en UI V1).
  *   normalizePlanSlug() traduit dans les deux sens en toute sécurité.
  *
- * NON CÂBLÉ (à faire dans un commit ultérieur si besoin) :
- *   - Les routes API qui aujourd'hui lisent `organization.plan` ne
- *     passent pas encore par ce module ; elles traitent `plan` comme
- *     une string opaque. Les premiers appels naturels :
- *     - src/app/api/syncrolum/payments/subscriptions/route.ts (checkout)
- *     - src/lib/server/webhook/stripe.ts (updates Stripe)
- *     - src/lib/server/agency/service.ts (promotion d'un locataire)
- *   - Un futur middleware HOF `requireCapability(cap)` pourrait être
- *     ajouté à côté de `requireAuth` dans lib/server/middleware/.
+ * CÂBLAGE :
+ *   - Webhook Stripe (app/api/webhooks/stripe/route.ts) : synchronise
+ *     `Organization.plan` et le quota de sous-comptes à chaque création,
+ *     mise à jour ou résiliation d'abonnement.
+ *   - Onboarding (lib/server/onboarding/service.ts) : l'organisation
+ *     principale démarre sur le plan choisi à l'inscription.
+ *   - lib/server/plans/resolve-plan.ts : palier effectif (un sous-compte
+ *     hérite du palier de son agence) et quota de sous-comptes.
+ *   - lib/server/middleware/require-capability.ts : 403 PLAN_REQUIRED
+ *     sur les routes sensibles (domaines, API, refacturation).
+ *   - Pas encore câblé : le provisioning automatique des locataires
+ *     (CAN_AUTO_PROVISION_TENANTS) n'a pas de mécanisme dans le code.
  */
 import type { PlanSlug } from '@/lib/platformRoutes';
 
@@ -243,4 +246,94 @@ export function compareRank(a: PlanSlug, b: PlanSlug): number {
  */
 export function isAtLeast(candidatePlan: PlanSlug, minimumPlan: PlanSlug): boolean {
   return compareRank(candidatePlan, minimumPlan) >= 0;
+}
+
+/* ──────── 6. Limites dérivées de la matrice ───────── */
+
+/**
+ * Plafond de sous-comptes du palier Starter. Il porte la capacité
+ * `CAN_UP_TO_3_SUBACCOUNTS` : le chiffre vit ici, une seule fois.
+ */
+export const STARTER_SUBACCOUNT_LIMIT = 3;
+
+/**
+ * Valeur sentinelle « illimité » pour les colonnes Int de la DB
+ * (ex. `AgencySubscription.subAccountQuota`), déjà utilisée par la
+ * facturation agence avant la matrice.
+ */
+export const UNLIMITED_QUOTA = 999_999;
+
+/**
+ * Nombre maximal de sous-comptes qu'un plan autorise, dérivé des
+ * capacités effectives (héritage inclus). `null` = illimité.
+ */
+export function subAccountLimitFor(plan: PlanSlug): number | null {
+  if (hasCapability(plan, 'CAN_UNLIMITED_SUBACCOUNTS')) return null;
+  if (hasCapability(plan, 'CAN_UP_TO_3_SUBACCOUNTS')) return STARTER_SUBACCOUNT_LIMIT;
+  return 0;
+}
+
+/** Même limite, au format Int de la DB (illimité = `UNLIMITED_QUOTA`). */
+export function subAccountQuotaFor(plan: PlanSlug): number {
+  return subAccountLimitFor(plan) ?? UNLIMITED_QUOTA;
+}
+
+/* ──────── 7. Traduction des autres vocabulaires de plan ───────── */
+
+/**
+ * Facturation agence Stripe (`AgencySubscription.plan`) → palier de la
+ * matrice. Les trois offres Stripe sont rangées dans le même ordre que
+ * la grille publique : la 3e (« Unlimited », facturation à l'usage)
+ * correspond à Scale / SaaS Pro, qui porte la refacturation.
+ */
+export function planFromAgencyBillingSlug(slug: string | null | undefined): PlanSlug | null {
+  switch ((slug ?? '').toUpperCase()) {
+    case 'AGENCY_STARTER':
+      return 'starter';
+    case 'AGENCY_GROWTH':
+      return 'growth';
+    case 'AGENCY_UNLIMITED':
+      return 'agency';
+    default:
+      return null;
+  }
+}
+
+/**
+ * Choix fait à l'inscription (`OnboardingProfile.selectedPlan` :
+ * STARTER | UNLIMITED | PRO) → palier de la matrice.
+ * UNLIMITED = « Unlimited / Growth », PRO = « Scale / SaaS Pro ».
+ */
+export function planFromSignupChoice(choice: string | null | undefined): PlanSlug {
+  switch ((choice ?? '').toUpperCase()) {
+    case 'UNLIMITED':
+    case 'GROWTH':
+      return 'growth';
+    case 'PRO':
+    case 'AGENCY':
+    case 'SCALE':
+      return 'agency';
+    default:
+      return 'starter';
+  }
+}
+
+/**
+ * Statuts d'abonnement qui donnent encore droit au palier payé.
+ * PAST_DUE garde les droits pendant la relance de paiement ;
+ * CANCELLED les retire.
+ */
+export const PLAN_GRANTING_STATUSES: ReadonlySet<string> = new Set([
+  'TRIALING',
+  'ACTIVE',
+  'PAST_DUE',
+]);
+
+/** Renvoie le palier le plus élevé parmi ceux fournis (Starter par défaut). */
+export function highestPlan(...plans: ReadonlyArray<PlanSlug | null | undefined>): PlanSlug {
+  let best: PlanSlug = 'starter';
+  for (const p of plans) {
+    if (p && compareRank(p, best) > 0) best = p;
+  }
+  return best;
 }

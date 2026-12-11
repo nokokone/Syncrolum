@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
+import { planFromSignupChoice, toDbPlan } from '@/lib/plans/entitlements';
 import {
   createAccessToken,
   createRefreshToken,
@@ -468,6 +469,11 @@ export async function completeOnboarding(
     profile.usageType === 'MARKETING_AGENCY' ||
     profile.plansToResell === true;
 
+  // Palier choisi à l'inscription (STARTER | UNLIMITED | PRO), traduit
+  // vers la matrice d'entitlements et posé sur l'organisation principale.
+  // Les sous-comptes en héritent via l'agence (voir resolve-plan.ts).
+  const subscribedPlan = toDbPlan(planFromSignupChoice(profile.selectedPlan));
+
   const result = await prisma.$transaction(async (tx) => {
     // 1. Update platforms if provided
     if (Array.isArray(data.existingPlatforms)) {
@@ -516,6 +522,7 @@ export async function completeOnboarding(
           agencyId: agency.id,
           kind: 'PRIMARY',
           accountType: 'AGENCY_OWN',
+          plan: subscribedPlan,
           friendlyName: profile.companyName,
           legalName: profile.companyName,
           currency: 'XOF',
@@ -585,6 +592,7 @@ export async function completeOnboarding(
           ownerId: userId,
           kind: 'PRIMARY',
           accountType: 'CLIENT',
+          plan: subscribedPlan,
           friendlyName: profile.companyName,
           legalName: profile.companyName,
           currency: 'XOF',

@@ -195,4 +195,35 @@ describe('POST /api/syncrolum/agency-billing/checkout (P-04 Unicité des abonnem
       }),
     );
   });
+
+  it.each(['TRIALING', 'PAST_DUE'])(
+    'redirige aussi vers le Portail Client si l’abonnement est en %s (pas de second abonnement)',
+    async (status) => {
+      const { POST } = await import('./route');
+      mockAgencySubFindUnique.mockResolvedValue({
+        id: 'sub_rec_2',
+        organizationId: 'org_leader_agency',
+        stripeCustomerId: 'cus_stripe_leader_2',
+        stripeSubscriptionId: 'sub_stripe_trial_456',
+        status,
+        plan: 'AGENCY_STARTER',
+      });
+      mockCreatePortalSession.mockResolvedValue({
+        ok: true,
+        url: 'https://billing.stripe.com/p/session/portal_trial',
+      });
+
+      const res = await POST(
+        new NextRequest('https://app.syncrolum.com/api/syncrolum/agency-billing/checkout', {
+          method: 'POST',
+          body: JSON.stringify({ plan: 'AGENCY_GROWTH' }),
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
+
+      expect(res.status).toBe(200);
+      expect((await res.json()).url).toBe('https://billing.stripe.com/p/session/portal_trial');
+      expect(mockCreateCheckoutSession).not.toHaveBeenCalled();
+    },
+  );
 });

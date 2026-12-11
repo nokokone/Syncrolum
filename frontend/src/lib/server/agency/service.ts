@@ -1,6 +1,7 @@
 import 'server-only';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
+import { withAgencySubAccountSlot } from '@/lib/server/plans/resolve-plan';
 import { createLogger } from '@/lib/server/logger';
 import crypto from 'crypto';
 
@@ -315,31 +316,36 @@ export async function createAgencySubAccount(
 
   const uniqueSlug = `${baseSlug || 'sub'}-${Date.now().toString().slice(-6)}`;
 
-  // Create organization
-  const organization = await prisma.organization.create({
-    data: {
-      name: payload.name,
-      slug: uniqueSlug,
-      ownerId: userId,
-      agencyId,
-      kind: 'SUB_ACCOUNT',
-      accountType: payload.accountType || 'CLIENT',
-      billingMode: payload.billingMode || 'REGULAR',
-      status: 'ACTIVE',
-      saasPlanId: payload.saasPlanId || null,
-      businessNiche: payload.businessNiche || 'Général',
-      phone: payload.phone || null,
-      website: payload.website || null,
-      address: payload.address || null,
-      city: payload.city || 'Abidjan',
-      country: payload.country || 'Côte d’Ivoire',
-      timeZone: payload.timeZone || 'Africa/Abidjan',
-      currency: payload.currency || 'XOF',
-      userLimit: payload.userLimit || 10,
-      contactLimit: payload.contactLimit || 10000,
-      rebillingEnabled: false,
-    },
-  });
+  // Create organization. Quota de sous-comptes dérivé de la matrice
+  // d'entitlements, vérifié dans la même transaction que la création et
+  // sous verrou par agence : couvre la création manuelle ET la conversion
+  // d'un prospect, même en requêtes simultanées. Lève PlanLimitError.
+  const organization = await withAgencySubAccountSlot(agencyId, (tx) =>
+    tx.organization.create({
+      data: {
+        name: payload.name,
+        slug: uniqueSlug,
+        ownerId: userId,
+        agencyId,
+        kind: 'SUB_ACCOUNT',
+        accountType: payload.accountType || 'CLIENT',
+        billingMode: payload.billingMode || 'REGULAR',
+        status: 'ACTIVE',
+        saasPlanId: payload.saasPlanId || null,
+        businessNiche: payload.businessNiche || 'Général',
+        phone: payload.phone || null,
+        website: payload.website || null,
+        address: payload.address || null,
+        city: payload.city || 'Abidjan',
+        country: payload.country || 'Côte d’Ivoire',
+        timeZone: payload.timeZone || 'Africa/Abidjan',
+        currency: payload.currency || 'XOF',
+        userLimit: payload.userLimit || 10,
+        contactLimit: payload.contactLimit || 10000,
+        rebillingEnabled: false,
+      },
+    }),
+  );
 
   // Create owner membership
   await prisma.organizationMember.create({

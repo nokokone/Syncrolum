@@ -25,21 +25,21 @@ const PLANS: Array<{
   {
     slug: 'AGENCY_STARTER',
     label: 'Starter',
-    quota: '5 sous-comptes',
+    quota: 'Jusqu’à 3 sous-comptes',
     tagline: 'Pour lancer votre agence avec un portefeuille initial.',
   },
   {
     slug: 'AGENCY_GROWTH',
-    label: 'Growth',
-    quota: '20 sous-comptes',
-    tagline: 'Pour les agences avec un portefeuille établi.',
+    label: 'Unlimited / Growth',
+    quota: 'Sous-comptes illimités',
+    tagline: 'Tout le plan Starter + les autres avantages.',
     highlight: true,
   },
   {
     slug: 'AGENCY_UNLIMITED',
-    label: 'Unlimited',
+    label: 'Scale / SaaS Pro',
     quota: 'Sous-comptes illimités',
-    tagline: "Facturation à l'usage, aucun plafond.",
+    tagline: 'Tout le plan Unlimited / Growth + les autres avantages.',
   },
 ];
 

@@ -345,13 +345,17 @@ describe('Syncrolum Onboarding Service', () => {
       const mockHqOrg = { id: 'org_hq_1', name: 'Agence Growth Elite - HQ' };
       const mockSubAccount = { id: 'org_sub_1', name: 'Agence Growth Elite' };
 
+      const orgCreate = vi
+        .fn()
+        .mockResolvedValueOnce(mockHqOrg)
+        .mockResolvedValueOnce(mockSubAccount);
       prismaMock.$transaction.mockImplementation(async (callback: any) => {
         const tx = {
           agency: {
             create: vi.fn().mockResolvedValue(mockAgency),
           },
           organization: {
-            create: vi.fn().mockResolvedValueOnce(mockHqOrg).mockResolvedValueOnce(mockSubAccount),
+            create: orgCreate,
           },
           organizationMember: {
             create: vi.fn().mockResolvedValue({ id: 'mem_1' }),
@@ -373,6 +377,10 @@ describe('Syncrolum Onboarding Service', () => {
       expect(res.success).toBe(true);
       expect(res.organizationId).toBe('org_sub_1');
       expect(res.redirectUrl).toBe('/fr/agency/sub-accounts');
+      // Le plan choisi (UNLIMITED = Unlimited / Growth) est posé sur
+      // l'organisation principale ; le sous-compte en hérite via l'agence.
+      expect(orgCreate.mock.calls[0]![0].data.plan).toBe('GROWTH');
+      expect(orgCreate.mock.calls[1]![0].data.plan).toBeUndefined();
     });
 
     it('provisionne une Organisation directe pour un type BUSINESS_OWNER', async () => {
@@ -396,11 +404,12 @@ describe('Syncrolum Onboarding Service', () => {
       } as any);
 
       const mockOrg = { id: 'org_direct_1', name: 'Clinique Pasteur' };
+      const directOrgCreate = vi.fn().mockResolvedValue(mockOrg);
 
       prismaMock.$transaction.mockImplementation(async (callback: any) => {
         const tx = {
           organization: {
-            create: vi.fn().mockResolvedValue(mockOrg),
+            create: directOrgCreate,
           },
           organizationMember: {
             create: vi.fn().mockResolvedValue({ id: 'mem_direct' }),
@@ -420,6 +429,7 @@ describe('Syncrolum Onboarding Service', () => {
       expect(res.success).toBe(true);
       expect(res.organizationId).toBe('org_direct_1');
       expect(res.redirectUrl).toBe('/fr/app/dashboard');
+      expect(directOrgCreate.mock.calls[0]![0].data.plan).toBe('STARTER');
     });
   });
 });

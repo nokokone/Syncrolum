@@ -3,6 +3,7 @@ export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireAgencyAccess } from '@/lib/server/agency/auth';
+import { requireAgencyCapability } from '@/lib/server/middleware/require-capability';
 import { listSaasPlans, createSaasPlan } from '@/lib/server/agency/service';
 
 const CreatePlanSchema = z.object({
@@ -49,6 +50,10 @@ export async function POST(req: NextRequest): Promise<Response> {
         { status: 400 },
       );
     }
+
+    // Offres SaaS revendues aux sous-comptes : refacturation, Scale / SaaS Pro.
+    const gate = await requireAgencyCapability(auth.agencyId, 'CAN_REBILL_SUBACCOUNTS');
+    if (gate instanceof NextResponse) return gate;
 
     const plan = await createSaasPlan(auth.agencyId, parsed.data);
     return NextResponse.json({ success: true, plan }, { status: 201 });
