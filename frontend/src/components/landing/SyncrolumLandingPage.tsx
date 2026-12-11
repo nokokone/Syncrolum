@@ -77,15 +77,15 @@ interface LandingCopy {
 
 const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
   fr: {
-    eyebrow: "SYSTÈME D'EXPLOITATION MULTI-TENANT · CRM, RÉSEAU & MOBILE MONEY",
-    heroTitlePrefix: 'Pilotez votre croissance, votre réseau et vos paiements',
-    heroTitleHighlight: 'en un seul espace',
+    eyebrow: 'PLATEFORME ALL-IN-ONE · CRM · TUNNELS · RÉSEAU · MOBILE MONEY',
+    heroTitlePrefix: 'Remplacez 5 outils par une seule plateforme',
+    heroTitleHighlight: 'All-in-One',
     heroSubtitle:
-      "Syncrolum OS V2 centralise votre CRM, vos tunnels de conversion, la duplication d'équipe MLM et les encaissements Wave, Orange Money et MTN MoMo pour lancer votre activité en moins de 48 heures.",
+      'Syncrolum OS V2 est votre Business & Growth OS : CRM, pipelines, tunnels et modèles clonables, automatisations de relance, portefeuille Mobile Money, sous-comptes cloisonnés et module Réseau — tout dans un seul espace. Essayez 14 jours satisfait ou remboursé.',
     heroBenefits: [
-      'Mobile Money natif (Wave, Orange, MTN)',
-      "Duplication d'équipe & Share Funnels",
-      'Cloisonnement strict par organisation',
+      'CRM + tunnels + automatisations réunis',
+      'Mobile Money natif + Stripe & PayPal',
+      'Sous-comptes & module Réseau inclus',
     ],
     heroCta: 'Démarrer avec Syncrolum OS V2',
     heroTrustLine: '✓ Mise en place rapide · ✓ Agences & sous-comptes inclus · ✓ Garantie 14 jours',
@@ -100,10 +100,10 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     multilingualCardTitle: 'SaaS Multilingue (FR par défaut, EN, ES, DE/ALL, AR)',
     multilingualCardDesc:
       "Déployez vos espaces, parcours et campagnes en français par défaut ainsi qu'en anglais, espagnol, allemand et arabe (avec prise en charge RTL).",
-    pricingEyebrow: 'TARIFICATION ADAPTÉE · FACTURATION EN USD ($)',
-    pricingTitle: "Trois formules pensées pour l'Afrique et l'international",
+    pricingEyebrow: '3 PALIERS ALL-IN-ONE · FACTURATION EN USD ($)',
+    pricingTitle: 'Trois formules claires, de Starter à Scale',
     pricingSubtitle:
-      'Démarrez dès $19/mois ou passez à Growth et Agency avec paiement Mobile Money (Wave, Orange Money, MTN MoMo), carte ou PayPal.',
+      'Démarrez dès $29/mois (Starter), passez à Unlimited à $69/mois pour la plateforme complète, ou Scale à $129/mois pour l’agence. Paiement Mobile Money, carte ou PayPal.',
     monthlyLabel: 'Mensuel',
     annualLabel: 'Annuel',
     annualBadge: '-20 % ENV.',
@@ -120,15 +120,15 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     legalNotice: 'Mentions légales',
   },
   en: {
-    eyebrow: 'MULTI-TENANT OPERATING SYSTEM · CRM, NETWORK & MOBILE MONEY',
-    heroTitlePrefix: 'Run your growth, your network, and your payments',
-    heroTitleHighlight: 'in one workspace',
+    eyebrow: 'ALL-IN-ONE PLATFORM · CRM · FUNNELS · NETWORK · MOBILE MONEY',
+    heroTitlePrefix: 'Replace 5 tools with one platform',
+    heroTitleHighlight: 'All-in-One',
     heroSubtitle:
-      'Syncrolum OS V2 unifies your CRM, conversion funnels, MLM team duplication, and Wave, Orange Money, and MTN MoMo checkouts so you can launch in under 48 hours.',
+      'Syncrolum OS V2 is your Business & Growth OS: CRM, pipelines, clonable funnels and templates, follow-up automations, Mobile Money wallet, isolated sub-accounts, and a built-in Network module — all in one workspace. 14-day money-back guarantee.',
     heroBenefits: [
-      'Native Mobile Money (Wave, Orange, MTN)',
-      'Team duplication & Share Funnels',
-      'Strict organization data isolation',
+      'CRM + funnels + automations unified',
+      'Native Mobile Money + Stripe & PayPal',
+      'Sub-accounts & Network module included',
     ],
     heroCta: 'Start with Syncrolum OS V2',
     heroTrustLine: '✓ Fast setup · ✓ Agencies & sub-accounts included · ✓ 14-day guarantee',
@@ -143,10 +143,10 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     multilingualCardTitle: 'Multilingual SaaS (FR default, EN, ES, DE/ALL, AR)',
     multilingualCardDesc:
       'Launch workspaces, funnels, and campaigns in French by default as well as English, Spanish, German, and Arabic (with full RTL support).',
-    pricingEyebrow: 'AFRICA-READY PRICING · BILLED IN USD ($)',
-    pricingTitle: 'Three clear tiers built for African and global teams',
+    pricingEyebrow: '3 ALL-IN-ONE TIERS · BILLED IN USD ($)',
+    pricingTitle: 'Three clear tiers, from Starter to Scale',
     pricingSubtitle:
-      'Start at $19/month or scale with Growth and Agency using Mobile Money (Wave, Orange Money, MTN MoMo), card, or PayPal.',
+      'Start at $29/month (Starter), unlock the full platform at $69/month (Unlimited), or run an agency at $129/month (Scale). Mobile Money, card, or PayPal.',
     monthlyLabel: 'Monthly',
     annualLabel: 'Annual',
     annualBadge: '~20% OFF',
@@ -188,7 +188,7 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     pricingEyebrow: 'PRECIOS ADAPTADOS · FACTURACIÓN EN USD ($)',
     pricingTitle: 'Tres planes diseñados para África y mercados globales',
     pricingSubtitle:
-      'Comienza desde $19/mes o escala con Growth y Agency mediante Mobile Money (Wave, Orange Money, MTN MoMo), tarjeta o PayPal.',
+      'Empieza desde $29/mes (Starter), desbloquea la plataforma completa a $69/mes (Unlimited), o gestiona una agencia a $129/mes (Scale). Mobile Money, tarjeta o PayPal.',
     monthlyLabel: 'Mensual',
     annualLabel: 'Anual',
     annualBadge: '~20% DTO.',
@@ -231,7 +231,7 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     pricingEyebrow: 'PREISMODELLE IN USD ($)',
     pricingTitle: 'Drei Pakete für Afrika und internationale Teams',
     pricingSubtitle:
-      'Starten Sie ab $19/Monat oder wachsen Sie mit Growth und Agency über Mobile Money (Wave, Orange Money, MTN MoMo), Karte oder PayPal.',
+      'Starten Sie ab $29/Monat (Starter), schalten Sie die Plattform für $69/Monat frei (Unlimited) oder leiten Sie eine Agentur für $129/Monat (Scale). Mobile Money, Karte oder PayPal.',
     monthlyLabel: 'Monatlich',
     annualLabel: 'Jährlich',
     annualBadge: '~20 % SPAREN',
@@ -273,7 +273,7 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     pricingEyebrow: 'باقات تسعير بالدولار الأمريكي ($)',
     pricingTitle: 'ثلاث باقات مرنة للأسواق الأفريقية والدولية',
     pricingSubtitle:
-      'ابدأ من $19/شهرياً أو انتقل إلى Growth وAgency عبر Mobile Money وبطاقات الدفع وPayPal.',
+      'ابدأ من $29/شهرياً (Starter)، أو فعّل المنصة الكاملة بـ $69/شهرياً (Unlimited)، أو أدِر وكالة بـ $129/شهرياً (Scale). Mobile Money أو بطاقات الدفع أو PayPal.',
     monthlyLabel: 'شهري',
     annualLabel: 'سنوي',
     annualBadge: 'خصم ~20%',
@@ -307,45 +307,84 @@ const PRICING_TIERS: readonly PricingTier[] = [
     id: 'starter',
     name: 'Starter',
     badge: 'DÉMARRAGE',
-    target: 'Solo-entrepreneurs, nouveaux prospecteurs et petites boutiques en démarrage.',
-    monthlyUsd: 19,
-    annualUsd: 15,
+    target: 'Entrepreneurs, boutiques, prestataires et premiers espaces de travail.',
+    monthlyUsd: 29,
+    annualUsd: 23,
     features: [
-      '1 organisation (espace principal)',
-      'CRM Kanban de base & suivi des prospects',
-      'Tunnels de conversion essentiels',
-      'Wave, Orange Money, MTN MoMo, carte & PayPal',
+      '1 organisation (jusqu’à 3 sous-comptes)',
+      'CRM Kanban & contacts',
+      'Tunnels de conversion',
+      'Wave, Orange Money, MTN MoMo + Stripe & PayPal',
     ],
   },
   {
     id: 'growth',
-    name: 'Growth / Leader',
+    name: 'Unlimited / Growth',
     badge: 'RECOMMANDÉ',
-    target: 'Leaders MLM actifs, équipes structurées et vendeurs en croissance.',
-    monthlyUsd: 49,
-    annualUsd: 39,
+    target: 'Équipes commerciales, leaders et activités en forte croissance.',
+    monthlyUsd: 69,
+    annualUsd: 55,
     featured: true,
     features: [
-      'Module Marketing de Réseau complet',
-      "Duplication d'équipe & Share Funnels",
-      'Simulateur de rangs & commissions',
-      'Automatisations, portefeuille & suivi des retraits',
+      'Sous-comptes étendus & collaboration d’équipe',
+      'Modèles / Share Funnels clonables',
+      'Automatisations de relance',
+      'Module Réseau complet (rangs, simulateur, duplication)',
+      'Portefeuille & suivi des retraits',
     ],
   },
   {
     id: 'agency',
-    name: 'Agency / Scale',
-    badge: 'MULTI-COMPTES',
-    target: 'Agences, top leaders multi-équipes et organisations avec sous-comptes.',
-    monthlyUsd: 99,
-    annualUsd: 79,
+    name: 'Scale / SaaS Pro',
+    badge: 'AGENCE',
+    target: 'Agences, organisations multi-équipes et gestion multi-comptes.',
+    monthlyUsd: 129,
+    annualUsd: 103,
     features: [
-      'Multi-tenant complet avec sous-comptes cloisonnés',
-      'Gestion avancée des rôles & permissions',
-      'Volumes et quotas étendus',
-      'Support prioritaire & accompagnement dédié',
+      'Multi-tenant avec sous-comptes cloisonnés',
+      'Rôles & permissions avancés',
+      'Quotas & volumes étendus',
+      'Support prioritaire & onboarding',
     ],
   },
+];
+
+interface ComparisonRow {
+  label: string;
+  starter: string;
+  growth: string;
+  agency: string;
+}
+
+const COMPARISON_ROWS: readonly ComparisonRow[] = [
+  {
+    label: 'Organisations & sous-comptes',
+    starter: '1 + 3 sous-comptes',
+    growth: 'Étendus',
+    agency: 'Illimité · cloisonné',
+  },
+  { label: 'CRM Kanban & contacts', starter: 'Standard', growth: 'Avancé', agency: 'Avancé' },
+  {
+    label: 'Tunnels & Share Funnels',
+    starter: 'Essentiels',
+    growth: 'Clonables',
+    agency: 'Clonables + scope agence',
+  },
+  {
+    label: 'Automatisations de relance',
+    starter: 'Basique',
+    growth: '✓ Avancées',
+    agency: '✓ Avancées',
+  },
+  { label: 'Module Réseau & Duplication', starter: '—', growth: '✓ Complet', agency: '✓ Complet' },
+  {
+    label: 'Portefeuille & retraits Mobile Money',
+    starter: '✓',
+    growth: '✓',
+    agency: '✓ + reporting',
+  },
+  { label: 'Paiements Stripe / PayPal', starter: '✓', growth: '✓', agency: '✓' },
+  { label: 'Support', starter: 'Email', growth: 'Email prioritaire', agency: 'Dédié + onboarding' },
 ];
 
 const FAQ_ITEMS = [
@@ -980,8 +1019,12 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
                 LE CONSTAT
               </span>
               <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#0E1512] sm:text-4xl">
-                Fini l&apos;éparpillement entre dix outils qui ralentissent votre équipe
+                Une seule plateforme à la place de cinq outils payants
               </h2>
+              <p className="mt-3 text-sm text-[#4A5550] sm:text-base">
+                CRM + tunnels + automatisations + paiements + sous-comptes — consolidés, pas
+                empilés.
+              </p>
             </div>
 
             <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
@@ -1520,6 +1563,58 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
               })}
             </div>
 
+            {/* Tableau comparatif */}
+            <div className={`${cardClass} mt-10 overflow-hidden`}>
+              <div className="border-b border-[#E3DDD2] bg-[#FAF8F4] px-6 py-4">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35]">
+                  COMPARATIF DES FORMULES
+                </span>
+                <p className="mt-1 text-sm font-bold text-[#0E1512]">
+                  Ce qui est inclus dans chaque palier
+                </p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E3DDD2] bg-white text-xs font-semibold uppercase tracking-wider text-[#6E7A74]">
+                      <th scope="col" className="px-6 py-3 font-mono">
+                        Fonctionnalité
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-mono text-center">
+                        Starter
+                      </th>
+                      <th
+                        scope="col"
+                        className="bg-[#0E1512]/[.03] px-4 py-3 font-mono text-center text-[#0B5D35]"
+                      >
+                        Unlimited
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-mono text-center">
+                        Scale
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {COMPARISON_ROWS.map((row, idx) => (
+                      <tr
+                        key={row.label}
+                        className={`border-b border-[#E3DDD2] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#FAF8F4]'}`}
+                      >
+                        <th scope="row" className="px-6 py-3 text-[#0E1512] font-semibold">
+                          {row.label}
+                        </th>
+                        <td className="px-4 py-3 text-center text-[#4A5550]">{row.starter}</td>
+                        <td className="bg-[#0E1512]/[.03] px-4 py-3 text-center font-semibold text-[#0E1512]">
+                          {row.growth}
+                        </td>
+                        <td className="px-4 py-3 text-center text-[#4A5550]">{row.agency}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             <div className={`${cardClass} mt-8 p-6 text-center`}>
               <p className="font-mono text-xs font-semibold text-[#0B5D35]">{t.guaranteeLine}</p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2 font-mono text-xs font-semibold text-[#0E1512]">
@@ -1773,10 +1868,10 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
               {actionModalType === 'connexion'
                 ? 'Connexion à Syncrolum OS V2'
                 : actionModalType === 'starter'
-                  ? `Starter — $${billingCycle === 'annual' ? 15 : 19}/mo`
+                  ? `Starter — $${billingCycle === 'annual' ? 23 : 29}/mo`
                   : actionModalType === 'growth'
-                    ? `Growth / Leader — $${billingCycle === 'annual' ? 39 : 49}/mo`
-                    : `Agency / Scale — $${billingCycle === 'annual' ? 79 : 99}/mo`}
+                    ? `Unlimited / Growth — $${billingCycle === 'annual' ? 55 : 69}/mo`
+                    : `Scale / SaaS Pro — $${billingCycle === 'annual' ? 103 : 129}/mo`}
             </h3>
 
             <p className="mt-1.5 text-sm text-[#4A5550]">
