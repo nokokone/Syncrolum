@@ -61,11 +61,7 @@ interface TenantOptions {
   }>;
 }
 
-export function AIStudioIntegrationsTab({
-  projectId,
-}: {
-  projectId: string;
-}) {
+export function AIStudioIntegrationsTab({ projectId }: { projectId: string }) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [savingProvider, setSavingProvider] = useState<string | null>(null);
@@ -81,10 +77,10 @@ export function AIStudioIntegrationsTab({
       setLoading(true);
       const [integrationsRes, optionsRes] = await Promise.all([
         api<{ ok: boolean; integrations: AIStudioIntegrationDTO[] }>(
-          `/api/syncrolum/ai-studio/projects/${projectId}/integrations`
+          `/api/syncrolum/ai-studio/projects/${projectId}/integrations`,
         ),
         api<{ ok: boolean; options: TenantOptions }>(
-          `/api/syncrolum/ai-studio/projects/${projectId}/integrations/options`
+          `/api/syncrolum/ai-studio/projects/${projectId}/integrations/options`,
         ).catch(() => ({ ok: false, options: null })),
       ]);
 
@@ -119,11 +115,11 @@ export function AIStudioIntegrationsTab({
           {
             method: 'PATCH',
             body: { enabled: !currentEnabled },
-          }
+          },
         );
         if (res?.integration) {
           setIntegrations((prev) =>
-            prev.map((item) => (item.id === existing.id ? res.integration : item))
+            prev.map((item) => (item.id === existing.id ? res.integration : item)),
           );
         }
       } else {
@@ -138,7 +134,7 @@ export function AIStudioIntegrationsTab({
               enabled: true,
               configJson: getDefaultConfig(provider),
             },
-          }
+          },
         );
         if (res?.integration) {
           setIntegrations((prev) => [...prev, res.integration]);
@@ -167,19 +163,23 @@ export function AIStudioIntegrationsTab({
         latencyMs: number;
         message: string;
         error?: string;
-      }>(
-        `/api/syncrolum/ai-studio/projects/${projectId}/integrations/${existing.id}/test`,
-        { method: 'POST' }
-      );
+      }>(`/api/syncrolum/ai-studio/projects/${projectId}/integrations/${existing.id}/test`, {
+        method: 'POST',
+      });
 
       if (res?.ok && res.status === 'CONNECTED') {
         toast(res.message, 'success');
         setIntegrations((prev) =>
           prev.map((item) =>
             item.id === existing.id
-              ? { ...item, status: 'CONNECTED', lastTestedAt: new Date().toISOString(), lastError: null }
-              : item
-          )
+              ? {
+                  ...item,
+                  status: 'CONNECTED',
+                  lastTestedAt: new Date().toISOString(),
+                  lastError: null,
+                }
+              : item,
+          ),
         );
       } else {
         toast(res?.error || res?.message || 'Échec du test de connexion.', 'error');
@@ -192,8 +192,8 @@ export function AIStudioIntegrationsTab({
                   lastTestedAt: new Date().toISOString(),
                   lastError: res?.error || 'Erreur lors du test',
                 }
-              : item
-          )
+              : item,
+          ),
         );
       }
     } catch {
@@ -231,7 +231,7 @@ export function AIStudioIntegrationsTab({
         {
           method: 'POST',
           body: payload,
-        }
+        },
       );
 
       if (res?.integration) {
@@ -258,7 +258,9 @@ export function AIStudioIntegrationsTab({
     return (
       <div className="flex h-64 flex-col items-center justify-center gap-2">
         <Loader2 className="h-6 w-6 animate-spin text-teal-600" />
-        <span className="text-xs text-slate-500 font-medium">Chargement du hub d’intégrations...</span>
+        <span className="text-xs text-slate-500 font-medium">
+          Chargement du hub d’intégrations...
+        </span>
       </div>
     );
   }
@@ -273,7 +275,8 @@ export function AIStudioIntegrationsTab({
         <div>
           <h4 className="text-xs font-bold text-teal-900">Passerelle Universelle Connectée</h4>
           <p className="text-[11px] text-teal-700 leading-relaxed mt-0.5">
-            Vos pages web créées transmettent automatiquement leurs prospects, paiements et événements vers votre CRM Syncrolum et vos services externes.
+            Vos pages web créées transmettent automatiquement leurs prospects, paiements et
+            événements vers votre CRM Syncrolum et vos services externes.
           </p>
         </div>
       </div>
@@ -461,7 +464,9 @@ export function AIStudioIntegrationsTab({
                   <h3 className="text-sm font-bold text-slate-900">
                     Configurer {getProviderTitle(editingProvider)}
                   </h3>
-                  <p className="text-[11px] text-slate-500">Paramètres et liaisons pour ce projet</p>
+                  <p className="text-[11px] text-slate-500">
+                    Paramètres et liaisons pour ce projet
+                  </p>
                 </div>
               </div>
               <button
@@ -474,7 +479,14 @@ export function AIStudioIntegrationsTab({
             </div>
 
             <div className="max-h-[70vh] overflow-y-auto p-5 space-y-4">
-              {renderConfigFields(editingProvider, tempConfig, setTempConfig, tempSecrets, setTempSecrets, options)}
+              {renderConfigFields(
+                editingProvider,
+                tempConfig,
+                setTempConfig,
+                tempSecrets,
+                setTempSecrets,
+                options,
+              )}
             </div>
 
             <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/50 px-5 py-3.5">
@@ -570,7 +582,10 @@ function IntegrationCard({
               <span>Non testé récemment</span>
             )}
             {integration?.lastError && (
-              <span className="text-red-600 font-medium truncate max-w-[140px]" title={integration.lastError}>
+              <span
+                className="text-red-600 font-medium truncate max-w-[140px]"
+                title={integration.lastError}
+              >
                 • {integration.lastError}
               </span>
             )}
@@ -634,8 +649,7 @@ function StatusBadge({ status, isEnabled }: { status: IntegrationStatus; isEnabl
 
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-700 border border-amber-200">
-      <HelpCircle className="h-2.5 w-2.5" />
-      À tester
+      <HelpCircle className="h-2.5 w-2.5" />À tester
     </span>
   );
 }
@@ -688,7 +702,11 @@ function getDefaultConfig(provider: IntegrationProvider): Record<string, any> {
     case 'META_PIXEL':
       return { pixelId: '', trackPageView: true };
     case 'WHATSAPP':
-      return { phoneNumber: '+2250700000000', defaultMessage: 'Bonjour !', position: 'bottom-right' };
+      return {
+        phoneNumber: '+2250700000000',
+        defaultMessage: 'Bonjour !',
+        position: 'bottom-right',
+      };
     default:
       return {};
   }
@@ -700,7 +718,7 @@ function renderConfigFields(
   setConfig: React.Dispatch<React.SetStateAction<Record<string, any>>>,
   secrets: Record<string, string>,
   setSecrets: React.Dispatch<React.SetStateAction<Record<string, string>>>,
-  options: TenantOptions | null
+  options: TenantOptions | null,
 ) {
   switch (provider) {
     case 'SYNCROLUM_CRM':
@@ -827,7 +845,8 @@ function renderConfigFields(
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-teal-600 focus:outline-none font-mono"
             />
             <p className="text-[10px] text-slate-400 mt-1">
-              Seules les URLs publiques sont acceptées (adresses privées et locales protégées par anti-SSRF).
+              Seules les URLs publiques sont acceptées (adresses privées et locales protégées par
+              anti-SSRF).
             </p>
           </div>
 
@@ -857,7 +876,9 @@ function renderConfigFields(
               type="text"
               required
               value={config.measurementId || ''}
-              onChange={(e) => setConfig({ ...config, measurementId: e.target.value.toUpperCase() })}
+              onChange={(e) =>
+                setConfig({ ...config, measurementId: e.target.value.toUpperCase() })
+              }
               placeholder="G-XXXXXXXXXX"
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-teal-600 focus:outline-none font-mono"
             />
@@ -908,7 +929,9 @@ function renderConfigFields(
               type="text"
               required
               value={config.pixelId || ''}
-              onChange={(e) => setConfig({ ...config, pixelId: e.target.value.replace(/[^0-9]/g, '') })}
+              onChange={(e) =>
+                setConfig({ ...config, pixelId: e.target.value.replace(/[^0-9]/g, '') })
+              }
               placeholder="123456789012345"
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-teal-600 focus:outline-none font-mono"
             />

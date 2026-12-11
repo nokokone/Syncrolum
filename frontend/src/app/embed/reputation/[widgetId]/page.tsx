@@ -141,15 +141,15 @@ export default async function ReputationWidgetEmbedPage({ params }: Props) {
                     />
                   ))}
                 </div>
-                <p className={`text-sm italic mb-4 line-clamp-4 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+                <p
+                  className={`text-sm italic mb-4 line-clamp-4 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}
+                >
                   "{r.body}"
                 </p>
               </div>
               <div className="border-t pt-3 border-slate-100 dark:border-slate-800">
                 <div className="font-semibold text-sm">{r.authorName}</div>
-                {r.authorRole && (
-                  <div className="text-xs text-slate-500">{r.authorRole}</div>
-                )}
+                {r.authorRole && <div className="text-xs text-slate-500">{r.authorRole}</div>}
               </div>
             </div>
           ))}
@@ -160,9 +160,7 @@ export default async function ReputationWidgetEmbedPage({ params }: Props) {
             <div
               key={r.id}
               className={`min-w-[280px] sm:min-w-[320px] max-w-[340px] p-4 rounded-xl border snap-start flex flex-col justify-between ${
-                isDark
-                  ? 'bg-slate-900 border-slate-800'
-                  : 'bg-white border-slate-200 shadow-sm'
+                isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200 shadow-sm'
               }`}
             >
               <div>
@@ -176,13 +174,17 @@ export default async function ReputationWidgetEmbedPage({ params }: Props) {
                     />
                   ))}
                 </div>
-                <p className={`text-sm italic mb-4 line-clamp-3 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+                <p
+                  className={`text-sm italic mb-4 line-clamp-3 ${isDark ? 'text-slate-200' : 'text-slate-700'}`}
+                >
                   "{r.body}"
                 </p>
               </div>
               <div className="border-t pt-2 border-slate-100 dark:border-slate-800">
                 <span className="font-semibold text-sm">{r.authorName}</span>
-                {r.authorRole && <span className="text-xs text-slate-500 block">{r.authorRole}</span>}
+                {r.authorRole && (
+                  <span className="text-xs text-slate-500 block">{r.authorRole}</span>
+                )}
               </div>
             </div>
           ))}
@@ -194,17 +196,13 @@ export default async function ReputationWidgetEmbedPage({ params }: Props) {
             <div
               key={r.id}
               className={`p-4 rounded-xl border ${
-                isDark
-                  ? 'bg-slate-900 border-slate-800'
-                  : 'bg-slate-50/70 border-slate-200'
+                isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-50/70 border-slate-200'
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-sm">{r.authorName}</span>
-                  {r.authorRole && (
-                    <span className="text-xs text-slate-500">({r.authorRole})</span>
-                  )}
+                  {r.authorRole && <span className="text-xs text-slate-500">({r.authorRole})</span>}
                 </div>
                 <div className="flex items-center gap-1 text-amber-500">
                   {Array.from({ length: 5 }).map((_, i) => (
@@ -217,9 +215,7 @@ export default async function ReputationWidgetEmbedPage({ params }: Props) {
                   ))}
                 </div>
               </div>
-              <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                {r.body}
-              </p>
+              <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{r.body}</p>
               {r.responseBody && (
                 <div className="mt-3 pl-3 border-l-2 border-teal-500 bg-white dark:bg-slate-950 p-2 rounded-r-lg text-xs">
                   <span className="font-semibold text-teal-600 block mb-0.5">
@@ -245,9 +241,7 @@ export default async function ReputationWidgetEmbedPage({ params }: Props) {
               Sentiment global : {aiSummary.overallSentiment}
             </span>
           </div>
-          <p className="text-sm text-slate-700 dark:text-slate-300">
-            {aiSummary.executiveSummary}
-          </p>
+          <p className="text-sm text-slate-700 dark:text-slate-300">{aiSummary.executiveSummary}</p>
         </div>
       )}
 

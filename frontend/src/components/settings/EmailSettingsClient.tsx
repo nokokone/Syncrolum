@@ -20,7 +20,8 @@ export function EmailSettingsClient() {
           <span>Services Email & Délivrabilité</span>
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Configurez vos passerelles SMTP (Resend, SendGrid, Amazon SES) et vos adresses d'expédition authentifiées.
+          Configurez vos passerelles SMTP (Resend, SendGrid, Amazon SES) et vos adresses
+          d'expédition authentifiées.
         </p>
       </div>
 
@@ -46,7 +47,9 @@ export function EmailSettingsClient() {
             />
           </div>
           <div>
-            <label className="block font-medium text-slate-700 mb-1">Nom d'expéditeur par défaut</label>
+            <label className="block font-medium text-slate-700 mb-1">
+              Nom d'expéditeur par défaut
+            </label>
             <input
               type="text"
               value={senderName}
@@ -55,7 +58,9 @@ export function EmailSettingsClient() {
             />
           </div>
           <div>
-            <label className="block font-medium text-slate-700 mb-1">Email d'expéditeur par défaut</label>
+            <label className="block font-medium text-slate-700 mb-1">
+              Email d'expéditeur par défaut
+            </label>
             <input
               type="email"
               value={senderEmail}

@@ -99,7 +99,19 @@ export async function GET(req: NextRequest): Promise<Response> {
 
 const CreateProjectSchema = z.object({
   prompt: z.string().trim().max(4000).optional(),
-  type: z.enum(['WEBSITE', 'LANDING_PAGE', 'FUNNEL', 'WEB_APP', 'INTERNAL_TOOL', 'WIDGET', 'MEMBERSHIP_PORTAL', 'STORE', 'MEMBERSHIP']).optional(),
+  type: z
+    .enum([
+      'WEBSITE',
+      'LANDING_PAGE',
+      'FUNNEL',
+      'WEB_APP',
+      'INTERNAL_TOOL',
+      'WIDGET',
+      'MEMBERSHIP_PORTAL',
+      'STORE',
+      'MEMBERSHIP',
+    ])
+    .optional(),
   projectType: z.string().optional(),
   name: z.string().trim().max(100).optional(),
 });
@@ -130,7 +142,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       return jsonError(
         quotaCheck.errorCode || 'QUOTA_EXCEEDED',
         quotaCheck.errorCode === 'TENANT_SUSPENDED' ? 403 : 402,
-        quotaCheck.reason || 'Quota de projets ou de crédits AI Studio dépassé.'
+        quotaCheck.reason || 'Quota de projets ou de crédits AI Studio dépassé.',
       );
     }
 
@@ -159,105 +171,108 @@ export async function POST(req: NextRequest): Promise<Response> {
     const bundle = await generateProjectBundle(analysis);
 
     // 4. Transaction Atomique : Création du projet, pages, fichiers, conversation et log d'usage
-    const project = await prisma.$transaction(async (tx) => {
-      const proj = await tx.aIStudioProject.create({
-        data: {
-          organizationId: auth.organizationId,
-          userId: auth.userId,
-          createdByUserId: auth.userId,
-          name: projectName,
-          slug: finalSlug,
-          type: analysis.projectType,
-          projectType: analysis.projectType,
-          status: 'IN_PROGRESS',
-          description: analysis.summary,
-          promptInitial: prompt,
-          designDna: bundle.designDna as any,
-          designDnaJson: bundle.designDna as any,
-          lastGeneratedAt: new Date(),
-        },
-      });
-
-      // Pages
-      for (let i = 0; i < bundle.pages.length; i++) {
-        const p = bundle.pages[i];
-        if (!p) continue;
-        await tx.aIStudioPage.create({
+    const project = await prisma.$transaction(
+      async (tx) => {
+        const proj = await tx.aIStudioProject.create({
           data: {
-            projectId: proj.id,
             organizationId: auth.organizationId,
-            title: p.title,
-            slug: p.slug,
-            path: p.slug === 'home' || p.isHomePage ? '/' : `/${p.slug}`,
-            order: i,
-            isHomePage: p.isHomePage,
-            layoutTreeJson: p.layoutTree as any,
-            contentJson: p.layoutTree as any,
-            seoTitle: p.seoTitle || null,
-            seoDescription: p.seoDescription || null,
+            userId: auth.userId,
+            createdByUserId: auth.userId,
+            name: projectName,
+            slug: finalSlug,
+            type: analysis.projectType,
+            projectType: analysis.projectType,
+            status: 'IN_PROGRESS',
+            description: analysis.summary,
+            promptInitial: prompt,
+            designDna: bundle.designDna as any,
+            designDnaJson: bundle.designDna as any,
+            lastGeneratedAt: new Date(),
           },
         });
-      }
 
-      // Fichiers
-      for (const f of bundle.files) {
-        await tx.aIStudioFile.create({
+        // Pages
+        for (let i = 0; i < bundle.pages.length; i++) {
+          const p = bundle.pages[i];
+          if (!p) continue;
+          await tx.aIStudioPage.create({
+            data: {
+              projectId: proj.id,
+              organizationId: auth.organizationId,
+              title: p.title,
+              slug: p.slug,
+              path: p.slug === 'home' || p.isHomePage ? '/' : `/${p.slug}`,
+              order: i,
+              isHomePage: p.isHomePage,
+              layoutTreeJson: p.layoutTree as any,
+              contentJson: p.layoutTree as any,
+              seoTitle: p.seoTitle || null,
+              seoDescription: p.seoDescription || null,
+            },
+          });
+        }
+
+        // Fichiers
+        for (const f of bundle.files) {
+          await tx.aIStudioFile.create({
+            data: {
+              projectId: proj.id,
+              organizationId: auth.organizationId,
+              path: f.path,
+              filePath: f.path,
+              language: f.fileType,
+              content: f.content,
+              fileType: f.fileType,
+              sizeBytes: Buffer.byteLength(f.content, 'utf8'),
+            },
+          });
+        }
+
+        // Conversation IA initiale
+        const conv = await tx.aIStudioConversation.create({
           data: {
             projectId: proj.id,
-            organizationId: auth.organizationId,
-            path: f.path,
-            filePath: f.path,
-            language: f.fileType,
-            content: f.content,
-            fileType: f.fileType,
-            sizeBytes: Buffer.byteLength(f.content, 'utf8'),
+            title: `Conception : ${projectName}`,
           },
         });
-      }
 
-      // Conversation IA initiale
-      const conv = await tx.aIStudioConversation.create({
-        data: {
-          projectId: proj.id,
-          title: `Conception : ${projectName}`,
-        },
-      });
+        // Message utilisateur initial
+        await tx.aIStudioMessage.create({
+          data: {
+            conversationId: conv.id,
+            role: 'user',
+            content: prompt,
+          },
+        });
 
-      // Message utilisateur initial
-      await tx.aIStudioMessage.create({
-        data: {
-          conversationId: conv.id,
-          role: 'user',
-          content: prompt,
-        },
-      });
+        // Réponse assistante avec structure proposée
+        await tx.aIStudioMessage.create({
+          data: {
+            conversationId: conv.id,
+            role: 'assistant',
+            content: `J'ai conçu l'architecture initiale pour « ${projectName} » (${analysis.projectType}).\n\nPages générées : ${bundle.pages.map((p) => p.title).join(', ')}.\n\nVous pouvez maintenant tester l'aperçu visuel en direct, demander des ajustements par message (ex: *« Ajoute un formulaire WhatsApp »*) ou éditer le code source.`,
+            actionType: 'GENERATE_LAYOUT',
+            creditsUsed: analysis.estimatedCredits,
+            modelUsed: 'gemini-2.5-flash',
+          },
+        });
 
-      // Réponse assistante avec structure proposée
-      await tx.aIStudioMessage.create({
-        data: {
-          conversationId: conv.id,
-          role: 'assistant',
-          content: `J'ai conçu l'architecture initiale pour « ${projectName} » (${analysis.projectType}).\n\nPages générées : ${bundle.pages.map((p) => p.title).join(', ')}.\n\nVous pouvez maintenant tester l'aperçu visuel en direct, demander des ajustements par message (ex: *« Ajoute un formulaire WhatsApp »*) ou éditer le code source.`,
-          actionType: 'GENERATE_LAYOUT',
-          creditsUsed: analysis.estimatedCredits,
-          modelUsed: 'gemini-2.5-flash',
-        },
-      });
+        // Log de consommation des crédits
+        await tx.aIStudioUsage.create({
+          data: {
+            organizationId: auth.organizationId,
+            userId: auth.userId,
+            projectId: proj.id,
+            model: 'gemini-2.5-flash',
+            operation: 'GENERATE_INITIAL',
+            creditsCharged: analysis.estimatedCredits,
+          },
+        });
 
-      // Log de consommation des crédits
-      await tx.aIStudioUsage.create({
-        data: {
-          organizationId: auth.organizationId,
-          userId: auth.userId,
-          projectId: proj.id,
-          model: 'gemini-2.5-flash',
-          operation: 'GENERATE_INITIAL',
-          creditsCharged: analysis.estimatedCredits,
-        },
-      });
-
-      return proj;
-    }, { timeout: 30000, maxWait: 15000 });
+        return proj;
+      },
+      { timeout: 30000, maxWait: 15000 },
+    );
 
     return NextResponse.json({
       success: true,

@@ -90,15 +90,25 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     // Vérification des quotas du plan d'abonnement
     if (parsed.data.isActive) {
-      const agentQuotaCheck = await QuotaGuard.assertCanCreateOrActivateAgent(resolved.organizationId);
+      const agentQuotaCheck = await QuotaGuard.assertCanCreateOrActivateAgent(
+        resolved.organizationId,
+      );
       if (!agentQuotaCheck.allowed) {
-        return jsonError('QUOTA_EXCEEDED', 403, agentQuotaCheck.reason || "Limite d'agents atteinte.");
+        return jsonError(
+          'QUOTA_EXCEEDED',
+          403,
+          agentQuotaCheck.reason || "Limite d'agents atteinte.",
+        );
       }
     }
 
     const modelQuotaCheck = await QuotaGuard.assertCanUseModel(resolved.organizationId, modelId);
     if (!modelQuotaCheck.allowed) {
-      return jsonError('PLAN_UPGRADE_REQUIRED', 403, modelQuotaCheck.reason || 'Modèle non autorisé pour votre plan.');
+      return jsonError(
+        'PLAN_UPGRADE_REQUIRED',
+        403,
+        modelQuotaCheck.reason || 'Modèle non autorisé pour votre plan.',
+      );
     }
 
     try {
@@ -145,7 +155,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         err,
         organizationId: resolved.organizationId,
       });
-      return jsonError('CREATE_FAILED', 500, 'Impossible de créer l\'agent.');
+      return jsonError('CREATE_FAILED', 500, "Impossible de créer l'agent.");
     }
   });
 }

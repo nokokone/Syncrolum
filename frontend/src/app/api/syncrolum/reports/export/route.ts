@@ -28,9 +28,21 @@ export async function GET(req: NextRequest): Promise<Response> {
     if (tab === 'overview') {
       rawData = await getReportsOverviewData(auth.organizationId, startDate, endDate);
     } else if (tab === 'google-ads') {
-      rawData = await getReportsAdsData(auth.organizationId, 'GOOGLE_ADS', startDate, endDate, true);
+      rawData = await getReportsAdsData(
+        auth.organizationId,
+        'GOOGLE_ADS',
+        startDate,
+        endDate,
+        true,
+      );
     } else if (tab === 'facebook-ads') {
-      rawData = await getReportsAdsData(auth.organizationId, 'FACEBOOK_ADS', startDate, endDate, true);
+      rawData = await getReportsAdsData(
+        auth.organizationId,
+        'FACEBOOK_ADS',
+        startDate,
+        endDate,
+        true,
+      );
     } else if (tab === 'attribution') {
       rawData = await getReportsAttributionData(auth.organizationId, startDate, endDate, 'SOURCE');
     } else if (tab === 'calls') {

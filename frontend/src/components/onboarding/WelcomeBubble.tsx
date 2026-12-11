@@ -70,11 +70,10 @@ export function WelcomeBubble({ userName }: WelcomeBubbleProps) {
                 Nouveau compte
               </span>
             </div>
-            <h4 className="mt-1 text-sm font-bold text-slate-900">
-              👋 Bienvenue, {firstName} !
-            </h4>
+            <h4 className="mt-1 text-sm font-bold text-slate-900">👋 Bienvenue, {firstName} !</h4>
             <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-              Votre espace de travail est prêt. Découvrez votre guide de démarrage rapide pour connecter vos premiers canaux.
+              Votre espace de travail est prêt. Découvrez votre guide de démarrage rapide pour
+              connecter vos premiers canaux.
             </p>
           </div>
         </div>

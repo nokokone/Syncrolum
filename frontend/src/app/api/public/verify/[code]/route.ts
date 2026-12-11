@@ -6,7 +6,7 @@ import { prisma } from '@/lib/server/prisma';
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: Promise<{ code: string }> }
+  { params }: { params: Promise<{ code: string }> },
 ): Promise<Response> {
   const { code } = await params;
 
@@ -34,7 +34,7 @@ export async function GET(
   if (!credential) {
     return NextResponse.json(
       { valid: false, error: 'Identifiant de vérification invalide ou inexistant.' },
-      { status: 404 }
+      { status: 404 },
     );
   }
 

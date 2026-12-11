@@ -62,7 +62,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     const defaultMessaging = {
       channels: ['WHATSAPP', 'LIVE_CHAT', 'EMAIL_SMS'],
       whatsappNumber: '',
-      acknowledgmentMessage: 'Merci ! Votre message a bien été reçu, nous revenons vers vous rapidement.',
+      acknowledgmentMessage:
+        'Merci ! Votre message a bien été reçu, nous revenons vers vous rapidement.',
     };
 
     const widget = await prisma.chatWidgetConfig.create({
@@ -73,7 +74,11 @@ export async function POST(req: NextRequest): Promise<Response> {
         styleJson: (parsed.data.styleJson ?? defaultStyle) as Prisma.InputJsonValue,
         windowJson: (parsed.data.windowJson ?? defaultWindow) as Prisma.InputJsonValue,
         messagingJson: (parsed.data.messagingJson ?? defaultMessaging) as Prisma.InputJsonValue,
-        channelsJson: (parsed.data.channelsJson ?? ['WHATSAPP', 'LIVE_CHAT', 'EMAIL_SMS']) as Prisma.InputJsonValue,
+        channelsJson: (parsed.data.channelsJson ?? [
+          'WHATSAPP',
+          'LIVE_CHAT',
+          'EMAIL_SMS',
+        ]) as Prisma.InputJsonValue,
       },
     });
 

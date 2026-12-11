@@ -125,7 +125,9 @@ export function CredentialsView({
 
   async function reloadTemplates() {
     try {
-      const res = await api<{ templates: CredentialTemplateItem[] }>('/api/syncrolum/memberships/credentials/templates');
+      const res = await api<{ templates: CredentialTemplateItem[] }>(
+        '/api/syncrolum/memberships/credentials/templates',
+      );
       setTemplates(res.templates || []);
     } catch (err) {
       console.error(err);
@@ -134,7 +136,9 @@ export function CredentialsView({
 
   async function reloadIssued() {
     try {
-      const res = await api<{ issued: IssuedCredentialItem[] }>('/api/syncrolum/memberships/credentials/issued');
+      const res = await api<{ issued: IssuedCredentialItem[] }>(
+        '/api/syncrolum/memberships/credentials/issued',
+      );
       setIssuedList(res.issued || []);
     } catch (err) {
       console.error(err);
@@ -209,14 +213,17 @@ export function CredentialsView({
     if (!issueTemplateId || !issueRecipientName.trim()) return;
     setIssuing(true);
     try {
-      const res = await api<{ success: boolean; issued: IssuedCredentialItem }>('/api/syncrolum/memberships/credentials/issued', {
-        method: 'POST',
-        body: JSON.stringify({
-          templateId: issueTemplateId,
-          recipientName: issueRecipientName.trim(),
-          email: issueEmail.trim() || undefined,
-        }),
-      });
+      const res = await api<{ success: boolean; issued: IssuedCredentialItem }>(
+        '/api/syncrolum/memberships/credentials/issued',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            templateId: issueTemplateId,
+            recipientName: issueRecipientName.trim(),
+            email: issueEmail.trim() || undefined,
+          }),
+        },
+      );
       if (res.issued) {
         setNewlyIssuedCode(res.issued.verificationCode);
         await reloadIssued();
@@ -249,7 +256,9 @@ export function CredentialsView({
             >
               ← Annuler
             </button>
-            <h3 className="text-base font-bold text-slate-900">Éditeur Visuel de Certificat & Diplôme</h3>
+            <h3 className="text-base font-bold text-slate-900">
+              Éditeur Visuel de Certificat & Diplôme
+            </h3>
           </div>
 
           <div className="flex items-center gap-2">
@@ -258,7 +267,11 @@ export function CredentialsView({
               disabled={savingTemplate}
               className="px-4 py-1.5 bg-teal-600 text-white text-xs font-semibold rounded-lg hover:bg-teal-700 transition flex items-center gap-1.5 shadow-sm"
             >
-              {savingTemplate ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+              {savingTemplate ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <CheckCircle2 className="w-3.5 h-3.5" />
+              )}
               {savingTemplate ? 'Enregistrement...' : 'Enregistrer le Modèle'}
             </button>
           </div>
@@ -290,7 +303,9 @@ export function CredentialsView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Grand Titre du Certificat</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Grand Titre du Certificat
+              </label>
               <input
                 type="text"
                 value={canvas.title || ''}
@@ -305,7 +320,9 @@ export function CredentialsView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Texte d’introduction</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Texte d’introduction
+              </label>
               <input
                 type="text"
                 value={canvas.subtitle || ''}
@@ -320,7 +337,9 @@ export function CredentialsView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Texte de justification</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Texte de justification
+              </label>
               <textarea
                 rows={2}
                 value={canvas.reason || ''}
@@ -335,11 +354,17 @@ export function CredentialsView({
             </div>
 
             <div className="pt-2 border-t border-slate-100">
-              <div className="text-[11px] font-semibold text-slate-700 mb-2">Variables supportées :</div>
+              <div className="text-[11px] font-semibold text-slate-700 mb-2">
+                Variables supportées :
+              </div>
               <div className="flex flex-wrap gap-1 text-[10px] font-mono text-teal-700">
                 <span className="bg-teal-50 px-2 py-0.5 rounded">{'{{contact.name}}'}</span>
-                <span className="bg-teal-50 px-2 py-0.5 rounded">{'{{membership.productTitle}}'}</span>
-                <span className="bg-teal-50 px-2 py-0.5 rounded">{'{{membership.instructorName}}'}</span>
+                <span className="bg-teal-50 px-2 py-0.5 rounded">
+                  {'{{membership.productTitle}}'}
+                </span>
+                <span className="bg-teal-50 px-2 py-0.5 rounded">
+                  {'{{membership.instructorName}}'}
+                </span>
                 <span className="bg-teal-50 px-2 py-0.5 rounded">{'{{date.issued}}'}</span>
               </div>
             </div>
@@ -369,7 +394,8 @@ export function CredentialsView({
               </div>
 
               <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-                {canvas.reason || 'Pour avoir complété avec succès et brio l’ensemble des modules du programme'}
+                {canvas.reason ||
+                  'Pour avoir complété avec succès et brio l’ensemble des modules du programme'}
               </p>
 
               <div className="text-sm font-bold text-teal-700 uppercase tracking-wider">
@@ -378,7 +404,9 @@ export function CredentialsView({
 
               <div className="pt-6 border-t border-slate-200 grid grid-cols-2 gap-8 text-xs text-slate-500 max-w-md mx-auto">
                 <div className="text-left">
-                  <div className="font-serif italic font-bold text-slate-800 text-sm">Directeur Académie</div>
+                  <div className="font-serif italic font-bold text-slate-800 text-sm">
+                    Directeur Académie
+                  </div>
                   <div className="text-[10px] text-slate-400">Signature Certifiée</div>
                 </div>
                 <div className="text-right">
@@ -393,10 +421,18 @@ export function CredentialsView({
     );
   }
 
-  const certTemplates = (Array.isArray(templates) ? templates : []).filter((t) => t.type !== 'BADGE');
-  const badgeTemplates = (Array.isArray(templates) ? templates : []).filter((t) => t.type === 'BADGE');
-  const certIssued = (Array.isArray(issuedList) ? issuedList : []).filter((i) => i.template?.type !== 'BADGE');
-  const badgeIssued = (Array.isArray(issuedList) ? issuedList : []).filter((i) => i.template?.type === 'BADGE');
+  const certTemplates = (Array.isArray(templates) ? templates : []).filter(
+    (t) => t.type !== 'BADGE',
+  );
+  const badgeTemplates = (Array.isArray(templates) ? templates : []).filter(
+    (t) => t.type === 'BADGE',
+  );
+  const certIssued = (Array.isArray(issuedList) ? issuedList : []).filter(
+    (i) => i.template?.type !== 'BADGE',
+  );
+  const badgeIssued = (Array.isArray(issuedList) ? issuedList : []).filter(
+    (i) => i.template?.type === 'BADGE',
+  );
 
   return (
     <div className="space-y-6">
@@ -405,28 +441,31 @@ export function CredentialsView({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveSubTab('templates')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${activeSubTab === 'templates'
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
+              activeSubTab === 'templates'
                 ? 'bg-teal-50 text-teal-700'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
+            }`}
           >
             Modèles de Certificats ({certTemplates.length})
           </button>
           <button
             onClick={() => setActiveSubTab('issued')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${activeSubTab === 'issued'
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
+              activeSubTab === 'issued'
                 ? 'bg-teal-50 text-teal-700'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
+            }`}
           >
             Certificats Émis ({certIssued.length})
           </button>
           <button
             onClick={() => setActiveSubTab('badges')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${activeSubTab === 'badges'
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
+              activeSubTab === 'badges'
                 ? 'bg-teal-50 text-teal-700'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
+            }`}
           >
             Badges d'Honneur ({badgeTemplates.length + badgeIssued.length})
           </button>
@@ -439,7 +478,11 @@ export function CredentialsView({
               disabled={seedingDefaults}
               className="px-3 py-1.5 text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 transition flex items-center gap-1.5"
             >
-              {seedingDefaults ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-teal-600" />}
+              {seedingDefaults ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+              )}
               Modèles Clés en Main
             </button>
           )}
@@ -469,9 +512,12 @@ export function CredentialsView({
                 <Award className="w-7 h-7" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-sm font-bold text-slate-900">Aucun modèle de certificat configuré</h3>
+                <h3 className="text-sm font-bold text-slate-900">
+                  Aucun modèle de certificat configuré
+                </h3>
                 <p className="text-xs text-slate-500">
-                  Installez en un clic nos 3 modèles officiels conformes à la charte Syncrolum (Teal, Or & Blanc) ou créez votre canevas sur-mesure.
+                  Installez en un clic nos 3 modèles officiels conformes à la charte Syncrolum
+                  (Teal, Or & Blanc) ou créez votre canevas sur-mesure.
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
@@ -480,7 +526,11 @@ export function CredentialsView({
                   disabled={seedingDefaults}
                   className="px-4 py-2 bg-teal-600 text-white rounded-xl text-xs font-semibold hover:bg-teal-700 transition flex items-center gap-2 shadow-sm"
                 >
-                  {seedingDefaults ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                  {seedingDefaults ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="w-3.5 h-3.5" />
+                  )}
                   Installer les 3 Modèles Officiels Clés en Main
                 </button>
                 <button
@@ -504,7 +554,9 @@ export function CredentialsView({
                       <Award className="w-5 h-5" />
                     </div>
                     <h4 className="text-sm font-bold text-slate-900">{tpl.title}</h4>
-                    <p className="text-xs text-slate-500 mt-1 line-clamp-2">{tpl.description || 'Modèle de certificat'}</p>
+                    <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+                      {tpl.description || 'Modèle de certificat'}
+                    </p>
                   </div>
 
                   <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
@@ -527,7 +579,9 @@ export function CredentialsView({
       {activeSubTab === 'issued' && (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
           <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-            <h4 className="text-sm font-semibold text-slate-900">Registre Officiel des Certificats Délivrés</h4>
+            <h4 className="text-sm font-semibold text-slate-900">
+              Registre Officiel des Certificats Délivrés
+            </h4>
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
               <input
@@ -543,24 +597,30 @@ export function CredentialsView({
           <div className="divide-y divide-slate-100">
             {certIssued.length === 0 ? (
               <div className="p-8 text-center text-xs text-slate-400 italic">
-                Aucun certificat n’a encore été délivré. Utilisez le bouton « Délivrer un Certificat ».
+                Aucun certificat n’a encore été délivré. Utilisez le bouton « Délivrer un Certificat
+                ».
               </div>
             ) : (
               certIssued
                 .filter(
                   (i) =>
                     i.recipientName.toLowerCase().includes(search.toLowerCase()) ||
-                    i.verificationCode.toLowerCase().includes(search.toLowerCase())
+                    i.verificationCode.toLowerCase().includes(search.toLowerCase()),
                 )
                 .map((cert) => (
-                  <div key={cert.id} className="p-4 flex items-center justify-between hover:bg-slate-50 text-xs">
+                  <div
+                    key={cert.id}
+                    className="p-4 flex items-center justify-between hover:bg-slate-50 text-xs"
+                  >
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
                         ✓
                       </div>
                       <div>
                         <div className="font-bold text-slate-900">{cert.recipientName}</div>
-                        <div className="text-slate-500">{cert.courseTitle || cert.template.title}</div>
+                        <div className="text-slate-500">
+                          {cert.courseTitle || cert.template.title}
+                        </div>
                       </div>
                     </div>
 
@@ -573,7 +633,11 @@ export function CredentialsView({
                         className="px-2.5 py-1 text-slate-700 bg-white border border-slate-200 rounded hover:bg-slate-50 flex items-center gap-1"
                         title="Copier le lien public de vérification"
                       >
-                        {copiedCode === cert.verificationCode ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                        {copiedCode === cert.verificationCode ? (
+                          <Check className="w-3 h-3 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-3 h-3" />
+                        )}
                         {copiedCode === cert.verificationCode ? 'Copié !' : 'Lien'}
                       </button>
                       <a
@@ -599,7 +663,9 @@ export function CredentialsView({
           <div className="flex items-center justify-between">
             <div>
               <h4 className="text-sm font-bold text-slate-900">Badges d'Honneur & Mérite</h4>
-              <p className="text-xs text-slate-500">Récompenses numériques décernées aux apprenants et leaders</p>
+              <p className="text-xs text-slate-500">
+                Récompenses numériques décernées aux apprenants et leaders
+              </p>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -639,7 +705,9 @@ export function CredentialsView({
                     </div>
                     <div>
                       <h4 className="text-sm font-bold text-slate-900">{tpl.title}</h4>
-                      <p className="text-xs text-slate-500 mt-1 line-clamp-2">{tpl.description || 'Badge d’honneur'}</p>
+                      <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+                        {tpl.description || 'Badge d’honneur'}
+                      </p>
                     </div>
                   </div>
 
@@ -666,18 +734,24 @@ export function CredentialsView({
             <div className="divide-y divide-slate-100">
               {badgeIssued.length === 0 ? (
                 <div className="p-8 text-center text-xs text-slate-400 italic">
-                  Aucun badge n’a encore été attribué. Utilisez « Délivrer un Certificat » en sélectionnant un modèle de badge.
+                  Aucun badge n’a encore été attribué. Utilisez « Délivrer un Certificat » en
+                  sélectionnant un modèle de badge.
                 </div>
               ) : (
                 badgeIssued.map((badge) => (
-                  <div key={badge.id} className="p-4 flex items-center justify-between hover:bg-slate-50 text-xs">
+                  <div
+                    key={badge.id}
+                    className="p-4 flex items-center justify-between hover:bg-slate-50 text-xs"
+                  >
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
                         🏅
                       </div>
                       <div>
                         <div className="font-bold text-slate-900">{badge.recipientName}</div>
-                        <div className="text-slate-500">{badge.courseTitle || badge.template.title}</div>
+                        <div className="text-slate-500">
+                          {badge.courseTitle || badge.template.title}
+                        </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
@@ -688,7 +762,11 @@ export function CredentialsView({
                         onClick={() => handleCopyVerifyLink(badge.verificationCode)}
                         className="px-2.5 py-1 text-slate-700 bg-white border border-slate-200 rounded hover:bg-slate-50 flex items-center gap-1"
                       >
-                        {copiedCode === badge.verificationCode ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                        {copiedCode === badge.verificationCode ? (
+                          <Check className="w-3 h-3 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-3 h-3" />
+                        )}
                         {copiedCode === badge.verificationCode ? 'Copié !' : 'Lien'}
                       </button>
                       <a
@@ -717,7 +795,15 @@ export function CredentialsView({
                 <ShieldCheck className="w-4 h-4 text-teal-600" />
                 Délivrer un Certificat Officiel
               </h4>
-              <button onClick={() => { setIssueModal(false); setNewlyIssuedCode(null); }} className="text-slate-400 hover:text-slate-600 text-sm">✕</button>
+              <button
+                onClick={() => {
+                  setIssueModal(false);
+                  setNewlyIssuedCode(null);
+                }}
+                className="text-slate-400 hover:text-slate-600 text-sm"
+              >
+                ✕
+              </button>
             </div>
 
             {newlyIssuedCode ? (
@@ -727,7 +813,8 @@ export function CredentialsView({
                   Certificat émis avec succès !
                 </div>
                 <div className="text-emerald-800">
-                  Code de vérification : <span className="font-mono font-bold">{newlyIssuedCode}</span>
+                  Code de vérification :{' '}
+                  <span className="font-mono font-bold">{newlyIssuedCode}</span>
                 </div>
                 <button
                   onClick={() => handleCopyVerifyLink(newlyIssuedCode)}
@@ -739,7 +826,9 @@ export function CredentialsView({
             ) : (
               <form onSubmit={handleIssueCredential} className="space-y-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Modèle de certificat</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Modèle de certificat
+                  </label>
                   <select
                     required
                     value={issueTemplateId}
@@ -748,12 +837,16 @@ export function CredentialsView({
                   >
                     <option value="">Sélectionner un modèle...</option>
                     {templates.map((tpl) => (
-                      <option key={tpl.id} value={tpl.id}>{tpl.title}</option>
+                      <option key={tpl.id} value={tpl.id}>
+                        {tpl.title}
+                      </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Nom du récipiendaire</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Nom du récipiendaire
+                  </label>
                   <input
                     type="text"
                     required
@@ -764,7 +857,9 @@ export function CredentialsView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Email (Optionnel)</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Email (Optionnel)
+                  </label>
                   <input
                     type="email"
                     placeholder="jean.dupont@domaine.com"
@@ -778,7 +873,11 @@ export function CredentialsView({
                   disabled={issuing}
                   className="w-full py-2 bg-teal-600 text-white rounded-lg text-xs font-semibold hover:bg-teal-700 transition flex items-center justify-center gap-2"
                 >
-                  {issuing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+                  {issuing ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                  )}
                   Émettre et Signer le Certificat
                 </button>
               </form>

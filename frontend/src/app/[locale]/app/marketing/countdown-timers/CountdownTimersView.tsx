@@ -224,7 +224,8 @@ export function CountdownTimersView() {
           <Clock className="w-10 h-10 text-slate-300 mx-auto mb-3" />
           <h3 className="text-sm font-bold text-slate-800">Aucun compte à rebours créé</h3>
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            Créez un compte à rebours pour stimuler les conversions lors de vos lancements ou promotions limitées.
+            Créez un compte à rebours pour stimuler les conversions lors de vos lancements ou
+            promotions limitées.
           </p>
           <button
             onClick={() => handleOpenEditor()}
@@ -303,25 +304,33 @@ export function CountdownTimersView() {
                           <span className="text-lg font-mono font-bold block text-teal-400">
                             {String(timeLeft.days).padStart(2, '0')}
                           </span>
-                          <span className="text-[9px] uppercase tracking-wider text-slate-400">Jours</span>
+                          <span className="text-[9px] uppercase tracking-wider text-slate-400">
+                            Jours
+                          </span>
                         </div>
                         <div className="bg-slate-800/80 rounded-lg p-2 border border-slate-700">
                           <span className="text-lg font-mono font-bold block text-teal-400">
                             {String(timeLeft.hours).padStart(2, '0')}
                           </span>
-                          <span className="text-[9px] uppercase tracking-wider text-slate-400">Heures</span>
+                          <span className="text-[9px] uppercase tracking-wider text-slate-400">
+                            Heures
+                          </span>
                         </div>
                         <div className="bg-slate-800/80 rounded-lg p-2 border border-slate-700">
                           <span className="text-lg font-mono font-bold block text-teal-400">
                             {String(timeLeft.minutes).padStart(2, '0')}
                           </span>
-                          <span className="text-[9px] uppercase tracking-wider text-slate-400">Min</span>
+                          <span className="text-[9px] uppercase tracking-wider text-slate-400">
+                            Min
+                          </span>
                         </div>
                         <div className="bg-slate-800/80 rounded-lg p-2 border border-slate-700">
                           <span className="text-lg font-mono font-bold block text-teal-400">
                             {String(timeLeft.seconds).padStart(2, '0')}
                           </span>
-                          <span className="text-[9px] uppercase tracking-wider text-slate-400">Sec</span>
+                          <span className="text-[9px] uppercase tracking-wider text-slate-400">
+                            Sec
+                          </span>
                         </div>
                       </div>
                     )}
@@ -363,7 +372,9 @@ export function CountdownTimersView() {
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900">Intégration du compte à rebours</h3>
+                <h3 className="text-sm font-bold text-slate-900">
+                  Intégration du compte à rebours
+                </h3>
                 <p className="text-xs text-slate-500">{embedTimer.name}</p>
               </div>
               <button
@@ -495,7 +506,9 @@ export function CountdownTimersView() {
 
             <form onSubmit={handleSaveTimer} className="space-y-4 text-xs">
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Nom du compte à rebours *</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Nom du compte à rebours *
+                </label>
                 <input
                   type="text"
                   required
@@ -508,7 +521,9 @@ export function CountdownTimersView() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Type de compte à rebours</label>
+                  <label className="font-bold text-slate-700 block mb-1">
+                    Type de compte à rebours
+                  </label>
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value as any)}
@@ -533,7 +548,9 @@ export function CountdownTimersView() {
 
               {type === 'FIXED' ? (
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Date et heure de fin *</label>
+                  <label className="font-bold text-slate-700 block mb-1">
+                    Date et heure de fin *
+                  </label>
                   <input
                     type="datetime-local"
                     required
@@ -601,7 +618,9 @@ export function CountdownTimersView() {
 
                 {expiredAction === 'REDIRECT' && (
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">URL de redirection *</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      URL de redirection *
+                    </label>
                     <input
                       type="url"
                       required
@@ -615,7 +634,9 @@ export function CountdownTimersView() {
 
                 {expiredAction === 'MESSAGE' && (
                   <div>
-                    <label className="font-bold text-slate-700 block mb-1">Message d&apos;expiration *</label>
+                    <label className="font-bold text-slate-700 block mb-1">
+                      Message d&apos;expiration *
+                    </label>
                     <input
                       type="text"
                       required

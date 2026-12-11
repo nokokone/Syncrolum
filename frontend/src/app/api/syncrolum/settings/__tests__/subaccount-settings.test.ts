@@ -7,8 +7,7 @@ const mockCheckUserIsAdmin = vi.fn();
 // Mock dependencies
 vi.mock('@/app/api/syncrolum/_helpers', () => ({
   requireUserAndOrg: (...args: any[]) => mockRequireUserAndOrg(...args),
-  jsonError: (status: number, message: string) =>
-    NextResponse.json({ error: message }, { status }),
+  jsonError: (status: number, message: string) => NextResponse.json({ error: message }, { status }),
 }));
 
 vi.mock('@/lib/server/settings/service', () => ({
@@ -23,34 +22,47 @@ vi.mock('@/lib/server/settings/service', () => ({
       platformLanguage: 'fr',
     }),
   ),
-  updateBusinessProfile: vi.fn().mockImplementation((orgId, data) =>
-    Promise.resolve({ id: orgId, ...data }),
-  ),
-  getOpportunitiesSettings: vi.fn().mockImplementation((orgId) =>
-    Promise.resolve({ allowMultipleOpportunitiesPerContact: true }),
-  ),
-  updateOpportunitiesSettings: vi.fn().mockImplementation((orgId, allowMultiple) =>
-    Promise.resolve({ allowMultipleOpportunitiesPerContact: allowMultiple }),
-  ),
+  updateBusinessProfile: vi
+    .fn()
+    .mockImplementation((orgId, data) => Promise.resolve({ id: orgId, ...data })),
+  getOpportunitiesSettings: vi
+    .fn()
+    .mockImplementation((orgId) => Promise.resolve({ allowMultipleOpportunitiesPerContact: true })),
+  updateOpportunitiesSettings: vi
+    .fn()
+    .mockImplementation((orgId, allowMultiple) =>
+      Promise.resolve({ allowMultipleOpportunitiesPerContact: allowMultiple }),
+    ),
   listStaffMembers: vi.fn().mockImplementation((orgId) =>
     Promise.resolve([
       { id: 'mem-1', userId: 'user-1', email: 'admin@syncrolum.com', role: 'ACCOUNT_ADMIN' },
       { id: 'mem-2', userId: 'user-2', email: 'user@syncrolum.com', role: 'ACCOUNT_USER' },
     ]),
   ),
-  createStaffMember: vi.fn().mockImplementation((orgId, data) =>
-    Promise.resolve({ id: 'mem-new', organizationId: orgId, ...data }),
-  ),
-  getStaffMember: vi.fn().mockImplementation((orgId, id) =>
-    Promise.resolve({ id, organizationId: orgId, email: 'user@syncrolum.com', role: 'ACCOUNT_USER' }),
-  ),
-  updateStaffMember: vi.fn().mockImplementation((orgId, id, data) =>
-    Promise.resolve({ id, ...data }),
-  ),
+  createStaffMember: vi
+    .fn()
+    .mockImplementation((orgId, data) =>
+      Promise.resolve({ id: 'mem-new', organizationId: orgId, ...data }),
+    ),
+  getStaffMember: vi
+    .fn()
+    .mockImplementation((orgId, id) =>
+      Promise.resolve({
+        id,
+        organizationId: orgId,
+        email: 'user@syncrolum.com',
+        role: 'ACCOUNT_USER',
+      }),
+    ),
+  updateStaffMember: vi
+    .fn()
+    .mockImplementation((orgId, id, data) => Promise.resolve({ id, ...data })),
   deleteStaffMember: vi.fn().mockResolvedValue({ count: 1 }),
-  copyStaffPermissions: vi.fn().mockImplementation((orgId, targetId, sourceId) =>
-    Promise.resolve({ id: targetId, permissions: { contacts: true, deals: true } }),
-  ),
+  copyStaffPermissions: vi
+    .fn()
+    .mockImplementation((orgId, targetId, sourceId) =>
+      Promise.resolve({ id: targetId, permissions: { contacts: true, deals: true } }),
+    ),
   listCustomFields: vi.fn().mockImplementation((orgId, query) => {
     if (query?.view === 'deleted') {
       return Promise.resolve([
@@ -61,23 +73,34 @@ vi.mock('@/lib/server/settings/service', () => ({
       { id: 'cf-1', name: 'WhatsApp Pro', fieldKey: 'whatsapp_pro', deletedAt: null },
     ]);
   }),
-  createCustomField: vi.fn().mockImplementation((orgId, data) =>
-    Promise.resolve({ id: 'cf-new', organizationId: orgId, ...data }),
-  ),
-  updateCustomField: vi.fn().mockImplementation((orgId, id, data) =>
-    Promise.resolve({ id, ...data }),
-  ),
+  createCustomField: vi
+    .fn()
+    .mockImplementation((orgId, data) =>
+      Promise.resolve({ id: 'cf-new', organizationId: orgId, ...data }),
+    ),
+  updateCustomField: vi
+    .fn()
+    .mockImplementation((orgId, id, data) => Promise.resolve({ id, ...data })),
   deleteCustomField: vi.fn().mockResolvedValue({ count: 1 }),
   restoreCustomField: vi.fn().mockResolvedValue({ count: 1 }),
   reorderCustomFields: vi.fn().mockResolvedValue({ success: true }),
-  listCustomValues: vi.fn().mockImplementation((orgId) =>
-    Promise.resolve([
-      { id: 'cv-1', name: 'Lien Booking', key: 'custom_values.lien_booking', value: 'https://...' },
-    ]),
-  ),
-  createCustomValue: vi.fn().mockImplementation((orgId, data) =>
-    Promise.resolve({ id: 'cv-new', organizationId: orgId, ...data }),
-  ),
+  listCustomValues: vi
+    .fn()
+    .mockImplementation((orgId) =>
+      Promise.resolve([
+        {
+          id: 'cv-1',
+          name: 'Lien Booking',
+          key: 'custom_values.lien_booking',
+          value: 'https://...',
+        },
+      ]),
+    ),
+  createCustomValue: vi
+    .fn()
+    .mockImplementation((orgId, data) =>
+      Promise.resolve({ id: 'cv-new', organizationId: orgId, ...data }),
+    ),
   deleteCustomValue: vi.fn().mockResolvedValue({ count: 1 }),
 }));
 
@@ -134,7 +157,9 @@ describe('Sub-Account Settings API & Permissions Test Suite', () => {
   describe('Objects / Opportunities (/api/syncrolum/settings/objects/opportunities)', () => {
     it('GET returns allowMultipleOpportunitiesPerContact setting', async () => {
       const { GET } = await import('../objects/opportunities/route');
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/settings/objects/opportunities');
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/settings/objects/opportunities',
+      );
       const res = await GET(req);
       const json = await res.json();
 
@@ -144,10 +169,13 @@ describe('Sub-Account Settings API & Permissions Test Suite', () => {
 
     it('PATCH updates allowMultipleOpportunitiesPerContact', async () => {
       const { PATCH } = await import('../objects/opportunities/route');
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/settings/objects/opportunities', {
-        method: 'PATCH',
-        body: JSON.stringify({ allowMultipleOpportunitiesPerContact: false }),
-      });
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/settings/objects/opportunities',
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ allowMultipleOpportunitiesPerContact: false }),
+        },
+      );
       const res = await PATCH(req);
       const json = await res.json();
 
@@ -187,10 +215,13 @@ describe('Sub-Account Settings API & Permissions Test Suite', () => {
 
     it('POST copy-permissions copies granular permissions from another member', async () => {
       const { POST } = await import('../staff/[id]/copy-permissions/route');
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/settings/staff/mem-2/copy-permissions', {
-        method: 'POST',
-        body: JSON.stringify({ sourceMemberId: 'mem-1' }),
-      });
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/settings/staff/mem-2/copy-permissions',
+        {
+          method: 'POST',
+          body: JSON.stringify({ sourceMemberId: 'mem-1' }),
+        },
+      );
       const res = await POST(req, { params: Promise.resolve({ id: 'mem-2' }) });
       const json = await res.json();
 
@@ -203,7 +234,9 @@ describe('Sub-Account Settings API & Permissions Test Suite', () => {
   describe('Custom Fields (/api/syncrolum/settings/custom-fields)', () => {
     it('GET returns active fields on view=all', async () => {
       const { GET } = await import('../custom-fields/route');
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/settings/custom-fields?view=all');
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/settings/custom-fields?view=all',
+      );
       const res = await GET(req);
       const json = await res.json();
 
@@ -213,7 +246,9 @@ describe('Sub-Account Settings API & Permissions Test Suite', () => {
 
     it('GET returns trashed fields on view=deleted', async () => {
       const { GET } = await import('../custom-fields/route');
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/settings/custom-fields?view=deleted');
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/settings/custom-fields?view=deleted',
+      );
       const res = await GET(req);
       const json = await res.json();
 
@@ -254,10 +289,13 @@ describe('Sub-Account Settings API & Permissions Test Suite', () => {
 
     it('POST reorder updates sortOrder of custom fields', async () => {
       const { POST } = await import('../custom-fields/reorder/route');
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/settings/custom-fields/reorder', {
-        method: 'POST',
-        body: JSON.stringify({ orderedIds: ['cf-2', 'cf-1'] }),
-      });
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/settings/custom-fields/reorder',
+        {
+          method: 'POST',
+          body: JSON.stringify({ orderedIds: ['cf-2', 'cf-1'] }),
+        },
+      );
       const res = await POST(req);
       const json = await res.json();
 
@@ -286,9 +324,12 @@ describe('Sub-Account Settings API & Permissions Test Suite', () => {
 
     it('DELETE removes a custom value', async () => {
       const { DELETE } = await import('../custom-values/route');
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/settings/custom-values?id=cv-1', {
-        method: 'DELETE',
-      });
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/settings/custom-values?id=cv-1',
+        {
+          method: 'DELETE',
+        },
+      );
       const res = await DELETE(req);
       const json = await res.json();
 

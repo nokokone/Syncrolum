@@ -138,7 +138,9 @@ export function ServicesMarketplaceClient({ locale }: { locale: string }) {
       <div className="flex h-96 items-center justify-center font-sans">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-teal-600" />
-          <p className="text-sm text-slate-500 font-medium">Chargement des services marketplace...</p>
+          <p className="text-sm text-slate-500 font-medium">
+            Chargement des services marketplace...
+          </p>
         </div>
       </div>
     );
@@ -170,7 +172,8 @@ export function ServicesMarketplaceClient({ locale }: { locale: string }) {
             Services Marketplace
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Déléguez la configuration de vos sous-comptes, obtenez votre application mobile ou déployez des agents IA avec nos ingénieurs.
+            Déléguez la configuration de vos sous-comptes, obtenez votre application mobile ou
+            déployez des agents IA avec nos ingénieurs.
           </p>
         </div>
 
@@ -264,11 +267,10 @@ export function ServicesMarketplaceClient({ locale }: { locale: string }) {
                 <Smartphone className="h-4 w-4" />
               </span>
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  Mobile Marque Blanche
-                </h2>
+                <h2 className="text-lg font-bold text-slate-900">Mobile Marque Blanche</h2>
                 <p className="text-xs text-slate-500">
-                  Déployez votre application mobile native et connecteurs publics sous votre propre nom.
+                  Déployez votre application mobile native et connecteurs publics sous votre propre
+                  nom.
                 </p>
               </div>
             </div>
@@ -339,9 +341,7 @@ export function ServicesMarketplaceClient({ locale }: { locale: string }) {
                 <Sparkles className="h-4 w-4" />
               </span>
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  Plateforme d'agents IA
-                </h2>
+                <h2 className="text-lg font-bold text-slate-900">Plateforme d'agents IA</h2>
                 <p className="text-xs text-slate-500">
                   Réceptionnistes et agents téléphoniques intelligents avec clonage vocal.
                 </p>

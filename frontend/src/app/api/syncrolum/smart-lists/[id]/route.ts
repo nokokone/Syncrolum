@@ -72,7 +72,8 @@ export async function PATCH(
 
     if (parsed.data.name !== undefined) updateData.name = parsed.data.name;
     if (parsed.data.rulesJson !== undefined) {
-      updateData.rulesJson = parsed.data.rulesJson as unknown as import('@prisma/client').Prisma.InputJsonValue;
+      updateData.rulesJson = parsed.data
+        .rulesJson as unknown as import('@prisma/client').Prisma.InputJsonValue;
     }
 
     const smartList = await prisma.smartList.update({
@@ -107,4 +108,3 @@ export async function DELETE(
     return NextResponse.json({ ok: true });
   });
 }
-

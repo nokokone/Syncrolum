@@ -77,7 +77,9 @@ export function AIStudioCreatePageModal({
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900">Ajouter une Nouvelle Page</h3>
-              <p className="text-xs text-slate-500">Créez une page supplémentaire pour votre projet</p>
+              <p className="text-xs text-slate-500">
+                Créez une page supplémentaire pour votre projet
+              </p>
             </div>
           </div>
           <button

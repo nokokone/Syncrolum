@@ -52,7 +52,9 @@ export async function GET(req: NextRequest): Promise<Response> {
         take: limit,
         include: {
           template: { select: { id: true, name: true, channel: true } },
-          contact: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
+          contact: {
+            select: { id: true, firstName: true, lastName: true, email: true, phone: true },
+          },
         },
       }),
     ]);
@@ -79,7 +81,8 @@ export async function POST(req: NextRequest): Promise<Response> {
       return jsonError('VALIDATION_FAILED', 400);
     }
 
-    const { contactName, contactEmail, contactPhone, channels, templateId, customMessage } = parsed.data;
+    const { contactName, contactEmail, contactPhone, channels, templateId, customMessage } =
+      parsed.data;
 
     const org = await prisma.organization.findUnique({
       where: { id: auth.organizationId },
@@ -119,7 +122,8 @@ export async function POST(req: NextRequest): Promise<Response> {
       });
     }
 
-    const reviewUrl = settings.externalReviewUrl || `https://app.syncrolum.com/t/${settings.reviewLinkSlug}`;
+    const reviewUrl =
+      settings.externalReviewUrl || `https://app.syncrolum.com/t/${settings.reviewLinkSlug}`;
 
     const createdRequests = [];
 
@@ -142,7 +146,8 @@ export async function POST(req: NextRequest): Promise<Response> {
         data: {
           organizationId: auth.organizationId,
           contactId: contact.id,
-          contactName: [contact.firstName, contact.lastName].filter(Boolean).join(' ') || contactName,
+          contactName:
+            [contact.firstName, contact.lastName].filter(Boolean).join(' ') || contactName,
           contactEmail: contact.email,
           contactPhone: contact.phone,
           sentByUserId: auth.userId,

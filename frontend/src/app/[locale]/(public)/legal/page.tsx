@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import Link from 'next/link';
 import { setRequestLocale } from 'next-intl/server';
 
@@ -11,9 +11,9 @@ import { setRequestLocale } from 'next-intl/server';
    ======================================================================= */
 
 export const metadata: Metadata = {
-  title: 'CGV, Confidentialité & Mentions Légales — Syncrolum OS V2',
+  title: 'CGV, Confidentialité & Mentions Légales — Syncrolum',
   description:
-    'Conditions Générales de Vente, Politique de Confidentialité et Mentions Légales de la plateforme Syncrolum OS V2, éditée par DIGIPROS MEDIA LLP.',
+    'Conditions Générales de Vente, Politique de Confidentialité et Mentions Légales de la plateforme Syncrolum, éditée par DIGIPROS MEDIA LLP.',
 };
 
 const SHELL = 'min-h-screen bg-[#F4F1EA] text-[#0E1512]';
@@ -37,7 +37,7 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
             href="/"
             className="text-sm font-bold text-[#0E1512] transition hover:text-[#0B5D35]"
           >
-            ← Retour à Syncrolum OS V2
+            ← Retour à Syncrolum
           </Link>
           <nav className="hidden items-center gap-5 font-mono text-xs font-semibold text-[#4A5550] sm:flex">
             <a href="#cgv" className="transition hover:text-[#0E1512]">
@@ -60,11 +60,11 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
             CGV, Politique de Confidentialité &amp; Mentions Légales
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[#9AA6A0] sm:text-base">
-            Plateforme Syncrolum OS V2 (nom de code produit : <em>RezoFlow</em>) — société
-            enregistrée en Angleterre et au Pays de Galles sous le numéro OC440655. Les documents
-            ci-dessous sont fournis à titre de structure opérationnelle et doivent être relus par un
-            conseil juridique pour les juridictions cibles (Royaume-Uni, Côte d&apos;Ivoire / UEMOA,
-            Union européenne).
+            Plateforme Syncrolum (nom de code produit : <em>RezoFlow</em>) — société enregistrée en
+            Angleterre et au Pays de Galles sous le numéro OC440655. Les documents ci-dessous sont
+            fournis à titre de structure opérationnelle et doivent être relus par un conseil
+            juridique pour les juridictions cibles (Royaume-Uni, Côte d&apos;Ivoire / UEMOA, Union
+            européenne).
           </p>
           <p className="mt-4 font-mono text-xs text-[#9AA6A0]">
             DERNIÈRE MISE À JOUR · 11 DÉCEMBRE 2026
@@ -85,7 +85,7 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
               <>
                 Les présentes Conditions Générales de Vente et d&apos;Utilisation (
                 <strong>CGV</strong>) régissent l&apos;accès et l&apos;utilisation de la plateforme
-                logicielle <strong>Syncrolum OS V2</strong> (<em>RezoFlow</em>), éditée par{' '}
+                logicielle <strong>Syncrolum</strong> (<em>RezoFlow</em>), éditée par{' '}
                 <strong>DIGIPROS MEDIA LLP</strong> (Partnership No. OC440655, siège social : 71-75
                 Shelton Street, Covent Garden, London, WC2H 9JQ, United Kingdom). Toute création de
                 compte, commande d&apos;offre ou utilisation des services emporte l&apos;acceptation
@@ -123,10 +123,10 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
             body={
               <ol className="list-decimal space-y-2 pl-5">
                 <li>
-                  <strong>Syncrolum OS V2</strong> met à disposition des outils SaaS (CRM,
-                  pipelines, tunnels, automatisations, portefeuille, gestion multi-comptes) ainsi
-                  que des modules dédiés au marketing de réseau lorsque l&apos;option est activée
-                  sur l&apos;organisation (
+                  <strong>Syncrolum</strong> met à disposition des outils SaaS (CRM, pipelines,
+                  tunnels, automatisations, portefeuille, gestion multi-comptes) ainsi que des
+                  modules dédiés au marketing de réseau lorsque l&apos;option est activée sur
+                  l&apos;organisation (
                   <code className="rounded bg-[#FAF8F4] px-1.5 py-0.5 font-mono text-xs text-[#0B5D35]">
                     mlmEnabled
                   </code>
@@ -418,9 +418,9 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
           <p className="text-sm leading-relaxed text-[#4A5550] sm:text-base">
             L&apos;ensemble des contenus, architectures applicatives, interfaces, marques,
             dénominations, bases de modèles (<em>Share Funnels</em>, scripts de prospection) et
-            documentations associés à <strong>Syncrolum OS V2</strong> sont protégés par les droits
-            de propriété intellectuelle applicables. Toute reproduction, extraction ou exploitation
-            non autorisée en dehors des droits concédés par la licence ou l&apos;abonnement est
+            documentations associés à <strong>Syncrolum</strong> sont protégés par les droits de
+            propriété intellectuelle applicables. Toute reproduction, extraction ou exploitation non
+            autorisée en dehors des droits concédés par la licence ou l&apos;abonnement est
             interdite.
           </p>
         </section>

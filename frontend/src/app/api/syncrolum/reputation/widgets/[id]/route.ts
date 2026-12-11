@@ -8,14 +8,16 @@ import { requireUserAndOrg, jsonError } from '@/app/api/syncrolum/_helpers';
 
 const UpdateWidgetSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
-  templateKey: z.enum(['CLASSIC_BAR', 'DARK_BAR', 'GRID_CARDS', 'CAROUSEL', 'LIST_FEED']).optional(),
+  templateKey: z
+    .enum(['CLASSIC_BAR', 'DARK_BAR', 'GRID_CARDS', 'CAROUSEL', 'LIST_FEED'])
+    .optional(),
   configJson: z.record(z.string(), z.unknown()).optional(),
   isDefault: z.boolean().optional(),
 });
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
@@ -43,7 +45,7 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
@@ -89,7 +91,7 @@ export async function PATCH(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {

@@ -54,7 +54,13 @@ export function ReputationClient({ orgSlug }: Props) {
   // Reviews state
   const [reviewsData, setReviewsData] = useState<{
     items: TestimonialItem[];
-    stats: { total: number; pending: number; approved: number; hidden: number; averageRating: number };
+    stats: {
+      total: number;
+      pending: number;
+      approved: number;
+      hidden: number;
+      averageRating: number;
+    };
   }>({
     items: [],
     stats: { total: 0, pending: 0, approved: 0, hidden: 0, averageRating: 5.0 },
@@ -134,7 +140,13 @@ export function ReputationClient({ orgSlug }: Props) {
       if (data && typeof data === 'object') {
         setReviewsData({
           items: Array.isArray((data as any).items) ? (data as any).items : [],
-          stats: (data as any).stats || { total: 0, pending: 0, approved: 0, hidden: 0, averageRating: 5.0 },
+          stats: (data as any).stats || {
+            total: 0,
+            pending: 0,
+            approved: 0,
+            hidden: 0,
+            averageRating: 5.0,
+          },
         });
       }
     } catch {
@@ -149,7 +161,7 @@ export function ReputationClient({ orgSlug }: Props) {
     setLoadingWidgets(true);
     try {
       const data = await api<{ widgets: WidgetItem[]; previewReviews: any[] }>(
-        '/api/syncrolum/reputation/widgets'
+        '/api/syncrolum/reputation/widgets',
       );
       setWidgets(Array.isArray(data?.widgets) ? data.widgets : []);
       setPreviewReviews(Array.isArray(data?.previewReviews) ? data.previewReviews : []);
@@ -308,11 +320,7 @@ export function ReputationClient({ orgSlug }: Props) {
       )}
 
       {activeTab === 'listings' && (
-        <ListingsTab
-          listings={listings}
-          loading={loadingListings}
-          onReload={refreshCurrentTab}
-        />
+        <ListingsTab listings={listings} loading={loadingListings} onReload={refreshCurrentTab} />
       )}
 
       {activeTab === 'settings' && (
@@ -342,11 +350,7 @@ export function ReputationClient({ orgSlug }: Props) {
       )}
 
       {activeTab === 'gbp' && (
-        <GbpOptimizationTab
-          data={gbpData}
-          loading={loadingGbp}
-          onReload={refreshCurrentTab}
-        />
+        <GbpOptimizationTab data={gbpData} loading={loadingGbp} onReload={refreshCurrentTab} />
       )}
 
       {/* Modales Interactives */}
@@ -363,10 +367,7 @@ export function ReputationClient({ orgSlug }: Props) {
         onSuccess={refreshCurrentTab}
       />
 
-      <AiSummaryModal
-        open={openAiSummaryModal}
-        onClose={() => setOpenAiSummaryModal(false)}
-      />
+      <AiSummaryModal open={openAiSummaryModal} onClose={() => setOpenAiSummaryModal(false)} />
 
       <ReplyReviewModal
         review={replyReview}

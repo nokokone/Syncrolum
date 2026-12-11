@@ -42,7 +42,8 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     pages.find((p) => p.isHomePage) ||
     pages[0];
 
-  const title = currentPage?.seoTitle || currentPage?.title || snapshot?.projectName || 'Site Syncrolum';
+  const title =
+    currentPage?.seoTitle || currentPage?.title || snapshot?.projectName || 'Site Syncrolum';
   const description =
     currentPage?.seoDescription ||
     `Site web créé avec Syncrolum AI Studio — ${snapshot?.projectName || ''}`;

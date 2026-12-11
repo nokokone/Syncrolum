@@ -144,7 +144,9 @@ describe('Syncrolum Onboarding Service', () => {
     });
 
     it('rejette les mots de passe sans chiffre', async () => {
-      await expect(setOnboardingPassword('usr_1', 'NoNumberSpecial!')).rejects.toThrow('un chiffre');
+      await expect(setOnboardingPassword('usr_1', 'NoNumberSpecial!')).rejects.toThrow(
+        'un chiffre',
+      );
     });
 
     it('rejette les mots de passe sans caractère spécial', async () => {
@@ -349,10 +351,7 @@ describe('Syncrolum Onboarding Service', () => {
             create: vi.fn().mockResolvedValue(mockAgency),
           },
           organization: {
-            create: vi
-              .fn()
-              .mockResolvedValueOnce(mockHqOrg)
-              .mockResolvedValueOnce(mockSubAccount),
+            create: vi.fn().mockResolvedValueOnce(mockHqOrg).mockResolvedValueOnce(mockSubAccount),
           },
           organizationMember: {
             create: vi.fn().mockResolvedValue({ id: 'mem_1' }),

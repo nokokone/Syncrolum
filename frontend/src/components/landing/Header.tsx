@@ -40,10 +40,7 @@ export function Header() {
 
         <div className="hidden items-center gap-3 md:flex">
           <LocaleSwitcher />
-          <Link
-            href="/login"
-            className="text-sm font-medium text-ink-700 hover:text-ink-900"
-          >
+          <Link href="/login" className="text-sm font-medium text-ink-700 hover:text-ink-900">
             {t('login')}
           </Link>
           <Link href="/signup" className="btn btn-primary text-sm">

@@ -16,10 +16,16 @@ export async function GET(req: NextRequest) {
   const typesRaw = searchParams.get('types');
 
   const capabilities = capabilitiesRaw
-    ? capabilitiesRaw.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)
+    ? capabilitiesRaw
+        .split(',')
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean)
     : undefined;
   const types = typesRaw
-    ? typesRaw.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)
+    ? typesRaw
+        .split(',')
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean)
     : undefined;
 
   try {

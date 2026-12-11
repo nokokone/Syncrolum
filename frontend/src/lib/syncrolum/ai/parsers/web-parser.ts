@@ -15,7 +15,7 @@ export function assertSafePublicUrl(urlStr: string): URL {
   try {
     parsed = new URL(urlStr.trim());
   } catch {
-    throw new Error('SSRF_BLOCKED: Syntaxe d\'URL invalide');
+    throw new Error("SSRF_BLOCKED: Syntaxe d'URL invalide");
   }
 
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
@@ -38,7 +38,9 @@ export function assertSafePublicUrl(urlStr: string): URL {
 
   // 2. AWS / GCP / Azure Metadata IP (169.254.169.254)
   if (hostname === '169.254.169.254' || hostname.startsWith('169.254.')) {
-    throw new Error('SSRF_BLOCKED: Accès interdit au service de métadonnées cloud (169.254.169.254)');
+    throw new Error(
+      'SSRF_BLOCKED: Accès interdit au service de métadonnées cloud (169.254.169.254)',
+    );
   }
 
   // 3. Plages IP privées IPv4 (RFC 1918) et Loopback (127.0.0.0/8)
@@ -92,7 +94,7 @@ export class WebParser implements SourceParser {
 
   async parse(input: { url?: string | undefined }): Promise<ParsedDocumentResult> {
     if (!input.url) {
-      throw new Error('URL requise pour l\'ingestion Web');
+      throw new Error("URL requise pour l'ingestion Web");
     }
 
     const safeUrl = assertSafePublicUrl(input.url);

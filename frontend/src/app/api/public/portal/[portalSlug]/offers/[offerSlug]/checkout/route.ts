@@ -17,7 +17,7 @@ const CheckoutSchema = z.object({
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ portalSlug: string; offerSlug: string }> }
+  { params }: { params: Promise<{ portalSlug: string; offerSlug: string }> },
 ): Promise<Response> {
   const { portalSlug, offerSlug } = await params;
 

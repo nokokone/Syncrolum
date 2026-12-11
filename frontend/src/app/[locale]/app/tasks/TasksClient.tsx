@@ -84,7 +84,9 @@ export function TasksClient() {
     }
   }
 
-  const filtered = (Array.isArray(items) ? items : []).filter((t) => (filter === 'ALL' ? true : t.status === filter));
+  const filtered = (Array.isArray(items) ? items : []).filter((t) =>
+    filter === 'ALL' ? true : t.status === filter,
+  );
 
   return (
     <div className="p-8">
@@ -114,8 +116,9 @@ export function TasksClient() {
             key={f}
             type="button"
             onClick={() => setFilter(f)}
-            className={`rounded-full px-3 py-1 font-medium transition-colors ${filter === f ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900'
-              }`}
+            className={`rounded-full px-3 py-1 font-medium transition-colors ${
+              filter === f ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900'
+            }`}
           >
             {f === 'TODO' ? 'À faire' : f === 'DONE' ? 'Terminées' : 'Toutes'}
           </button>
@@ -148,18 +151,20 @@ export function TasksClient() {
               <button
                 type="button"
                 onClick={() => toggle(t)}
-                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 ${t.status === 'DONE'
-                  ? 'border-success bg-success text-white'
-                  : 'border-ink-300 hover:border-brand-500'
-                  }`}
+                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 ${
+                  t.status === 'DONE'
+                    ? 'border-success bg-success text-white'
+                    : 'border-ink-300 hover:border-brand-500'
+                }`}
                 aria-label={t.status === 'DONE' ? 'Marquer à faire' : 'Marquer terminé'}
               >
                 {t.status === 'DONE' && <Check className="h-3 w-3" />}
               </button>
               <div className="min-w-0 flex-1">
                 <p
-                  className={`text-sm font-medium ${t.status === 'DONE' ? 'text-ink-400 line-through' : 'text-ink-900'
-                    }`}
+                  className={`text-sm font-medium ${
+                    t.status === 'DONE' ? 'text-ink-400 line-through' : 'text-ink-900'
+                  }`}
                 >
                   {t.title}
                 </p>

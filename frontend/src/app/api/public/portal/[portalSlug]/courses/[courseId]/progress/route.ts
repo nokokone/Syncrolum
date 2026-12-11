@@ -13,7 +13,7 @@ const ProgressSchema = z.object({
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ portalSlug: string; courseId: string }> }
+  { params }: { params: Promise<{ portalSlug: string; courseId: string }> },
 ): Promise<Response> {
   const { portalSlug, courseId } = await params;
 

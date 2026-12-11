@@ -101,9 +101,10 @@ export function UniversalSwitcher({ currentMode, activeOrgName }: UniversalSwitc
     }
   }
 
-  const filteredSubs = subAccounts.filter((s) =>
-    s.name.toLowerCase().includes(search.toLowerCase()) ||
-    (s.city && s.city.toLowerCase().includes(search.toLowerCase()))
+  const filteredSubs = subAccounts.filter(
+    (s) =>
+      s.name.toLowerCase().includes(search.toLowerCase()) ||
+      (s.city && s.city.toLowerCase().includes(search.toLowerCase())),
   );
 
   return (
@@ -237,7 +238,8 @@ export function UniversalSwitcher({ currentMode, activeOrgName }: UniversalSwitc
                       <div className="min-w-0">
                         <p className="truncate font-medium">{sub.name}</p>
                         <p className="truncate text-[10px] text-slate-400">
-                          {sub.city || 'Sans ville'} • {sub.status === 'ACTIVE' ? 'Actif' : 'En pause'}
+                          {sub.city || 'Sans ville'} •{' '}
+                          {sub.status === 'ACTIVE' ? 'Actif' : 'En pause'}
                         </p>
                       </div>
                     </div>

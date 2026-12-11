@@ -25,7 +25,7 @@ export default async function MembershipsPage({ params }: { params: Promise<{ lo
       data: {
         organizationId: org.id,
         portalSlug: slugBase,
-        portalName: (org.name ? org.name.slice(0, 20) : 'Académie Membres'),
+        portalName: org.name ? org.name.slice(0, 20) : 'Académie Membres',
         description: 'Espace de formation et communauté exclusive',
         primaryColor: '#0d9488',
         secondaryColor: '#0f766e',
@@ -249,7 +249,9 @@ export default async function MembershipsPage({ params }: { params: Promise<{ lo
         verificationCode: i.verificationCode,
         issuedAt: i.issuedAt.toISOString(),
         template: i.template,
-        member: i.member ? { id: i.member.id, fullName: i.member.fullName, email: i.member.email } : undefined,
+        member: i.member
+          ? { id: i.member.id, fullName: i.member.fullName, email: i.member.email }
+          : undefined,
       }))}
     />
   );

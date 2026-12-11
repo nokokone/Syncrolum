@@ -14,10 +14,7 @@ const updateCampaignSchema = z.object({
   status: z.enum(['ACTIVE', 'PAUSED']).optional(),
 });
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;
@@ -31,10 +28,7 @@ export async function GET(
   return NextResponse.json({ item });
 }
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;
@@ -58,10 +52,16 @@ export async function PATCH(
     data: {
       ...(parsed.data.name !== undefined ? { name: parsed.data.name } : {}),
       ...(parsed.data.gateway !== undefined ? { gateway: parsed.data.gateway } : {}),
-      ...(parsed.data.commissionType !== undefined ? { commissionType: parsed.data.commissionType } : {}),
-      ...(parsed.data.commissionValue !== undefined ? { commissionValue: parsed.data.commissionValue } : {}),
+      ...(parsed.data.commissionType !== undefined
+        ? { commissionType: parsed.data.commissionType }
+        : {}),
+      ...(parsed.data.commissionValue !== undefined
+        ? { commissionValue: parsed.data.commissionValue }
+        : {}),
       ...(parsed.data.cookieDays !== undefined ? { cookieDays: parsed.data.cookieDays } : {}),
-      ...(parsed.data.payoutDelayDays !== undefined ? { payoutDelayDays: parsed.data.payoutDelayDays } : {}),
+      ...(parsed.data.payoutDelayDays !== undefined
+        ? { payoutDelayDays: parsed.data.payoutDelayDays }
+        : {}),
       ...(parsed.data.status !== undefined ? { status: parsed.data.status } : {}),
     },
   });
@@ -69,10 +69,7 @@ export async function PATCH(
   return NextResponse.json({ item: updated });
 }
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;

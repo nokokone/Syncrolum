@@ -119,7 +119,9 @@ export function OverviewTab({
     return (
       <div className="py-20 text-center space-y-3">
         <div className="w-10 h-10 border-2 border-teal-600 border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-sm font-medium text-slate-600">Chargement des indicateurs de réputation...</p>
+        <p className="text-sm font-medium text-slate-600">
+          Chargement des indicateurs de réputation...
+        </p>
       </div>
     );
   }
@@ -200,7 +202,9 @@ export function OverviewTab({
                   >
                     {step.title}
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">{step.description}</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
+                    {step.description}
+                  </p>
                 </div>
                 <ChevronRight className="w-4 h-4 text-slate-400 mt-0.5" />
               </div>
@@ -322,7 +326,9 @@ export function OverviewTab({
                 ) : (
                   <ArrowDownRight className="w-3.5 h-3.5 text-rose-600" />
                 )}
-                <span>{stats.reviewsDiff >= 0 ? `+${stats.reviewsDiff}` : stats.reviewsDiff} reçus</span>
+                <span>
+                  {stats.reviewsDiff >= 0 ? `+${stats.reviewsDiff}` : stats.reviewsDiff} reçus
+                </span>
               </div>
             </div>
 
@@ -336,7 +342,9 @@ export function OverviewTab({
               </div>
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-2xl font-bold text-emerald-700">{stats.sentimentPositive}%</div>
+                  <div className="text-2xl font-bold text-emerald-700">
+                    {stats.sentimentPositive}%
+                  </div>
                   <span className="text-[11px] text-slate-500">Retours positifs (≥ 4★)</span>
                 </div>
                 <div className="text-right">
@@ -434,7 +442,7 @@ export function OverviewTab({
                         style={{
                           width: `${Math.min(
                             100,
-                            ((stats.channelsMap.EMAIL || 0) / (stats.invitesSent || 1)) * 100
+                            ((stats.channelsMap.EMAIL || 0) / (stats.invitesSent || 1)) * 100,
                           )}%`,
                         }}
                       />
@@ -444,7 +452,9 @@ export function OverviewTab({
                   <div>
                     <div className="flex justify-between text-xs font-semibold mb-1">
                       <span className="text-slate-700">WhatsApp</span>
-                      <span className="text-emerald-700">{stats.channelsMap.WHATSAPP || 0} envoyés</span>
+                      <span className="text-emerald-700">
+                        {stats.channelsMap.WHATSAPP || 0} envoyés
+                      </span>
                     </div>
                     <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                       <div
@@ -452,7 +462,7 @@ export function OverviewTab({
                         style={{
                           width: `${Math.min(
                             100,
-                            ((stats.channelsMap.WHATSAPP || 0) / (stats.invitesSent || 1)) * 100
+                            ((stats.channelsMap.WHATSAPP || 0) / (stats.invitesSent || 1)) * 100,
                           )}%`,
                         }}
                       />
@@ -470,7 +480,7 @@ export function OverviewTab({
                         style={{
                           width: `${Math.min(
                             100,
-                            ((stats.channelsMap.SMS || 0) / (stats.invitesSent || 1)) * 100
+                            ((stats.channelsMap.SMS || 0) / (stats.invitesSent || 1)) * 100,
                           )}%`,
                         }}
                       />
@@ -480,7 +490,9 @@ export function OverviewTab({
               </div>
 
               <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-xs text-slate-500">Sollicitez plus de clients dès aujourd'hui</span>
+                <span className="text-xs text-slate-500">
+                  Sollicitez plus de clients dès aujourd'hui
+                </span>
                 <button
                   type="button"
                   onClick={onOpenSendModal}
@@ -498,7 +510,9 @@ export function OverviewTab({
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-slate-900">Analyse de vos concurrents locaux</h3>
+              <h3 className="text-base font-bold text-slate-900">
+                Analyse de vos concurrents locaux
+              </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 Comparez vos scores de réputation face aux acteurs majeurs de votre secteur.
               </p>

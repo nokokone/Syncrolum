@@ -9,9 +9,7 @@ vi.mock('../../_helpers', () => ({
     userId: 'test_user_sites',
     organizationId: 'test_org_sites_audit',
   })),
-  jsonError: vi.fn((code: string, status: number) =>
-    Response.json({ error: code }, { status }),
-  ),
+  jsonError: vi.fn((code: string, status: number) => Response.json({ error: code }, { status })),
   pickDefined: vi.fn((obj: Record<string, any>) => obj),
 }));
 
@@ -26,9 +24,27 @@ vi.mock('@/lib/server/prisma', () => {
           name: 'Projet Test',
           kind: 'TUNNEL',
           pages: [
-            { id: 'p1', name: 'Capture', path: '/capture', contentJson: [{ id: 's1' }], isPublished: true },
-            { id: 'p2', name: 'Présentation', path: '/presentation', contentJson: [{ id: 's2' }], isPublished: true },
-            { id: 'p3', name: 'Merci', path: '/merci', contentJson: [{ id: 's3' }], isPublished: true },
+            {
+              id: 'p1',
+              name: 'Capture',
+              path: '/capture',
+              contentJson: [{ id: 's1' }],
+              isPublished: true,
+            },
+            {
+              id: 'p2',
+              name: 'Présentation',
+              path: '/presentation',
+              contentJson: [{ id: 's2' }],
+              isPublished: true,
+            },
+            {
+              id: 'p3',
+              name: 'Merci',
+              path: '/merci',
+              contentJson: [{ id: 's3' }],
+              isPublished: true,
+            },
           ],
         })),
       },

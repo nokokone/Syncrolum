@@ -11,9 +11,23 @@ const mockUpdateUnsubscribeContent = vi.fn();
 // Mock helpers
 vi.mock('@/app/api/syncrolum/_helpers', () => ({
   requireUserAndOrg: (...args: any[]) => mockRequireUserAndOrg(...args),
-  jsonError: (codeOrStatus: string | number, statusOrMessage?: number | string, messageOrDetails?: any) => {
-    const status = typeof codeOrStatus === 'number' ? codeOrStatus : (typeof statusOrMessage === 'number' ? statusOrMessage : 400);
-    const message = typeof codeOrStatus === 'number' ? (typeof statusOrMessage === 'string' ? statusOrMessage : 'Error') : (messageOrDetails ?? codeOrStatus);
+  jsonError: (
+    codeOrStatus: string | number,
+    statusOrMessage?: number | string,
+    messageOrDetails?: any,
+  ) => {
+    const status =
+      typeof codeOrStatus === 'number'
+        ? codeOrStatus
+        : typeof statusOrMessage === 'number'
+          ? statusOrMessage
+          : 400;
+    const message =
+      typeof codeOrStatus === 'number'
+        ? typeof statusOrMessage === 'string'
+          ? statusOrMessage
+          : 'Error'
+        : (messageOrDetails ?? codeOrStatus);
     return NextResponse.json({ error: message, details: messageOrDetails }, { status });
   },
 }));
@@ -276,7 +290,9 @@ describe('Business Profile V2 & Email Unsubscribe Compliance Test Suite', () => 
 
     it('returns 403 when user is not authorized to propagate to all sub-accounts', async () => {
       mockUpdateUnsubscribeContent.mockRejectedValue(
-        new Error('Action réservée aux administrateurs agence pour propager à tous les sous-comptes'),
+        new Error(
+          'Action réservée aux administrateurs agence pour propager à tous les sous-comptes',
+        ),
       );
 
       const { PATCH } = await import('../business-profile/unsubscribe/route');

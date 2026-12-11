@@ -1,29 +1,23 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import {
-  Bot,
-  Settings2,
-  ShieldAlert,
-  Save,
-  Sparkles,
-  Loader2,
-  CheckCircle2,
-} from 'lucide-react';
+import { Bot, Settings2, ShieldAlert, Save, Sparkles, Loader2, CheckCircle2 } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { updateAISettings, type AISettingsPayload } from '@/app/actions/ai-settings';
 
 export interface AIAgentSettingsProps {
   embedded?: boolean | undefined;
   organizationId?: string | undefined;
-  initialSettings?: {
-    isAiEnabled?: boolean | undefined;
-    isEnabled?: boolean | undefined;
-    agentName?: string | undefined;
-    tone?: ('CHALEUREUX' | 'PRO' | 'DIRECT') | undefined;
-    objective?: ('PLAN_48H' | 'CALL' | 'FAQ') | undefined;
-    customRules?: string | undefined;
-  } | undefined;
+  initialSettings?:
+    | {
+        isAiEnabled?: boolean | undefined;
+        isEnabled?: boolean | undefined;
+        agentName?: string | undefined;
+        tone?: ('CHALEUREUX' | 'PRO' | 'DIRECT') | undefined;
+        objective?: ('PLAN_48H' | 'CALL' | 'FAQ') | undefined;
+        customRules?: string | undefined;
+      }
+    | undefined;
   onSaved?: ((settings: unknown) => void) | undefined;
 }
 
@@ -158,7 +152,9 @@ Règles strictes : ${customRules}`;
   };
 
   return (
-    <div className={embedded ? 'space-y-6 font-sans' : 'min-h-screen bg-gray-50 p-4 sm:p-8 font-sans'}>
+    <div
+      className={embedded ? 'space-y-6 font-sans' : 'min-h-screen bg-gray-50 p-4 sm:p-8 font-sans'}
+    >
       <div className={embedded ? 'space-y-6' : 'max-w-5xl mx-auto space-y-8'}>
         {/* Header avec Toggle Principal */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
@@ -168,12 +164,15 @@ Règles strictes : ${customRules}`;
               Agent de Closing IA
             </h1>
             <p className="text-sm text-gray-500 mt-1">
-              Configurez votre assistant virtuel autonome (Claude/DeepSeek) pour qualifier vos prospects 24/7.
+              Configurez votre assistant virtuel autonome (Claude/DeepSeek) pour qualifier vos
+              prospects 24/7.
             </p>
           </div>
 
           <div className="flex items-center gap-4 bg-gray-50 px-4 py-3 rounded-xl border border-gray-100">
-            <span className={`text-sm font-bold ${isAiEnabled ? 'text-blue-600' : 'text-gray-400'}`}>
+            <span
+              className={`text-sm font-bold ${isAiEnabled ? 'text-blue-600' : 'text-gray-400'}`}
+            >
               {isAiEnabled ? 'Agent Actif' : 'Agent Désactivé'}
             </span>
             <label className="relative inline-flex items-center cursor-pointer">
@@ -220,7 +219,9 @@ Règles strictes : ${customRules}`;
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1.5">Nom de l'Agent</label>
+                <label className="block text-sm font-bold text-gray-700 mb-1.5">
+                  Nom de l'Agent
+                </label>
                 <input
                   type="text"
                   value={agentName}
@@ -232,7 +233,9 @@ Règles strictes : ${customRules}`;
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-1.5">Ton de la voix</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-1.5">
+                    Ton de la voix
+                  </label>
                   <select
                     value={tone}
                     onChange={(e) => setTone(e.target.value as 'CHALEUREUX' | 'PRO' | 'DIRECT')}
@@ -245,7 +248,9 @@ Règles strictes : ${customRules}`;
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-1.5">Objectif Principal</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-1.5">
+                    Objectif Principal
+                  </label>
                   <select
                     value={objective}
                     onChange={(e) => setObjective(e.target.value as 'PLAN_48H' | 'CALL' | 'FAQ')}
@@ -296,7 +301,8 @@ Règles strictes : ${customRules}`;
                 </div>
 
                 <p className="text-sm text-gray-400 mb-3">
-                  Voici les instructions exactes (le &quot;Prompt Système&quot;) qui seront envoyées au modèle DeepSeek/Claude avant chaque réponse :
+                  Voici les instructions exactes (le &quot;Prompt Système&quot;) qui seront envoyées
+                  au modèle DeepSeek/Claude avant chaque réponse :
                 </p>
 
                 <div className="bg-black/40 border border-gray-700/50 rounded-xl p-4 font-mono text-xs text-emerald-400 whitespace-pre-wrap leading-relaxed">
@@ -311,8 +317,10 @@ Règles strictes : ${customRules}`;
               <div>
                 <h4 className="text-sm font-bold text-orange-800">Facturation au Token</h4>
                 <p className="text-xs text-orange-700 mt-1 leading-relaxed">
-                  Chaque message entrant traité par cet agent débitera votre Wallet d'environ <strong>40 à 60 XOF</strong>.
-                  Si votre solde est insuffisant, l'agent se mettra en pause automatiquement et les messages apparaîtront dans votre CRM pour une réponse manuelle.
+                  Chaque message entrant traité par cet agent débitera votre Wallet d'environ{' '}
+                  <strong>40 à 60 XOF</strong>. Si votre solde est insuffisant, l'agent se mettra en
+                  pause automatiquement et les messages apparaîtront dans votre CRM pour une réponse
+                  manuelle.
                 </p>
               </div>
             </div>

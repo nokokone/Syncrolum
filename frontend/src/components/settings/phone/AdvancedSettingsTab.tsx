@@ -93,7 +93,8 @@ export function AdvancedSettingsTab() {
           Paramètres téléphoniques avancés
         </h2>
         <p className="text-xs text-slate-500 mt-0.5">
-          Configurez votre messagerie vocale, le renvoi automatique de SMS sur appel manqué et la conformité légale STOP.
+          Configurez votre messagerie vocale, le renvoi automatique de SMS sur appel manqué et la
+          conformité légale STOP.
         </p>
       </div>
 
@@ -152,7 +153,8 @@ export function AdvancedSettingsTab() {
                 SMS sur appel manqué (Missed Call Text Back)
               </h3>
               <p className="text-[11px] text-slate-500">
-                Engagez immédiatement vos prospects par SMS dès qu'un appel n'obtient pas de réponse.
+                Engagez immédiatement vos prospects par SMS dès qu'un appel n'obtient pas de
+                réponse.
               </p>
             </div>
           </div>
@@ -198,7 +200,8 @@ export function AdvancedSettingsTab() {
                 Conformité Légale SMS (Désabonnement STOP)
               </h3>
               <p className="text-[11px] text-slate-500">
-                Conformité RGPD et réglementaire pour le traitement automatique des désabonnements SMS.
+                Conformité RGPD et réglementaire pour le traitement automatique des désabonnements
+                SMS.
               </p>
             </div>
           </div>

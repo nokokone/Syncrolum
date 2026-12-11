@@ -4,7 +4,13 @@
  */
 
 export type CheckItemLevel = 'blocker' | 'warning' | 'info';
-export type CheckItemCategory = 'structure' | 'code' | 'links' | 'integrations' | 'seo' | 'responsive';
+export type CheckItemCategory =
+  | 'structure'
+  | 'code'
+  | 'links'
+  | 'integrations'
+  | 'seo'
+  | 'responsive';
 
 export interface CheckItem {
   id: string;

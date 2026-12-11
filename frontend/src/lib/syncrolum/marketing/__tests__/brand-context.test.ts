@@ -59,7 +59,9 @@ describe('Marketing getDefaultBrandContext', () => {
     expect(result.systemPromptSnippet).toContain('[CONTEXTE DE MARQUE & TON : Expert Pédagogue]');
     expect(result.systemPromptSnippet).toContain('- Ton : Direct et inspirant');
     expect(result.systemPromptSnippet).toContain('- Public cible : Dirigeants PME Afrique');
-    expect(result.systemPromptSnippet).toContain('- Promesse de marque : Doubler vos encaissements en 30 jours');
+    expect(result.systemPromptSnippet).toContain(
+      '- Promesse de marque : Doubler vos encaissements en 30 jours',
+    );
   });
 
   it('injects visual brand kit colors and style preset into system prompt', async () => {
@@ -85,6 +87,8 @@ describe('Marketing getDefaultBrandContext', () => {
     expect(result.kit?.typography.headingFont).toBe('Plus Jakarta Sans');
     expect(result.systemPromptSnippet).toContain('[CHARTE VISUELLE : Charte Syncrolum Vert/Teal]');
     expect(result.systemPromptSnippet).toContain('- Style : LAGOON');
-    expect(result.systemPromptSnippet).toContain('- Palette : Primaire: #0D9488, Secondaire: #0F766E');
+    expect(result.systemPromptSnippet).toContain(
+      '- Palette : Primaire: #0D9488, Secondaire: #0F766E',
+    );
   });
 });

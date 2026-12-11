@@ -17,10 +17,7 @@ const updateVoiceSchema = z.object({
   action: z.enum(['CLONE']).optional(),
 });
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;
@@ -35,10 +32,7 @@ export async function GET(
   return NextResponse.json({ item });
 }
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;
@@ -90,12 +84,18 @@ export async function PATCH(
     data: {
       ...(parsed.data.title !== undefined ? { title: parsed.data.title } : {}),
       ...(parsed.data.toneOfVoice !== undefined ? { toneOfVoice: parsed.data.toneOfVoice } : {}),
-      ...(parsed.data.targetAudience !== undefined ? { targetAudience: parsed.data.targetAudience } : {}),
+      ...(parsed.data.targetAudience !== undefined
+        ? { targetAudience: parsed.data.targetAudience }
+        : {}),
       ...(parsed.data.painPoints !== undefined ? { painPoints: parsed.data.painPoints } : {}),
       ...(parsed.data.brandPromise !== undefined ? { brandPromise: parsed.data.brandPromise } : {}),
       ...(parsed.data.brandValues !== undefined ? { brandValues: parsed.data.brandValues } : {}),
-      ...(parsed.data.whatBrandDoes !== undefined ? { whatBrandDoes: parsed.data.whatBrandDoes } : {}),
-      ...(parsed.data.differentiator !== undefined ? { differentiator: parsed.data.differentiator } : {}),
+      ...(parsed.data.whatBrandDoes !== undefined
+        ? { whatBrandDoes: parsed.data.whatBrandDoes }
+        : {}),
+      ...(parsed.data.differentiator !== undefined
+        ? { differentiator: parsed.data.differentiator }
+        : {}),
       ...(parsed.data.isDefault !== undefined ? { isDefault: parsed.data.isDefault } : {}),
     },
   });
@@ -103,10 +103,7 @@ export async function PATCH(
   return NextResponse.json({ item: updated });
 }
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;

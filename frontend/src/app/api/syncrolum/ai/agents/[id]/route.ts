@@ -100,7 +100,9 @@ export async function PATCH(
     const dataToUpdate = {
       ...(parsed.data.name !== undefined ? { name: parsed.data.name } : {}),
       ...(parsed.data.role !== undefined ? { role: parsed.data.role } : {}),
-      ...(parsed.data.modelProvider !== undefined ? { modelProvider: parsed.data.modelProvider } : {}),
+      ...(parsed.data.modelProvider !== undefined
+        ? { modelProvider: parsed.data.modelProvider }
+        : {}),
       ...(parsed.data.modelId !== undefined ? { modelId: parsed.data.modelId } : {}),
       ...(parsed.data.systemPrompt !== undefined ? { systemPrompt: parsed.data.systemPrompt } : {}),
       ...(parsed.data.tone !== undefined ? { tone: parsed.data.tone } : {}),
@@ -144,7 +146,7 @@ export async function PATCH(
         agentId: id,
         organizationId: resolved.organizationId,
       });
-      return jsonError('UPDATE_FAILED', 500, 'Impossible de mettre à jour l\'agent.');
+      return jsonError('UPDATE_FAILED', 500, "Impossible de mettre à jour l'agent.");
     }
   });
 }

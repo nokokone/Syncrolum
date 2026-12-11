@@ -20,7 +20,9 @@ import {
 } from 'lucide-react';
 
 export default function AgencySettingsPage() {
-  const [activeSection, setActiveSection] = useState<'COMPANY' | 'WHITELABEL' | 'STAFF' | 'BILLING' | 'API' | 'LABS'>('COMPANY');
+  const [activeSection, setActiveSection] = useState<
+    'COMPANY' | 'WHITELABEL' | 'STAFF' | 'BILLING' | 'API' | 'LABS'
+  >('COMPANY');
   const [settings, setSettings] = useState<any>(null);
   const [team, setTeam] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -229,7 +231,8 @@ export default function AgencySettingsPage() {
                 Nom de Domaine en Marque Blanche (CNAME)
               </h2>
               <p className="text-xs text-slate-500">
-                Pointez un enregistrement DNS de type CNAME vers <code>cname.syncrolum.com</code> pour utiliser votre propre domaine.
+                Pointez un enregistrement DNS de type CNAME vers <code>cname.syncrolum.com</code>{' '}
+                pour utiliser votre propre domaine.
               </p>
 
               <div className="space-y-3 max-w-md">
@@ -241,9 +244,7 @@ export default function AgencySettingsPage() {
                     type="text"
                     placeholder="app.mon-agence.com"
                     value={settings.whiteLabelDomain || ''}
-                    onChange={(e) =>
-                      setSettings({ ...settings, whiteLabelDomain: e.target.value })
-                    }
+                    onChange={(e) => setSettings({ ...settings, whiteLabelDomain: e.target.value })}
                     className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-teal-500 focus:outline-none"
                   />
                 </div>
@@ -292,7 +293,11 @@ export default function AgencySettingsPage() {
                       </div>
                     </div>
                     <span className="rounded bg-teal-50 px-2.5 py-0.5 text-[10px] font-bold text-teal-700 border border-teal-200">
-                      {m.role === 'OWNER' ? 'Propriétaire' : m.role === 'ADMIN' ? 'Administrateur' : 'Membre'}
+                      {m.role === 'OWNER'
+                        ? 'Propriétaire'
+                        : m.role === 'ADMIN'
+                          ? 'Administrateur'
+                          : 'Membre'}
                     </span>
                   </div>
                 ))}
@@ -316,7 +321,8 @@ export default function AgencySettingsPage() {
                     </span>
                   </div>
                   <p className="text-xs text-slate-500">
-                    Encaissez les abonnements SaaS de vos clients internationaux en EUR, USD et devises mondiales.
+                    Encaissez les abonnements SaaS de vos clients internationaux en EUR, USD et
+                    devises mondiales.
                   </p>
                   <button
                     type="button"
@@ -342,7 +348,8 @@ export default function AgencySettingsPage() {
                     </span>
                   </div>
                   <p className="text-xs text-slate-500">
-                    Facturez vos clients en XOF, FCFA et devises d'Afrique francophone en toute simplicité.
+                    Facturez vos clients en XOF, FCFA et devises d'Afrique francophone en toute
+                    simplicité.
                   </p>
                   <button
                     type="button"
@@ -368,7 +375,8 @@ export default function AgencySettingsPage() {
                 Clés d'API Agence
               </h2>
               <p className="text-xs text-slate-500">
-                Utilisez cette clé sécurisée pour synchroniser vos outils externes ou déclencher des automatisations webhook.
+                Utilisez cette clé sécurisée pour synchroniser vos outils externes ou déclencher des
+                automatisations webhook.
               </p>
               <div className="flex items-center gap-2">
                 <input

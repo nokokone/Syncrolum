@@ -199,7 +199,8 @@ export function SnippetsView() {
   };
 
   const filteredSnippets = snippets.filter((s) => {
-    const matchChannel = channelFilter === 'ALL' || s.channel === 'ALL' || s.channel === channelFilter;
+    const matchChannel =
+      channelFilter === 'ALL' || s.channel === 'ALL' || s.channel === channelFilter;
     const matchFolder = !selectedFolderId || s.folderId === selectedFolderId;
     const matchSearch =
       !search.trim() ||
@@ -222,7 +223,11 @@ export function SnippetsView() {
           </div>
           <p className="text-xs text-slate-500 mt-1">
             Blocs de texte et formules réutilisables (Email, SMS, WhatsApp). Injectables avec le
-            shortcode <code className="bg-slate-100 text-teal-700 px-1 py-0.5 rounded font-mono font-bold">{'{{snippet:slug}}'}</code>.
+            shortcode{' '}
+            <code className="bg-slate-100 text-teal-700 px-1 py-0.5 rounded font-mono font-bold">
+              {'{{snippet:slug}}'}
+            </code>
+            .
           </p>
         </div>
 
@@ -333,7 +338,8 @@ export function SnippetsView() {
           <Scissors className="w-10 h-10 text-slate-300 mx-auto mb-3" />
           <h3 className="text-sm font-bold text-slate-800">Aucun snippet trouvé</h3>
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            Créez votre premier extrait de texte réutilisable pour accélérer vos réponses en inbox et vos emails.
+            Créez votre premier extrait de texte réutilisable pour accélérer vos réponses en inbox
+            et vos emails.
           </p>
           <button
             onClick={() => handleOpenEditor()}

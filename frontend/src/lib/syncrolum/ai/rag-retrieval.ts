@@ -56,7 +56,9 @@ export class KnowledgeRetrievalService {
     }
 
     // Calcul de l'embedding ou repli lexical
-    const ai = options?.aiClient ?? (apiKey && apiKey !== 'mock_gemini_key' ? new GoogleGenAI({ apiKey }) : null);
+    const ai =
+      options?.aiClient ??
+      (apiKey && apiKey !== 'mock_gemini_key' ? new GoogleGenAI({ apiKey }) : null);
 
     let queryVector: number[] | null = null;
     if (ai) {

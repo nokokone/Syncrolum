@@ -72,7 +72,7 @@ export function SyncrolumShell({
               <span className="text-base font-bold tracking-tight text-[#0E1512]">Syncrolum</span>
             </div>
             <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#F4F1EA] text-[#4A5550] border border-[#E3DDD2]">
-              OS V2
+              ALL-IN-ONE
             </span>
           </div>
 

@@ -28,7 +28,8 @@ export function TrustCenterTab() {
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Surveillez la réputation de vos numéros et certifiez vos identités auprès des opérateurs pour éviter le filtrage anti-spam.
+            Surveillez la réputation de vos numéros et certifiez vos identités auprès des opérateurs
+            pour éviter le filtrage anti-spam.
           </p>
         </div>
       </div>
@@ -47,11 +48,10 @@ export function TrustCenterTab() {
               </span>
             </div>
 
-            <h3 className="text-sm font-bold text-slate-900">
-              Enregistrement A2P 10DLC
-            </h3>
+            <h3 className="text-sm font-bold text-slate-900">Enregistrement A2P 10DLC</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Standard obligatoire pour l’envoi de SMS professionnels vers les États-Unis et l’international sans risque de blocage opérateur.
+              Standard obligatoire pour l’envoi de SMS professionnels vers les États-Unis et
+              l’international sans risque de blocage opérateur.
             </p>
 
             <ul className="space-y-2 text-[11px] text-slate-600 pt-2 border-t border-slate-100">
@@ -95,7 +95,8 @@ export function TrustCenterTab() {
               Vérification Numéro Vert (Toll-Free)
             </h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Certification de vos numéros 800/888 pour garantir que vos messages entrants et sortants ne subissent aucun ralentissement.
+              Certification de vos numéros 800/888 pour garantir que vos messages entrants et
+              sortants ne subissent aucun ralentissement.
             </p>
 
             <ul className="space-y-2 text-[11px] text-slate-600 pt-2 border-t border-slate-100">
@@ -135,11 +136,10 @@ export function TrustCenterTab() {
               </span>
             </div>
 
-            <h3 className="text-sm font-bold text-slate-900">
-              Protocole STIR / SHAKEN
-            </h3>
+            <h3 className="text-sm font-bold text-slate-900">Protocole STIR / SHAKEN</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Attestation cryptographique d’identité d’appelant évitant que vos appels sortants n’affichent la mention dépréciée « Suspect de Spam ».
+              Attestation cryptographique d’identité d’appelant évitant que vos appels sortants
+              n’affichent la mention dépréciée « Suspect de Spam ».
             </p>
 
             <ul className="space-y-2 text-[11px] text-slate-600 pt-2 border-t border-slate-100">

@@ -19,10 +19,7 @@ const updateKitSchema = z.object({
   isDefault: z.boolean().optional(),
 });
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;
@@ -37,10 +34,7 @@ export async function GET(
   return NextResponse.json({ item });
 }
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;
@@ -73,9 +67,15 @@ export async function PATCH(
     data: {
       ...(parsed.data.name !== undefined ? { name: parsed.data.name } : {}),
       ...(parsed.data.presetStyle !== undefined ? { presetStyle: parsed.data.presetStyle } : {}),
-      ...(parsed.data.logosJson !== undefined ? { logosJson: parsed.data.logosJson as Prisma.InputJsonValue } : {}),
-      ...(parsed.data.colorsJson !== undefined ? { colorsJson: parsed.data.colorsJson as Prisma.InputJsonValue } : {}),
-      ...(parsed.data.typographyJson !== undefined ? { typographyJson: parsed.data.typographyJson as Prisma.InputJsonValue } : {}),
+      ...(parsed.data.logosJson !== undefined
+        ? { logosJson: parsed.data.logosJson as Prisma.InputJsonValue }
+        : {}),
+      ...(parsed.data.colorsJson !== undefined
+        ? { colorsJson: parsed.data.colorsJson as Prisma.InputJsonValue }
+        : {}),
+      ...(parsed.data.typographyJson !== undefined
+        ? { typographyJson: parsed.data.typographyJson as Prisma.InputJsonValue }
+        : {}),
       ...(parsed.data.isDefault !== undefined ? { isDefault: parsed.data.isDefault } : {}),
     },
   });
@@ -83,10 +83,7 @@ export async function PATCH(
   return NextResponse.json({ item: updated });
 }
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;

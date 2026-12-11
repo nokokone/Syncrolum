@@ -5,7 +5,10 @@ const IV_LENGTH = 12; // 96-bit recommended for GCM
 const TAG_LENGTH = 16;
 
 function getEncryptionKey(): Buffer {
-  const secret = process.env.ENCRYPTION_KEY || process.env.APP_SECRET || 'syncrolum-superadmin-master-encryption-key-32b';
+  const secret =
+    process.env.ENCRYPTION_KEY ||
+    process.env.APP_SECRET ||
+    'syncrolum-superadmin-master-encryption-key-32b';
   return crypto.createHash('sha256').update(secret).digest();
 }
 
@@ -67,4 +70,3 @@ export function maskProviderKey(key?: string | null): string {
 export const encryptSecret = encryptProviderKey;
 export const decryptSecret = decryptProviderKey;
 export const maskSecret = maskProviderKey;
-

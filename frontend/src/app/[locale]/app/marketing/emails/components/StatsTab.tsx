@@ -80,7 +80,8 @@ export function StatsTab() {
             Statistiques & Performance Marketing
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Analysez l&apos;entonnoir d&apos;engagement, le taux d&apos;ouverture et les revenus générés par vos emails.
+            Analysez l&apos;entonnoir d&apos;engagement, le taux d&apos;ouverture et les revenus
+            générés par vos emails.
           </p>
         </div>
 
@@ -113,7 +114,9 @@ export function StatsTab() {
               <span className="text-xs font-semibold text-slate-600">1. Emails Livrés</span>
               <Users className="h-4 w-4 text-slate-400" />
             </div>
-            <p className="text-2xl font-extrabold text-slate-900">{stats.delivered.toLocaleString()}</p>
+            <p className="text-2xl font-extrabold text-slate-900">
+              {stats.delivered.toLocaleString()}
+            </p>
             <div className="mt-3 w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
               <div className="bg-slate-600 h-full w-full" />
             </div>
@@ -130,7 +133,9 @@ export function StatsTab() {
             <div className="mt-3 w-full bg-teal-200/60 h-1.5 rounded-full overflow-hidden">
               <div className="bg-teal-600 h-full w-[64%]" />
             </div>
-            <span className="text-[10px] text-teal-700 font-semibold mt-1 block">{stats.openRate} d&apos;ouverture</span>
+            <span className="text-[10px] text-teal-700 font-semibold mt-1 block">
+              {stats.openRate} d&apos;ouverture
+            </span>
           </div>
 
           {/* Étape 3 : Cliqués */}
@@ -139,11 +144,15 @@ export function StatsTab() {
               <span className="text-xs font-semibold text-emerald-800">3. Clics</span>
               <MousePointerClick className="h-4 w-4 text-emerald-600" />
             </div>
-            <p className="text-2xl font-extrabold text-emerald-900">{stats.clicked.toLocaleString()}</p>
+            <p className="text-2xl font-extrabold text-emerald-900">
+              {stats.clicked.toLocaleString()}
+            </p>
             <div className="mt-3 w-full bg-emerald-200/60 h-1.5 rounded-full overflow-hidden">
               <div className="bg-emerald-600 h-full w-[28%]" />
             </div>
-            <span className="text-[10px] text-emerald-700 font-semibold mt-1 block">{stats.clickRate} de clics</span>
+            <span className="text-[10px] text-emerald-700 font-semibold mt-1 block">
+              {stats.clickRate} de clics
+            </span>
           </div>
 
           {/* Étape 4 : Commandes */}
@@ -152,11 +161,15 @@ export function StatsTab() {
               <span className="text-xs font-semibold text-amber-800">4. Ventes & Conversions</span>
               <ShoppingBag className="h-4 w-4 text-amber-600" />
             </div>
-            <p className="text-2xl font-extrabold text-amber-900">{stats.ordered.toLocaleString()}</p>
+            <p className="text-2xl font-extrabold text-amber-900">
+              {stats.ordered.toLocaleString()}
+            </p>
             <div className="mt-3 w-full bg-amber-200/60 h-1.5 rounded-full overflow-hidden">
               <div className="bg-amber-500 h-full w-[11%]" />
             </div>
-            <span className="text-[10px] text-amber-700 font-semibold mt-1 block">{stats.revenueXof} générés</span>
+            <span className="text-[10px] text-amber-700 font-semibold mt-1 block">
+              {stats.revenueXof} générés
+            </span>
           </div>
         </div>
       </div>
@@ -166,7 +179,9 @@ export function StatsTab() {
         <h3 className="text-sm font-bold text-slate-900">Emails les plus performants</h3>
 
         {topEmails.length === 0 ? (
-          <p className="text-xs text-slate-500 py-6 text-center">Aucune donnée de campagne pour l&apos;instant.</p>
+          <p className="text-xs text-slate-500 py-6 text-center">
+            Aucune donnée de campagne pour l&apos;instant.
+          </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -196,7 +211,9 @@ export function StatsTab() {
                         {item.clickRate}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-right font-bold text-slate-900">{item.revenue}</td>
+                    <td className="py-3 px-4 text-right font-bold text-slate-900">
+                      {item.revenue}
+                    </td>
                   </tr>
                 ))}
               </tbody>

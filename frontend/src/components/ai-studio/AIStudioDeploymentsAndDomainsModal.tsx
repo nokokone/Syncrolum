@@ -23,7 +23,11 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import { api } from '@/lib/api';
-import type { DeploymentDTO, DomainDTO, DomainVerificationResult } from '@/lib/ai-studio/deployment-engine/types';
+import type {
+  DeploymentDTO,
+  DomainDTO,
+  DomainVerificationResult,
+} from '@/lib/ai-studio/deployment-engine/types';
 
 interface AIStudioDeploymentsAndDomainsModalProps {
   open: boolean;
@@ -90,7 +94,7 @@ export function AIStudioDeploymentsAndDomainsModal({
     setLoadingDomains(true);
     try {
       const res = await api<{ success: boolean; domains: DomainDTO[] }>(
-        `/api/syncrolum/ai-studio/projects/${projectId}/domains`
+        `/api/syncrolum/ai-studio/projects/${projectId}/domains`,
       );
       if (res?.domains) {
         setDomains(res.domains);
@@ -103,7 +107,9 @@ export function AIStudioDeploymentsAndDomainsModal({
   }
 
   async function handleRollback(deployment: DeploymentDTO) {
-    if (!confirm(`Voulez-vous vraiment restaurer la version v${deployment.versionNumber} en ligne ?`)) {
+    if (
+      !confirm(`Voulez-vous vraiment restaurer la version v${deployment.versionNumber} en ligne ?`)
+    ) {
       return;
     }
 
@@ -114,7 +120,7 @@ export function AIStudioDeploymentsAndDomainsModal({
         {
           method: 'POST',
           body: JSON.stringify({ deploymentId: deployment.id }),
-        }
+        },
       );
 
       if (res?.success) {
@@ -130,7 +136,11 @@ export function AIStudioDeploymentsAndDomainsModal({
   }
 
   async function handleUnpublish() {
-    if (!confirm('Voulez-vous retirer ce projet de la mise en ligne ? Le lien public renverra un code 404.')) {
+    if (
+      !confirm(
+        'Voulez-vous retirer ce projet de la mise en ligne ? Le lien public renverra un code 404.',
+      )
+    ) {
       return;
     }
 
@@ -138,7 +148,7 @@ export function AIStudioDeploymentsAndDomainsModal({
     try {
       const res = await api<{ success: boolean; message: string }>(
         `/api/syncrolum/ai-studio/projects/${projectId}/deploy/unpublish`,
-        { method: 'POST' }
+        { method: 'POST' },
       );
 
       if (res?.success) {
@@ -164,7 +174,7 @@ export function AIStudioDeploymentsAndDomainsModal({
         {
           method: 'POST',
           body: JSON.stringify({ hostname: newHostname.trim() }),
-        }
+        },
       );
 
       if (res?.success && res.domain) {
@@ -184,7 +194,7 @@ export function AIStudioDeploymentsAndDomainsModal({
     try {
       const res = await api<{ success: boolean; result: DomainVerificationResult }>(
         `/api/syncrolum/ai-studio/projects/${projectId}/domains/${domainId}/verify`,
-        { method: 'POST' }
+        { method: 'POST' },
       );
 
       if (res?.result) {
@@ -231,8 +241,12 @@ export function AIStudioDeploymentsAndDomainsModal({
         <div className="border-b border-slate-200 bg-slate-50/80 px-6 pt-4 pb-0">
           <div className="flex items-center justify-between pb-3">
             <div>
-              <h3 className="text-base font-bold text-slate-900">Déploiements, Versions & Domaines</h3>
-              <p className="text-xs text-slate-500">{projectName} • Gestion du cycle de vie en ligne</p>
+              <h3 className="text-base font-bold text-slate-900">
+                Déploiements, Versions & Domaines
+              </h3>
+              <p className="text-xs text-slate-500">
+                {projectName} • Gestion du cycle de vie en ligne
+              </p>
             </div>
             <button
               type="button"
@@ -298,7 +312,8 @@ export function AIStudioDeploymentsAndDomainsModal({
                       </span>
                       {liveDeployment && (
                         <p className="text-[11px] text-slate-500">
-                          Mis en ligne le {new Date(liveDeployment.publishedAt).toLocaleDateString('fr-FR', {
+                          Mis en ligne le{' '}
+                          {new Date(liveDeployment.publishedAt).toLocaleDateString('fr-FR', {
                             day: 'numeric',
                             month: 'long',
                             year: 'numeric',
@@ -416,7 +431,8 @@ export function AIStudioDeploymentsAndDomainsModal({
                             </div>
 
                             <p className="text-xs text-slate-500">
-                              {d.pageCount} page(s) • {d.fileCount} fichier(s) • Slug : {d.publicSlug}
+                              {d.pageCount} page(s) • {d.fileCount} fichier(s) • Slug :{' '}
+                              {d.publicSlug}
                             </p>
                           </div>
 
@@ -590,7 +606,8 @@ export function AIStudioDeploymentsAndDomainsModal({
                           {/* Tableau des enregistrements DNS à copier */}
                           <div className="space-y-2">
                             <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                              Enregistrements DNS requis chez votre registraire (OVH, GoDaddy, Hostinger...)
+                              Enregistrements DNS requis chez votre registraire (OVH, GoDaddy,
+                              Hostinger...)
                             </span>
                             <div className="rounded-xl border border-slate-200 overflow-hidden text-xs">
                               <table className="w-full text-left">
@@ -607,9 +624,13 @@ export function AIStudioDeploymentsAndDomainsModal({
                                     const copyId = `${dom.id}-${idx}`;
                                     return (
                                       <tr key={idx} className="hover:bg-slate-50/50">
-                                        <td className="px-3 py-2 font-bold text-teal-800">{record.type}</td>
+                                        <td className="px-3 py-2 font-bold text-teal-800">
+                                          {record.type}
+                                        </td>
                                         <td className="px-3 py-2 text-slate-700">{record.host}</td>
-                                        <td className="px-3 py-2 text-slate-700 max-w-xs truncate">{record.value}</td>
+                                        <td className="px-3 py-2 text-slate-700 max-w-xs truncate">
+                                          {record.value}
+                                        </td>
                                         <td className="px-3 py-2 text-right">
                                           <button
                                             type="button"

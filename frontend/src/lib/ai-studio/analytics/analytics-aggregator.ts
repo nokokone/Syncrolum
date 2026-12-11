@@ -120,8 +120,9 @@ export async function getProjectAnalytics(params: {
   const uniqueVisitorHashes = new Set<string>();
 
   // Agrégations par jour
-  const dayBuckets: Record<string, { views: number; visitors: Set<string>; conversions: number }> = {};
-  
+  const dayBuckets: Record<string, { views: number; visitors: Set<string>; conversions: number }> =
+    {};
+
   // Initialiser tous les jours de la période
   for (let i = daysCount - 1; i >= 0; i--) {
     const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
@@ -170,9 +171,8 @@ export async function getProjectAnalytics(params: {
   }
 
   const uniqueVisitors = uniqueVisitorHashes.size;
-  const conversionRate = uniqueVisitors > 0
-    ? Math.round((formSubmissions / uniqueVisitors) * 1000) / 10
-    : 0;
+  const conversionRate =
+    uniqueVisitors > 0 ? Math.round((formSubmissions / uniqueVisitors) * 1000) / 10 : 0;
 
   // Construction de la timeline ordonnée
   const timeline: TimelineDataPoint[] = Object.keys(dayBuckets)
@@ -214,9 +214,10 @@ export async function getProjectAnalytics(params: {
     path: ev.path,
     visitorHash: ev.visitorHash.slice(0, 10) + '...',
     createdAt: ev.createdAt.toISOString(),
-    metadata: typeof ev.metadataJson === 'object' && ev.metadataJson !== null
-      ? (ev.metadataJson as Record<string, unknown>)
-      : undefined,
+    metadata:
+      typeof ev.metadataJson === 'object' && ev.metadataJson !== null
+        ? (ev.metadataJson as Record<string, unknown>)
+        : undefined,
   }));
 
   return {

@@ -6,7 +6,7 @@ import { prisma } from '@/lib/server/prisma';
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: Promise<{ portalSlug: string }> }
+  { params }: { params: Promise<{ portalSlug: string }> },
 ): Promise<Response> {
   const { portalSlug } = await params;
 

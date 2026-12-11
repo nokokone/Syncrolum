@@ -1,8 +1,8 @@
-import React, { Suspense } from 'react';
+﻿import React, { Suspense } from 'react';
 import { AppWorkspaceShell } from '@/components/app/AppWorkspaceShell';
 
 export const metadata = {
-  title: 'Module Réseau & Duplication — Syncrolum OS V2',
+  title: 'Module Réseau & Duplication — Syncrolum',
 };
 
 function Fallback() {

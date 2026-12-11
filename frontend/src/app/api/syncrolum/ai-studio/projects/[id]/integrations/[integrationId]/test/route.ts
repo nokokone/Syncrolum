@@ -146,7 +146,9 @@ export async function POST(
           const id = String(config.measurementId || '').trim();
           if (!id) throw new Error('Identifiant Google Analytics manquant.');
           if (!/^G-[A-Z0-9]{4,15}$/i.test(id)) {
-            throw new Error('Format d’identifiant Google Analytics invalide (attendu : G-XXXXXXXXXX).');
+            throw new Error(
+              'Format d’identifiant Google Analytics invalide (attendu : G-XXXXXXXXXX).',
+            );
           }
           status = 'CONNECTED';
           latencyMs = Date.now() - t0;
@@ -178,7 +180,9 @@ export async function POST(
         case 'WHATSAPP': {
           const phone = String(config.phoneNumber || '').replace(/[^0-9+]/g, '');
           if (!phone || phone.length < 8) {
-            throw new Error('Numéro WhatsApp invalide (au moins 8 chiffres requis avec indicatif).');
+            throw new Error(
+              'Numéro WhatsApp invalide (au moins 8 chiffres requis avec indicatif).',
+            );
           }
           status = 'CONNECTED';
           latencyMs = Date.now() - t0;

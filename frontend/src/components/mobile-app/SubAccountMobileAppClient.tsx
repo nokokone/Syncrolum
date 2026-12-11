@@ -186,7 +186,8 @@ export function SubAccountMobileAppClient({ locale }: { locale: string }) {
             Application mobile temporairement restreinte
           </h2>
           <p className="mt-2 text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
-            L'accès au téléchargement direct de l'application mobile est actuellement configuré et géré directement par l'administrateur de votre agence.
+            L'accès au téléchargement direct de l'application mobile est actuellement configuré et
+            géré directement par l'administrateur de votre agence.
           </p>
           <div className="mt-6">
             <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
@@ -228,7 +229,8 @@ export function SubAccountMobileAppClient({ locale }: { locale: string }) {
           Application Mobile
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Téléchargez l'application mobile pour emporter votre CRM partout et invitez les membres de votre équipe.
+          Téléchargez l'application mobile pour emporter votre CRM partout et invitez les membres de
+          votre équipe.
         </p>
       </div>
 
@@ -291,9 +293,7 @@ export function SubAccountMobileAppClient({ locale }: { locale: string }) {
                 </a>
 
                 <div className="flex items-center justify-between text-xs pt-1 px-1">
-                  <span className="text-slate-500 truncate max-w-[170px]">
-                    {data?.iosUrl}
-                  </span>
+                  <span className="text-slate-500 truncate max-w-[170px]">{data?.iosUrl}</span>
                   <button
                     type="button"
                     onClick={() => copyToClipboard(data?.iosUrl || '', 'ios')}
@@ -336,9 +336,7 @@ export function SubAccountMobileAppClient({ locale }: { locale: string }) {
                 </a>
 
                 <div className="flex items-center justify-between text-xs pt-1 px-1">
-                  <span className="text-slate-500 truncate max-w-[170px]">
-                    {data?.androidUrl}
-                  </span>
+                  <span className="text-slate-500 truncate max-w-[170px]">{data?.androidUrl}</span>
                   <button
                     type="button"
                     onClick={() => copyToClipboard(data?.androidUrl || '', 'android')}
@@ -370,7 +368,8 @@ export function SubAccountMobileAppClient({ locale }: { locale: string }) {
                     Inviter votre équipe commerciale
                   </h2>
                   <p className="mt-1 text-xs text-slate-500">
-                    Envoyez un email d'invitation avec les liens de téléchargement directs aux collaborateurs.
+                    Envoyez un email d'invitation avec les liens de téléchargement directs aux
+                    collaborateurs.
                   </p>
                 </div>
 
@@ -394,7 +393,8 @@ export function SubAccountMobileAppClient({ locale }: { locale: string }) {
                 <span className="font-semibold text-slate-900 block">
                   Inviter automatiquement les nouveaux utilisateurs
                 </span>
-                Envoyer immédiatement les liens de téléchargement par email dès qu'un nouveau membre rejoint ce sous-compte.
+                Envoyer immédiatement les liens de téléchargement par email dès qu'un nouveau membre
+                rejoint ce sous-compte.
               </label>
             </div>
 
@@ -434,9 +434,7 @@ export function SubAccountMobileAppClient({ locale }: { locale: string }) {
               {/* Members List */}
               <div className="max-h-60 overflow-y-auto rounded-lg border border-slate-200 divide-y divide-slate-100 bg-white">
                 {filteredMembers.length === 0 ? (
-                  <div className="p-4 text-center text-xs text-slate-400">
-                    Aucun membre trouvé.
-                  </div>
+                  <div className="p-4 text-center text-xs text-slate-400">Aucun membre trouvé.</div>
                 ) : (
                   filteredMembers.map((m) => {
                     const isSelected = selectedMembers.includes(m.memberId);
@@ -474,7 +472,8 @@ export function SubAccountMobileAppClient({ locale }: { locale: string }) {
             {/* Action Button: Send Invitations */}
             <div className="flex items-center justify-between border-t border-slate-100 pt-4">
               <span className="text-xs text-slate-500">
-                {selectedMembers.length} membre{selectedMembers.length > 1 ? 's' : ''} sélectionné{selectedMembers.length > 1 ? 's' : ''}
+                {selectedMembers.length} membre{selectedMembers.length > 1 ? 's' : ''} sélectionné
+                {selectedMembers.length > 1 ? 's' : ''}
               </span>
 
               <button

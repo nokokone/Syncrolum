@@ -56,11 +56,19 @@ export async function PATCH(
     const body = await req.json();
     const parsed = UpdateSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: 'INVALID_DATA', details: parsed.error.format() }, { status: 400 });
+      return NextResponse.json(
+        { error: 'INVALID_DATA', details: parsed.error.format() },
+        { status: 400 },
+      );
     }
 
     if (parsed.data.action) {
-      const result = await performSubAccountAction(auth.agencyId, id, parsed.data.action, parsed.data);
+      const result = await performSubAccountAction(
+        auth.agencyId,
+        id,
+        parsed.data.action,
+        parsed.data,
+      );
       return NextResponse.json({ success: true, result });
     }
 

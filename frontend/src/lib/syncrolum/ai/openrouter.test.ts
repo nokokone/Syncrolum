@@ -1,9 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import {
-  calculateTokenCost,
-  callOpenRouterAPI,
-  generateEmailCopy,
-} from './openrouter';
+import { calculateTokenCost, callOpenRouterAPI, generateEmailCopy } from './openrouter';
 import { RebillingEngine } from '@/lib/syncrolum/billing/rebilling-engine';
 
 vi.mock('@/lib/syncrolum/billing/rebilling-engine', () => ({
@@ -92,9 +88,9 @@ describe('OpenRouter AI Integration & Rebilling (Sprint 5)', () => {
     it('rejects execution immediately without calling OpenRouter if wallet has insufficient funds', async () => {
       vi.mocked(RebillingEngine.checkFunds).mockResolvedValueOnce(false); // Refused by Redis fast path
 
-      await expect(
-        generateEmailCopy(orgId, 'Rédige une relance'),
-      ).rejects.toThrow('Veuillez recharger votre portefeuille');
+      await expect(generateEmailCopy(orgId, 'Rédige une relance')).rejects.toThrow(
+        'Veuillez recharger votre portefeuille',
+      );
 
       expect(RebillingEngine.chargeUsage).not.toHaveBeenCalled();
     });

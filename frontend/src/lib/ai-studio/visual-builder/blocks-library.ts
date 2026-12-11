@@ -46,12 +46,22 @@ export const BLOCKS_CATALOG: BlockTemplate[] = [
       type: 'features',
       title: 'Pourquoi Choisir Notre Solution',
       tagline: 'Vos Avantages Compétitifs',
-      description: 'Des fonctionnalités pensées pour maximiser votre conversion et simplifier votre gestion.',
+      description:
+        'Des fonctionnalités pensées pour maximiser votre conversion et simplifier votre gestion.',
       contentJson: {
         items: [
-          { title: 'Automatisation 24/7', desc: 'Vos processus tournent en continu sans intervention manuelle.' },
-          { title: 'Paiements Instantanés', desc: 'Support natif de Wave, Orange Money et Cartes.' },
-          { title: 'Simplicité Absolue', desc: 'Interface fluide et intuitive pensée pour mobile et ordinateur.' },
+          {
+            title: 'Automatisation 24/7',
+            desc: 'Vos processus tournent en continu sans intervention manuelle.',
+          },
+          {
+            title: 'Paiements Instantanés',
+            desc: 'Support natif de Wave, Orange Money et Cartes.',
+          },
+          {
+            title: 'Simplicité Absolue',
+            desc: 'Interface fluide et intuitive pensée pour mobile et ordinateur.',
+          },
         ],
       },
     },
@@ -66,7 +76,8 @@ export const BLOCKS_CATALOG: BlockTemplate[] = [
       type: 'vsl',
       title: 'Découvrez la Démonstration Complète',
       tagline: 'Présentation Vidéo (3 min)',
-      description: 'Regardez comment notre méthodologie transforme vos résultats en quelques minutes.',
+      description:
+        'Regardez comment notre méthodologie transforme vos résultats en quelques minutes.',
       contentJson: {
         duration: '3:45',
         videoPlaceholder: 'Démonstration interactive',
@@ -95,7 +106,8 @@ export const BLOCKS_CATALOG: BlockTemplate[] = [
           {
             author: 'Ibrahima Cissé',
             role: 'Consultant B2B • Dakar',
-            quote: 'La fluidité des paiements et de la capture de leads est tout simplement exemplaire.',
+            quote:
+              'La fluidité des paiements et de la capture de leads est tout simplement exemplaire.',
             rating: 5,
           },
         ],
@@ -146,9 +158,20 @@ export const BLOCKS_CATALOG: BlockTemplate[] = [
       tagline: 'Tout ce que vous devez savoir',
       contentJson: {
         items: [
-          { question: 'Comment activer mon accès ?', answer: 'Dès validation de votre commande, vous recevez un email contenant vos identifiants sécurisés.' },
-          { question: 'Puis-je changer d’offre plus tard ?', answer: 'Oui, vous pouvez ajuster ou résilier votre formule à tout moment depuis votre espace.' },
-          { question: 'Quels paiements acceptez-vous ?', answer: 'Wave, Orange Money, MTN MoMo ainsi que les cartes Visa et Mastercard.' },
+          {
+            question: 'Comment activer mon accès ?',
+            answer:
+              'Dès validation de votre commande, vous recevez un email contenant vos identifiants sécurisés.',
+          },
+          {
+            question: 'Puis-je changer d’offre plus tard ?',
+            answer:
+              'Oui, vous pouvez ajuster ou résilier votre formule à tout moment depuis votre espace.',
+          },
+          {
+            question: 'Quels paiements acceptez-vous ?',
+            answer: 'Wave, Orange Money, MTN MoMo ainsi que les cartes Visa et Mastercard.',
+          },
         ],
       },
     },
@@ -238,19 +261,22 @@ export function createSectionFromTemplate(template: BlockTemplate): SectionBlock
     tagline: template.defaultData.tagline,
     description: template.defaultData.description,
     contentJson: JSON.parse(JSON.stringify(template.defaultData.contentJson || {})),
-    style: template.defaultData.style ? JSON.parse(JSON.stringify(template.defaultData.style)) : undefined,
+    style: template.defaultData.style
+      ? JSON.parse(JSON.stringify(template.defaultData.style))
+      : undefined,
   };
 }
 
 export function insertSection(
   sections: SectionBlock[],
   newSection: SectionBlock,
-  targetIndex?: number
+  targetIndex?: number,
 ): SectionBlock[] {
   const copy = [...sections];
-  const idx = targetIndex !== undefined && targetIndex >= 0 && targetIndex <= copy.length
-    ? targetIndex
-    : copy.length;
+  const idx =
+    targetIndex !== undefined && targetIndex >= 0 && targetIndex <= copy.length
+      ? targetIndex
+      : copy.length;
   copy.splice(idx, 0, newSection);
   return copy;
 }
@@ -258,7 +284,7 @@ export function insertSection(
 export function moveSection(
   sections: SectionBlock[],
   fromIndex: number,
-  toIndex: number
+  toIndex: number,
 ): SectionBlock[] {
   if (fromIndex < 0 || fromIndex >= sections.length || toIndex < 0 || toIndex >= sections.length) {
     return sections;
@@ -295,14 +321,16 @@ export function deleteSection(sections: SectionBlock[], sectionId: string): Sect
 export function updateSection(
   sections: SectionBlock[],
   sectionId: string,
-  updates: Partial<SectionBlock>
+  updates: Partial<SectionBlock>,
 ): SectionBlock[] {
   return sections.map((s) => {
     if (s.id !== sectionId) return s;
     return {
       ...s,
       ...updates,
-      contentJson: updates.contentJson ? { ...s.contentJson, ...updates.contentJson } : s.contentJson,
+      contentJson: updates.contentJson
+        ? { ...s.contentJson, ...updates.contentJson }
+        : s.contentJson,
       style: updates.style ? { ...s.style, ...updates.style } : s.style,
     };
   });

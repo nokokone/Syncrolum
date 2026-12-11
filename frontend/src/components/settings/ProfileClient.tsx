@@ -125,7 +125,10 @@ export function ProfileClient() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Colonne 1: Données personnelles */}
-        <form onSubmit={handleUpdateProfile} className="p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-sm">
+        <form
+          onSubmit={handleUpdateProfile}
+          className="p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-sm"
+        >
           <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
@@ -142,11 +145,17 @@ export function ProfileClient() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Photo de profil (512 × 512 px)</label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              Photo de profil (512 × 512 px)
+            </label>
             <div className="flex items-center gap-3">
               <div className="w-14 h-14 rounded-full border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden">
                 {profile.avatarUrl ? (
-                  <img src={profile.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                  <img
+                    src={profile.avatarUrl}
+                    alt="Avatar"
+                    className="w-full h-full object-cover"
+                  />
                 ) : (
                   <User className="w-6 h-6 text-slate-400" />
                 )}
@@ -190,7 +199,9 @@ export function ProfileClient() {
               value={profile.email}
               className="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 text-slate-500 cursor-not-allowed"
             />
-            <p className="text-[10px] text-slate-400 mt-1">L’email est lié à votre compte d'authentification principal.</p>
+            <p className="text-[10px] text-slate-400 mt-1">
+              L’email est lié à votre compte d'authentification principal.
+            </p>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
@@ -217,7 +228,9 @@ export function ProfileClient() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Langue de l'interface</label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              Langue de l'interface
+            </label>
             <select
               value={profile.platformLanguage}
               onChange={(e) => setProfile({ ...profile, platformLanguage: e.target.value })}
@@ -234,37 +247,52 @@ export function ProfileClient() {
               disabled={savingProfile}
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow-sm transition disabled:opacity-50"
             >
-              {savingProfile ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              {savingProfile ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
               <span>Mettre à jour le profil</span>
             </button>
           </div>
         </form>
 
         {/* Colonne 2: Changer le mot de passe */}
-        <form onSubmit={handleUpdatePassword} className="p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-sm h-fit">
+        <form
+          onSubmit={handleUpdatePassword}
+          className="p-5 bg-white border border-slate-200 rounded-xl space-y-4 shadow-sm h-fit"
+        >
           <div className="border-b border-slate-100 pb-3 flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
               <Lock className="w-4 h-4" />
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900">Changer le mot de passe</h2>
-              <p className="text-[11px] text-slate-500">Mettez à jour vos informations de sécurité</p>
+              <p className="text-[11px] text-slate-500">
+                Mettez à jour vos informations de sécurité
+              </p>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Mot de passe actuel *</label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              Mot de passe actuel *
+            </label>
             <input
               type="password"
               required
               value={passwordForm.currentPassword}
-              onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+              onChange={(e) =>
+                setPasswordForm({ ...passwordForm, currentPassword: e.target.value })
+              }
               className="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Nouveau mot de passe *</label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              Nouveau mot de passe *
+            </label>
             <input
               type="password"
               required
@@ -273,17 +301,23 @@ export function ProfileClient() {
               onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
               className="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
             />
-            <p className="text-[10px] text-slate-400 mt-1">Au moins 8 caractères, incluant lettres et chiffres.</p>
+            <p className="text-[10px] text-slate-400 mt-1">
+              Au moins 8 caractères, incluant lettres et chiffres.
+            </p>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Confirmer le nouveau mot de passe *</label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              Confirmer le nouveau mot de passe *
+            </label>
             <input
               type="password"
               required
               minLength={8}
               value={passwordForm.confirmPassword}
-              onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+              onChange={(e) =>
+                setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
+              }
               className="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
             />
           </div>
@@ -294,7 +328,11 @@ export function ProfileClient() {
               disabled={savingPassword}
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-sm transition disabled:opacity-50"
             >
-              {savingPassword ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
+              {savingPassword ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <KeyRound className="w-4 h-4" />
+              )}
               <span>Mettre à jour le mot de passe</span>
             </button>
           </div>

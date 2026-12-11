@@ -80,7 +80,12 @@ const FIELD_TYPES = [
   {
     family: 'Options & Sélections',
     types: [
-      { id: 'DROPDOWN_SINGLE', label: 'Liste déroulante simple', icon: ChevronDown, preview: 'select' },
+      {
+        id: 'DROPDOWN_SINGLE',
+        label: 'Liste déroulante simple',
+        icon: ChevronDown,
+        preview: 'select',
+      },
       { id: 'DROPDOWN_MULTIPLE', label: 'Sélection multiple', icon: List, preview: 'multi-select' },
       { id: 'RADIO', label: 'Boutons radio (Choix unique)', icon: CircleDot, preview: 'radio' },
       { id: 'CHECKBOX', label: 'Case à cocher (Oui/Non)', icon: CheckSquare, preview: 'checkbox' },
@@ -91,7 +96,12 @@ const FIELD_TYPES = [
   {
     family: 'Fichiers & Documents',
     types: [
-      { id: 'FILE_UPLOAD', label: 'Fichier à téléverser (PDF, image)', icon: UploadCloud, preview: 'file' },
+      {
+        id: 'FILE_UPLOAD',
+        label: 'Fichier à téléverser (PDF, image)',
+        icon: UploadCloud,
+        preview: 'file',
+      },
       { id: 'SIGNATURE', label: 'Signature manuscrite', icon: FileSignature, preview: 'signature' },
     ],
   },
@@ -231,7 +241,10 @@ export function CustomFieldsClient() {
       await api(`/api/syncrolum/settings/custom-fields?id=${id}&permanent=${permanent}`, {
         method: 'DELETE',
       });
-      toast(permanent ? 'Champ supprimé définitivement' : 'Champ placé dans la corbeille', 'success');
+      toast(
+        permanent ? 'Champ supprimé définitivement' : 'Champ placé dans la corbeille',
+        'success',
+      );
       void loadData();
     } catch (err: any) {
       toast(err?.message || 'Impossible de supprimer', 'error');
@@ -298,7 +311,8 @@ export function CustomFieldsClient() {
             <span>Champs Personnalisés</span>
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Étendez vos fiches CRM en créant des propriétés sur-mesure (Contacts, Opportunités et Entreprises).
+            Étendez vos fiches CRM en créant des propriétés sur-mesure (Contacts, Opportunités et
+            Entreprises).
           </p>
         </div>
 
@@ -459,7 +473,9 @@ export function CustomFieldsClient() {
                         </td>
 
                         <td className="py-3 px-4">
-                          <span className="font-semibold text-slate-900 block">{f.name || f.slug}</span>
+                          <span className="font-semibold text-slate-900 block">
+                            {f.name || f.slug}
+                          </span>
                         </td>
 
                         <td className="py-3 px-4">
@@ -496,7 +512,9 @@ export function CustomFieldsClient() {
                         </td>
 
                         <td className="py-3 px-4">
-                          <span className="text-[11px] text-slate-600 font-medium">{f.dataType}</span>
+                          <span className="text-[11px] text-slate-600 font-medium">
+                            {f.dataType}
+                          </span>
                         </td>
 
                         <td className="py-3 px-4 text-slate-400 text-[11px]">
@@ -636,7 +654,9 @@ export function CustomFieldsClient() {
                             >
                               <div
                                 className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                                  selected ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-500'
+                                  selected
+                                    ? 'bg-teal-600 text-white'
+                                    : 'bg-slate-100 text-slate-500'
                                 }`}
                               >
                                 <Icon className="w-4 h-4" />
@@ -720,7 +740,12 @@ export function CustomFieldsClient() {
                       )}
                       {selectedType === 'CHECKBOX' && (
                         <label className="flex items-center gap-2 text-xs text-slate-600">
-                          <input type="checkbox" disabled checked className="text-teal-600 rounded" />
+                          <input
+                            type="checkbox"
+                            disabled
+                            checked
+                            className="text-teal-600 rounded"
+                          />
                           <span>Case cochée</span>
                         </label>
                       )}
@@ -874,7 +899,9 @@ export function CustomFieldsClient() {
                     <input
                       type="checkbox"
                       checked={fieldForm.requiredField}
-                      onChange={(e) => setFieldForm({ ...fieldForm, requiredField: e.target.checked })}
+                      onChange={(e) =>
+                        setFieldForm({ ...fieldForm, requiredField: e.target.checked })
+                      }
                       className="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500"
                     />
                     <span>Champ obligatoire lors de la saisie manuelle dans le CRM</span>
@@ -904,7 +931,11 @@ export function CustomFieldsClient() {
                       disabled={savingField}
                       className="inline-flex items-center gap-1.5 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow-sm transition disabled:opacity-50"
                     >
-                      {savingField ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                      {savingField ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Save className="w-3.5 h-3.5" />
+                      )}
                       <span>Enregistrer le champ</span>
                     </button>
                   </div>
@@ -928,7 +959,9 @@ export function CustomFieldsClient() {
             </h3>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Nom du dossier *</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Nom du dossier *
+              </label>
               <input
                 type="text"
                 required
@@ -940,7 +973,9 @@ export function CustomFieldsClient() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Objet concerné</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Objet concerné
+              </label>
               <select
                 value={folderObjectType}
                 onChange={(e) => setFolderObjectType(e.target.value)}
@@ -965,7 +1000,11 @@ export function CustomFieldsClient() {
                 disabled={savingFolder}
                 className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50"
               >
-                {savingFolder ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                {savingFolder ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )}
                 <span>Créer le dossier</span>
               </button>
             </div>

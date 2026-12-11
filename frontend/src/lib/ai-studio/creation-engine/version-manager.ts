@@ -97,7 +97,7 @@ export class VersionManager {
   static async restoreVersionSnapshot(
     projectId: string,
     versionId: string,
-    options: RestoreSnapshotOptions
+    options: RestoreSnapshotOptions,
   ) {
     const project = await prisma.aIStudioProject.findFirst({
       where: { id: projectId, organizationId: options.organizationId },

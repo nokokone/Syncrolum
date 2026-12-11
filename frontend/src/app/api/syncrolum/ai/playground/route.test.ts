@@ -89,7 +89,8 @@ describe('POST /api/syncrolum/ai/playground', () => {
 
     vi.mocked(AgentExecutionEngine.processMessage).mockResolvedValueOnce({
       replyText: 'Voici les détails du pack MLM 48h.',
-      relevantContext: 'Extrait 1 : Le pack coûte 50 000 XOF.\n\n---\n\nExtrait 2 : Inclut 3 produits.',
+      relevantContext:
+        'Extrait 1 : Le pack coûte 50 000 XOF.\n\n---\n\nExtrait 2 : Inclut 3 produits.',
       toolCalls: [{ toolName: 'apply_tag', arguments: { tag: 'INTERESTED_PACK' } }],
       tokensUsed: 145,
       billedCents: 20,

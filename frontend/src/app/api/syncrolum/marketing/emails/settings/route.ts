@@ -71,7 +71,10 @@ export async function PATCH(req: NextRequest) {
       attributionScope: parsed.data.attributionScope ?? 'ALL_CAMPAIGNS',
       testSenderEmail: parsed.data.testSenderEmail ?? null,
       testRecipientsJson: (parsed.data.testRecipientsJson ?? []) as Prisma.InputJsonValue,
-      customFontsJson: (parsed.data.customFontsJson ?? ['Roboto', 'Inter']) as Prisma.InputJsonValue,
+      customFontsJson: (parsed.data.customFontsJson ?? [
+        'Roboto',
+        'Inter',
+      ]) as Prisma.InputJsonValue,
       clickTrackingDefault: parsed.data.clickTrackingDefault ?? true,
       utmTrackingDefault: parsed.data.utmTrackingDefault ?? false,
       utmDefaultsJson: (parsed.data.utmDefaultsJson ?? {}) as Prisma.InputJsonValue,

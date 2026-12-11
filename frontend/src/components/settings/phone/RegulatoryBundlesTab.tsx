@@ -58,7 +58,8 @@ export function RegulatoryBundlesTab() {
             Dossiers réglementaires & Adresses KYC
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Fournissez les justificatifs d’identité et de domiciliation exigés par les régulateurs télécoms locaux (ARTCI, ARCEP, FCC).
+            Fournissez les justificatifs d’identité et de domiciliation exigés par les régulateurs
+            télécoms locaux (ARTCI, ARCEP, FCC).
           </p>
         </div>
 
@@ -78,7 +79,10 @@ export function RegulatoryBundlesTab() {
         <div className="space-y-1">
           <span className="font-bold">Pourquoi un dossier réglementaire ?</span>
           <p className="text-teal-800 leading-relaxed text-[11px]">
-            Certains pays (comme la Côte d’Ivoire, la France ou le Royaume-Uni) imposent la validation d'une adresse physique d'entreprise avant d'attribuer des numéros locaux géographiques ou mobiles. Une fois validé, ce dossier permet d'acheter instantanément plusieurs numéros du même pays.
+            Certains pays (comme la Côte d’Ivoire, la France ou le Royaume-Uni) imposent la
+            validation d'une adresse physique d'entreprise avant d'attribuer des numéros locaux
+            géographiques ou mobiles. Une fois validé, ce dossier permet d'acheter instantanément
+            plusieurs numéros du même pays.
           </p>
         </div>
       </div>
@@ -96,7 +100,8 @@ export function RegulatoryBundlesTab() {
             </div>
             <h3 className="text-sm font-bold text-slate-900">Aucun dossier réglementaire</h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Si vous envisagez d'acheter des numéros soumis à restriction géographique, créez votre dossier KYC dès maintenant.
+              Si vous envisagez d'acheter des numéros soumis à restriction géographique, créez votre
+              dossier KYC dès maintenant.
             </p>
             <button
               type="button"
@@ -127,9 +132,7 @@ export function RegulatoryBundlesTab() {
                       <div className="font-bold text-slate-900">{b.friendlyName}</div>
                       <div className="text-[10px] text-slate-400">Type : {b.numberType}</div>
                     </td>
-                    <td className="py-3 px-4 font-semibold text-slate-700">
-                      {b.countryCode}
-                    </td>
+                    <td className="py-3 px-4 font-semibold text-slate-700">{b.countryCode}</td>
                     <td className="py-3 px-4 text-slate-800">{b.businessName}</td>
                     <td className="py-3 px-4 text-slate-600">
                       {b.addressLine}, {b.city}

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
@@ -1039,7 +1039,7 @@ function ComplianceStrip() {
         </span>
       </div>
       <span className="font-mono text-[11px] text-[#6E7A74]">
-        Syncrolum OS v2 · RezoFlow stage edition
+        Syncrolum · RezoFlow stage edition
       </span>
     </footer>
   );

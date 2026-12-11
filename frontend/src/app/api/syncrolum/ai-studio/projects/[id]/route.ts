@@ -45,7 +45,9 @@ export async function GET(
 
 const UpdateProjectSchema = z.object({
   name: z.string().trim().max(100).optional(),
-  status: z.enum(['DRAFT', 'IN_PROGRESS', 'READY', 'READY_TO_PUBLISH', 'PUBLISHED', 'ARCHIVED']).optional(),
+  status: z
+    .enum(['DRAFT', 'IN_PROGRESS', 'READY', 'READY_TO_PUBLISH', 'PUBLISHED', 'ARCHIVED'])
+    .optional(),
   type: z.string().optional(),
   projectType: z.string().optional(),
   description: z.string().optional(),
@@ -90,10 +92,16 @@ export async function PATCH(
         ...(parsed.data.status ? { status: parsed.data.status } : {}),
         ...(effectiveType ? { type: effectiveType, projectType: effectiveType } : {}),
         ...(parsed.data.description !== undefined ? { description: parsed.data.description } : {}),
-        ...(effectiveDesignDna ? { designDna: effectiveDesignDna, designDnaJson: effectiveDesignDna } : {}),
+        ...(effectiveDesignDna
+          ? { designDna: effectiveDesignDna, designDnaJson: effectiveDesignDna }
+          : {}),
         ...(parsed.data.settingsJson ? { settingsJson: parsed.data.settingsJson } : {}),
-        ...(parsed.data.customDomain !== undefined ? { customDomain: parsed.data.customDomain } : {}),
-        ...(parsed.data.publishedUrl !== undefined ? { publishedUrl: parsed.data.publishedUrl } : {}),
+        ...(parsed.data.customDomain !== undefined
+          ? { customDomain: parsed.data.customDomain }
+          : {}),
+        ...(parsed.data.publishedUrl !== undefined
+          ? { publishedUrl: parsed.data.publishedUrl }
+          : {}),
       },
     });
 

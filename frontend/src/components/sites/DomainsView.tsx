@@ -28,7 +28,9 @@ export function DomainsView() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await api<{ domains?: DomainItem[]; items?: DomainItem[] }>('/api/syncrolum/sites/domains');
+      const data = await api<{ domains?: DomainItem[]; items?: DomainItem[] }>(
+        '/api/syncrolum/sites/domains',
+      );
       setDomains(data.domains || data.items || []);
     } finally {
       setLoading(false);
@@ -81,9 +83,12 @@ export function DomainsView() {
     <div className="space-y-6 max-w-5xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Domaines & Redirections</h2>
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+            Domaines & Redirections
+          </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Connectez vos noms de domaine personnalisés avec certificat SSL automatique pour vos tunnels et sites web.
+            Connectez vos noms de domaine personnalisés avec certificat SSL automatique pour vos
+            tunnels et sites web.
           </p>
         </div>
         <button
@@ -103,13 +108,17 @@ export function DomainsView() {
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           <div className="p-3 bg-white rounded-xl border border-teal-200">
-            <span className="font-bold text-teal-800">1. Pour un sous-domaine (ex: tunnel.votresite.com)</span>
+            <span className="font-bold text-teal-800">
+              1. Pour un sous-domaine (ex: tunnel.votresite.com)
+            </span>
             <div className="mt-1 font-mono text-[11px] text-slate-700 bg-slate-50 p-1.5 rounded">
               Type: CNAME | Nom: tunnel | Valeur: sites.syncrolum.com
             </div>
           </div>
           <div className="p-3 bg-white rounded-xl border border-teal-200">
-            <span className="font-bold text-teal-800">2. Pour un domaine racine (ex: votresite.com)</span>
+            <span className="font-bold text-teal-800">
+              2. Pour un domaine racine (ex: votresite.com)
+            </span>
             <div className="mt-1 font-mono text-[11px] text-slate-700 bg-slate-50 p-1.5 rounded">
               Type: A | Nom: @ | Valeur: 76.76.21.21 (Syncrolum Edge)
             </div>
@@ -125,7 +134,8 @@ export function DomainsView() {
           <Globe className="h-10 w-10 text-teal-600 mx-auto mb-3" />
           <h3 className="text-sm font-bold text-slate-900">Aucun domaine personnalisé</h3>
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            Par défaut, vos tunnels sont accessibles sur le sous-domaine gratuit `app.syncrolum.com/s/[slug]`.
+            Par défaut, vos tunnels sont accessibles sur le sous-domaine gratuit
+            `app.syncrolum.com/s/[slug]`.
           </p>
           <button
             type="button"
@@ -182,7 +192,9 @@ export function DomainsView() {
                         disabled={verifyingId === d.id}
                         className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
                       >
-                        <RefreshCw className={`h-3 w-3 ${verifyingId === d.id ? 'animate-spin' : ''}`} />
+                        <RefreshCw
+                          className={`h-3 w-3 ${verifyingId === d.id ? 'animate-spin' : ''}`}
+                        />
                         Vérifier
                       </button>
                       <button
@@ -203,10 +215,17 @@ export function DomainsView() {
       )}
 
       {/* Modal Add Domain */}
-      <Modal open={showNew} onClose={() => setShowNew(false)} title="Connecter un Domaine Personnalisé" maxWidth="md">
+      <Modal
+        open={showNew}
+        onClose={() => setShowNew(false)}
+        title="Connecter un Domaine Personnalisé"
+        maxWidth="md"
+      >
         <form onSubmit={handleAddDomain} className="space-y-4 text-xs">
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Nom d&apos;hôte (Hostname)</label>
+            <label className="block font-bold text-slate-700 mb-1">
+              Nom d&apos;hôte (Hostname)
+            </label>
             <input
               type="text"
               required

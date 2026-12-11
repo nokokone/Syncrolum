@@ -124,9 +124,9 @@ export function AdManagerView() {
   const totalSpentXof = campaigns.reduce((acc, c) => acc + c.spentXof, 0);
   const totalLeads = campaigns.reduce((acc, c) => acc + c.leadsCount, 0);
   const avgCplXof = totalLeads > 0 ? Math.round(totalSpentXof / totalLeads) : 0;
-  const avgRoas = (
-    campaigns.reduce((acc, c) => acc + c.roas, 0) / (campaigns.length || 1)
-  ).toFixed(1);
+  const avgRoas = (campaigns.reduce((acc, c) => acc + c.roas, 0) / (campaigns.length || 1)).toFixed(
+    1,
+  );
 
   return (
     <div className="space-y-6">
@@ -194,7 +194,9 @@ export function AdManagerView() {
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-medium text-slate-500 mb-1">ROAS Moyen Estimé</div>
           <div className="text-2xl font-bold text-emerald-600">{avgRoas}x</div>
-          <div className="text-[11px] text-emerald-700 font-medium mt-1">Retour sur investissement</div>
+          <div className="text-[11px] text-emerald-700 font-medium mt-1">
+            Retour sur investissement
+          </div>
         </div>
       </div>
 
@@ -311,7 +313,11 @@ export function AdManagerView() {
             <HelpCircle className="w-4 h-4 text-teal-600" />
             <span>Guide d&apos;Intégration API Meta Marketing & Google Ads</span>
           </div>
-          {isEnvDrawerOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+          {isEnvDrawerOpen ? (
+            <ChevronUp className="w-4 h-4 text-slate-400" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-slate-400" />
+          )}
         </button>
 
         {isEnvDrawerOpen && (
@@ -325,7 +331,8 @@ export function AdManagerView() {
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  Renseignez vos clés dans le fichier d&apos;environnement pour synchroniser vos audiences et vos conversions :
+                  Renseignez vos clés dans le fichier d&apos;environnement pour synchroniser vos
+                  audiences et vos conversions :
                 </p>
                 <div className="font-mono text-[10px] bg-white p-2.5 rounded-lg border border-slate-200 text-slate-700 space-y-1">
                   <div>META_ACCESS_TOKEN=&quot;EAA...&quot;</div>
@@ -419,7 +426,9 @@ export function AdManagerView() {
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900">Ajouter une campagne publicitaire</h3>
+              <h3 className="text-sm font-bold text-slate-900">
+                Ajouter une campagne publicitaire
+              </h3>
               <button
                 onClick={() => setIsNewCampaignModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
@@ -454,7 +463,9 @@ export function AdManagerView() {
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Budget quotidien (XOF) *</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Budget quotidien (XOF) *
+                </label>
                 <input
                   type="number"
                   min="1000"

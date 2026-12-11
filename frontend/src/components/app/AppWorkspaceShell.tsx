@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 /* =======================================================================
    V35 — Shell All-in-One `/app/os/*`.
@@ -625,7 +625,7 @@ export function AppWorkspaceShell({ activeModule }: { activeModule: AppModuleId 
               <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#0E1512] font-mono text-xs font-extrabold text-[#1FD67A]">
                 S
               </span>
-              <span className="text-sm font-extrabold text-[#0E1512]">Syncrolum OS V2</span>
+              <span className="text-sm font-extrabold text-[#0E1512]">Syncrolum</span>
               <span className="hidden rounded-[8px] bg-[#1FD67A]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0B5D35] sm:inline-block">
                 {t.allInOneBadge}
               </span>

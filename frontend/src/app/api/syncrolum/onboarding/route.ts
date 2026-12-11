@@ -115,9 +115,6 @@ export async function POST(req: NextRequest): Promise<Response> {
       slug: org.slug,
     });
 
-    return NextResponse.json(
-      { ok: true, organizationId: org.id, slug: org.slug },
-      { status: 201 },
-    );
+    return NextResponse.json({ ok: true, organizationId: org.id, slug: org.slug }, { status: 201 });
   });
 }

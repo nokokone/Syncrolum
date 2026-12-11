@@ -17,7 +17,13 @@ export async function GET(req: NextRequest): Promise<Response> {
     const allowSample = url.searchParams.get('sample') === 'true';
 
     const { startDate, endDate, startDateStr, endDateStr } = parseReportsDateRange(url);
-    const data = await getReportsAdsData(auth.organizationId, provider, startDate, endDate, allowSample);
+    const data = await getReportsAdsData(
+      auth.organizationId,
+      provider,
+      startDate,
+      endDate,
+      allowSample,
+    );
 
     return NextResponse.json({
       startDate: startDateStr,

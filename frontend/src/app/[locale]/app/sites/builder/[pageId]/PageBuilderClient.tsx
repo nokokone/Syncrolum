@@ -40,7 +40,13 @@ import {
 import { api } from '@/lib/api';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/contexts/ToastContext';
-import type { PageSection, PageRow, PageColumn, PageElement, DeviceMode } from '@/lib/syncrolum/sites/types';
+import type {
+  PageSection,
+  PageRow,
+  PageColumn,
+  PageElement,
+  DeviceMode,
+} from '@/lib/syncrolum/sites/types';
 import {
   createDefaultHeroSection,
   createDefaultBenefitsSection,
@@ -49,13 +55,7 @@ import {
   resolveCustomValues,
 } from '@/lib/syncrolum/sites/templates';
 
-export function PageBuilderClient({
-  initialPage,
-  locale,
-}: {
-  initialPage: any;
-  locale: string;
-}) {
+export function PageBuilderClient({ initialPage, locale }: { initialPage: any; locale: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
@@ -66,14 +66,26 @@ export function PageBuilderClient({
   // Initialize sections from variant or main content
   const initialSections = (): PageSection[] => {
     if (activeVariant === 'B') {
-      if (initialPage?.variationContentJson && Array.isArray(initialPage.variationContentJson) && initialPage.variationContentJson.length > 0) {
+      if (
+        initialPage?.variationContentJson &&
+        Array.isArray(initialPage.variationContentJson) &&
+        initialPage.variationContentJson.length > 0
+      ) {
         return initialPage.variationContentJson;
       }
-      if (initialPage?.contentJson && Array.isArray(initialPage.contentJson) && initialPage.contentJson.length > 0) {
+      if (
+        initialPage?.contentJson &&
+        Array.isArray(initialPage.contentJson) &&
+        initialPage.contentJson.length > 0
+      ) {
         return initialPage.contentJson;
       }
     } else {
-      if (initialPage?.contentJson && Array.isArray(initialPage.contentJson) && initialPage.contentJson.length > 0) {
+      if (
+        initialPage?.contentJson &&
+        Array.isArray(initialPage.contentJson) &&
+        initialPage.contentJson.length > 0
+      ) {
         return initialPage.contentJson;
       }
     }
@@ -142,7 +154,9 @@ export function PageBuilderClient({
   const [rightOpen, setRightOpen] = useState(true);
 
   // SEO
-  const [seoTitle, setSeoTitle] = useState(initialPage?.seoMetaJson?.title || initialPage?.name || '');
+  const [seoTitle, setSeoTitle] = useState(
+    initialPage?.seoMetaJson?.title || initialPage?.name || '',
+  );
   const [seoDesc, setSeoDesc] = useState(initialPage?.seoMetaJson?.description || '');
 
   // Saving & Publishing
@@ -155,7 +169,9 @@ export function PageBuilderClient({
   // Domain modal state
   const [showDomainModal, setShowDomainModal] = useState(false);
   const [domains, setDomains] = useState<Array<{ id: string; hostname: string }>>([]);
-  const [selectedDomainId, setSelectedDomainId] = useState<string>(initialPage?.project?.domainId || '');
+  const [selectedDomainId, setSelectedDomainId] = useState<string>(
+    initialPage?.project?.domainId || '',
+  );
   const [connectingDomain, setConnectingDomain] = useState(false);
 
   // Load available domains for domain connection
@@ -276,18 +292,18 @@ export function PageBuilderClient({
       type === 'HEADING'
         ? 'Nouveau Titre Accrocheur'
         : type === 'SUBHEADING'
-        ? 'Sous-titre explicatif détaillant votre offre'
-        : type === 'BUTTON'
-        ? 'Cliquez ici pour commander'
-        : type === 'COUNTDOWN'
-        ? 'Offre spéciale à durée limitée'
-        : type === 'PROGRESS_BAR'
-        ? 'Étape 1 sur 3 — Progression'
-        : type === 'FORM'
-        ? 'Formulaire de capture'
-        : type === 'PRODUCT_CARD'
-        ? 'Pack Signature Pro'
-        : 'Nouveau paragraphe de contenu explicatif.';
+          ? 'Sous-titre explicatif détaillant votre offre'
+          : type === 'BUTTON'
+            ? 'Cliquez ici pour commander'
+            : type === 'COUNTDOWN'
+              ? 'Offre spéciale à durée limitée'
+              : type === 'PROGRESS_BAR'
+                ? 'Étape 1 sur 3 — Progression'
+                : type === 'FORM'
+                  ? 'Formulaire de capture'
+                  : type === 'PRODUCT_CARD'
+                    ? 'Pack Signature Pro'
+                    : 'Nouveau paragraphe de contenu explicatif.';
 
     const newEl: PageElement = {
       id: `el_${Date.now().toString(36)}`,
@@ -410,8 +426,8 @@ export function PageBuilderClient({
     deviceMode === 'mobile'
       ? 'w-[375px]'
       : deviceMode === 'tablet'
-      ? 'w-[768px]'
-      : 'w-full max-w-5xl';
+        ? 'w-[768px]'
+        : 'w-full max-w-5xl';
 
   const publicUrl = initialPage.project?.domain
     ? `https://${initialPage.project.domain.hostname}${initialPage.path || ''}`
@@ -444,7 +460,9 @@ export function PageBuilderClient({
               )}
             </div>
             <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
-              <span className={`h-1.5 w-1.5 rounded-full ${saving ? 'bg-amber-500 animate-ping' : 'bg-emerald-500'}`} />
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${saving ? 'bg-amber-500 animate-ping' : 'bg-emerald-500'}`}
+              />
               <span>{saving ? 'Sauvegarde en cours…' : `Sauvegardé auto à ${lastSavedTime}`}</span>
             </div>
           </div>
@@ -458,7 +476,9 @@ export function PageBuilderClient({
               disabled={historyIndex <= 0}
               onClick={handleUndo}
               className={`p-1.5 rounded-lg transition ${
-                historyIndex > 0 ? 'text-slate-700 hover:bg-white' : 'text-slate-300 cursor-not-allowed'
+                historyIndex > 0
+                  ? 'text-slate-700 hover:bg-white'
+                  : 'text-slate-300 cursor-not-allowed'
               }`}
               title="Annuler (Ctrl+Z)"
             >
@@ -469,7 +489,9 @@ export function PageBuilderClient({
               disabled={historyIndex >= history.length - 1}
               onClick={handleRedo}
               className={`p-1.5 rounded-lg transition ${
-                historyIndex < history.length - 1 ? 'text-slate-700 hover:bg-white' : 'text-slate-300 cursor-not-allowed'
+                historyIndex < history.length - 1
+                  ? 'text-slate-700 hover:bg-white'
+                  : 'text-slate-300 cursor-not-allowed'
               }`}
               title="Rétablir (Ctrl+Y)"
             >
@@ -482,7 +504,9 @@ export function PageBuilderClient({
               type="button"
               onClick={() => setDeviceMode('desktop')}
               className={`p-1.5 rounded-lg transition ${
-                deviceMode === 'desktop' ? 'bg-white text-teal-700 shadow-2xs font-bold' : 'text-slate-400 hover:text-slate-700'
+                deviceMode === 'desktop'
+                  ? 'bg-white text-teal-700 shadow-2xs font-bold'
+                  : 'text-slate-400 hover:text-slate-700'
               }`}
               title="Bureau (100%)"
             >
@@ -492,7 +516,9 @@ export function PageBuilderClient({
               type="button"
               onClick={() => setDeviceMode('tablet')}
               className={`p-1.5 rounded-lg transition ${
-                deviceMode === 'tablet' ? 'bg-white text-teal-700 shadow-2xs font-bold' : 'text-slate-400 hover:text-slate-700'
+                deviceMode === 'tablet'
+                  ? 'bg-white text-teal-700 shadow-2xs font-bold'
+                  : 'text-slate-400 hover:text-slate-700'
               }`}
               title="Tablette (768px)"
             >
@@ -502,7 +528,9 @@ export function PageBuilderClient({
               type="button"
               onClick={() => setDeviceMode('mobile')}
               className={`p-1.5 rounded-lg transition ${
-                deviceMode === 'mobile' ? 'bg-white text-teal-700 shadow-2xs font-bold' : 'text-slate-400 hover:text-slate-700'
+                deviceMode === 'mobile'
+                  ? 'bg-white text-teal-700 shadow-2xs font-bold'
+                  : 'text-slate-400 hover:text-slate-700'
               }`}
               title="Mobile (375px)"
             >
@@ -527,7 +555,9 @@ export function PageBuilderClient({
             type="button"
             onClick={() => setPreviewMode(!previewMode)}
             className={`inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold transition ${
-              previewMode ? 'bg-teal-50 text-teal-700 border-teal-300' : 'bg-white text-slate-700 hover:bg-slate-50'
+              previewMode
+                ? 'bg-teal-50 text-teal-700 border-teal-300'
+                : 'bg-white text-slate-700 hover:bg-slate-50'
             }`}
           >
             <Eye className="h-4 w-4" />
@@ -547,9 +577,7 @@ export function PageBuilderClient({
             type="button"
             onClick={handleTogglePublish}
             className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-bold text-white transition shadow-2xs ${
-              isPublished
-                ? 'bg-emerald-600 hover:bg-emerald-700'
-                : 'bg-teal-600 hover:bg-teal-700'
+              isPublished ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-teal-600 hover:bg-teal-700'
             }`}
           >
             <Check className="h-4 w-4" />
@@ -580,7 +608,9 @@ export function PageBuilderClient({
                   type="button"
                   onClick={() => setLeftTab(t.id as 'ADD' | 'PRESETS' | 'LAYERS' | 'SEO')}
                   className={`flex-1 py-1.5 rounded-md transition ${
-                    leftTab === t.id ? 'bg-white text-teal-800 shadow-2xs' : 'text-slate-500 hover:text-slate-800'
+                    leftTab === t.id
+                      ? 'bg-white text-teal-800 shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
                   {t.label}
@@ -633,10 +663,26 @@ export function PageBuilderClient({
                     Sections pré-construites
                   </span>
                   {[
-                    { type: 'HERO', label: 'Section Héros & Accroche', desc: 'Titre, sous-titre et bouton CTA' },
-                    { type: 'BENEFITS', label: 'Grille de Bénéfices (3 col)', desc: 'Piliers de votre opportunité' },
-                    { type: 'PRODUCTS', label: 'Catalogue & Bon de commande', desc: 'Produits avec prix XOF' },
-                    { type: 'THANK_YOU', label: 'Page de Remerciement', desc: 'Validation et instructions' },
+                    {
+                      type: 'HERO',
+                      label: 'Section Héros & Accroche',
+                      desc: 'Titre, sous-titre et bouton CTA',
+                    },
+                    {
+                      type: 'BENEFITS',
+                      label: 'Grille de Bénéfices (3 col)',
+                      desc: 'Piliers de votre opportunité',
+                    },
+                    {
+                      type: 'PRODUCTS',
+                      label: 'Catalogue & Bon de commande',
+                      desc: 'Produits avec prix XOF',
+                    },
+                    {
+                      type: 'THANK_YOU',
+                      label: 'Page de Remerciement',
+                      desc: 'Validation et instructions',
+                    },
                   ].map((p) => (
                     <button
                       key={p.type}
@@ -725,7 +771,9 @@ export function PageBuilderClient({
               {leftTab === 'SEO' && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">Titre SEO (Balise Title)</label>
+                    <label className="block font-bold text-slate-700 mb-1">
+                      Titre SEO (Balise Title)
+                    </label>
                     <input
                       type="text"
                       value={seoTitle}
@@ -735,7 +783,9 @@ export function PageBuilderClient({
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">Description (Meta Description)</label>
+                    <label className="block font-bold text-slate-700 mb-1">
+                      Description (Meta Description)
+                    </label>
                     <textarea
                       rows={4}
                       value={seoDesc}
@@ -745,7 +795,8 @@ export function PageBuilderClient({
                     />
                   </div>
                   <p className="text-[10px] text-slate-400">
-                    Ces métadonnées sont automatiquement indexées par Google et partagées lors des envois sur WhatsApp et Facebook.
+                    Ces métadonnées sont automatiquement indexées par Google et partagées lors des
+                    envois sur WhatsApp et Facebook.
                   </p>
                 </div>
               )}
@@ -822,25 +873,22 @@ export function PageBuilderClient({
                         row.columns.length === 1
                           ? 'grid-cols-1'
                           : row.columns.length === 2
-                          ? 'grid-cols-1 md:grid-cols-2'
-                          : row.columns.length === 3
-                          ? 'grid-cols-1 md:grid-cols-3'
-                          : 'grid-cols-1 md:grid-cols-4'
+                            ? 'grid-cols-1 md:grid-cols-2'
+                            : row.columns.length === 3
+                              ? 'grid-cols-1 md:grid-cols-3'
+                              : 'grid-cols-1 md:grid-cols-4'
                       }`}
                     >
                       {row.columns.map((col: any) => (
                         <div key={col.id} className="space-y-4">
                           {col.elements.map((el: any) => {
                             const isSelected = selectedElementId === el.id;
-                            const textResolved = resolveCustomValues(
-                              el.props.text || '',
-                              {
-                                'contact.name': 'Amadou Koné',
-                                'contact.email': 'amadou@example.com',
-                                'custom_values.company_name': 'Syncrolum Pro',
-                                'custom_values.phone': '+225 07 00 00 00',
-                              },
-                            );
+                            const textResolved = resolveCustomValues(el.props.text || '', {
+                              'contact.name': 'Amadou Koné',
+                              'contact.email': 'amadou@example.com',
+                              'custom_values.company_name': 'Syncrolum Pro',
+                              'custom_values.phone': '+225 07 00 00 00',
+                            });
 
                             return (
                               <div
@@ -910,11 +958,15 @@ export function PageBuilderClient({
                                 )}
 
                                 {el.type === 'IMAGE' && (
-                                  <div style={{ textAlign: (el.props.textAlign as any) || 'center' }}>
+                                  <div
+                                    style={{ textAlign: (el.props.textAlign as any) || 'center' }}
+                                  >
                                     <div className="inline-block rounded-xl border border-slate-200 bg-slate-50 p-6 text-slate-400">
                                       <ImageIcon className="h-10 w-10 mx-auto text-teal-600 mb-1" />
                                       <p className="text-[11px] font-semibold text-slate-600">
-                                        {el.props.imageUrl ? el.props.imageUrl : 'Image illustrative'}
+                                        {el.props.imageUrl
+                                          ? el.props.imageUrl
+                                          : 'Image illustrative'}
                                       </p>
                                     </div>
                                   </div>
@@ -923,8 +975,12 @@ export function PageBuilderClient({
                                 {el.type === 'VIDEO' && (
                                   <div className="rounded-2xl border border-slate-200 bg-slate-900 p-8 text-center text-white space-y-2">
                                     <Video className="h-10 w-10 text-teal-400 mx-auto" />
-                                    <p className="font-bold text-sm">{textResolved || 'Lecteur Vidéo VSL Intégré'}</p>
-                                    <p className="text-[10px] text-slate-400 font-mono">{el.props.videoUrl || 'https://youtube.com'}</p>
+                                    <p className="font-bold text-sm">
+                                      {textResolved || 'Lecteur Vidéo VSL Intégré'}
+                                    </p>
+                                    <p className="text-[10px] text-slate-400 font-mono">
+                                      {el.props.videoUrl || 'https://youtube.com'}
+                                    </p>
                                   </div>
                                 )}
 
@@ -934,7 +990,8 @@ export function PageBuilderClient({
                                       {textResolved || 'Offre à durée limitée'}
                                     </span>
                                     <div className="flex justify-center gap-4 text-xl font-mono font-bold text-teal-950 mt-1">
-                                      <span>02j</span>:<span>14h</span>:<span>45m</span>:<span>20s</span>
+                                      <span>02j</span>:<span>14h</span>:<span>45m</span>:
+                                      <span>20s</span>
                                     </div>
                                   </div>
                                 )}
@@ -943,7 +1000,9 @@ export function PageBuilderClient({
                                   <div className="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
                                     <div className="flex justify-between text-xs font-bold text-slate-700">
                                       <span>{textResolved}</span>
-                                      <span className="text-teal-700">{el.props.progressPct || 65}%</span>
+                                      <span className="text-teal-700">
+                                        {el.props.progressPct || 65}%
+                                      </span>
                                     </div>
                                     <div className="h-2.5 w-full bg-slate-200 rounded-full overflow-hidden">
                                       <div
@@ -956,7 +1015,9 @@ export function PageBuilderClient({
 
                                 {el.type === 'FORM' && (
                                   <div className="p-5 rounded-2xl border border-teal-200 bg-teal-50/30 space-y-3">
-                                    <h4 className="font-bold text-slate-900 text-xs text-center">{textResolved}</h4>
+                                    <h4 className="font-bold text-slate-900 text-xs text-center">
+                                      {textResolved}
+                                    </h4>
                                     <div className="space-y-2">
                                       <input
                                         type="text"
@@ -992,9 +1053,13 @@ export function PageBuilderClient({
                                     <span className="rounded bg-teal-50 text-teal-700 text-[10px] font-bold px-2 py-0.5 border border-teal-200">
                                       Produit Rattaché
                                     </span>
-                                    <h4 className="font-bold text-slate-900 text-sm">{textResolved}</h4>
+                                    <h4 className="font-bold text-slate-900 text-sm">
+                                      {textResolved}
+                                    </h4>
                                     <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                                      <span className="text-base font-extrabold text-teal-700">25 000 XOF</span>
+                                      <span className="text-base font-extrabold text-teal-700">
+                                        25 000 XOF
+                                      </span>
                                       <button
                                         type="button"
                                         className="rounded-lg bg-teal-600 px-3.5 py-1.5 text-xs font-bold text-white"
@@ -1048,7 +1113,9 @@ export function PageBuilderClient({
 
                   {activeElement.type === 'BUTTON' && (
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Lien du bouton (URL)</label>
+                      <label className="block font-bold text-slate-700 mb-1">
+                        Lien du bouton (URL)
+                      </label>
                       <input
                         type="text"
                         value={activeElement.props.buttonUrl || ''}
@@ -1082,7 +1149,9 @@ export function PageBuilderClient({
                         min={0}
                         max={100}
                         value={activeElement.props.progressPct || 65}
-                        onChange={(e) => updateActiveElementProp('progressPct', Number(e.target.value))}
+                        onChange={(e) =>
+                          updateActiveElementProp('progressPct', Number(e.target.value))
+                        }
                         className="w-full accent-teal-600"
                       />
                     </div>
@@ -1117,13 +1186,17 @@ export function PageBuilderClient({
                         onChange={(e) => updateActiveElementProp('color', e.target.value)}
                         className="h-8 w-10 rounded border border-slate-200 cursor-pointer"
                       />
-                      <span className="font-mono text-slate-600">{activeElement.props.color || '#0f172a'}</span>
+                      <span className="font-mono text-slate-600">
+                        {activeElement.props.color || '#0f172a'}
+                      </span>
                     </div>
                   </div>
 
                   {/* Variables dynamiques */}
                   <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                    <p className="font-bold text-slate-800 text-[11px]">Variables de personnalisation</p>
+                    <p className="font-bold text-slate-800 text-[11px]">
+                      Variables de personnalisation
+                    </p>
                     <div className="flex flex-wrap gap-1 text-[10px]">
                       {[
                         '{{ contact.name }}',
@@ -1187,7 +1260,9 @@ export function PageBuilderClient({
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">Espacement vertical (Padding)</label>
+                    <label className="block font-bold text-slate-700 mb-1">
+                      Espacement vertical (Padding)
+                    </label>
                     <select
                       defaultValue="48px"
                       onChange={(e) => {
@@ -1226,7 +1301,12 @@ export function PageBuilderClient({
       </div>
 
       {/* ───────── Modal: Connect Domain ───────── */}
-      <Modal open={showDomainModal} onClose={() => setShowDomainModal(false)} title="Connecter un nom de domaine" maxWidth="md">
+      <Modal
+        open={showDomainModal}
+        onClose={() => setShowDomainModal(false)}
+        title="Connecter un nom de domaine"
+        maxWidth="md"
+      >
         <form onSubmit={handleConnectDomain} className="space-y-4 text-xs">
           <div>
             <label className="block font-bold text-slate-700 mb-1">Sélectionner le domaine</label>
@@ -1244,7 +1324,8 @@ export function PageBuilderClient({
             </select>
           </div>
           <p className="text-[11px] text-slate-500">
-            Pour ajouter un nouveau domaine (ex: votresite.com), rendez-vous dans l’onglet « Paramètres / Domaines » de Syncrolum.
+            Pour ajouter un nouveau domaine (ex: votresite.com), rendez-vous dans l’onglet «
+            Paramètres / Domaines » de Syncrolum.
           </p>
           <div className="pt-2 flex justify-end gap-2">
             <button
@@ -1266,7 +1347,12 @@ export function PageBuilderClient({
       </Modal>
 
       {/* ───────── Modal: Publish Confirmation ───────── */}
-      <Modal open={showPublishModal} onClose={() => setShowPublishModal(false)} title="Votre page est en ligne ! 🎉" maxWidth="md">
+      <Modal
+        open={showPublishModal}
+        onClose={() => setShowPublishModal(false)}
+        title="Votre page est en ligne ! 🎉"
+        maxWidth="md"
+      >
         <div className="space-y-4 text-xs">
           <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-200 text-emerald-900 space-y-1">
             <p className="font-bold text-sm">Félicitations, votre page est accessible au public.</p>

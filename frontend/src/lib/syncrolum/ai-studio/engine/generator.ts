@@ -13,10 +13,7 @@ import type {
   PageLayoutTree,
 } from '../types';
 
-export function buildFallbackLayoutTree(
-  title: string,
-  analysis: AiPromptAnalysis,
-): PageLayoutTree {
+export function buildFallbackLayoutTree(title: string, analysis: AiPromptAnalysis): PageLayoutTree {
   const dna = analysis.designDna;
 
   const nodes: LayoutNode[] = [
@@ -48,12 +45,14 @@ export function buildFallbackLayoutTree(
           },
           {
             title: 'Intégration CRM Immédiate',
-            description: 'Capture automatique de vos leads et synchronisation instantanée de vos contacts.',
+            description:
+              'Capture automatique de vos leads et synchronisation instantanée de vos contacts.',
             icon: 'Users',
           },
           {
             title: 'Paiements Sécurisés',
-            description: 'Acceptez Mobile Money (Wave, Orange, MTN) et Cartes bancaires sans friction.',
+            description:
+              'Acceptez Mobile Money (Wave, Orange, MTN) et Cartes bancaires sans friction.',
             icon: 'ShieldCheck',
           },
         ],
@@ -77,7 +76,11 @@ export function buildFallbackLayoutTree(
             name: 'Formule Croissance',
             price: '35 000 XOF',
             period: '/mois',
-            features: ['Tout de la formule Démarrage', 'Support prioritaire 24/7', 'Intégrations CRM & Paiements illimitées'],
+            features: [
+              'Tout de la formule Démarrage',
+              'Support prioritaire 24/7',
+              'Intégrations CRM & Paiements illimitées',
+            ],
             highlighted: true,
           },
         ],
@@ -92,13 +95,15 @@ export function buildFallbackLayoutTree(
           {
             author: 'Awa Traoré',
             role: 'Entrepreneure & Directrice Réseau',
-            quote: 'Une solution d’une efficacité redoutable. Mes taux de conversion ont doublé en 30 jours.',
+            quote:
+              'Une solution d’une efficacité redoutable. Mes taux de conversion ont doublé en 30 jours.',
             rating: 5,
           },
           {
             author: 'Mamadou Diallo',
             role: 'Fondateur Agence E-commerce',
-            quote: 'L’intégration avec Wave et Orange Money a fait toute la différence pour mes clients locaux.',
+            quote:
+              'L’intégration avec Wave et Orange Money a fait toute la différence pour mes clients locaux.',
             rating: 5,
           },
         ],
@@ -152,10 +157,14 @@ export function compileLayoutTreeToHtml(
             <a href="${node.contentJson?.ctaPrimaryUrl || '#contact'}" class="w-full sm:w-auto px-8 py-4 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl shadow-lg transition-all duration-200 hover:-translate-y-0.5">
               ${node.contentJson?.ctaPrimaryText || 'Commencer'}
             </a>
-            ${node.contentJson?.ctaSecondaryText ? `
+            ${
+              node.contentJson?.ctaSecondaryText
+                ? `
             <a href="${node.contentJson?.ctaSecondaryUrl || '#features'}" class="w-full sm:w-auto px-8 py-4 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 font-semibold rounded-xl transition">
               ${node.contentJson.ctaSecondaryText}
-            </a>` : ''}
+            </a>`
+                : ''
+            }
           </div>
         </div>
       </section>`;
@@ -169,7 +178,9 @@ export function compileLayoutTreeToHtml(
             <p class="text-slate-600 max-w-xl mx-auto">${node.tagline || ''}</p>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            ${items.map((it: any) => `
+            ${items
+              .map(
+                (it: any) => `
               <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
                 <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center mb-6 font-bold text-xl">
                   ✓
@@ -177,7 +188,9 @@ export function compileLayoutTreeToHtml(
                 <h3 class="text-xl font-bold text-slate-900 mb-3">${it.title}</h3>
                 <p class="text-slate-600 text-sm leading-relaxed">${it.description}</p>
               </div>
-            `).join('')}
+            `,
+              )
+              .join('')}
           </div>
         </div>
       </section>`;
@@ -191,7 +204,9 @@ export function compileLayoutTreeToHtml(
             <p class="text-slate-600 max-w-xl mx-auto">${node.tagline || ''}</p>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
-            ${tiers.map((t: any) => `
+            ${tiers
+              .map(
+                (t: any) => `
               <div class="rounded-2xl p-8 border ${t.highlighted ? 'border-teal-500 ring-2 ring-teal-500/20 bg-teal-50/20' : 'border-slate-200 bg-white'} shadow-sm flex flex-col justify-between">
                 <div>
                   <h3 class="text-lg font-bold text-slate-900">${t.name}</h3>
@@ -207,7 +222,9 @@ export function compileLayoutTreeToHtml(
                   Sélectionner cette offre
                 </button>
               </div>
-            `).join('')}
+            `,
+              )
+              .join('')}
           </div>
         </div>
       </section>`;
@@ -218,14 +235,18 @@ export function compileLayoutTreeToHtml(
         <div class="max-w-5xl mx-auto">
           <h2 class="text-3xl font-bold text-center text-slate-900 mb-12">${node.title || 'Témoignages'}</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            ${items.map((it: any) => `
+            ${items
+              .map(
+                (it: any) => `
               <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex text-amber-400 mb-3">★★★★★</div>
                 <p class="text-slate-700 italic text-sm mb-4">"${it.quote}"</p>
                 <div class="font-bold text-slate-900 text-sm">${it.author}</div>
                 <div class="text-xs text-slate-500">${it.role}</div>
               </div>
-            `).join('')}
+            `,
+              )
+              .join('')}
           </div>
         </div>
       </section>`;

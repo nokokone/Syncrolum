@@ -55,7 +55,7 @@ describe('AI Studio API & Version Manager (Couche 2)', () => {
             operation: 'GENERATE_INITIAL',
             creditsCharged: 1,
           }),
-        })
+        }),
       );
     });
   });
@@ -66,8 +66,18 @@ describe('AI Studio API & Version Manager (Couche 2)', () => {
         id: fakeProjectId,
         name: 'Mon Super Projet',
         designDnaJson: { primaryColor: '#0d9488' },
-        pages: [{ id: 'p1', title: 'Accueil', slug: 'home', path: '/', order: 0, isHomePage: true }],
-        files: [{ id: 'f1', path: 'index.html', filePath: 'index.html', language: 'html', content: '<h1>Test</h1>' }],
+        pages: [
+          { id: 'p1', title: 'Accueil', slug: 'home', path: '/', order: 0, isHomePage: true },
+        ],
+        files: [
+          {
+            id: 'f1',
+            path: 'index.html',
+            filePath: 'index.html',
+            language: 'html',
+            content: '<h1>Test</h1>',
+          },
+        ],
       } as any);
 
       vi.spyOn(prisma.aIStudioVersion, 'findFirst').mockResolvedValueOnce({
@@ -94,7 +104,7 @@ describe('AI Studio API & Version Manager (Couche 2)', () => {
             label: 'v3',
             commitMessage: 'Ajout nouvelle section',
           }),
-        })
+        }),
       );
       expect(snapshot.versionNumber).toBe(3);
     });
@@ -103,7 +113,7 @@ describe('AI Studio API & Version Manager (Couche 2)', () => {
       vi.spyOn(prisma.aIStudioProject, 'findFirst').mockResolvedValueOnce(null);
 
       await expect(
-        VersionManager.listProjectVersions(fakeProjectId, 'wrong-organization-id')
+        VersionManager.listProjectVersions(fakeProjectId, 'wrong-organization-id'),
       ).rejects.toThrow('Projet introuvable ou accès non autorisé.');
     });
   });

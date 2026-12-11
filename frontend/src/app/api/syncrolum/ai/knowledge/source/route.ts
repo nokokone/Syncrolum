@@ -35,12 +35,20 @@ export async function POST(req: NextRequest): Promise<Response> {
       try {
         assertSafePublicUrl(sourceUrl);
       } catch (err) {
-        return jsonError('SECURITY_BLOCKED', 400, err instanceof Error ? err.message : 'URL non autorisée');
+        return jsonError(
+          'SECURITY_BLOCKED',
+          400,
+          err instanceof Error ? err.message : 'URL non autorisée',
+        );
       }
     } else if (sourceType === 'YOUTUBE') {
       const videoId = YoutubeParser.extractVideoId(sourceUrl);
       if (!videoId) {
-        return jsonError('INVALID_YOUTUBE_URL', 400, 'URL YouTube non valide (identifiant vidéo introuvable).');
+        return jsonError(
+          'INVALID_YOUTUBE_URL',
+          400,
+          'URL YouTube non valide (identifiant vidéo introuvable).',
+        );
       }
     }
 
@@ -76,7 +84,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         },
       });
 
-      log.info('[Knowledge Source API] Source mise en file d\'attente', {
+      log.info("[Knowledge Source API] Source mise en file d'attente", {
         documentId: doc.id,
         sourceType,
         sourceUrl,
@@ -93,11 +101,11 @@ export async function POST(req: NextRequest): Promise<Response> {
         { status: 201 },
       );
     } catch (err) {
-      log.error('[Knowledge Source API] Échec de mise en file d\'attente', {
+      log.error("[Knowledge Source API] Échec de mise en file d'attente", {
         err,
         organizationId: resolved.organizationId,
       });
-      return jsonError('QUEUE_FAILED', 500, 'Impossible d\'enregistrer la source d\'ingestion.');
+      return jsonError('QUEUE_FAILED', 500, "Impossible d'enregistrer la source d'ingestion.");
     }
   });
 }

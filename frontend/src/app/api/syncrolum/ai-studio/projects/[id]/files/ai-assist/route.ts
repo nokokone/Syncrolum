@@ -20,7 +20,7 @@ const AiAssistSchema = z.object({
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
@@ -45,7 +45,9 @@ export async function POST(
         project: { organizationId: auth.organizationId },
       },
       include: {
-        project: { select: { id: true, name: true, designDna: true, files: { select: { path: true } } } },
+        project: {
+          select: { id: true, name: true, designDna: true, files: { select: { path: true } } },
+        },
       },
     });
 
@@ -54,12 +56,20 @@ export async function POST(
     }
 
     const allProjectFiles = file.project.files.map((f) => ({ path: f.path }));
-    const staticDiagnostics = diagnoseCode({ path: file.path, content: file.content }, allProjectFiles);
+    const staticDiagnostics = diagnoseCode(
+      { path: file.path, content: file.content },
+      allProjectFiles,
+    );
 
     let explanation = '';
     let suggestedCode = file.content;
     let summary = '';
-    const operation = action === 'FIX_ERRORS' ? 'CODE_FIX' : action === 'EXPLAIN' ? 'CODE_EXPLAIN' : 'CODE_REFACTOR';
+    const operation =
+      action === 'FIX_ERRORS'
+        ? 'CODE_FIX'
+        : action === 'EXPLAIN'
+          ? 'CODE_EXPLAIN'
+          : 'CODE_REFACTOR';
 
     try {
       // Construction du prompt pour l'AI Engine
@@ -78,7 +88,9 @@ ${file.content}
 \`\`\``;
       } else if (action === 'FIX_ERRORS') {
         const errorList = [
-          ...staticDiagnostics.map((d) => `[${d.severity.toUpperCase()}] ${d.message} (Ligne ${d.line || '?'})`),
+          ...staticDiagnostics.map(
+            (d) => `[${d.severity.toUpperCase()}] ${d.message} (Ligne ${d.line || '?'})`,
+          ),
           ...(runtimeErrors || []).map((e) => `[RUNTIME] ${e}`),
         ];
 
@@ -158,7 +170,8 @@ Renvoie le code refactorisé prêt à l'emploi.`;
       } else {
         // REFACTOR
         suggestedCode = file.content;
-        explanation = 'Le code a été analysé selon les standards Syncrolum (Teal, sémantique moderne).';
+        explanation =
+          'Le code a été analysé selon les standards Syncrolum (Teal, sémantique moderne).';
         summary = 'Analyse de qualité effectuée.';
       }
     }

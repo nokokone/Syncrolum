@@ -48,7 +48,9 @@ export default async function VerifyCredentialPage({
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
                   Authenticité Vérifiée
                 </span>
-                <span className="text-xs font-mono text-slate-500 font-semibold">{credential.verificationCode}</span>
+                <span className="text-xs font-mono text-slate-500 font-semibold">
+                  {credential.verificationCode}
+                </span>
               </div>
               <h1 className="text-base font-bold text-slate-900 mt-1">
                 Certificat Officiel & Valide
@@ -84,7 +86,8 @@ export default async function VerifyCredentialPage({
           </div>
 
           <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-            {canvas.reason || 'Pour avoir complété avec succès et brio l’ensemble des modules du programme'}
+            {canvas.reason ||
+              'Pour avoir complété avec succès et brio l’ensemble des modules du programme'}
           </p>
 
           <div className="text-base font-bold text-teal-700 uppercase tracking-wider">
@@ -93,14 +96,18 @@ export default async function VerifyCredentialPage({
 
           <div className="pt-8 border-t border-slate-200 grid grid-cols-2 gap-8 text-xs text-slate-500 max-w-md mx-auto">
             <div className="text-left">
-              <div className="font-serif italic font-bold text-slate-800 text-sm">Directeur Académie</div>
+              <div className="font-serif italic font-bold text-slate-800 text-sm">
+                Directeur Académie
+              </div>
               <div className="text-[10px] text-slate-400">Signature Numérique Valide</div>
             </div>
             <div className="text-right">
               <div className="font-mono text-slate-800 text-xs">
                 {new Date(credential.issuedAt).toLocaleDateString('fr-FR')}
               </div>
-              <div className="text-[10px] text-teal-600 font-semibold">{credential.verificationCode}</div>
+              <div className="text-[10px] text-teal-600 font-semibold">
+                {credential.verificationCode}
+              </div>
             </div>
           </div>
         </div>
@@ -119,20 +126,25 @@ export default async function VerifyCredentialPage({
               <Calendar className="w-4 h-4 text-slate-400" />
               Date de délivrance :
             </span>
-            <span>{new Date(credential.issuedAt).toLocaleDateString('fr-FR', { dateStyle: 'long' })}</span>
+            <span>
+              {new Date(credential.issuedAt).toLocaleDateString('fr-FR', { dateStyle: 'long' })}
+            </span>
           </div>
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-1.5 font-medium text-slate-700">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
               Identifiant Blockchain / Registry :
             </span>
-            <span className="font-mono text-slate-800 font-semibold">{credential.verificationCode}</span>
+            <span className="font-mono text-slate-800 font-semibold">
+              {credential.verificationCode}
+            </span>
           </div>
         </div>
 
         {/* Footer */}
         <div className="text-center text-xs text-slate-400">
-          Vérification fournie par le registre de compétences certifié Syncrolum • {new Date().getFullYear()}
+          Vérification fournie par le registre de compétences certifié Syncrolum •{' '}
+          {new Date().getFullYear()}
         </div>
       </div>
     </div>

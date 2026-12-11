@@ -129,8 +129,7 @@ export async function fetchContactProfile360(
     for (const log of smsLogs) {
       const fromClean = cleanPhone(log.fromNumber);
       const isInbound =
-        Boolean(fromClean && fromClean.endsWith(contactCleanPhone)) ||
-        log.status === 'RECEIVED';
+        Boolean(fromClean && fromClean.endsWith(contactCleanPhone)) || log.status === 'RECEIVED';
 
       timeline.push({
         id: `sms_${log.id}`,
@@ -222,7 +221,7 @@ export async function fetchContactProfile360(
       data: {
         id: contact.id,
         name: fullName,
-        email: contact.email || 'Pas d\'email',
+        email: contact.email || "Pas d'email",
         phone: contact.phone || 'Pas de numéro',
         location,
         stage: contact.stage,
@@ -275,7 +274,7 @@ export async function sendContactMessage(
       });
 
       if (!res.ok) {
-        return { success: false, error: res.reason || 'Échec de l\'envoi du SMS.' };
+        return { success: false, error: res.reason || "Échec de l'envoi du SMS." };
       }
 
       revalidatePath('/app/contacts');
@@ -284,7 +283,7 @@ export async function sendContactMessage(
 
     if (channel === 'EMAIL') {
       if (!contact.email) {
-        return { success: false, error: 'Ce contact ne possède pas d\'adresse email.' };
+        return { success: false, error: "Ce contact ne possède pas d'adresse email." };
       }
 
       const targetEmail = contact.email;

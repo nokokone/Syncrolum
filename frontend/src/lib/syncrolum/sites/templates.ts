@@ -26,7 +26,11 @@ export function resolveCustomValues(
 /**
  * Section Héros par défaut
  */
-export function createHeroSection(title: string, subtitle: string, ctaText = 'Commencer maintenant'): BuilderSection {
+export function createHeroSection(
+  title: string,
+  subtitle: string,
+  ctaText = 'Commencer maintenant',
+): BuilderSection {
   return {
     id: createBlockId('sec'),
     name: 'Section Héros',
@@ -53,7 +57,12 @@ export function createHeroSection(title: string, subtitle: string, ctaText = 'Co
                 id: createBlockId('el'),
                 type: 'heading',
                 content: title,
-                props: { align: 'center', fontSize: 'text-4xl', fontWeight: 'extrabold', color: '#0f172a' },
+                props: {
+                  align: 'center',
+                  fontSize: 'text-4xl',
+                  fontWeight: 'extrabold',
+                  color: '#0f172a',
+                },
               },
               {
                 id: createBlockId('el'),
@@ -84,7 +93,9 @@ export function createHeroSection(title: string, subtitle: string, ctaText = 'Co
 /**
  * Section Bénéfices / Fonctionnalités
  */
-export function createFeaturesSection(features: Array<{ title: string; desc: string }>): BuilderSection {
+export function createFeaturesSection(
+  features: Array<{ title: string; desc: string }>,
+): BuilderSection {
   return {
     id: createBlockId('sec'),
     name: 'Bénéfices Clés',
@@ -95,7 +106,7 @@ export function createFeaturesSection(features: Array<{ title: string; desc: str
     rows: [
       {
         id: createBlockId('row'),
-        columnsCount: (Math.min(features.length, 3) as 1 | 2 | 3),
+        columnsCount: Math.min(features.length, 3) as 1 | 2 | 3,
         columns: features.slice(0, 3).map((f) => ({
           id: createBlockId('col'),
           width: 4,
@@ -183,7 +194,12 @@ export function createThankYouSection(businessName: string): BuilderSection {
                 id: createBlockId('el'),
                 type: 'heading',
                 content: '🎉 Félicitations et Bienvenue !',
-                props: { align: 'center', fontSize: 'text-3xl', fontWeight: 'extrabold', color: '#0d9488' },
+                props: {
+                  align: 'center',
+                  fontSize: 'text-3xl',
+                  fontWeight: 'extrabold',
+                  color: '#0d9488',
+                },
               },
               {
                 id: createBlockId('el'),
@@ -270,7 +286,8 @@ export function generateFunnelAiStructure(input: FunnelAiInput) {
                   {
                     id: createBlockId('el'),
                     type: 'form',
-                    content: 'Formulaire de commande sécurisé Mobile Money (Wave, Orange Money) et Carte',
+                    content:
+                      'Formulaire de commande sécurisé Mobile Money (Wave, Orange Money) et Carte',
                     props: { align: 'center' },
                   },
                 ],
@@ -347,7 +364,8 @@ export const SITE_PRESET_TEMPLATES = [
     id: 'lead-magnet-pro',
     name: 'Tunnel Capture de Leads Pro',
     category: 'Capture',
-    description: 'Page d’optin avec promesse forte, formulaire 2 étapes et page de remerciement avec lien de téléchargement.',
+    description:
+      'Page d’optin avec promesse forte, formulaire 2 étapes et page de remerciement avec lien de téléchargement.',
     icon: 'rocket',
     pagesCount: 2,
   },
@@ -355,7 +373,8 @@ export const SITE_PRESET_TEMPLATES = [
     id: 'sales-checkout-master',
     name: 'Tunnel Vente & Checkout Mobile Money',
     category: 'Ventes',
-    description: 'Page de vente longue, preuve sociale, panier avec Order Bump et encaissement Wave / Orange Money.',
+    description:
+      'Page de vente longue, preuve sociale, panier avec Order Bump et encaissement Wave / Orange Money.',
     icon: 'storefront',
     pagesCount: 3,
   },
@@ -363,7 +382,8 @@ export const SITE_PRESET_TEMPLATES = [
     id: 'mlm-duplication-system',
     name: 'Tunnel Duplication MLM & Réseau',
     category: 'Marketing Relationnel',
-    description: 'Présentation de l’opportunité d’affaires, Plan 48h, intégration WhatsApp et inscription dans l’arbre binaire.',
+    description:
+      'Présentation de l’opportunité d’affaires, Plan 48h, intégration WhatsApp et inscription dans l’arbre binaire.',
     icon: 'palette',
     pagesCount: 3,
   },
@@ -371,7 +391,8 @@ export const SITE_PRESET_TEMPLATES = [
     id: 'agency-portfolio-showcase',
     name: 'Site Web Agence & Services Digitaux',
     category: 'Sites Web',
-    description: 'Site complet 4 pages (Accueil, Services, Portfolio, Contact) avec intégration du Chat Widget direct.',
+    description:
+      'Site complet 4 pages (Accueil, Services, Portfolio, Contact) avec intégration du Chat Widget direct.',
     icon: 'briefcase',
     pagesCount: 4,
   },
@@ -379,7 +400,8 @@ export const SITE_PRESET_TEMPLATES = [
     id: 'ecommerce-store-starter',
     name: 'Boutique E-commerce Moderne',
     category: 'Boutiques',
-    description: 'Boutique avec catalogue synchronisé, filtres de collections, fiche produit et panier d’achat rapide.',
+    description:
+      'Boutique avec catalogue synchronisé, filtres de collections, fiche produit et panier d’achat rapide.',
     icon: 'storefront',
     pagesCount: 3,
   },
@@ -407,12 +429,18 @@ export const FUNNEL_PRESETS = [
 ];
 
 export const createDefaultHeroSection = () =>
-  createHeroSection('Titre de votre offre irrésistible', 'Sous-titre clair expliquant la proposition de valeur.');
+  createHeroSection(
+    'Titre de votre offre irrésistible',
+    'Sous-titre clair expliquant la proposition de valeur.',
+  );
 export const createDefaultBenefitsSection = () =>
   createFeaturesSection([
     { title: 'Bénéfice Clé 1', desc: 'Explication détaillée du premier avantage pour le client.' },
     { title: 'Bénéfice Clé 2', desc: 'Deuxième pilier indispensable à la réussite du prospect.' },
-    { title: 'Bénéfice Clé 3', desc: 'Troisième force différenciante par rapport aux concurrents.' },
+    {
+      title: 'Bénéfice Clé 3',
+      desc: 'Troisième force différenciante par rapport aux concurrents.',
+    },
   ]);
 export const createDefaultProductsSection = (title = 'Nos offres adaptées à votre activité') =>
   createProductsSection(title);

@@ -58,7 +58,7 @@ export async function POST(
       return jsonError(
         quotaCheck.errorCode || 'QUOTA_EXCEEDED',
         quotaCheck.errorCode === 'TENANT_SUSPENDED' ? 403 : 402,
-        quotaCheck.reason || 'Quota de crédits AI Studio dépassé.'
+        quotaCheck.reason || 'Quota de crédits AI Studio dépassé.',
       );
     }
 
@@ -67,8 +67,12 @@ export async function POST(
       parsed.data.mode ||
       (project.pages.length === 0 ? 'INITIAL' : parsed.data.prompt ? 'EDIT' : 'INITIAL');
 
-    const effectivePrompt = parsed.data.prompt || project.promptInitial || `Générer le projet ${project.name}`;
-    const effectiveDna = (parsed.data.designDna || project.designDnaJson || project.designDna || {}) as any;
+    const effectivePrompt =
+      parsed.data.prompt || project.promptInitial || `Générer le projet ${project.name}`;
+    const effectiveDna = (parsed.data.designDna ||
+      project.designDnaJson ||
+      project.designDna ||
+      {}) as any;
 
     const generator = new ProjectGenerator();
     let generationResult;
@@ -101,7 +105,8 @@ export async function POST(
       for (let i = 0; i < generationResult.pages.length; i++) {
         const p = generationResult.pages[i];
         if (!p) continue;
-        const slug = p.path === '/' ? 'home' : p.path.replace(/^\//, '').replace(/[^a-zA-Z0-9_-]/g, '-');
+        const slug =
+          p.path === '/' ? 'home' : p.path.replace(/^\//, '').replace(/[^a-zA-Z0-9_-]/g, '-');
 
         await tx.aIStudioPage.create({
           data: {

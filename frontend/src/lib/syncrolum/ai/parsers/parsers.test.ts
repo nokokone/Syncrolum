@@ -14,7 +14,9 @@ describe('Multi-Source Parsers — Security & Extraction Tests', () => {
 
     it('bloque les adresses de boucle locale (localhost, 127.0.0.1)', () => {
       expect(() => assertSafePublicUrl('http://localhost:3000')).toThrow(/Hôte local non autorisé/);
-      expect(() => assertSafePublicUrl('http://127.0.0.1/admin')).toThrow(/Hôte local non autorisé/);
+      expect(() => assertSafePublicUrl('http://127.0.0.1/admin')).toThrow(
+        /Hôte local non autorisé/,
+      );
       expect(() => assertSafePublicUrl('http://127.0.1.1:8080')).toThrow(/Plage de loopback/);
     });
 
@@ -95,9 +97,13 @@ describe('Multi-Source Parsers — Security & Extraction Tests', () => {
 
   describe('YoutubeParser — Extraction ID & Transcript', () => {
     it('extrait correctement l’ID de vidéo depuis différents formats d’URL YouTube', () => {
-      expect(YoutubeParser.extractVideoId('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+      expect(YoutubeParser.extractVideoId('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBe(
+        'dQw4w9WgXcQ',
+      );
       expect(YoutubeParser.extractVideoId('https://youtu.be/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
-      expect(YoutubeParser.extractVideoId('https://www.youtube.com/shorts/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+      expect(YoutubeParser.extractVideoId('https://www.youtube.com/shorts/dQw4w9WgXcQ')).toBe(
+        'dQw4w9WgXcQ',
+      );
       expect(YoutubeParser.extractVideoId('https://example.com/video')).toBeNull();
     });
   });

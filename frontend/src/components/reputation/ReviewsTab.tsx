@@ -279,7 +279,9 @@ export function ReviewsTab({
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-sm text-slate-900">{review.authorName}</span>
                       {review.authorRole && (
-                        <span className="text-xs text-slate-500 font-medium">({review.authorRole})</span>
+                        <span className="text-xs text-slate-500 font-medium">
+                          ({review.authorRole})
+                        </span>
                       )}
                       <span
                         className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
@@ -319,15 +321,15 @@ export function ReviewsTab({
                       review.status === 'APPROVED'
                         ? 'bg-emerald-100 text-emerald-800'
                         : review.status === 'PENDING'
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-slate-100 text-slate-600'
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-slate-100 text-slate-600'
                     }`}
                   >
                     {review.status === 'APPROVED'
                       ? 'Publié'
                       : review.status === 'PENDING'
-                      ? 'À modérer'
-                      : 'Masqué'}
+                        ? 'À modérer'
+                        : 'Masqué'}
                   </span>
                 </div>
               </div>

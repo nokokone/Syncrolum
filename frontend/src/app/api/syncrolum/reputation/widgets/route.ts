@@ -9,7 +9,9 @@ import { ensureDefaultWidgets } from '@/lib/server/reputation/service';
 
 const CreateWidgetSchema = z.object({
   name: z.string().trim().min(1).max(120),
-  templateKey: z.enum(['CLASSIC_BAR', 'DARK_BAR', 'GRID_CARDS', 'CAROUSEL', 'LIST_FEED']).default('CLASSIC_BAR'),
+  templateKey: z
+    .enum(['CLASSIC_BAR', 'DARK_BAR', 'GRID_CARDS', 'CAROUSEL', 'LIST_FEED'])
+    .default('CLASSIC_BAR'),
   configJson: z.record(z.string(), z.unknown()).optional(),
   isDefault: z.boolean().optional(),
 });

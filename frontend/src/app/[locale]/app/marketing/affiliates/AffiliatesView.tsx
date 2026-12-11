@@ -235,7 +235,9 @@ export function AffiliatesView() {
       });
       if (res.ok) {
         setPayouts((prev) =>
-          prev.map((p) => (p.id === payoutId ? { ...p, status: 'PAID', paidAt: new Date().toISOString() } : p)),
+          prev.map((p) =>
+            p.id === payoutId ? { ...p, status: 'PAID', paidAt: new Date().toISOString() } : p,
+          ),
         );
       }
     } catch {
@@ -261,11 +263,13 @@ export function AffiliatesView() {
             <div className="p-2 rounded-xl bg-teal-50 border border-teal-200 text-teal-700">
               <Handshake className="w-5 h-5" />
             </div>
-            <h1 className="text-xl font-bold text-slate-900">Programme d&apos;Affiliation & Partenaires</h1>
+            <h1 className="text-xl font-bold text-slate-900">
+              Programme d&apos;Affiliation & Partenaires
+            </h1>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Transformez vos clients et ambassadeurs en force de vente. Suivi multi-canaux, commissions
-            automatisées et paiements instantanés.
+            Transformez vos clients et ambassadeurs en force de vente. Suivi multi-canaux,
+            commissions automatisées et paiements instantanés.
           </p>
         </div>
 
@@ -344,7 +348,9 @@ export function AffiliatesView() {
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-              <div className="text-xs font-medium text-slate-500 mb-1">Durée Cookie Attribution</div>
+              <div className="text-xs font-medium text-slate-500 mb-1">
+                Durée Cookie Attribution
+              </div>
               <div className="text-2xl font-bold text-teal-700">30 jours</div>
               <div className="text-[11px] text-slate-400 mt-1">Dernier clic prioritaire</div>
             </div>
@@ -360,7 +366,11 @@ export function AffiliatesView() {
                 <HelpCircle className="w-4 h-4 text-teal-600" />
                 <span>Guide & Fonctionnement du Programme d&apos;Affiliation Syncrolum</span>
               </div>
-              {isFaqOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+              {isFaqOpen ? (
+                <ChevronUp className="w-4 h-4 text-slate-400" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-slate-400" />
+              )}
             </button>
 
             {isFaqOpen && (
@@ -369,24 +379,28 @@ export function AffiliatesView() {
                   <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-1">
                     <h4 className="font-bold text-slate-900">1. Suivi & Cookie 30 Jours</h4>
                     <p className="text-slate-500 text-[11px]">
-                      Chaque affilié dispose d&apos;un lien personnalisé (ex: <code className="text-teal-700">/ref/ambassadeur</code>).
-                      Le cookie reste actif 30 jours pour garantir l&apos;attribution de la vente même si l&apos;achat intervient plus tard.
+                      Chaque affilié dispose d&apos;un lien personnalisé (ex:{' '}
+                      <code className="text-teal-700">/ref/ambassadeur</code>). Le cookie reste
+                      actif 30 jours pour garantir l&apos;attribution de la vente même si
+                      l&apos;achat intervient plus tard.
                     </p>
                   </div>
 
                   <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-1">
                     <h4 className="font-bold text-slate-900">2. Rétention de Sécurité (14j)</h4>
                     <p className="text-slate-500 text-[11px]">
-                      Pour couvrir d&apos;éventuelles annulations ou demandes de remboursement, les gains sont placés en attente
-                      pendant 14 jours avant d&apos;être éligibles au versement automatique.
+                      Pour couvrir d&apos;éventuelles annulations ou demandes de remboursement, les
+                      gains sont placés en attente pendant 14 jours avant d&apos;être éligibles au
+                      versement automatique.
                     </p>
                   </div>
 
                   <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-1">
                     <h4 className="font-bold text-slate-900">3. Paiements Mobile Money Bictorys</h4>
                     <p className="text-slate-500 text-[11px]">
-                      Vos affiliés en Afrique de l&apos;Ouest peuvent renseigner leur numéro Orange Money, MTN MoMo ou Wave.
-                      Les versements s&apos;effectuent directement en XOF sans frais de conversion bancaire.
+                      Vos affiliés en Afrique de l&apos;Ouest peuvent renseigner leur numéro Orange
+                      Money, MTN MoMo ou Wave. Les versements s&apos;effectuent directement en XOF
+                      sans frais de conversion bancaire.
                     </p>
                   </div>
                 </div>
@@ -401,7 +415,8 @@ export function AffiliatesView() {
         <div className="space-y-4 animate-in fade-in">
           <div className="flex items-center justify-between">
             <p className="text-xs text-slate-500">
-              Définissez les règles de rémunération, les pourcentages et les canaux de paiement par offre.
+              Définissez les règles de rémunération, les pourcentages et les canaux de paiement par
+              offre.
             </p>
             <button
               onClick={() => setIsCampaignModalOpen(true)}
@@ -428,7 +443,8 @@ export function AffiliatesView() {
                 {campaigns.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-slate-400">
-                      Aucune campagne d&apos;affiliation. Cliquez sur &quot;Nouvelle campagne&quot; pour démarrer.
+                      Aucune campagne d&apos;affiliation. Cliquez sur &quot;Nouvelle campagne&quot;
+                      pour démarrer.
                     </td>
                   </tr>
                 ) : (
@@ -452,7 +468,9 @@ export function AffiliatesView() {
                           : `${c.commissionValue.toLocaleString('fr-FR')} XOF fixe`}
                       </td>
                       <td className="py-3.5 px-4 text-slate-600">{c.cookieDays} jours</td>
-                      <td className="py-3.5 px-4 text-slate-600">{c._count?.affiliates || 0} membres</td>
+                      <td className="py-3.5 px-4 text-slate-600">
+                        {c._count?.affiliates || 0} membres
+                      </td>
                       <td className="py-3.5 px-4 text-right">
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                           {c.status}
@@ -505,7 +523,8 @@ export function AffiliatesView() {
                 {affiliates.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-8 text-center text-slate-400">
-                      Aucun affilié inscrit. Partagez votre programme ou invitez vos premiers partenaires.
+                      Aucun affilié inscrit. Partagez votre programme ou invitez vos premiers
+                      partenaires.
                     </td>
                   </tr>
                 ) : (
@@ -631,7 +650,8 @@ export function AffiliatesView() {
                           </button>
                         ) : (
                           <span className="text-[11px] text-slate-400">
-                            Payé le {p.paidAt ? new Date(p.paidAt).toLocaleDateString('fr-FR') : '-'}
+                            Payé le{' '}
+                            {p.paidAt ? new Date(p.paidAt).toLocaleDateString('fr-FR') : '-'}
                           </span>
                         )}
                       </td>
@@ -648,7 +668,8 @@ export function AffiliatesView() {
       {activeTab === 'MEDIA' && (
         <div className="space-y-4 animate-in fade-in">
           <p className="text-xs text-slate-500">
-            Mettez à disposition de vos partenaires des visuels promotionnels et des textes prêts à être partagés.
+            Mettez à disposition de vos partenaires des visuels promotionnels et des textes prêts à
+            être partagés.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -689,10 +710,14 @@ export function AffiliatesView() {
       {/* 6. SETTINGS */}
       {activeTab === 'SETTINGS' && (
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4 max-w-xl animate-in fade-in">
-          <h3 className="text-sm font-bold text-slate-900">Paramètres du programme d&apos;affiliation</h3>
+          <h3 className="text-sm font-bold text-slate-900">
+            Paramètres du programme d&apos;affiliation
+          </h3>
           <div className="space-y-3 text-xs">
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Seuil minimum de versement</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Seuil minimum de versement
+              </label>
               <div className="flex items-center gap-2">
                 <input
                   type="number"
@@ -704,7 +729,9 @@ export function AffiliatesView() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Passerelle de versement par défaut</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Passerelle de versement par défaut
+              </label>
               <select className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
                 <option value="BICTORYS">Bictorys (Orange Money / Wave / MTN MoMo)</option>
                 <option value="STRIPE">Stripe Connect (Virement Bancaire International)</option>
@@ -719,7 +746,9 @@ export function AffiliatesView() {
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900">Nouvelle Campagne d&apos;Affiliation</h3>
+              <h3 className="text-sm font-bold text-slate-900">
+                Nouvelle Campagne d&apos;Affiliation
+              </h3>
               <button
                 onClick={() => setIsCampaignModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
@@ -743,7 +772,9 @@ export function AffiliatesView() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Passerelle de paiement</label>
+                  <label className="font-bold text-slate-700 block mb-1">
+                    Passerelle de paiement
+                  </label>
                   <select
                     value={campGateway}
                     onChange={(e) => setCampGateway(e.target.value as any)}
@@ -755,7 +786,9 @@ export function AffiliatesView() {
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Durée Cookie (jours)</label>
+                  <label className="font-bold text-slate-700 block mb-1">
+                    Durée Cookie (jours)
+                  </label>
                   <input
                     type="number"
                     min="1"
@@ -832,7 +865,9 @@ export function AffiliatesView() {
 
             <form onSubmit={handleCreateAffiliate} className="space-y-4 text-xs">
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Campagne de rattachement *</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Campagne de rattachement *
+                </label>
                 <select
                   value={affCampaignId}
                   onChange={(e) => setAffCampaignId(e.target.value)}
@@ -848,7 +883,9 @@ export function AffiliatesView() {
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Nom complet du partenaire *</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Nom complet du partenaire *
+                </label>
                 <input
                   type="text"
                   required
@@ -879,7 +916,9 @@ export function AffiliatesView() {
                   type="text"
                   placeholder="Ex: jeank20"
                   value={affCode}
-                  onChange={(e) => setAffCode(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))}
+                  onChange={(e) =>
+                    setAffCode(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))
+                  }
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono text-xs"
                 />
                 <span className="text-[10px] text-slate-400 mt-1 block">
@@ -925,7 +964,9 @@ export function AffiliatesView() {
 
             <form onSubmit={handleCreatePayout} className="space-y-4 text-xs">
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Affilié bénéficiaire *</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Affilié bénéficiaire *
+                </label>
                 <select
                   value={payoutAffId}
                   onChange={(e) => setPayoutAffId(e.target.value)}
@@ -940,7 +981,9 @@ export function AffiliatesView() {
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Montant à verser (XOF) *</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Montant à verser (XOF) *
+                </label>
                 <input
                   type="number"
                   min="500"

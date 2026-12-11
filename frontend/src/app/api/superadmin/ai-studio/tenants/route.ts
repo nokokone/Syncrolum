@@ -72,7 +72,8 @@ export async function GET(req: NextRequest): Promise<Response> {
           liveDeploymentsCount,
           creditsChargedMonth: usageAgg._sum.creditsCharged || 0,
           creditsChargedThisMonth: usageAgg._sum.creditsCharged || 0,
-          tokensUsedMonth: (usageAgg._sum.promptTokens || 0) + (usageAgg._sum.completionTokens || 0),
+          tokensUsedMonth:
+            (usageAgg._sum.promptTokens || 0) + (usageAgg._sum.completionTokens || 0),
           createdAt: org.createdAt.toISOString(),
         };
       }),

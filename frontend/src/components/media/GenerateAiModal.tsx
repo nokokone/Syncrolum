@@ -36,7 +36,9 @@ export function GenerateAiModal({
   targetFolderName,
 }: GenerateAiModalProps) {
   const [prompt, setPrompt] = useState('');
-  const [style, setStyle] = useState<'realistic' | '3d' | 'minimalist' | 'watercolor' | 'corporate' | 'digital-art'>('realistic');
+  const [style, setStyle] = useState<
+    'realistic' | '3d' | 'minimalist' | 'watercolor' | 'corporate' | 'digital-art'
+  >('realistic');
   const [aspect, setAspect] = useState<'1:1' | '16:9' | '9:16'>('16:9');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

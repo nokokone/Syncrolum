@@ -118,7 +118,9 @@ export function SettingsClient({ user, org }: Props) {
             <div className="card p-6">
               <h2 className="text-lg font-semibold text-ink-900">Abonnement & Licence</h2>
               <p className="mt-2 text-sm text-ink-600">
-                Plan actif : <strong className="font-semibold text-ink-900">{org?.plan ?? 'INFINITY'}</strong> (Statut : {org?.billingStatus ?? 'TRIALING'}).
+                Plan actif :{' '}
+                <strong className="font-semibold text-ink-900">{org?.plan ?? 'INFINITY'}</strong>{' '}
+                (Statut : {org?.billingStatus ?? 'TRIALING'}).
               </p>
             </div>
 

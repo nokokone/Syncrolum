@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -1048,7 +1048,7 @@ function ComplianceStrip() {
           scoring IA RezoBrain
         </span>
       </div>
-      <span className="font-mono text-[11px] text-[#6E7A74]">Syncrolum OS v2 · Inbox edition</span>
+      <span className="font-mono text-[11px] text-[#6E7A74]">Syncrolum · Inbox edition</span>
     </footer>
   );
 }

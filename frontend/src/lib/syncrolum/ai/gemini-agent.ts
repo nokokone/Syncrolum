@@ -1,6 +1,9 @@
 import { prisma } from '@/lib/server/prisma';
 import { GoogleGenAI, Type } from '@google/genai';
-import { sendOmnichannelMessage, type OmnichannelDispatchResult } from '@/lib/syncrolum/communications/dispatcher';
+import {
+  sendOmnichannelMessage,
+  type OmnichannelDispatchResult,
+} from '@/lib/syncrolum/communications/dispatcher';
 import { KnowledgeRetrievalService } from './rag-retrieval';
 import { log } from '@/lib/server/observability/log';
 
@@ -97,7 +100,8 @@ export class SyncrolumAIAgent {
       });
 
       const rawSettings = (org?.ai_settings as Record<string, unknown> | null) ?? {};
-      const isAiEnabled = typeof rawSettings.isAiEnabled === 'boolean' ? rawSettings.isAiEnabled : false;
+      const isAiEnabled =
+        typeof rawSettings.isAiEnabled === 'boolean' ? rawSettings.isAiEnabled : false;
 
       if (!isAiEnabled) {
         log.info('[Gemini Agent] IA désactivée pour cette organisation.', { organizationId });
@@ -130,10 +134,13 @@ export class SyncrolumAIAgent {
           })
         : [];
 
-      const history = (recentLogs ?? []).slice().reverse().map((msg) => ({
-        role: msg.status === 'RECEIVED' ? 'user' : 'model',
-        parts: [{ text: msg.body }],
-      }));
+      const history = (recentLogs ?? [])
+        .slice()
+        .reverse()
+        .map((msg) => ({
+          role: msg.status === 'RECEIVED' ? 'user' : 'model',
+          parts: [{ text: msg.body }],
+        }));
 
       // 2. Recherche sémantique du contexte métier via le RAG pgvector
       const relevantContext = await KnowledgeRetrievalService.searchRelevantContext(
@@ -234,7 +241,7 @@ Si le prospect est prêt, utilise l'outil book_appointment. S'il pose une questi
       return { processed: true };
     } catch (error: unknown) {
       const errorMsg = error instanceof Error ? error.message : String(error);
-      log.error('[Gemini Agent] Erreur lors de l\'orchestration conversationnelle', {
+      log.error("[Gemini Agent] Erreur lors de l'orchestration conversationnelle", {
         error: errorMsg,
         contactId,
         organizationId,
@@ -292,7 +299,8 @@ Si le prospect est prêt, utilise l'outil book_appointment. S'il pose une questi
 
       case 'book_appointment': {
         const datetimeIso = String(args.datetimeIso || '');
-        const durationMinutes = typeof args.durationMinutes === 'number' ? args.durationMinutes : 30;
+        const durationMinutes =
+          typeof args.durationMinutes === 'number' ? args.durationMinutes : 30;
         const startAt = new Date(datetimeIso);
 
         if (Number.isNaN(startAt.getTime())) {
@@ -359,7 +367,7 @@ Si le prospect est prêt, utilise l'outil book_appointment. S'il pose une questi
           },
         });
 
-        log.warn('[Gemini Agent] Transfert d\'urgence au distributeur humain', {
+        log.warn("[Gemini Agent] Transfert d'urgence au distributeur humain", {
           contactId,
           organizationId: orgId,
           reason,

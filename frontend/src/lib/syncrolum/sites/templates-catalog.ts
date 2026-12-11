@@ -128,15 +128,21 @@ const mlmDuplicationPages: TemplatePageDef[] = [
       gridSec('Bénéfices Clés', '#f8fafc', [
         [
           el('HEADING', { text: '⚡ Duplication Clé en Main', fontSize: '18px' }),
-          el('PARAGRAPH', { text: 'Un système que chaque membre de votre équipe peut répliquer en moins de 10 minutes chrono.' }),
+          el('PARAGRAPH', {
+            text: 'Un système que chaque membre de votre équipe peut répliquer en moins de 10 minutes chrono.',
+          }),
         ],
         [
           el('HEADING', { text: '📲 Intégration WhatsApp', fontSize: '18px' }),
-          el('PARAGRAPH', { text: 'Capturez les coordonnées WhatsApp et déclenchez des relances automatisées instantanément.' }),
+          el('PARAGRAPH', {
+            text: 'Capturez les coordonnées WhatsApp et déclenchez des relances automatisées instantanément.',
+          }),
         ],
         [
           el('HEADING', { text: '🌍 Écosystème Afrique & Monde', fontSize: '18px' }),
-          el('PARAGRAPH', { text: 'Parfaitement calibré pour les paiements Mobile Money (Wave, Orange, MTN) et CB internationales.' }),
+          el('PARAGRAPH', {
+            text: 'Parfaitement calibré pour les paiements Mobile Money (Wave, Orange, MTN) et CB internationales.',
+          }),
         ],
       ]),
     ],
@@ -161,12 +167,16 @@ const mlmDuplicationPages: TemplatePageDef[] = [
         }),
         el('BUTTON', {
           text: 'Réserver mon appel de qualification sur WhatsApp →',
-          buttonUrl: 'https://wa.me/?text=Bonjour,%20je%20souhaite%20rejoindre%20votre%20équipe%20MLM',
+          buttonUrl:
+            'https://wa.me/?text=Bonjour,%20je%20souhaite%20rejoindre%20votre%20équipe%20MLM',
           backgroundColor: '#0d9488',
         }),
       ]),
       sec('Témoignages & Preuves Sociales', '#f8fafc', [
-        el('HEADING', { text: 'Ils ont transformé leur activité grâce à notre système', fontSize: '24px' }),
+        el('HEADING', {
+          text: 'Ils ont transformé leur activité grâce à notre système',
+          fontSize: '24px',
+        }),
         el('PARAGRAPH', {
           text: '« En 60 jours, mon équipe est passée de 12 à 148 distributeurs actifs dans 4 pays. » — Fatou D., Abidjan',
         }),
@@ -179,7 +189,10 @@ const mlmDuplicationPages: TemplatePageDef[] = [
     order: 2,
     contentJson: [
       sec('Remerciements', '#ffffff', [
-        el('HEADING', { text: '🎉 Félicitations ! Votre demande a été enregistrée avec succès.', color: '#0d9488' }),
+        el('HEADING', {
+          text: '🎉 Félicitations ! Votre demande a été enregistrée avec succès.',
+          color: '#0d9488',
+        }),
         el('PARAGRAPH', {
           text: 'Consultez dès maintenant vos messages WhatsApp ou votre boîte mail pour accéder à votre pack de bienvenue.',
           color: '#475569',
@@ -228,7 +241,10 @@ const coachingHighTicketPages: TemplatePageDef[] = [
     order: 1,
     contentJson: [
       sec('Calendrier & Formulaire', '#ffffff', [
-        el('HEADING', { text: 'Choisissez un créneau pour votre diagnostic stratégique offert', color: '#0f172a' }),
+        el('HEADING', {
+          text: 'Choisissez un créneau pour votre diagnostic stratégique offert',
+          color: '#0f172a',
+        }),
         el('PARAGRAPH', {
           text: 'Attention : nous n’acceptons que 5 nouveaux accompagnements par mois afin de garantir des résultats d’excellence.',
           color: '#e11d48',
@@ -285,15 +301,21 @@ const productSalesPages: TemplatePageDef[] = [
       gridSec('Programme en 4 Modules', '#f8fafc', [
         [
           el('HEADING', { text: 'Module 1 : Fondations', fontSize: '18px' }),
-          el('PARAGRAPH', { text: 'Positionnement stratégique, avatar client et offre irrésistible.' }),
+          el('PARAGRAPH', {
+            text: 'Positionnement stratégique, avatar client et offre irrésistible.',
+          }),
         ],
         [
           el('HEADING', { text: 'Module 2 : Tunnels de Vente', fontSize: '18px' }),
-          el('PARAGRAPH', { text: 'Création pas à pas de votre machine de conversion dans Syncrolum.' }),
+          el('PARAGRAPH', {
+            text: 'Création pas à pas de votre machine de conversion dans Syncrolum.',
+          }),
         ],
         [
           el('HEADING', { text: 'Module 3 : Trafic & Publicités', fontSize: '18px' }),
-          el('PARAGRAPH', { text: 'Meta Ads, TikTok & stratégies organiques WhatsApp à fort impact.' }),
+          el('PARAGRAPH', {
+            text: 'Meta Ads, TikTok & stratégies organiques WhatsApp à fort impact.',
+          }),
         ],
       ]),
       sec('Garantie 30 Jours Satisfait ou Remboursé', '#ffffff', [
@@ -332,7 +354,10 @@ const productSalesPages: TemplatePageDef[] = [
     order: 2,
     contentJson: [
       sec('Accès Immédiat', '#ffffff', [
-        el('HEADING', { text: '🎉 Bienvenue à bord ! Votre commande est validée.', color: '#0d9488' }),
+        el('HEADING', {
+          text: '🎉 Bienvenue à bord ! Votre commande est validée.',
+          color: '#0d9488',
+        }),
         el('PARAGRAPH', {
           text: 'Vos accès personnels à la plateforme de formation ont été envoyés par email et SMS.',
         }),
@@ -436,15 +461,21 @@ const agencyWebsitePages: TemplatePageDef[] = [
       gridSec('Nos 3 Domaines d’Intervention', '#f8fafc', [
         [
           el('HEADING', { text: 'Tunnels & Taux de Conversion', fontSize: '18px' }),
-          el('PARAGRAPH', { text: 'Design soigné et architecture optimisée pour convertir chaque clic en client.' }),
+          el('PARAGRAPH', {
+            text: 'Design soigné et architecture optimisée pour convertir chaque clic en client.',
+          }),
         ],
         [
           el('HEADING', { text: 'Publicité en Ligne (Ads)', fontSize: '18px' }),
-          el('PARAGRAPH', { text: 'Campagnes Meta, Google & TikTok pilotées au retour sur investissement.' }),
+          el('PARAGRAPH', {
+            text: 'Campagnes Meta, Google & TikTok pilotées au retour sur investissement.',
+          }),
         ],
         [
           el('HEADING', { text: 'Automatisation CRM & WhatsApp', fontSize: '18px' }),
-          el('PARAGRAPH', { text: 'Intégration d’outils CRM et relances intelligentes multicanaux.' }),
+          el('PARAGRAPH', {
+            text: 'Intégration d’outils CRM et relances intelligentes multicanaux.',
+          }),
         ],
       ]),
     ],
@@ -455,7 +486,10 @@ const agencyWebsitePages: TemplatePageDef[] = [
     order: 1,
     contentJson: [
       sec('Détail des Services', '#ffffff', [
-        el('HEADING', { text: 'Des Solutions Concrètes et Mesurables pour Votre Croissance', color: '#0f172a' }),
+        el('HEADING', {
+          text: 'Des Solutions Concrètes et Mesurables pour Votre Croissance',
+          color: '#0f172a',
+        }),
         el('PARAGRAPH', {
           text: 'Chaque projet est mené avec rigueur selon notre méthodologie agile en 4 étapes.',
         }),
@@ -470,21 +504,37 @@ const agencyWebsitePages: TemplatePageDef[] = [
       gridSec('Grille Tarifaire', '#ffffff', [
         [
           el('HEADING', { text: 'Offre Starter', fontSize: '20px' }),
-          el('PARAGRAPH', { text: 'Idéale pour lancer un premier tunnel de capture et valider une offre.' }),
+          el('PARAGRAPH', {
+            text: 'Idéale pour lancer un premier tunnel de capture et valider une offre.',
+          }),
           el('HEADING', { text: '250 000 XOF', color: '#0d9488' }),
-          el('BUTTON', { text: 'Sélectionner Starter', buttonUrl: '/contact', backgroundColor: '#0d9488' }),
+          el('BUTTON', {
+            text: 'Sélectionner Starter',
+            buttonUrl: '/contact',
+            backgroundColor: '#0d9488',
+          }),
         ],
         [
           el('HEADING', { text: 'Offre Pro (Populaire)', fontSize: '20px' }),
           el('PARAGRAPH', { text: 'Tunnel complet + intégration CRM + passerelles de paiement.' }),
           el('HEADING', { text: '600 000 XOF', color: '#0d9488' }),
-          el('BUTTON', { text: 'Sélectionner Pro', buttonUrl: '/contact', backgroundColor: '#0d9488' }),
+          el('BUTTON', {
+            text: 'Sélectionner Pro',
+            buttonUrl: '/contact',
+            backgroundColor: '#0d9488',
+          }),
         ],
         [
           el('HEADING', { text: 'Offre Entreprise', fontSize: '20px' }),
-          el('PARAGRAPH', { text: 'Architecture sur mesure, automatisation poussée et accompagnement 3 mois.' }),
+          el('PARAGRAPH', {
+            text: 'Architecture sur mesure, automatisation poussée et accompagnement 3 mois.',
+          }),
           el('HEADING', { text: 'Sur Devis', color: '#0d9488' }),
-          el('BUTTON', { text: 'Nous Contacter', buttonUrl: '/contact', backgroundColor: '#0f172a' }),
+          el('BUTTON', {
+            text: 'Nous Contacter',
+            buttonUrl: '/contact',
+            backgroundColor: '#0f172a',
+          }),
         ],
       ]),
     ],
@@ -496,7 +546,9 @@ const agencyWebsitePages: TemplatePageDef[] = [
     contentJson: [
       sec('Contactez Notre Équipe', '#ffffff', [
         el('HEADING', { text: 'Parlons de Votre Prochain Palier de Croissance', color: '#0f172a' }),
-        el('PARAGRAPH', { text: 'Remplissez le formulaire ci-dessous et recevez une réponse sous 24 heures ouvrées.' }),
+        el('PARAGRAPH', {
+          text: 'Remplissez le formulaire ci-dessous et recevez une réponse sous 24 heures ouvrées.',
+        }),
         el('FORM', {
           text: 'Formulaire de Contact : Nom, Entreprise, Email, Téléphone WhatsApp, Projet',
           buttonText: 'Envoyer ma demande de devis →',
@@ -537,7 +589,10 @@ const coachWebsitePages: TemplatePageDef[] = [
     order: 1,
     contentJson: [
       sec('Parcours & Philosophie', '#ffffff', [
-        el('HEADING', { text: 'Mon Parcours : 12 Années au Service de l’Excellence', color: '#0f172a' }),
+        el('HEADING', {
+          text: 'Mon Parcours : 12 Années au Service de l’Excellence',
+          color: '#0f172a',
+        }),
         el('PARAGRAPH', {
           text: 'Après avoir managé des équipes commerciales de premier plan dans l’UEMOA, j’ai fondé mon cabinet pour transmettre des compétences actionnables.',
         }),
@@ -552,15 +607,21 @@ const coachWebsitePages: TemplatePageDef[] = [
       gridSec('Nos 3 Programmes Signature', '#f8fafc', [
         [
           el('HEADING', { text: '1. Leadership & Négociation', fontSize: '18px' }),
-          el('PARAGRAPH', { text: 'Pour les dirigeants souhaitant inspirer leurs équipes et closer avec élégance.' }),
+          el('PARAGRAPH', {
+            text: 'Pour les dirigeants souhaitant inspirer leurs équipes et closer avec élégance.',
+          }),
         ],
         [
           el('HEADING', { text: '2. Duplication Commerciale', fontSize: '18px' }),
-          el('PARAGRAPH', { text: 'Pour les réseaux MLM et équipes de distribution en quête de scalabilité.' }),
+          el('PARAGRAPH', {
+            text: 'Pour les réseaux MLM et équipes de distribution en quête de scalabilité.',
+          }),
         ],
         [
           el('HEADING', { text: '3. Mentorat Individuel VIP', fontSize: '18px' }),
-          el('PARAGRAPH', { text: 'Accompagnement 1-on-1 sur 6 mois pour un saut quantique de chiffre d’affaires.' }),
+          el('PARAGRAPH', {
+            text: 'Accompagnement 1-on-1 sur 6 mois pour un saut quantique de chiffre d’affaires.',
+          }),
         ],
       ]),
     ],
@@ -610,7 +671,9 @@ const b2bCorporateWebsitePages: TemplatePageDef[] = [
         ],
         [
           el('HEADING', { text: '99.8% Uptime', color: '#0d9488' }),
-          el('PARAGRAPH', { text: 'Fiabilité et sécurité conforme aux exigences bancaires et télécoms.' }),
+          el('PARAGRAPH', {
+            text: 'Fiabilité et sécurité conforme aux exigences bancaires et télécoms.',
+          }),
         ],
         [
           el('HEADING', { text: 'Support 24/7', color: '#0d9488' }),
@@ -651,7 +714,10 @@ const b2bCorporateWebsitePages: TemplatePageDef[] = [
     order: 3,
     contentJson: [
       sec('Contact B2B', '#ffffff', [
-        el('HEADING', { text: 'Solliciter un Échange avec Notre Direction Commerciale', color: '#0f172a' }),
+        el('HEADING', {
+          text: 'Solliciter un Échange avec Notre Direction Commerciale',
+          color: '#0f172a',
+        }),
         el('FORM', {
           text: 'Formulaire B2B : Nom, Fonction, Société, Téléphone professionnel, Cahier des charges',
           buttonText: 'Transmettre ma demande d’offre B2B →',
@@ -700,7 +766,9 @@ const modernMultiStorePages: TemplatePageDef[] = [
     contentJson: [
       sec('Grille Catalogue', '#ffffff', [
         el('HEADING', { text: 'Tous Nos Produits Certifiés', color: '#0f172a' }),
-        el('PARAGRAPH', { text: 'Filtrez par catégorie et bénéficiez de réductions pour les commandes en lot.' }),
+        el('PARAGRAPH', {
+          text: 'Filtrez par catégorie et bénéficiez de réductions pour les commandes en lot.',
+        }),
         el('PRODUCT_CARD', { text: 'Gélules Vitalité Bio - 60 gélules' }),
         el('PRODUCT_CARD', { text: 'Thé Détox Pureté Naturelle' }),
       ]),
@@ -713,7 +781,9 @@ const modernMultiStorePages: TemplatePageDef[] = [
     contentJson: [
       sec('Assistance Commande', '#ffffff', [
         el('HEADING', { text: 'Une Question sur Votre Commande ou Livraison ?', color: '#0f172a' }),
-        el('PARAGRAPH', { text: 'Notre service client répond sur WhatsApp du lundi au samedi de 8h à 19h.' }),
+        el('PARAGRAPH', {
+          text: 'Notre service client répond sur WhatsApp du lundi au samedi de 8h à 19h.',
+        }),
         el('BUTTON', {
           text: 'Contacter le Service Client sur WhatsApp →',
           buttonUrl: 'https://wa.me/',
@@ -744,11 +814,19 @@ const digitalProductsStorePages: TemplatePageDef[] = [
       gridSec('Produits Numériques Populaires', '#f8fafc', [
         [
           el('PRODUCT_CARD', { text: 'Ebook : Le Guide du Recrutement MLM Moderne' }),
-          el('BUTTON', { text: 'Acheter pour 15 000 XOF', buttonUrl: '/checkout', backgroundColor: '#0d9488' }),
+          el('BUTTON', {
+            text: 'Acheter pour 15 000 XOF',
+            buttonUrl: '/checkout',
+            backgroundColor: '#0d9488',
+          }),
         ],
         [
           el('PRODUCT_CARD', { text: 'Pack de 50 Templates WhatsApp & Scripts de Vente' }),
-          el('BUTTON', { text: 'Acheter pour 25 000 XOF', buttonUrl: '/checkout', backgroundColor: '#0d9488' }),
+          el('BUTTON', {
+            text: 'Acheter pour 25 000 XOF',
+            buttonUrl: '/checkout',
+            backgroundColor: '#0d9488',
+          }),
         ],
       ]),
     ],
@@ -853,7 +931,8 @@ export const SITES_TEMPLATES_CATALOG: SiteTemplateItem[] = [
     name: 'Tunnel Recrutement & Duplication MLM',
     kind: 'TUNNEL',
     category: 'Marketing de Réseau & MLM',
-    description: 'Système complet de capture de filleuls, présentation vidéo de l’opportunité et onboarding automatisé.',
+    description:
+      'Système complet de capture de filleuls, présentation vidéo de l’opportunité et onboarding automatisé.',
     badges: ['3 étapes', 'Formulaire WhatsApp', 'Vidéo VSL'],
     pages: mlmDuplicationPages,
   },
@@ -862,7 +941,8 @@ export const SITES_TEMPLATES_CATALOG: SiteTemplateItem[] = [
     name: 'Tunnel Coaching & Consultation Haute Valeur',
     kind: 'TUNNEL',
     category: 'Coaching & Consulting',
-    description: 'Tunnel avec étude de cas vidéo, formulaire de qualification approfondi et prise de rendez-vous stratégique.',
+    description:
+      'Tunnel avec étude de cas vidéo, formulaire de qualification approfondi et prise de rendez-vous stratégique.',
     badges: ['3 étapes', 'Réservation de créneaux', 'Haute Conversion'],
     pages: coachingHighTicketPages,
   },
@@ -871,7 +951,8 @@ export const SITES_TEMPLATES_CATALOG: SiteTemplateItem[] = [
     name: 'Tunnel Vente Produit & Formation',
     kind: 'TUNNEL',
     category: 'Infoproduits & E-commerce',
-    description: 'Page de vente longue détaillée, bon de commande connecté aux passerelles Paiements et confirmation.',
+    description:
+      'Page de vente longue détaillée, bon de commande connecté aux passerelles Paiements et confirmation.',
     badges: ['3 étapes', 'Checkout Mobile Money & CB', 'Garantie 30J'],
     pages: productSalesPages,
   },
@@ -880,7 +961,8 @@ export const SITES_TEMPLATES_CATALOG: SiteTemplateItem[] = [
     name: 'Tunnel Webinaire & Masterclass en Direct',
     kind: 'TUNNEL',
     category: 'Événements & Webinaire',
-    description: 'Page d’inscription avec compte à rebours dynamique, programme détaillé et confirmation avec rappel WhatsApp.',
+    description:
+      'Page d’inscription avec compte à rebours dynamique, programme détaillé et confirmation avec rappel WhatsApp.',
     badges: ['2 étapes', 'Compte à rebours', 'Rappels WhatsApp'],
     pages: webinarFunnelPages,
   },
@@ -891,7 +973,8 @@ export const SITES_TEMPLATES_CATALOG: SiteTemplateItem[] = [
     name: 'Site Agence Digitale & Marketing',
     kind: 'WEBSITE',
     category: 'Agences & Prestataires',
-    description: 'Site vitrine moderne 4 pages avec grille de services, 3 offres tarifaires et formulaire de devis connecté au CRM.',
+    description:
+      'Site vitrine moderne 4 pages avec grille de services, 3 offres tarifaires et formulaire de devis connecté au CRM.',
     badges: ['4 pages', 'Grille Tarifaire', 'Formulaire Devis'],
     pages: agencyWebsitePages,
   },
@@ -900,7 +983,8 @@ export const SITES_TEMPLATES_CATALOG: SiteTemplateItem[] = [
     name: 'Site Coach, Consultant & Formateur',
     kind: 'WEBSITE',
     category: 'Coaching & Consulting',
-    description: 'Site professionnel mettant en valeur votre méthode, votre parcours, vos programmes et vos témoignages clients.',
+    description:
+      'Site professionnel mettant en valeur votre méthode, votre parcours, vos programmes et vos témoignages clients.',
     badges: ['4 pages', 'Bio & Témoignages', 'Programmes'],
     pages: coachWebsitePages,
   },
@@ -909,7 +993,8 @@ export const SITES_TEMPLATES_CATALOG: SiteTemplateItem[] = [
     name: 'Site Entreprise & Services B2B',
     kind: 'WEBSITE',
     category: 'Corporate & Entreprises',
-    description: 'Design corporate épuré vert/teal & blanc avec chiffres clés, réalisations et formulaire B2B.',
+    description:
+      'Design corporate épuré vert/teal & blanc avec chiffres clés, réalisations et formulaire B2B.',
     badges: ['4 pages', 'Chiffres clés', 'Études de cas'],
     pages: b2bCorporateWebsitePages,
   },
@@ -920,7 +1005,8 @@ export const SITES_TEMPLATES_CATALOG: SiteTemplateItem[] = [
     name: 'Boutique Moderne Multi-Produits',
     kind: 'STORE',
     category: 'E-commerce & Retail',
-    description: 'Boutique e-commerce avec bannière promotionnelle, catalogue produits connectés aux Paiements et réassurance livraison.',
+    description:
+      'Boutique e-commerce avec bannière promotionnelle, catalogue produits connectés aux Paiements et réassurance livraison.',
     badges: ['3 pages', 'Catalogue Dynamique', 'Wave & Orange'],
     pages: modernMultiStorePages,
   },
@@ -929,7 +1015,8 @@ export const SITES_TEMPLATES_CATALOG: SiteTemplateItem[] = [
     name: 'Boutique Produits Numériques & Formations',
     kind: 'STORE',
     category: 'Produits Digitaux',
-    description: 'Optimisée pour la vente d’ebooks, templates et masterclasses avec téléchargement immédiat et support FAQ.',
+    description:
+      'Optimisée pour la vente d’ebooks, templates et masterclasses avec téléchargement immédiat et support FAQ.',
     badges: ['2 pages', 'Livraison Immédiate', 'FAQ Support'],
     pages: digitalProductsStorePages,
   },
@@ -940,7 +1027,8 @@ export const SITES_TEMPLATES_CATALOG: SiteTemplateItem[] = [
     name: 'Blog Croissance & Business',
     kind: 'BLOG',
     category: 'Médias & Contenus',
-    description: 'Blog professionnel prêt à l’emploi avec 3 articles complets pré-rédigés en français sur le MLM, le closing et l’IA.',
+    description:
+      'Blog professionnel prêt à l’emploi avec 3 articles complets pré-rédigés en français sur le MLM, le closing et l’IA.',
     badges: ['1 BlogSite', '3 Articles Rédigés', 'Catégories'],
     posts: growthBusinessBlogPosts,
   },

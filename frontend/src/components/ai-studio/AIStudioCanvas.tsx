@@ -34,7 +34,15 @@ export interface CanvasPage {
 }
 
 export interface AIStudioCanvasHandle {
-  updateNodeContent: (nodeId: string, updates: { text?: string | undefined; href?: string | undefined; src?: string | undefined; alt?: string | undefined }) => void;
+  updateNodeContent: (
+    nodeId: string,
+    updates: {
+      text?: string | undefined;
+      href?: string | undefined;
+      src?: string | undefined;
+      alt?: string | undefined;
+    },
+  ) => void;
   updateNodeStyle: (nodeId: string, styles: Record<string, string>) => void;
 }
 
@@ -42,7 +50,13 @@ export const AIStudioCanvas = forwardRef<
   AIStudioCanvasHandle,
   {
     pages: CanvasPage[];
-    files?: Array<{ path?: string; filePath?: string; content: string; language?: string; fileType?: string }>;
+    files?: Array<{
+      path?: string;
+      filePath?: string;
+      content: string;
+      language?: string;
+      fileType?: string;
+    }>;
     activePageSlug: string;
     onSelectPage: (slugOrPath: string) => void;
     designDna?: any;
@@ -73,17 +87,23 @@ export const AIStudioCanvas = forwardRef<
     saveStatus = 'saved',
     onInlineTextChanged,
   },
-  ref
+  ref,
 ) {
   const [viewport, setViewport] = useState<ViewportMode>('desktop');
   const [isEditMode, setIsEditMode] = useState<boolean>(true);
   const [isReloading, setIsReloading] = useState(false);
-  const [runtimeError, setRuntimeError] = useState<{ message: string; source?: string; lineno?: number } | null>(null);
+  const [runtimeError, setRuntimeError] = useState<{
+    message: string;
+    source?: string;
+    lineno?: number;
+  } | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   // Déterminer la page active
-  const activePage = pages.find((p) => p.slug === activePageSlug || p.path === activePageSlug) || pages[0];
-  const activePath = activePage?.path || (activePage?.isHomePage ? '/' : `/${activePage?.slug || ''}`);
+  const activePage =
+    pages.find((p) => p.slug === activePageSlug || p.path === activePageSlug) || pages[0];
+  const activePath =
+    activePage?.path || (activePage?.isHomePage ? '/' : `/${activePage?.slug || ''}`);
 
   // Assemblage sécurisé HTML avec le SandboxBundler
   const bundledHtml = useMemo(() => {
@@ -105,7 +125,7 @@ export const AIStudioCanvas = forwardRef<
             nodeId,
             content: updates,
           },
-          '*'
+          '*',
         );
       }
     },
@@ -117,7 +137,7 @@ export const AIStudioCanvas = forwardRef<
             nodeId,
             styles,
           },
-          '*'
+          '*',
         );
       }
     },
@@ -131,7 +151,7 @@ export const AIStudioCanvas = forwardRef<
           type: 'TOGGLE_EDIT_MODE',
           enabled,
         },
-        '*'
+        '*',
       );
     }
   };
@@ -148,7 +168,7 @@ export const AIStudioCanvas = forwardRef<
           type: 'SELECT_NODE',
           nodeId: selectedNodeId,
         },
-        '*'
+        '*',
       );
     }
   }, [selectedNodeId]);
@@ -169,7 +189,9 @@ export const AIStudioCanvas = forwardRef<
 
       // 2. Navigation interne initiée dans l'iframe (#/services ou lien)
       if (event.data.type === 'SYNCROLUM_PAGE_CHANGED' && event.data.path) {
-        const found = pages.find((p) => (p.path || (p.isHomePage ? '/' : `/${p.slug}`)) === event.data.path);
+        const found = pages.find(
+          (p) => (p.path || (p.isHomePage ? '/' : `/${p.slug}`)) === event.data.path,
+        );
         if (found) {
           onSelectPage(found.slug);
         }
@@ -203,8 +225,11 @@ export const AIStudioCanvas = forwardRef<
   // Navigation déclenchée depuis le sélecteur parent vers l'iframe
   const handlePageChange = (targetSlugOrPath: string) => {
     onSelectPage(targetSlugOrPath);
-    const targetPage = pages.find((p) => p.slug === targetSlugOrPath || p.path === targetSlugOrPath);
-    const targetPath = targetPage?.path || (targetPage?.isHomePage ? '/' : `/${targetPage?.slug || ''}`);
+    const targetPage = pages.find(
+      (p) => p.slug === targetSlugOrPath || p.path === targetSlugOrPath,
+    );
+    const targetPath =
+      targetPage?.path || (targetPage?.isHomePage ? '/' : `/${targetPage?.slug || ''}`);
 
     if (iframeRef.current?.contentWindow) {
       iframeRef.current.contentWindow.postMessage(
@@ -212,7 +237,7 @@ export const AIStudioCanvas = forwardRef<
           type: 'SYNCROLUM_NAVIGATE_PAGE',
           path: targetPath,
         },
-        '*'
+        '*',
       );
     }
   };
@@ -303,8 +328,11 @@ export const AIStudioCanvas = forwardRef<
               onClick={onUndo}
               disabled={!canUndo}
               title="Annuler (Ctrl+Z)"
-              className={`flex h-7 w-7 items-center justify-center rounded-md transition ${canUndo ? 'text-slate-700 hover:bg-white hover:shadow-2xs' : 'text-slate-300 cursor-not-allowed'
-                }`}
+              className={`flex h-7 w-7 items-center justify-center rounded-md transition ${
+                canUndo
+                  ? 'text-slate-700 hover:bg-white hover:shadow-2xs'
+                  : 'text-slate-300 cursor-not-allowed'
+              }`}
             >
               <Undo2 className="h-3.5 w-3.5" />
             </button>
@@ -313,8 +341,11 @@ export const AIStudioCanvas = forwardRef<
               onClick={onRedo}
               disabled={!canRedo}
               title="Rétablir (Ctrl+Y)"
-              className={`flex h-7 w-7 items-center justify-center rounded-md transition ${canRedo ? 'text-slate-700 hover:bg-white hover:shadow-2xs' : 'text-slate-300 cursor-not-allowed'
-                }`}
+              className={`flex h-7 w-7 items-center justify-center rounded-md transition ${
+                canRedo
+                  ? 'text-slate-700 hover:bg-white hover:shadow-2xs'
+                  : 'text-slate-300 cursor-not-allowed'
+              }`}
             >
               <Redo2 className="h-3.5 w-3.5" />
             </button>
@@ -325,10 +356,11 @@ export const AIStudioCanvas = forwardRef<
             <button
               type="button"
               onClick={() => setIsEditMode(true)}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition-all ${isEditMode
-                ? 'bg-teal-600 text-white shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-                }`}
+              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition-all ${
+                isEditMode
+                  ? 'bg-teal-600 text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
               <MousePointer2 className="h-3 w-3" />
               <span>Édition</span>
@@ -336,10 +368,11 @@ export const AIStudioCanvas = forwardRef<
             <button
               type="button"
               onClick={() => setIsEditMode(false)}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition-all ${!isEditMode
-                ? 'bg-white text-teal-800 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-                }`}
+              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition-all ${
+                !isEditMode
+                  ? 'bg-white text-teal-800 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
               <Eye className="h-3 w-3" />
               <span>Aperçu</span>
@@ -352,8 +385,11 @@ export const AIStudioCanvas = forwardRef<
               type="button"
               onClick={() => setViewport('desktop')}
               title="Aperçu Ordinateur"
-              className={`flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${viewport === 'desktop' ? 'bg-white text-teal-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
+              className={`flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${
+                viewport === 'desktop'
+                  ? 'bg-white text-teal-700 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
               <Monitor className="h-3.5 w-3.5" />
             </button>
@@ -361,8 +397,11 @@ export const AIStudioCanvas = forwardRef<
               type="button"
               onClick={() => setViewport('tablet')}
               title="Aperçu Tablette (768px)"
-              className={`flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${viewport === 'tablet' ? 'bg-white text-teal-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
+              className={`flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${
+                viewport === 'tablet'
+                  ? 'bg-white text-teal-700 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
               <Tablet className="h-3.5 w-3.5" />
             </button>
@@ -370,8 +409,11 @@ export const AIStudioCanvas = forwardRef<
               type="button"
               onClick={() => setViewport('mobile')}
               title="Aperçu Mobile (375px)"
-              className={`flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${viewport === 'mobile' ? 'bg-white text-teal-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
+              className={`flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${
+                viewport === 'mobile'
+                  ? 'bg-white text-teal-700 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
               <Smartphone className="h-3.5 w-3.5" />
             </button>
@@ -387,7 +429,9 @@ export const AIStudioCanvas = forwardRef<
             title="Actualiser l'aperçu"
             className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${isReloading ? 'animate-spin text-teal-600' : ''}`} />
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${isReloading ? 'animate-spin text-teal-600' : ''}`}
+            />
           </button>
           <button
             type="button"

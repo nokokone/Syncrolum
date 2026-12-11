@@ -49,9 +49,7 @@ describe('Contact Profile 360 Actions', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockTransaction.mockImplementation(async (callback: (tx: unknown) => unknown) =>
-      callback({}),
-    );
+    mockTransaction.mockImplementation(async (callback: (tx: unknown) => unknown) => callback({}));
   });
 
   describe('fetchContactProfile360', () => {

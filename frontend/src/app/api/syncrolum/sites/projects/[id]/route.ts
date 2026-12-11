@@ -77,12 +77,18 @@ export async function PATCH(
       name: parsed.data.name,
       slug: parsed.data.slug,
       status: parsed.data.status,
-      folder: parsed.data.folderId !== undefined
-        ? parsed.data.folderId ? { connect: { id: parsed.data.folderId } } : { disconnect: true }
-        : undefined,
-      domain: parsed.data.domainId !== undefined
-        ? parsed.data.domainId ? { connect: { id: parsed.data.domainId } } : { disconnect: true }
-        : undefined,
+      folder:
+        parsed.data.folderId !== undefined
+          ? parsed.data.folderId
+            ? { connect: { id: parsed.data.folderId } }
+            : { disconnect: true }
+          : undefined,
+      domain:
+        parsed.data.domainId !== undefined
+          ? parsed.data.domainId
+            ? { connect: { id: parsed.data.domainId } }
+            : { disconnect: true }
+          : undefined,
       settingsJson: parsed.data.settingsJson as Prisma.InputJsonValue | undefined,
     });
 

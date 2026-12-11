@@ -16,7 +16,11 @@ import {
   Search,
   Layers,
 } from 'lucide-react';
-import { BLOCKS_CATALOG, type BlockTemplate, createSectionFromTemplate } from '@/lib/ai-studio/visual-builder/blocks-library';
+import {
+  BLOCKS_CATALOG,
+  type BlockTemplate,
+  createSectionFromTemplate,
+} from '@/lib/ai-studio/visual-builder/blocks-library';
 import type { SectionBlock } from '@/lib/ai-studio/creation-engine/schema';
 
 const ICON_MAP: Record<string, any> = {
@@ -136,9 +140,7 @@ export function AIStudioBlocksLibraryTab({
                     {item.category === 'SECTIONS' ? 'Section' : 'Élément'}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5">
-                  {item.description}
-                </p>
+                <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{item.description}</p>
 
                 <button
                   type="button"

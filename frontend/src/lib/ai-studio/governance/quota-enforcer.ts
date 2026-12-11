@@ -1,10 +1,6 @@
 import { prisma } from '@/lib/server/prisma';
 
-export type GovernanceAction =
-  | 'PROJECT_CREATE'
-  | 'AI_GENERATION'
-  | 'PAGE_PUBLISH'
-  | 'DOMAIN_ADD';
+export type GovernanceAction = 'PROJECT_CREATE' | 'AI_GENERATION' | 'PAGE_PUBLISH' | 'DOMAIN_ADD';
 
 export interface PlanQuotaDefinition {
   planKey: string;
@@ -182,7 +178,8 @@ export async function checkTenantQuota(params: {
       allowed: false,
       code: 'STUDIO_DISABLED',
       errorCode: 'AI_STUDIO_DISABLED_GLOBALLY',
-      reason: 'Le module Syncrolum AI Studio est temporairement désactivé pour maintenance par les administrateurs.',
+      reason:
+        'Le module Syncrolum AI Studio est temporairement désactivé pour maintenance par les administrateurs.',
     };
   }
 
@@ -203,7 +200,10 @@ export async function checkTenantQuota(params: {
       allowed: false,
       code: 'TENANT_SUSPENDED',
       errorCode: 'TENANT_SUSPENDED',
-      reason: (override as any).suspendedReason || (override as any).suspensionReason || 'L’accès AI Studio de votre organisation est actuellement suspendu. Veuillez contacter le support Syncrolum.',
+      reason:
+        (override as any).suspendedReason ||
+        (override as any).suspensionReason ||
+        'L’accès AI Studio de votre organisation est actuellement suspendu. Veuillez contacter le support Syncrolum.',
     };
   }
 
@@ -373,8 +373,8 @@ export async function recordIncidentLog(params: {
       params.severity === 'WARN'
         ? 'WARNING'
         : params.severity === 'ERROR'
-        ? 'CRITICAL'
-        : params.severity || 'WARNING';
+          ? 'CRITICAL'
+          : params.severity || 'WARNING';
 
     return await prisma.aIStudioIncidentLog.create({
       data: {
@@ -400,7 +400,13 @@ export async function deductCredits(params: {
   userId?: string | null;
   projectId?: string | null;
   model: string;
-  operation: 'GENERATE_INITIAL' | 'REVISE_PAGE' | 'CODE_FIX' | 'CODE_EXPLAIN' | 'SEO_OPTIMIZE' | string;
+  operation:
+    | 'GENERATE_INITIAL'
+    | 'REVISE_PAGE'
+    | 'CODE_FIX'
+    | 'CODE_EXPLAIN'
+    | 'SEO_OPTIMIZE'
+    | string;
   promptTokens?: number;
   completionTokens?: number;
   credits?: number;
@@ -439,27 +445,40 @@ export async function deductCredits(params: {
 export async function getTenantUsageReport(organizationId: string) {
   const monthKey = getCurrentMonthKey();
 
-  const [globalConfig, override, org, usageAgg, projectsCount, publishedPagesCount, domainsCount, recentUsages] =
-    await Promise.all([
-      getOrCreateGlobalConfig(),
-      prisma.aIStudioTenantOverride.findUnique({ where: { organizationId } }),
-      prisma.organization.findUnique({ where: { id: organizationId }, select: { id: true, name: true } }),
-      prisma.aIStudioUsage.aggregate({
-        _sum: { creditsCharged: true, promptTokens: true, completionTokens: true },
-        where: { organizationId, monthKey },
-      }),
-      prisma.aIStudioProject.count({ where: { organizationId, status: { not: 'ARCHIVED' } } }),
-      prisma.aIStudioPage.count({ where: { organizationId, project: { status: 'PUBLISHED' } } }),
-      prisma.aIStudioDomain.count({ where: { organizationId } }),
-      prisma.aIStudioUsage.findMany({
-        where: { organizationId },
-        orderBy: { createdAt: 'desc' },
-        take: 20,
-      }),
-    ]);
+  const [
+    globalConfig,
+    override,
+    org,
+    usageAgg,
+    projectsCount,
+    publishedPagesCount,
+    domainsCount,
+    recentUsages,
+  ] = await Promise.all([
+    getOrCreateGlobalConfig(),
+    prisma.aIStudioTenantOverride.findUnique({ where: { organizationId } }),
+    prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { id: true, name: true },
+    }),
+    prisma.aIStudioUsage.aggregate({
+      _sum: { creditsCharged: true, promptTokens: true, completionTokens: true },
+      where: { organizationId, monthKey },
+    }),
+    prisma.aIStudioProject.count({ where: { organizationId, status: { not: 'ARCHIVED' } } }),
+    prisma.aIStudioPage.count({ where: { organizationId, project: { status: 'PUBLISHED' } } }),
+    prisma.aIStudioDomain.count({ where: { organizationId } }),
+    prisma.aIStudioUsage.findMany({
+      where: { organizationId },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    }),
+  ]);
 
   const planKey = 'STARTER';
-  const planQuota = (await prisma.aIStudioPlanQuota.findUnique({ where: { planKey } })) || DEFAULT_PLAN_QUOTAS[planKey]!;
+  const planQuota =
+    (await prisma.aIStudioPlanQuota.findUnique({ where: { planKey } })) ||
+    DEFAULT_PLAN_QUOTAS[planKey]!;
   const customQuotas = (override?.customQuotasJson as Record<string, number> | null) || {};
 
   const monthlyCredits = customQuotas.monthlyCredits ?? planQuota.monthlyCredits;
@@ -467,7 +486,8 @@ export async function getTenantUsageReport(organizationId: string) {
   const totalCredits = monthlyCredits + bonusCredits;
   const usedCredits = usageAgg._sum.creditsCharged ?? 0;
   const remainingCredits = Math.max(0, totalCredits - usedCredits);
-  const creditsPercentage = totalCredits > 0 ? Math.min(100, Math.round((usedCredits / totalCredits) * 100)) : 0;
+  const creditsPercentage =
+    totalCredits > 0 ? Math.min(100, Math.round((usedCredits / totalCredits) * 100)) : 0;
 
   const maxProjects = customQuotas.maxProjects ?? planQuota.maxProjects;
   const maxPublishedPages = customQuotas.maxPublishedPages ?? planQuota.maxPublishedPages;
@@ -491,9 +511,24 @@ export async function getTenantUsageReport(organizationId: string) {
       monthKey,
     },
     limits: {
-      projects: { current: projectsCount, max: maxProjects, percentage: Math.min(100, Math.round((projectsCount / maxProjects) * 100)) },
-      publishedPages: { current: publishedPagesCount, max: maxPublishedPages, percentage: Math.min(100, Math.round((publishedPagesCount / maxPublishedPages) * 100)) },
-      domains: { current: domainsCount, max: maxCustomDomains, percentage: maxCustomDomains > 0 ? Math.min(100, Math.round((domainsCount / maxCustomDomains) * 100)) : 0 },
+      projects: {
+        current: projectsCount,
+        max: maxProjects,
+        percentage: Math.min(100, Math.round((projectsCount / maxProjects) * 100)),
+      },
+      publishedPages: {
+        current: publishedPagesCount,
+        max: maxPublishedPages,
+        percentage: Math.min(100, Math.round((publishedPagesCount / maxPublishedPages) * 100)),
+      },
+      domains: {
+        current: domainsCount,
+        max: maxCustomDomains,
+        percentage:
+          maxCustomDomains > 0
+            ? Math.min(100, Math.round((domainsCount / maxCustomDomains) * 100))
+            : 0,
+      },
     },
     tokens: {
       prompt: usageAgg._sum.promptTokens ?? 0,

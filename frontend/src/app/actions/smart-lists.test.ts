@@ -126,10 +126,7 @@ describe('Smart Lists Server Actions', () => {
 
       expect(mockContactFindMany).toHaveBeenCalledWith({
         where: {
-          AND: [
-            { organizationId: orgId },
-            {},
-          ],
+          AND: [{ organizationId: orgId }, {}],
         },
         orderBy: { createdAt: 'desc' },
         select: expect.objectContaining({
@@ -178,10 +175,7 @@ describe('Smart Lists Server Actions', () => {
             AND: [
               { organizationId: orgId },
               {
-                AND: [
-                  { stage: 'LEAD' },
-                  { tags: { has: 'VIP' } },
-                ],
+                AND: [{ stage: 'LEAD' }, { tags: { has: 'VIP' } }],
               },
             ],
           },
@@ -216,10 +210,7 @@ describe('Smart Lists Server Actions', () => {
             AND: [
               { organizationId: orgId },
               {
-                OR: [
-                  { stage: 'CUSTOMER' },
-                  { stage: 'LEAD' },
-                ],
+                OR: [{ stage: 'CUSTOMER' }, { stage: 'LEAD' }],
               },
             ],
           },

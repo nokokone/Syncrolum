@@ -21,10 +21,7 @@ import {
   sendMobileAppInvitations,
 } from '@/lib/server/mobile-app/service';
 
-import {
-  GET as subAccountMobileGET,
-  PATCH as subAccountMobilePATCH,
-} from '../route';
+import { GET as subAccountMobileGET, PATCH as subAccountMobilePATCH } from '../route';
 import { POST as invitePOST } from '../invite/route';
 
 const mockRequireUserAndOrg = vi.mocked(requireUserAndOrg);

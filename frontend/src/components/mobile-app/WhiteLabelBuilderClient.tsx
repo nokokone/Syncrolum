@@ -273,9 +273,7 @@ export function WhiteLabelBuilderClient({ locale }: { locale: string }) {
                 White Label Studio
               </span>
               <span className="text-xs text-slate-400">•</span>
-              <span className="text-xs font-medium text-slate-500">
-                Étape {currentStep} sur 4
-              </span>
+              <span className="text-xs font-medium text-slate-500">Étape {currentStep} sur 4</span>
             </div>
             <h1 className="text-xl font-bold text-slate-900 sm:text-2xl mt-0.5">
               Configurateur Marque Blanche
@@ -290,7 +288,11 @@ export function WhiteLabelBuilderClient({ locale }: { locale: string }) {
             disabled={saving}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 transition disabled:opacity-50"
           >
-            {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+            {saving ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Save className="h-3.5 w-3.5" />
+            )}
             Enregistrer le brouillon
           </button>
         </div>
@@ -399,7 +401,8 @@ export function WhiteLabelBuilderClient({ locale }: { locale: string }) {
                   className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
                 />
                 <p className="mt-1 text-[11px] text-slate-400">
-                  Ce nom sera affiché sous l'icône sur l'écran d'accueil du smartphone de vos clients.
+                  Ce nom sera affiché sous l'icône sur l'écran d'accueil du smartphone de vos
+                  clients.
                 </p>
               </div>
 
@@ -456,7 +459,8 @@ export function WhiteLabelBuilderClient({ locale }: { locale: string }) {
                     Icônes de l'application (Format Store Requis)
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Format PNG 1024×1024 px sans transparence (fond plein requis par Apple et Google).
+                    Format PNG 1024×1024 px sans transparence (fond plein requis par Apple et
+                    Google).
                   </p>
                 </div>
 
@@ -537,7 +541,8 @@ export function WhiteLabelBuilderClient({ locale }: { locale: string }) {
                     className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
                   />
                   <p className="mt-1 text-[11px] text-slate-400">
-                    Image affichée pendant les 1-2 secondes de chargement au lancement de l'application.
+                    Image affichée pendant les 1-2 secondes de chargement au lancement de
+                    l'application.
                   </p>
                 </div>
               </div>
@@ -613,7 +618,8 @@ export function WhiteLabelBuilderClient({ locale }: { locale: string }) {
                   Choisissez votre formule Marque Blanche
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  Tous les forfaits incluent la publication native sous vos identifiants, les mises à jour et le support illimité.
+                  Tous les forfaits incluent la publication native sous vos identifiants, les mises
+                  à jour et le support illimité.
                 </p>
               </div>
 
@@ -643,7 +649,8 @@ export function WhiteLabelBuilderClient({ locale }: { locale: string }) {
                     Soit 299 $/mois facturé tous les 3 mois
                   </p>
                   <p className="mt-3 text-xs text-slate-600">
-                    Idéal pour pérenniser votre marque avec le meilleur tarif et support prioritaire direct.
+                    Idéal pour pérenniser votre marque avec le meilleur tarif et support prioritaire
+                    direct.
                   </p>
                 </div>
 
@@ -815,7 +822,9 @@ export function WhiteLabelBuilderClient({ locale }: { locale: string }) {
                     Comptes Développeur (Optionnel si délégation complète)
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Si vous possédez vos propres comptes Apple Developer et Google Play Console, indiquez vos identifiants. Sinon, nos ingénieurs vous guideront pour la création.
+                    Si vous possédez vos propres comptes Apple Developer et Google Play Console,
+                    indiquez vos identifiants. Sinon, nos ingénieurs vous guideront pour la
+                    création.
                   </p>
                 </div>
 
@@ -860,7 +869,8 @@ export function WhiteLabelBuilderClient({ locale }: { locale: string }) {
                   Récapitulatif & Soumission de votre application
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  Vérifiez tous les éléments avant de soumettre la demande de compilation à nos équipes.
+                  Vérifiez tous les éléments avant de soumettre la demande de compilation à nos
+                  équipes.
                 </p>
               </div>
 
@@ -871,7 +881,9 @@ export function WhiteLabelBuilderClient({ locale }: { locale: string }) {
                   <div>
                     <p className="text-sm font-bold">Demande enregistrée et transmise</p>
                     <p className="text-xs text-emerald-800 mt-1">
-                      Votre demande de personnalisation est en cours de traitement par notre équipe d'ingénierie mobile. Vous recevrez une notification par email dès la mise en ligne des binaires de test (TestFlight et Google Play Internal).
+                      Votre demande de personnalisation est en cours de traitement par notre équipe
+                      d'ingénierie mobile. Vous recevrez une notification par email dès la mise en
+                      ligne des binaires de test (TestFlight et Google Play Internal).
                     </p>
                   </div>
                 </div>
@@ -904,7 +916,10 @@ export function WhiteLabelBuilderClient({ locale }: { locale: string }) {
                   <div>
                     <span className="font-semibold text-slate-700">Onglets actifs :</span>
                     <p className="text-slate-500 mt-0.5">
-                      {menuItems.filter((m) => m.enabled).map((m) => m.label).join(', ')}
+                      {menuItems
+                        .filter((m) => m.enabled)
+                        .map((m) => m.label)
+                        .join(', ')}
                     </p>
                   </div>
                   <div>
@@ -914,7 +929,9 @@ export function WhiteLabelBuilderClient({ locale }: { locale: string }) {
                   <div>
                     <span className="font-semibold text-slate-700">Règlement :</span>
                     <p className="text-slate-500 mt-0.5">
-                      {paymentProvider === 'STRIPE' ? 'Carte bancaire (Stripe)' : 'SasPay / Mobile Money'}
+                      {paymentProvider === 'STRIPE'
+                        ? 'Carte bancaire (Stripe)'
+                        : 'SasPay / Mobile Money'}
                     </p>
                   </div>
                   <div>

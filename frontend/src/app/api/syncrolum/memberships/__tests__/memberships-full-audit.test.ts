@@ -86,9 +86,7 @@ const { mockDb, mockRequireUserAndOrg } = vi.hoisted(() => {
 // Mock Auth Helper
 vi.mock('../../_helpers', () => ({
   requireUserAndOrg: (...args: unknown[]) => mockRequireUserAndOrg(...args),
-  jsonError: vi.fn((code: string, status: number) =>
-    Response.json({ error: code }, { status }),
-  ),
+  jsonError: vi.fn((code: string, status: number) => Response.json({ error: code }, { status })),
   pickDefined: vi.fn((obj: Record<string, any>) => obj),
 }));
 
@@ -96,10 +94,7 @@ vi.mock('@/lib/server/prisma', () => ({
   prisma: mockDb,
 }));
 
-import {
-  GET as getMarketplace,
-  POST as importMarketplace,
-} from '../marketplace/import/route';
+import { GET as getMarketplace, POST as importMarketplace } from '../marketplace/import/route';
 import {
   GET as getCredentialTemplates,
   POST as createCredentialTemplate,
@@ -127,7 +122,9 @@ describe('Memberships LMS Module — Full Audit & Real Templates Tests', () => {
   });
 
   it('GET /api/syncrolum/memberships/marketplace/import returns all 4 pedagogical templates and 3 certificates', async () => {
-    const req = new NextRequest('http://localhost:3003/api/syncrolum/memberships/marketplace/import');
+    const req = new NextRequest(
+      'http://localhost:3003/api/syncrolum/memberships/marketplace/import',
+    );
     const res = await getMarketplace(req);
     const body = await res.json();
 
@@ -142,12 +139,15 @@ describe('Memberships LMS Module — Full Audit & Real Templates Tests', () => {
   });
 
   it('POST /api/syncrolum/memberships/marketplace/import imports a full course atomically via transaction', async () => {
-    const req = new NextRequest('http://localhost:3003/api/syncrolum/memberships/marketplace/import', {
-      method: 'POST',
-      body: JSON.stringify({
-        templateId: 'mlm-duplication',
-      }),
-    });
+    const req = new NextRequest(
+      'http://localhost:3003/api/syncrolum/memberships/marketplace/import',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          templateId: 'mlm-duplication',
+        }),
+      },
+    );
 
     const res = await importMarketplace(req);
     const body = await res.json();
@@ -159,12 +159,15 @@ describe('Memberships LMS Module — Full Audit & Real Templates Tests', () => {
   });
 
   it('POST /api/syncrolum/memberships/marketplace/import rejects unknown templateId with 404', async () => {
-    const req = new NextRequest('http://localhost:3003/api/syncrolum/memberships/marketplace/import', {
-      method: 'POST',
-      body: JSON.stringify({
-        templateId: 'inexistent-template-id',
-      }),
-    });
+    const req = new NextRequest(
+      'http://localhost:3003/api/syncrolum/memberships/marketplace/import',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          templateId: 'inexistent-template-id',
+        }),
+      },
+    );
 
     const res = await importMarketplace(req);
     expect(res.status).toBe(404);
@@ -173,10 +176,13 @@ describe('Memberships LMS Module — Full Audit & Real Templates Tests', () => {
   it('POST /api/syncrolum/memberships/credentials/templates with seedDefaults: true seeds all official templates', async () => {
     mockDb.credentialTemplate.create.mockResolvedValue({ id: 'cred_default_1' });
 
-    const req = new NextRequest('http://localhost:3003/api/syncrolum/memberships/credentials/templates', {
-      method: 'POST',
-      body: JSON.stringify({ seedDefaults: true }),
-    });
+    const req = new NextRequest(
+      'http://localhost:3003/api/syncrolum/memberships/credentials/templates',
+      {
+        method: 'POST',
+        body: JSON.stringify({ seedDefaults: true }),
+      },
+    );
 
     const res = await createCredentialTemplate(req);
     const body = await res.json();
@@ -201,13 +207,16 @@ describe('Memberships LMS Module — Full Audit & Real Templates Tests', () => {
       portalSlug: 'syncrolum',
     });
 
-    const req = new NextRequest('http://localhost:3003/api/syncrolum/memberships/portal/magic-link', {
-      method: 'POST',
-      body: JSON.stringify({
-        email: 'apprenant@example.com',
-        fullName: 'Awa Traoré',
-      }),
-    });
+    const req = new NextRequest(
+      'http://localhost:3003/api/syncrolum/memberships/portal/magic-link',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          email: 'apprenant@example.com',
+          fullName: 'Awa Traoré',
+        }),
+      },
+    );
 
     const res = await generateMagicLink(req);
     const body = await res.json();

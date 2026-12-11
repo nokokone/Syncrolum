@@ -9,11 +9,7 @@ import { revalidatePath } from 'next/cache';
 /**
  * 1. SAUVEGARDE : Enregistre le JSON du constructeur visuel dans Neon PostgreSQL
  */
-export async function createSmartList(
-  organizationId: string,
-  name: string,
-  rules: SmartListRules,
-) {
+export async function createSmartList(organizationId: string, name: string, rules: SmartListRules) {
   try {
     const newList = await prisma.smartList.create({
       data: {
@@ -37,10 +33,7 @@ export async function createSmartList(
 /**
  * 2. RÉCUPÉRATION DYNAMIQUE : Interroge la BDD via le Query Builder
  */
-export async function fetchFilteredContacts(
-  organizationId: string,
-  smartListId: string = 'all',
-) {
+export async function fetchFilteredContacts(organizationId: string, smartListId: string = 'all') {
   try {
     let dynamicWhereClause: Prisma.ContactWhereInput = {};
 
@@ -77,10 +70,7 @@ export async function fetchFilteredContacts(
     // On force toujours le filtre sur l'organisation pour empêcher un utilisateur
     // de voir les contacts d'un autre sous-compte, même avec un JSON manipulé.
     const finalWhereClause: Prisma.ContactWhereInput = {
-      AND: [
-        { organizationId },
-        dynamicWhereClause,
-      ],
+      AND: [{ organizationId }, dynamicWhereClause],
     };
 
     // Exécution de la requête sur PostgreSQL
@@ -169,4 +159,3 @@ export async function deleteSmartList(organizationId: string, id: string) {
     return { success: false, error: message };
   }
 }
-

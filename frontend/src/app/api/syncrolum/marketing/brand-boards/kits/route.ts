@@ -12,7 +12,9 @@ const kitSchema = z.object({
     .default('BLANK'),
   logosJson: z.record(z.string(), z.unknown()).optional().default({}),
   colorsJson: z
-    .array(z.object({ name: z.string(), hex: z.string().regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/) }))
+    .array(
+      z.object({ name: z.string(), hex: z.string().regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/) }),
+    )
     .max(10)
     .optional()
     .default([]),

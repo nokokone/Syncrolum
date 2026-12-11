@@ -8,7 +8,7 @@ import { generateReviewReplySuggestion } from '@/lib/server/reputation/service';
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
@@ -28,14 +28,15 @@ export async function POST(
       where: { organizationId: auth.organizationId },
     });
 
-    const tone = (settings?.reviewsAiTone as 'PROFESSIONAL' | 'FRIENDLY' | 'CONCISE') || 'PROFESSIONAL';
+    const tone =
+      (settings?.reviewsAiTone as 'PROFESSIONAL' | 'FRIENDLY' | 'CONCISE') || 'PROFESSIONAL';
     const reply = generateReviewReplySuggestion(
       {
         authorName: review.authorName,
         rating: review.rating,
         body: review.body,
       },
-      tone
+      tone,
     );
 
     return NextResponse.json({

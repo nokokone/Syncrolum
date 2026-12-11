@@ -95,9 +95,7 @@ export function AIStudioAnalyticsTab({
   };
 
   // Calcul du max pour la mise à l'échelle du graphique SVG
-  const maxViews = report?.timeline
-    ? Math.max(...report.timeline.map((d) => d.views), 5)
-    : 10;
+  const maxViews = report?.timeline ? Math.max(...report.timeline.map((d) => d.views), 5) : 10;
 
   return (
     <div className="space-y-6">
@@ -113,7 +111,8 @@ export function AIStudioAnalyticsTab({
             </h2>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Zéro statistique fictive : seules les visites, clics et soumissions réels sont comptabilisés.
+            Zéro statistique fictive : seules les visites, clics et soumissions réels sont
+            comptabilisés.
           </p>
         </div>
 
@@ -168,9 +167,7 @@ export function AIStudioAnalyticsTab({
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900">
-              {report?.totalViews ?? 0}
-            </span>
+            <span className="text-2xl font-bold text-slate-900">{report?.totalViews ?? 0}</span>
             <span className="text-xs text-slate-400">chargements</span>
           </div>
           <div className="mt-2 text-xs text-slate-500 flex items-center gap-1">
@@ -190,9 +187,7 @@ export function AIStudioAnalyticsTab({
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-slate-900">
-              {report?.uniqueVisitors ?? 0}
-            </span>
+            <span className="text-2xl font-bold text-slate-900">{report?.uniqueVisitors ?? 0}</span>
             <span className="text-xs text-slate-400">sessions anonymes</span>
           </div>
           <div className="mt-2 text-xs text-emerald-700 flex items-center gap-1">
@@ -239,9 +234,7 @@ export function AIStudioAnalyticsTab({
             </span>
             <span className="text-xs text-slate-400">leads / visiteurs</span>
           </div>
-          <div className="mt-2 text-xs text-slate-500">
-            Objectif recommandé : &gt; 2.5%
-          </div>
+          <div className="mt-2 text-xs text-slate-500">Objectif recommandé : &gt; 2.5%</div>
         </div>
       </div>
 
@@ -249,9 +242,7 @@ export function AIStudioAnalyticsTab({
       <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              Évolution du Trafic & des Visites
-            </h3>
+            <h3 className="text-sm font-bold text-slate-900">Évolution du Trafic & des Visites</h3>
             <p className="text-xs text-slate-500">
               Répartition quotidienne des vues et des conversions sur la période sélectionnée.
             </p>
@@ -274,11 +265,11 @@ export function AIStudioAnalyticsTab({
             {report.timeline.map((point, index) => {
               const heightPercent = Math.max(
                 (point.views / maxViews) * 100,
-                point.views > 0 ? 8 : 2
+                point.views > 0 ? 8 : 2,
               );
               const convHeightPercent = Math.max(
                 (point.conversions / maxViews) * 100,
-                point.conversions > 0 ? 6 : 0
+                point.conversions > 0 ? 6 : 0,
               );
 
               return (
@@ -289,8 +280,12 @@ export function AIStudioAnalyticsTab({
                   {/* Infobulle au survol */}
                   <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-12 z-20 bg-slate-900 text-white text-[11px] rounded-md px-2.5 py-1.5 pointer-events-none whitespace-nowrap shadow-md">
                     <p className="font-semibold">{point.date}</p>
-                    <p className="text-teal-300">{point.views} vue{point.views > 1 ? 's' : ''}</p>
-                    <p className="text-emerald-300">{point.conversions} conversion{point.conversions > 1 ? 's' : ''}</p>
+                    <p className="text-teal-300">
+                      {point.views} vue{point.views > 1 ? 's' : ''}
+                    </p>
+                    <p className="text-emerald-300">
+                      {point.conversions} conversion{point.conversions > 1 ? 's' : ''}
+                    </p>
                   </div>
 
                   {/* Barre Conversion */}
@@ -305,9 +300,7 @@ export function AIStudioAnalyticsTab({
                   <div
                     style={{ height: `${heightPercent}%` }}
                     className={`w-full max-w-[16px] rounded-t-sm transition-all duration-300 ${
-                      point.views > 0
-                        ? 'bg-teal-600 group-hover:bg-teal-700'
-                        : 'bg-slate-100'
+                      point.views > 0 ? 'bg-teal-600 group-hover:bg-teal-700' : 'bg-slate-100'
                     }`}
                   ></div>
 
@@ -332,9 +325,9 @@ export function AIStudioAnalyticsTab({
               Aucune visite enregistrée pour le moment
             </h4>
             <p className="text-xs text-slate-500 max-w-md mx-auto mt-1.5">
-              Votre tableau de bord analytique est prêt et branché à la télémétrie native.
-              Dès que vous publierez votre projet et partagerez votre lien, les statistiques
-              s’afficheront ici automatiquement en temps réel.
+              Votre tableau de bord analytique est prêt et branché à la télémétrie native. Dès que
+              vous publierez votre projet et partagerez votre lien, les statistiques s’afficheront
+              ici automatiquement en temps réel.
             </p>
             {publishedUrl ? (
               <a
@@ -348,7 +341,8 @@ export function AIStudioAnalyticsTab({
               </a>
             ) : (
               <div className="mt-3 text-xs text-slate-400">
-                Pensez à déployer votre projet dans l’onglet <strong>Publier</strong> pour obtenir votre URL publique.
+                Pensez à déployer votre projet dans l’onglet <strong>Publier</strong> pour obtenir
+                votre URL publique.
               </div>
             )}
           </div>
@@ -373,7 +367,9 @@ export function AIStudioAnalyticsTab({
                 <div key={page.path} className="space-y-1">
                   <div className="flex items-center justify-between text-xs font-medium">
                     <span className="text-slate-800 truncate font-mono">{page.path}</span>
-                    <span className="text-slate-500">{page.views} vues ({page.percentage}%)</span>
+                    <span className="text-slate-500">
+                      {page.views} vues ({page.percentage}%)
+                    </span>
                   </div>
                   <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                     <div
@@ -407,7 +403,9 @@ export function AIStudioAnalyticsTab({
                 <div key={ref.source} className="space-y-1">
                   <div className="flex items-center justify-between text-xs font-medium">
                     <span className="text-slate-800 truncate">{ref.source}</span>
-                    <span className="text-slate-500">{ref.count} clics ({ref.percentage}%)</span>
+                    <span className="text-slate-500">
+                      {ref.count} clics ({ref.percentage}%)
+                    </span>
                   </div>
                   <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                     <div
@@ -439,7 +437,8 @@ export function AIStudioAnalyticsTab({
             </p>
           </div>
           <span className="text-xs text-slate-400">
-            {report?.recentEvents?.length ?? 0} événement{report?.recentEvents?.length !== 1 ? 's' : ''}
+            {report?.recentEvents?.length ?? 0} événement
+            {report?.recentEvents?.length !== 1 ? 's' : ''}
           </span>
         </div>
 
@@ -463,10 +462,10 @@ export function AIStudioAnalyticsTab({
                           ev.eventType === 'PAGE_VIEW'
                             ? 'bg-teal-50 text-teal-700 border border-teal-200'
                             : ev.eventType === 'FORM_SUBMIT'
-                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                            : ev.eventType === 'CTA_CLICK'
-                            ? 'bg-slate-100 text-slate-700 border border-slate-200'
-                            : 'bg-slate-50 text-slate-600 border border-slate-200'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                              : ev.eventType === 'CTA_CLICK'
+                                ? 'bg-slate-100 text-slate-700 border border-slate-200'
+                                : 'bg-slate-50 text-slate-600 border border-slate-200'
                         }`}
                       >
                         {ev.eventType}

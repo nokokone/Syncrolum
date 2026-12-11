@@ -24,35 +24,40 @@ const FASTTRACK_MODULES = [
     num: 1,
     title: 'Définir son offre SaaS irrésistible & sa tarification',
     duration: '24 min',
-    description: 'Comment packager vos prestations de services actuelles en abonnement logiciel récurrent (MRR) sans changer de métier.',
+    description:
+      'Comment packager vos prestations de services actuelles en abonnement logiciel récurrent (MRR) sans changer de métier.',
     lessonsCount: 4,
   },
   {
     num: 2,
     title: 'Créer le Snapshot de niche parfait',
     duration: '38 min',
-    description: 'Structurez un template prêt à l’emploi (tunnels, workflows, calendriers) pour déployer un nouveau client en 60 secondes.',
+    description:
+      'Structurez un template prêt à l’emploi (tunnels, workflows, calendriers) pour déployer un nouveau client en 60 secondes.',
     lessonsCount: 6,
   },
   {
     num: 3,
     title: 'Automatiser l’onboarding & l’inscription client',
     duration: '29 min',
-    description: 'Configurez la page de paiement Stripe/SasPay et le provisioning automatique des sous-comptes sans intervention manuelle.',
+    description:
+      'Configurez la page de paiement Stripe/SasPay et le provisioning automatique des sous-comptes sans intervention manuelle.',
     lessonsCount: 5,
   },
   {
     num: 4,
     title: 'Stratégies de prospection & closing de sous-comptes',
     duration: '45 min',
-    description: 'Les méthodes de vente testées pour signer 10 à 20 clients sous-comptes dans les 30 premiers jours avec l’audit d’avis.',
+    description:
+      'Les méthodes de vente testées pour signer 10 à 20 clients sous-comptes dans les 30 premiers jours avec l’audit d’avis.',
     lessonsCount: 7,
   },
   {
     num: 5,
     title: 'Maximiser les marges de Revente (Rebilling) & Fidélisation',
     duration: '32 min',
-    description: 'Générez des revenus passifs sur chaque SMS, message WhatsApp et appel IA consommés par vos sous-comptes.',
+    description:
+      'Générez des revenus passifs sur chaque SMS, message WhatsApp et appel IA consommés par vos sous-comptes.',
     lessonsCount: 5,
   },
 ];
@@ -79,7 +84,8 @@ export function SaasEducationClient({ locale }: { locale: string }) {
               Éducation SaaS & FastTrack
             </h1>
             <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
-              Passez d'une agence de prestation classique à un éditeur de logiciel propriétaire générant des revenus récurrents prévisibles.
+              Passez d'une agence de prestation classique à un éditeur de logiciel propriétaire
+              générant des revenus récurrents prévisibles.
             </p>
           </div>
 
@@ -160,7 +166,9 @@ export function SaasEducationClient({ locale }: { locale: string }) {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="text-red-500 font-bold shrink-0 mt-0.5">✕</span>
-                  <span>Obligation permanente de recruter pour grandir (goulot d'étranglement)</span>
+                  <span>
+                    Obligation permanente de recruter pour grandir (goulot d'étranglement)
+                  </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="text-red-500 font-bold shrink-0 mt-0.5">✕</span>
@@ -180,11 +188,15 @@ export function SaasEducationClient({ locale }: { locale: string }) {
               <ul className="space-y-3 text-xs text-slate-700">
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>Abonnements logiciels récurrents prévisibles encaissés au 1er du mois (MRR)</span>
+                  <span>
+                    Abonnements logiciels récurrents prévisibles encaissés au 1er du mois (MRR)
+                  </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>Rétention supérieure à 90% car le client utilise vos outils au quotidien</span>
+                  <span>
+                    Rétention supérieure à 90% car le client utilise vos outils au quotidien
+                  </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
@@ -192,7 +204,9 @@ export function SaasEducationClient({ locale }: { locale: string }) {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>Valorisation patrimoniale élevée (multiple de 5x à 10x le chiffre d'affaires)</span>
+                  <span>
+                    Valorisation patrimoniale élevée (multiple de 5x à 10x le chiffre d'affaires)
+                  </span>
                 </li>
               </ul>
             </div>
@@ -204,7 +218,9 @@ export function SaasEducationClient({ locale }: { locale: string }) {
               L'équation de la croissance exponentielle SaaS
             </h3>
             <p className="text-xs text-slate-600 leading-relaxed max-w-3xl">
-              Si vous signez seulement <strong>5 sous-comptes par mois</strong> à <strong>197 $/mois</strong> avec une marge de rebilling moyenne de <strong>50 $/mois</strong> :
+              Si vous signez seulement <strong>5 sous-comptes par mois</strong> à{' '}
+              <strong>197 $/mois</strong> avec une marge de rebilling moyenne de{' '}
+              <strong>50 $/mois</strong> :
             </p>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3 text-center">
               <div className="rounded-xl bg-slate-50 p-4 border border-slate-200">
@@ -238,7 +254,8 @@ export function SaasEducationClient({ locale }: { locale: string }) {
                 L'architecture technique du Mode SaaS Syncrolum
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Comprendre les mécanismes sous-jacents qui rendent votre plateforme 100% autonome et sécurisée.
+                Comprendre les mécanismes sous-jacents qui rendent votre plateforme 100% autonome et
+                sécurisée.
               </p>
             </div>
 
@@ -249,7 +266,9 @@ export function SaasEducationClient({ locale }: { locale: string }) {
                   <h4>Double contexte hermétique</h4>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  L'espace Agence supervise tous les sous-comptes sans jamais mélanger leurs données. Chaque sous-compte possède ses propres contacts, clés API et droits d'accès.
+                  L'espace Agence supervise tous les sous-comptes sans jamais mélanger leurs
+                  données. Chaque sous-compte possède ses propres contacts, clés API et droits
+                  d'accès.
                 </p>
               </div>
 
@@ -259,7 +278,9 @@ export function SaasEducationClient({ locale }: { locale: string }) {
                   <h4>Snapshots & Clônage en 1 clic</h4>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Vos tunnels, pipelines de vente, automatisations et calendriers types sont packagés dans des Snapshots et déployés instantanément à l'inscription d'un client.
+                  Vos tunnels, pipelines de vente, automatisations et calendriers types sont
+                  packagés dans des Snapshots et déployés instantanément à l'inscription d'un
+                  client.
                 </p>
               </div>
 
@@ -269,7 +290,9 @@ export function SaasEducationClient({ locale }: { locale: string }) {
                   <h4>Moteur de Revente (Rebilling)</h4>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Vous appliquez un coefficient multiplicateur (ex: 2x ou 3x) sur les consommables (SMS, minutes d'appels, messages WhatsApp, requêtes IA). La marge vous revient directement.
+                  Vous appliquez un coefficient multiplicateur (ex: 2x ou 3x) sur les consommables
+                  (SMS, minutes d'appels, messages WhatsApp, requêtes IA). La marge vous revient
+                  directement.
                 </p>
               </div>
 
@@ -279,7 +302,9 @@ export function SaasEducationClient({ locale }: { locale: string }) {
                   <h4>Marque Blanche intégrale</h4>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Votre nom de domaine, vos emails transactionnels, votre favicon et vos applications mobiles. Syncrolum reste totalement invisible pour vos utilisateurs finaux.
+                  Votre nom de domaine, vos emails transactionnels, votre favicon et vos
+                  applications mobiles. Syncrolum reste totalement invisible pour vos utilisateurs
+                  finaux.
                 </p>
               </div>
             </div>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -1040,9 +1040,7 @@ function ComplianceStrip({ step }: { step: Step }) {
           FCFA entier
         </span>
       </div>
-      <span className="font-mono text-[11px] text-[#6E7A74]">
-        Étape {step} / 3 · Syncrolum OS v2
-      </span>
+      <span className="font-mono text-[11px] text-[#6E7A74]">Étape {step} / 3 · Syncrolum</span>
     </footer>
   );
 }

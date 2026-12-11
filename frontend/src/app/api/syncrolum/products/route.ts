@@ -92,4 +92,3 @@ export async function POST(req: NextRequest): Promise<Response> {
     return NextResponse.json({ product }, { status: 201 });
   });
 }
-

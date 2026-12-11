@@ -14,10 +14,7 @@ const updateVoiceAgentSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req, { needCsrf: false });
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;
@@ -33,10 +30,7 @@ export async function GET(
   return NextResponse.json({ ok: true, voiceAgent: agent });
 }
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;
@@ -73,10 +67,7 @@ export async function PATCH(
   return NextResponse.json({ ok: true, voiceAgent: updated });
 }
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;

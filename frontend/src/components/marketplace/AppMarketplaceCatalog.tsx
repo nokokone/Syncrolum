@@ -125,7 +125,8 @@ export function AppMarketplaceCatalog({
             Applications Marketplace
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Découvrez et installez des applications et passerelles pour enrichir votre écosystème Syncrolum.
+            Découvrez et installez des applications et passerelles pour enrichir votre écosystème
+            Syncrolum.
           </p>
         </div>
 
@@ -220,7 +221,8 @@ export function AppMarketplaceCatalog({
             </div>
 
             <div className="text-xs font-semibold text-slate-500">
-              {totalCount} application{totalCount > 1 ? 's' : ''} disponible{totalCount > 1 ? 's' : ''}
+              {totalCount} application{totalCount > 1 ? 's' : ''} disponible
+              {totalCount > 1 ? 's' : ''}
             </div>
           </div>
 

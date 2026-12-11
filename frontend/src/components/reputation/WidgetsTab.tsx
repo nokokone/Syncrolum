@@ -53,12 +53,12 @@ export function WidgetsTab({
   onOpenEmbedModal,
   onReload,
 }: Props) {
-  const [selectedWidgetId, setSelectedWidgetId] = useState<string>(
-    widgets[0]?.id || ''
-  );
+  const [selectedWidgetId, setSelectedWidgetId] = useState<string>(widgets[0]?.id || '');
   const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [rightTab, setRightTab] = useState<'list' | 'edit' | 'templates'>('edit');
-  const [editSubTab, setEditSubTab] = useState<'layout' | 'content' | 'appearance' | 'settings'>('layout');
+  const [editSubTab, setEditSubTab] = useState<'layout' | 'content' | 'appearance' | 'settings'>(
+    'layout',
+  );
   const [saving, setSaving] = useState(false);
   const [creating, setCreating] = useState(false);
 
@@ -77,7 +77,7 @@ export function WidgetsTab({
       aiSummaryType: 'SHORT',
       aiSummaryPosition: 'TOP',
       isDark: false,
-    }
+    },
   );
 
   function handleSelectWidget(w: WidgetItem) {
@@ -106,7 +106,9 @@ export function WidgetsTab({
     }
   }
 
-  async function handleCreateWidget(template: 'CLASSIC_BAR' | 'DARK_BAR' | 'GRID_CARDS' | 'CAROUSEL' | 'LIST_FEED') {
+  async function handleCreateWidget(
+    template: 'CLASSIC_BAR' | 'DARK_BAR' | 'GRID_CARDS' | 'CAROUSEL' | 'LIST_FEED',
+  ) {
     setCreating(true);
     try {
       const titles = {
@@ -116,22 +118,25 @@ export function WidgetsTab({
         CAROUSEL: 'Carrousel dynamique',
         LIST_FEED: "Flux d'avis vertical",
       };
-      const res = await api<{ ok: boolean; widget: WidgetItem }>('/api/syncrolum/reputation/widgets', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: titles[template],
-          templateKey: template,
-          configJson: {
-            title: titles[template],
-            subtitle: 'Avis vérifiés de nos clients',
-            minRating: 4,
-            maxItems: 8,
-            aiSummaryEnabled: true,
-            aiSummaryType: 'SHORT',
-            aiSummaryPosition: 'TOP',
-          },
-        }),
-      });
+      const res = await api<{ ok: boolean; widget: WidgetItem }>(
+        '/api/syncrolum/reputation/widgets',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            name: titles[template],
+            templateKey: template,
+            configJson: {
+              title: titles[template],
+              subtitle: 'Avis vérifiés de nos clients',
+              minRating: 4,
+              maxItems: 8,
+              aiSummaryEnabled: true,
+              aiSummaryType: 'SHORT',
+              aiSummaryPosition: 'TOP',
+            },
+          }),
+        },
+      );
       if (res?.widget) {
         onReload();
         handleSelectWidget(res.widget);
@@ -247,7 +252,8 @@ export function WidgetsTab({
                       Résumé IA des retours clients
                     </div>
                     <p className="text-xs text-slate-700 dark:text-slate-300">
-                      Excellence globale : nos clients soulignent la réactivité des équipes et la grande fiabilité de nos prestations.
+                      Excellence globale : nos clients soulignent la réactivité des équipes et la
+                      grande fiabilité de nos prestations.
                     </p>
                   </div>
                 )}
@@ -258,8 +264,8 @@ export function WidgetsTab({
                     templateKey === 'GRID_CARDS'
                       ? 'grid grid-cols-1 sm:grid-cols-2'
                       : templateKey === 'CAROUSEL'
-                      ? 'flex overflow-x-auto pb-2 snap-x'
-                      : 'space-y-2.5'
+                        ? 'flex overflow-x-auto pb-2 snap-x'
+                        : 'space-y-2.5'
                   }`}
                 >
                   {(previewReviews.length > 0
@@ -288,9 +294,7 @@ export function WidgetsTab({
                       className={`p-3.5 rounded-xl border ${
                         templateKey === 'CAROUSEL' ? 'min-w-[260px] snap-start' : ''
                       } ${
-                        isDark
-                          ? 'bg-slate-900 border-slate-800'
-                          : 'bg-slate-50/80 border-slate-200'
+                        isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-50/80 border-slate-200'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1.5">
@@ -399,7 +403,9 @@ export function WidgetsTab({
                       </label>
                       <select
                         value={templateKey}
-                        onChange={(e) => setTemplateKey(e.target.value as WidgetItem['templateKey'])}
+                        onChange={(e) =>
+                          setTemplateKey(e.target.value as WidgetItem['templateKey'])
+                        }
                         className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
                       >
                         <option value="CLASSIC_BAR">Bandeau classique (Classic Bar)</option>
@@ -415,12 +421,16 @@ export function WidgetsTab({
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Sparkles className="w-4 h-4 text-teal-600" />
-                          <span className="text-xs font-bold text-teal-900">Afficher le Résumé IA</span>
+                          <span className="text-xs font-bold text-teal-900">
+                            Afficher le Résumé IA
+                          </span>
                         </div>
                         <input
                           type="checkbox"
                           checked={Boolean(config.aiSummaryEnabled)}
-                          onChange={(e) => setConfig({ ...config, aiSummaryEnabled: e.target.checked })}
+                          onChange={(e) =>
+                            setConfig({ ...config, aiSummaryEnabled: e.target.checked })
+                          }
                           className="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500"
                         />
                       </div>
@@ -487,7 +497,9 @@ export function WidgetsTab({
                         min="2"
                         max="20"
                         value={Number(config.maxItems) || 6}
-                        onChange={(e) => setConfig({ ...config, maxItems: parseInt(e.target.value, 10) })}
+                        onChange={(e) =>
+                          setConfig({ ...config, maxItems: parseInt(e.target.value, 10) })
+                        }
                         className="w-full accent-teal-600"
                       />
                     </div>
@@ -527,7 +539,9 @@ export function WidgetsTab({
                       </label>
                       <select
                         value={Number(config.minRating) || 4}
-                        onChange={(e) => setConfig({ ...config, minRating: parseInt(e.target.value, 10) })}
+                        onChange={(e) =>
+                          setConfig({ ...config, minRating: parseInt(e.target.value, 10) })
+                        }
                         className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
                       >
                         <option value="5">5 étoiles uniquement ★★★★★</option>
@@ -578,7 +592,9 @@ export function WidgetsTab({
                       </label>
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-lg bg-teal-600 border border-slate-300 flex-shrink-0" />
-                        <span className="text-xs font-mono text-slate-600">#0d9488 (Teal Syncrolum)</span>
+                        <span className="text-xs font-mono text-slate-600">
+                          #0d9488 (Teal Syncrolum)
+                        </span>
                       </div>
                     </div>
                   </div>

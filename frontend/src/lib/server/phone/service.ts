@@ -82,7 +82,9 @@ export interface UpdateAdvancedSettingsInput {
 
 export async function listPhoneNumbers(
   organizationId: string,
-  filter?: { query?: string | undefined; type?: string | undefined; status?: string | undefined } | undefined,
+  filter?:
+    | { query?: string | undefined; type?: string | undefined; status?: string | undefined }
+    | undefined,
 ) {
   const where: any = { organizationId };
 
@@ -192,10 +194,13 @@ export async function updatePhoneNumber(
 
     const updateData: any = {};
     if (input.friendlyName !== undefined) updateData.friendlyName = input.friendlyName.trim();
-    if (input.forwardingNumber !== undefined) updateData.forwardingNumber = input.forwardingNumber?.trim() || null;
+    if (input.forwardingNumber !== undefined)
+      updateData.forwardingNumber = input.forwardingNumber?.trim() || null;
     if (input.callTimeoutSec !== undefined) updateData.callTimeoutSec = input.callTimeoutSec;
-    if (input.whisperMessage !== undefined) updateData.whisperMessage = input.whisperMessage?.trim() || null;
-    if (input.callRecordingEnabled !== undefined) updateData.callRecordingEnabled = input.callRecordingEnabled;
+    if (input.whisperMessage !== undefined)
+      updateData.whisperMessage = input.whisperMessage?.trim() || null;
+    if (input.callRecordingEnabled !== undefined)
+      updateData.callRecordingEnabled = input.callRecordingEnabled;
     if (input.isDefault !== undefined) updateData.isDefault = input.isDefault;
     if (input.status !== undefined) updateData.status = input.status;
 
@@ -241,44 +246,155 @@ export async function deletePhoneNumber(organizationId: string, numberId: string
 // 2. SEARCH AVAILABLE NUMBERS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const COUNTRY_PRESETS: Record<string, { prefix: string; name: string; cities: string[]; currency: string; defaultPrice: number }> = {
-  CI: { prefix: '+225', name: 'Côte d’Ivoire', cities: ['Abidjan (Plateau)', 'Abidjan (Cocody)', 'Yamoussoukro', 'San Pedro', 'Bouaké'], currency: 'USD', defaultPrice: 450 },
-  FR: { prefix: '+33', name: 'France', cities: ['Paris (Île-de-France)', 'Lyon (Auvergne-Rhône-Alpes)', 'Marseille (PACA)', 'Bordeaux (Nouvelle-Aquitaine)', 'Lille', 'Toulouse'], currency: 'USD', defaultPrice: 200 },
-  US: { prefix: '+1', name: 'États-Unis', cities: ['New York, NY', 'Los Angeles, CA', 'Miami, FL', 'Chicago, IL', 'Austin, TX', 'Seattle, WA'], currency: 'USD', defaultPrice: 115 },
-  CA: { prefix: '+1', name: 'Canada', cities: ['Montréal, QC', 'Toronto, ON', 'Vancouver, BC', 'Calgary, AB', 'Ottawa, ON'], currency: 'USD', defaultPrice: 150 },
-  GB: { prefix: '+44', name: 'Royaume-Uni', cities: ['London', 'Manchester', 'Birmingham', 'Edinburgh', 'Bristol'], currency: 'USD', defaultPrice: 200 },
-  BE: { prefix: '+32', name: 'Belgique', cities: ['Bruxelles', 'Anvers', 'Liège', 'Gand'], currency: 'USD', defaultPrice: 250 },
-  CH: { prefix: '+41', name: 'Suisse', cities: ['Genève', 'Zurich', 'Lausanne', 'Bâle'], currency: 'USD', defaultPrice: 400 },
-  SN: { prefix: '+221', name: 'Sénégal', cities: ['Dakar (Plateau)', 'Dakar (Almadies)', 'Thiès', 'Saint-Louis'], currency: 'USD', defaultPrice: 450 },
+const COUNTRY_PRESETS: Record<
+  string,
+  { prefix: string; name: string; cities: string[]; currency: string; defaultPrice: number }
+> = {
+  CI: {
+    prefix: '+225',
+    name: 'Côte d’Ivoire',
+    cities: ['Abidjan (Plateau)', 'Abidjan (Cocody)', 'Yamoussoukro', 'San Pedro', 'Bouaké'],
+    currency: 'USD',
+    defaultPrice: 450,
+  },
+  FR: {
+    prefix: '+33',
+    name: 'France',
+    cities: [
+      'Paris (Île-de-France)',
+      'Lyon (Auvergne-Rhône-Alpes)',
+      'Marseille (PACA)',
+      'Bordeaux (Nouvelle-Aquitaine)',
+      'Lille',
+      'Toulouse',
+    ],
+    currency: 'USD',
+    defaultPrice: 200,
+  },
+  US: {
+    prefix: '+1',
+    name: 'États-Unis',
+    cities: [
+      'New York, NY',
+      'Los Angeles, CA',
+      'Miami, FL',
+      'Chicago, IL',
+      'Austin, TX',
+      'Seattle, WA',
+    ],
+    currency: 'USD',
+    defaultPrice: 115,
+  },
+  CA: {
+    prefix: '+1',
+    name: 'Canada',
+    cities: ['Montréal, QC', 'Toronto, ON', 'Vancouver, BC', 'Calgary, AB', 'Ottawa, ON'],
+    currency: 'USD',
+    defaultPrice: 150,
+  },
+  GB: {
+    prefix: '+44',
+    name: 'Royaume-Uni',
+    cities: ['London', 'Manchester', 'Birmingham', 'Edinburgh', 'Bristol'],
+    currency: 'USD',
+    defaultPrice: 200,
+  },
+  BE: {
+    prefix: '+32',
+    name: 'Belgique',
+    cities: ['Bruxelles', 'Anvers', 'Liège', 'Gand'],
+    currency: 'USD',
+    defaultPrice: 250,
+  },
+  CH: {
+    prefix: '+41',
+    name: 'Suisse',
+    cities: ['Genève', 'Zurich', 'Lausanne', 'Bâle'],
+    currency: 'USD',
+    defaultPrice: 400,
+  },
+  SN: {
+    prefix: '+221',
+    name: 'Sénégal',
+    cities: ['Dakar (Plateau)', 'Dakar (Almadies)', 'Thiès', 'Saint-Louis'],
+    currency: 'USD',
+    defaultPrice: 450,
+  },
 };
 
-export function searchAvailableNumbers(params: SearchAvailableNumbersParams): AvailableNumberItem[] {
+export function searchAvailableNumbers(
+  params: SearchAvailableNumbersParams,
+): AvailableNumberItem[] {
   const country = (params.countryCode || 'CI').toUpperCase();
   const preset = (COUNTRY_PRESETS[country] || COUNTRY_PRESETS.CI)!;
 
   const rawQuery = params.query ? params.query.trim().replace(/\D/g, '') : '';
   const matchTo = params.matchTo || 'ANY';
-  const reqCapabilities = params.capabilities && params.capabilities.length > 0
-    ? params.capabilities.map((c) => c.toUpperCase())
-    : ['VOICE', 'SMS'];
-  const reqTypes = params.types && params.types.length > 0
-    ? params.types.map((t) => t.toUpperCase())
-    : ['LOCAL', 'MOBILE', 'TOLL_FREE'];
+  const reqCapabilities =
+    params.capabilities && params.capabilities.length > 0
+      ? params.capabilities.map((c) => c.toUpperCase())
+      : ['VOICE', 'SMS'];
+  const reqTypes =
+    params.types && params.types.length > 0
+      ? params.types.map((t) => t.toUpperCase())
+      : ['LOCAL', 'MOBILE', 'TOLL_FREE'];
 
   const results: AvailableNumberItem[] = [];
 
   // Generate 12 realistic candidates
-  const sampleData: { suffix: string; cityIndex: number; type: 'LOCAL' | 'MOBILE' | 'TOLL_FREE'; caps: ('VOICE' | 'SMS' | 'MMS')[]; req: 'NONE' | 'LOCAL_ANY' | 'LOCAL_STRICT' }[] = [
-    { suffix: '07014589', cityIndex: 0, type: 'MOBILE', caps: ['VOICE', 'SMS', 'MMS'], req: 'NONE' },
+  const sampleData: {
+    suffix: string;
+    cityIndex: number;
+    type: 'LOCAL' | 'MOBILE' | 'TOLL_FREE';
+    caps: ('VOICE' | 'SMS' | 'MMS')[];
+    req: 'NONE' | 'LOCAL_ANY' | 'LOCAL_STRICT';
+  }[] = [
+    {
+      suffix: '07014589',
+      cityIndex: 0,
+      type: 'MOBILE',
+      caps: ['VOICE', 'SMS', 'MMS'],
+      req: 'NONE',
+    },
     { suffix: '05849201', cityIndex: 1, type: 'MOBILE', caps: ['VOICE', 'SMS'], req: 'NONE' },
     { suffix: '27224890', cityIndex: 0, type: 'LOCAL', caps: ['VOICE', 'SMS'], req: 'LOCAL_ANY' },
     { suffix: '80052014', cityIndex: 2, type: 'TOLL_FREE', caps: ['VOICE', 'SMS'], req: 'NONE' },
-    { suffix: '07123984', cityIndex: 3, type: 'MOBILE', caps: ['VOICE', 'SMS', 'MMS'], req: 'NONE' },
-    { suffix: '27219034', cityIndex: 1, type: 'LOCAL', caps: ['VOICE', 'SMS'], req: 'LOCAL_STRICT' },
-    { suffix: '88874125', cityIndex: 0, type: 'TOLL_FREE', caps: ['VOICE', 'SMS', 'MMS'], req: 'NONE' },
+    {
+      suffix: '07123984',
+      cityIndex: 3,
+      type: 'MOBILE',
+      caps: ['VOICE', 'SMS', 'MMS'],
+      req: 'NONE',
+    },
+    {
+      suffix: '27219034',
+      cityIndex: 1,
+      type: 'LOCAL',
+      caps: ['VOICE', 'SMS'],
+      req: 'LOCAL_STRICT',
+    },
+    {
+      suffix: '88874125',
+      cityIndex: 0,
+      type: 'TOLL_FREE',
+      caps: ['VOICE', 'SMS', 'MMS'],
+      req: 'NONE',
+    },
     { suffix: '05432198', cityIndex: 4, type: 'MOBILE', caps: ['VOICE', 'SMS'], req: 'NONE' },
-    { suffix: '27203344', cityIndex: 0, type: 'LOCAL', caps: ['VOICE', 'SMS', 'MMS'], req: 'LOCAL_ANY' },
-    { suffix: '07654321', cityIndex: 2, type: 'MOBILE', caps: ['VOICE', 'SMS', 'MMS'], req: 'NONE' },
+    {
+      suffix: '27203344',
+      cityIndex: 0,
+      type: 'LOCAL',
+      caps: ['VOICE', 'SMS', 'MMS'],
+      req: 'LOCAL_ANY',
+    },
+    {
+      suffix: '07654321',
+      cityIndex: 2,
+      type: 'MOBILE',
+      caps: ['VOICE', 'SMS', 'MMS'],
+      req: 'NONE',
+    },
     { suffix: '84499887', cityIndex: 1, type: 'TOLL_FREE', caps: ['VOICE', 'SMS'], req: 'NONE' },
     { suffix: '05112233', cityIndex: 3, type: 'MOBILE', caps: ['VOICE', 'SMS'], req: 'NONE' },
   ];
@@ -422,11 +538,7 @@ export async function createVerifiedCallerId(
   };
 }
 
-export async function verifyCallerIdOtp(
-  organizationId: string,
-  callerId: string,
-  otpCode: string,
-) {
+export async function verifyCallerIdOtp(organizationId: string, callerId: string, otpCode: string) {
   const item = await prisma.verifiedCallerId.findFirst({
     where: { id: callerId, organizationId },
   });
@@ -537,7 +649,8 @@ export async function updatePhoneAdvancedSettings(
 
   const updateData: any = {};
   if (input.voicemailAudioUrl !== undefined) updateData.voicemailAudioUrl = input.voicemailAudioUrl;
-  if (input.incomingTimeoutSec !== undefined) updateData.incomingTimeoutSec = input.incomingTimeoutSec;
+  if (input.incomingTimeoutSec !== undefined)
+    updateData.incomingTimeoutSec = input.incomingTimeoutSec;
   if (input.missedCallTextBackEnabled !== undefined)
     updateData.missedCallTextBackEnabled = input.missedCallTextBackEnabled;
   if (input.missedCallTextBackMessage !== undefined)
@@ -560,7 +673,13 @@ export async function updatePhoneAdvancedSettings(
 export async function getPhoneUsage(organizationId: string, days = 30) {
   const numbers = await prisma.phoneNumber.findMany({
     where: { organizationId, status: { not: 'RELEASED' } },
-    select: { id: true, e164Number: true, friendlyName: true, numberType: true, monthlyPriceCents: true },
+    select: {
+      id: true,
+      e164Number: true,
+      friendlyName: true,
+      numberType: true,
+      monthlyPriceCents: true,
+    },
   });
 
   const activeNumbersCount = numbers.length;
@@ -590,9 +709,9 @@ export async function getPhoneUsage(organizationId: string, days = 30) {
     d.setDate(d.getDate() - i);
     const dateStr = d.toISOString().split('T')[0];
 
-    const calls = Math.max(0, Math.round((activeNumbersCount * 6) + (Math.sin(i) * 5)));
-    const sms = Math.max(0, Math.round((activeNumbersCount * 22) + (Math.cos(i) * 10)));
-    const cost = Math.round((calls * 1.4) + (sms * 0.79));
+    const calls = Math.max(0, Math.round(activeNumbersCount * 6 + Math.sin(i) * 5));
+    const sms = Math.max(0, Math.round(activeNumbersCount * 22 + Math.cos(i) * 10));
+    const cost = Math.round(calls * 1.4 + sms * 0.79);
 
     dailyHistory.push({
       date: dateStr,

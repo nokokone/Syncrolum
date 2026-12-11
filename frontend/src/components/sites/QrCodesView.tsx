@@ -84,7 +84,8 @@ export function QrCodesView() {
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight">QR Codes Traçables</h2>
           <p className="text-xs text-slate-500 mt-1">
-            Générez des QR codes avec comptage en direct des scans pour vos supports papier, cartes de visite et événements.
+            Générez des QR codes avec comptage en direct des scans pour vos supports papier, cartes
+            de visite et événements.
           </p>
         </div>
         <button
@@ -104,7 +105,8 @@ export function QrCodesView() {
           <QrCode className="h-10 w-10 text-teal-600 mx-auto mb-3" />
           <h3 className="text-sm font-bold text-slate-900">Aucun QR code créé</h3>
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            Créez votre premier QR code traçable pour relier vos prospects du monde physique à vos tunnels de vente.
+            Créez votre premier QR code traçable pour relier vos prospects du monde physique à vos
+            tunnels de vente.
           </p>
           <button
             type="button"
@@ -118,7 +120,10 @@ export function QrCodesView() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {items.map((qr) => {
-            const trackingUrl = typeof window !== 'undefined' ? `${window.location.origin}/api/public/qr/${qr.id}` : '';
+            const trackingUrl =
+              typeof window !== 'undefined'
+                ? `${window.location.origin}/api/public/qr/${qr.id}`
+                : '';
             return (
               <div
                 key={qr.id}
@@ -191,7 +196,12 @@ export function QrCodesView() {
       )}
 
       {/* Modal New QR Code */}
-      <Modal open={showNew} onClose={() => setShowNew(false)} title="Nouveau QR Code Traçable" maxWidth="md">
+      <Modal
+        open={showNew}
+        onClose={() => setShowNew(false)}
+        title="Nouveau QR Code Traçable"
+        maxWidth="md"
+      >
         <form onSubmit={handleCreate} className="space-y-4 text-xs">
           <div>
             <label className="block font-bold text-slate-700 mb-1">Nom du QR Code</label>

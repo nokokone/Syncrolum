@@ -30,11 +30,7 @@ export async function processSuccessfulPayment(
   return prisma.$transaction(async (tx) => {
     // 1. Verrouillage et vérification d'idempotence stricte
     const transaction = await tx.transaction.findFirst({
-      where: gatewayRef
-        ? { gatewayRef }
-        : orderId
-          ? { orderId }
-          : { id: '__none__' },
+      where: gatewayRef ? { gatewayRef } : orderId ? { orderId } : { id: '__none__' },
       include: { order: true },
     });
 
@@ -146,8 +142,12 @@ export async function processSuccessfulPayment(
       if (redis) {
         const balanceStr = String(wallet.balanceCents);
         await Promise.all([
-          redis.set(`wallet:balance:${order.organizationId}`, balanceStr, { ex: 60 }).catch(() => {}),
-          redis.set(`rezoflow:wallet:balance:${order.organizationId}`, balanceStr, { ex: 60 }).catch(() => {}),
+          redis
+            .set(`wallet:balance:${order.organizationId}`, balanceStr, { ex: 60 })
+            .catch(() => {}),
+          redis
+            .set(`rezoflow:wallet:balance:${order.organizationId}`, balanceStr, { ex: 60 })
+            .catch(() => {}),
         ]);
       }
 

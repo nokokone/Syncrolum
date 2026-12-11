@@ -24,7 +24,11 @@ export async function POST(req: NextRequest) {
 
   const parsed = bulkActionSchema.safeParse(body);
   if (!parsed.success) {
-    return jsonError('VALIDATION_ERROR', 400, parsed.error.issues[0]?.message || 'Données invalides');
+    return jsonError(
+      'VALIDATION_ERROR',
+      400,
+      parsed.error.issues[0]?.message || 'Données invalides',
+    );
   }
 
   const { action, assetIds, targetFolderId } = parsed.data;

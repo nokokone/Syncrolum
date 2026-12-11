@@ -34,7 +34,9 @@ export function CallsTab({ data, loading = false }: CallsTabProps) {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Appels</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Total Appels
+            </p>
             <span className="rounded-lg bg-teal-50 p-2 text-teal-700">
               <Phone className="h-4 w-4" />
             </span>
@@ -45,7 +47,9 @@ export function CallsTab({ data, loading = false }: CallsTabProps) {
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Appels Répondus</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Appels Répondus
+            </p>
             <span className="rounded-lg bg-emerald-50 p-2 text-emerald-700">
               <PhoneIncoming className="h-4 w-4" />
             </span>
@@ -56,7 +60,9 @@ export function CallsTab({ data, loading = false }: CallsTabProps) {
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Appels Manqués</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Appels Manqués
+            </p>
             <span className="rounded-lg bg-rose-50 p-2 text-rose-700">
               <PhoneMissed className="h-4 w-4" />
             </span>
@@ -67,12 +73,16 @@ export function CallsTab({ data, loading = false }: CallsTabProps) {
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Durée Moyenne</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Durée Moyenne
+            </p>
             <span className="rounded-lg bg-teal-50 p-2 text-teal-700">
               <Clock className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">{formattedDuration}</p>
+          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+            {formattedDuration}
+          </p>
           <p className="text-xs text-slate-500">Par appel abouti</p>
         </div>
       </div>
@@ -81,7 +91,9 @@ export function CallsTab({ data, loading = false }: CallsTabProps) {
       <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
         <div className="border-b border-slate-200 px-6 py-4">
           <h3 className="text-sm font-semibold text-slate-900">Journal des appels récents</h3>
-          <p className="text-xs text-slate-500">Historique des communications téléphoniques et actions d'appels</p>
+          <p className="text-xs text-slate-500">
+            Historique des communications téléphoniques et actions d'appels
+          </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -125,7 +137,9 @@ export function CallsTab({ data, loading = false }: CallsTabProps) {
                       </span>
                     </td>
                     <td className="px-6 py-3 text-right font-medium text-slate-700">
-                      {log.durationSeconds > 0 ? `${Math.floor(log.durationSeconds / 60)}m ${log.durationSeconds % 60}s` : '0s'}
+                      {log.durationSeconds > 0
+                        ? `${Math.floor(log.durationSeconds / 60)}m ${log.durationSeconds % 60}s`
+                        : '0s'}
                     </td>
                   </tr>
                 ))

@@ -30,9 +30,12 @@ export default async function PublicAIStudioRenderPage({
           <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 font-bold text-lg">
             404
           </div>
-          <h1 className="text-xl font-bold text-slate-900">Page Non Trouvée ou Projet Non Publié</h1>
+          <h1 className="text-xl font-bold text-slate-900">
+            Page Non Trouvée ou Projet Non Publié
+          </h1>
           <p className="text-xs text-slate-500">
-            Le site ou tunnel demandé (<code className="text-teal-700 font-mono">/ai/{slug}</code>) n&apos;est pas encore en ligne ou a été dépublié par son créateur.
+            Le site ou tunnel demandé (<code className="text-teal-700 font-mono">/ai/{slug}</code>)
+            n&apos;est pas encore en ligne ou a été dépublié par son créateur.
           </p>
           <a
             href="/"

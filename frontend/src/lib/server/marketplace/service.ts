@@ -163,7 +163,9 @@ export async function installMarketplaceApp(
   if (caller.validateOrgAccess && caller.organizationId && caller.userId) {
     const hasAccess = await userHasOrgAccess(caller.userId, caller.organizationId);
     if (!hasAccess) {
-      throw new Error('ACCES_INTERDIT: Vous ne disposez pas des droits nécessaires sur cette organisation.');
+      throw new Error(
+        'ACCES_INTERDIT: Vous ne disposez pas des droits nécessaires sur cette organisation.',
+      );
     }
   }
 
@@ -221,7 +223,9 @@ export async function uninstallMarketplaceApp(
   if (caller.validateOrgAccess && caller.organizationId && caller.userId) {
     const hasAccess = await userHasOrgAccess(caller.userId, caller.organizationId);
     if (!hasAccess) {
-      throw new Error('ACCES_INTERDIT: Vous ne disposez pas des droits nécessaires sur cette organisation.');
+      throw new Error(
+        'ACCES_INTERDIT: Vous ne disposez pas des droits nécessaires sur cette organisation.',
+      );
     }
   }
 
@@ -270,10 +274,7 @@ export interface CreateServiceOrderInput {
   notes?: string | null | undefined;
 }
 
-export async function createServiceOrderRequest(
-  agencyId: string,
-  input: CreateServiceOrderInput,
-) {
+export async function createServiceOrderRequest(agencyId: string, input: CreateServiceOrderInput) {
   if (!input.contactName || !input.contactEmail) {
     throw new Error('Nom et email de contact requis.');
   }
@@ -376,10 +377,7 @@ export interface CreateTemplateInput {
   payload?: any;
 }
 
-export async function createTemplateLibraryItem(
-  agencyId: string,
-  input: CreateTemplateInput,
-) {
+export async function createTemplateLibraryItem(agencyId: string, input: CreateTemplateInput) {
   if (!input.title || !input.assetType) {
     throw new Error('Titre et type de modèle requis.');
   }
@@ -446,10 +444,7 @@ export interface CreatePartnerJobInput {
   timeline?: string | null | undefined;
 }
 
-export async function createPartnerJobRequest(
-  agencyId: string,
-  input: CreatePartnerJobInput,
-) {
+export async function createPartnerJobRequest(agencyId: string, input: CreatePartnerJobInput) {
   if (!input.title || !input.description) {
     throw new Error('Titre et description de la mission requis.');
   }
@@ -563,10 +558,7 @@ export interface CreateIdeaPostInput {
   details: string;
 }
 
-export async function createIdeaPost(
-  authorId: string,
-  input: CreateIdeaPostInput,
-) {
+export async function createIdeaPost(authorId: string, input: CreateIdeaPostInput) {
   if (!input.boardKey || !input.title || !input.details) {
     throw new Error('Tableau, titre et détails requis.');
   }

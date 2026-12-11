@@ -7,7 +7,7 @@ import { generateSmartReviewSummary } from '@/lib/server/reputation/service';
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ widgetId: string }> }
+  { params }: { params: Promise<{ widgetId: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
@@ -91,7 +91,7 @@ export async function GET(
         headers: {
           'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
         },
-      }
+      },
     );
   });
 }

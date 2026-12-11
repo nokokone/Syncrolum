@@ -66,7 +66,11 @@ export async function GET(req: NextRequest): Promise<Response> {
         },
       });
     } catch {
-      return jsonError('INTERNAL_ERROR', 500, 'Impossible de calculer les métriques de supervision.');
+      return jsonError(
+        'INTERNAL_ERROR',
+        500,
+        'Impossible de calculer les métriques de supervision.',
+      );
     }
   });
 }

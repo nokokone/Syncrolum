@@ -31,7 +31,7 @@ export class UsageTracker {
    */
   static async canConsumeCredits(
     organizationId: string,
-    creditsNeeded: number = 1
+    creditsNeeded: number = 1,
   ): Promise<UsageCheckResult> {
     const now = new Date();
     const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;

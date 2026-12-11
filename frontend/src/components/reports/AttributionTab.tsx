@@ -28,7 +28,9 @@ export function AttributionTab({ data, loading = false, mode, onModeChange }: At
       {/* Mode Switcher */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Rapport d'attribution multicanal</h2>
+          <h2 className="text-base font-semibold text-slate-900">
+            Rapport d'attribution multicanal
+          </h2>
           <p className="text-xs text-slate-500">
             Identifiez l'origine précise de vos leads, clients et revenus générés
           </p>
@@ -63,7 +65,9 @@ export function AttributionTab({ data, loading = false, mode, onModeChange }: At
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Revenu attribué</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Revenu attribué
+            </p>
             <span className="rounded-lg bg-emerald-50 p-2 text-emerald-700">
               <DollarSign className="h-4 w-4" />
             </span>
@@ -76,7 +80,9 @@ export function AttributionTab({ data, loading = false, mode, onModeChange }: At
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Contacts convertis</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Contacts convertis
+            </p>
             <span className="rounded-lg bg-teal-50 p-2 text-teal-700">
               <Users className="h-4 w-4" />
             </span>
@@ -89,7 +95,9 @@ export function AttributionTab({ data, loading = false, mode, onModeChange }: At
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Taux de conversion</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Taux de conversion
+            </p>
             <span className="rounded-lg bg-teal-50 p-2 text-teal-700">
               <Target className="h-4 w-4" />
             </span>
@@ -103,7 +111,9 @@ export function AttributionTab({ data, loading = false, mode, onModeChange }: At
 
       {/* Breakdown by source visual table */}
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <h3 className="text-sm font-semibold text-slate-900">Performance par canal d'acquisition</h3>
+        <h3 className="text-sm font-semibold text-slate-900">
+          Performance par canal d'acquisition
+        </h3>
         <p className="mt-0.5 text-xs text-slate-500">
           Répartition des contacts créés, opportunités gagnées et revenus par canal
         </p>
@@ -117,7 +127,9 @@ export function AttributionTab({ data, loading = false, mode, onModeChange }: At
                   <span className="font-semibold text-slate-800">{item.source}</span>
                   <div className="flex items-center gap-4 text-slate-600">
                     <span>{item.contacts} contact(s)</span>
-                    <span className="font-semibold text-teal-700">{item.conversionRate}% conv.</span>
+                    <span className="font-semibold text-teal-700">
+                      {item.conversionRate}% conv.
+                    </span>
                     <span className="font-bold text-emerald-700">{item.formattedRevenue}</span>
                   </div>
                 </div>
@@ -136,8 +148,12 @@ export function AttributionTab({ data, loading = false, mode, onModeChange }: At
       {/* Detailed conversions log */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
         <div className="border-b border-slate-200 px-6 py-4">
-          <h3 className="text-sm font-semibold text-slate-900">Dernières conversions enregistrées</h3>
-          <p className="text-xs text-slate-500">Traçabilité directe des affaires et paiements validés</p>
+          <h3 className="text-sm font-semibold text-slate-900">
+            Dernières conversions enregistrées
+          </h3>
+          <p className="text-xs text-slate-500">
+            Traçabilité directe des affaires et paiements validés
+          </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">

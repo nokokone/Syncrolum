@@ -45,14 +45,12 @@ export default function AgencyResellingPage() {
           return { ...s, markupMultiplier: mult, resellPriceCents };
         }
         return s;
-      })
+      }),
     );
   }
 
   function handleToggle(serviceKey: string, enabled: boolean) {
-    setServices((prev) =>
-      prev.map((s) => (s.serviceKey === serviceKey ? { ...s, enabled } : s))
-    );
+    setServices((prev) => prev.map((s) => (s.serviceKey === serviceKey ? { ...s, enabled } : s)));
   }
 
   async function handleSave() {
@@ -83,7 +81,8 @@ export default function AgencyResellingPage() {
             Revente de Services & Refacturation (Rebilling)
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Définissez vos marges sur les services à la consommation (WhatsApp, IA, prospection, hébergement).
+            Définissez vos marges sur les services à la consommation (WhatsApp, IA, prospection,
+            hébergement).
           </p>
         </div>
 
@@ -119,7 +118,10 @@ export default function AgencyResellingPage() {
               const marginPercent = Math.round((profit / (srv.resellPriceCents || 1)) * 100);
 
               return (
-                <div key={srv.serviceKey} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/50 transition">
+                <div
+                  key={srv.serviceKey}
+                  className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/50 transition"
+                >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2.5">
                       <input
@@ -135,11 +137,18 @@ export default function AgencyResellingPage() {
                     </div>
 
                     <div className="mt-2 flex items-center gap-4 text-xs text-slate-500">
-                      <span>Coût de gros Syncrolum : <strong>{srv.wholesalePriceCents} FCFA</strong></span>
+                      <span>
+                        Coût de gros Syncrolum : <strong>{srv.wholesalePriceCents} FCFA</strong>
+                      </span>
                       <span>•</span>
-                      <span>Prix client facturé : <strong className="text-teal-700">{srv.resellPriceCents} FCFA</strong></span>
+                      <span>
+                        Prix client facturé :{' '}
+                        <strong className="text-teal-700">{srv.resellPriceCents} FCFA</strong>
+                      </span>
                       <span>•</span>
-                      <span className="text-emerald-700 font-bold">Votre profit : +{profit} FCFA ({marginPercent}%)</span>
+                      <span className="text-emerald-700 font-bold">
+                        Votre profit : +{profit} FCFA ({marginPercent}%)
+                      </span>
                     </div>
                   </div>
 

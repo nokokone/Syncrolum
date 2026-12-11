@@ -14,7 +14,9 @@ const UpdateSettingsSchema = z.object({
     .trim()
     .min(3)
     .max(80)
-    .regex(/^[a-z0-9-]+$/i, { message: 'Format de slug invalide (lettres, chiffres et tirets uniquement)' })
+    .regex(/^[a-z0-9-]+$/i, {
+      message: 'Format de slug invalide (lettres, chiffres et tirets uniquement)',
+    })
     .optional(),
   externalReviewUrl: z.string().trim().url().optional().nullable().or(z.literal('')),
   emailEnabled: z.boolean().optional(),
@@ -71,25 +73,28 @@ export async function PATCH(req: NextRequest): Promise<Response> {
       if (conflict) {
         return NextResponse.json(
           { error: 'SLUG_ALREADY_EXISTS', message: 'Ce lien d’avis est déjà utilisé.' },
-          { status: 409 }
+          { status: 409 },
         );
       }
     }
 
     const data: Record<string, unknown> = {};
-    if (parsed.data.invitesMonthlyGoal !== undefined) data.invitesMonthlyGoal = parsed.data.invitesMonthlyGoal;
+    if (parsed.data.invitesMonthlyGoal !== undefined)
+      data.invitesMonthlyGoal = parsed.data.invitesMonthlyGoal;
     if (parsed.data.reviewLinkSlug !== undefined) data.reviewLinkSlug = parsed.data.reviewLinkSlug;
     if (parsed.data.externalReviewUrl !== undefined)
       data.externalReviewUrl = parsed.data.externalReviewUrl || null;
     if (parsed.data.emailEnabled !== undefined) data.emailEnabled = parsed.data.emailEnabled;
     if (parsed.data.smsEnabled !== undefined) data.smsEnabled = parsed.data.smsEnabled;
-    if (parsed.data.whatsappEnabled !== undefined) data.whatsappEnabled = parsed.data.whatsappEnabled;
+    if (parsed.data.whatsappEnabled !== undefined)
+      data.whatsappEnabled = parsed.data.whatsappEnabled;
     if (parsed.data.sendDelay !== undefined) data.sendDelay = parsed.data.sendDelay;
     if (parsed.data.repeatInterval !== undefined) data.repeatInterval = parsed.data.repeatInterval;
     if (parsed.data.maxRetries !== undefined) data.maxRetries = parsed.data.maxRetries;
     if (parsed.data.reviewsAiMode !== undefined) data.reviewsAiMode = parsed.data.reviewsAiMode;
     if (parsed.data.reviewsAiTone !== undefined) data.reviewsAiTone = parsed.data.reviewsAiTone;
-    if (parsed.data.spamFilterEnabled !== undefined) data.spamFilterEnabled = parsed.data.spamFilterEnabled;
+    if (parsed.data.spamFilterEnabled !== undefined)
+      data.spamFilterEnabled = parsed.data.spamFilterEnabled;
     if (parsed.data.gbpConnected !== undefined) data.gbpConnected = parsed.data.gbpConnected;
     if (parsed.data.gbpConfigJson !== undefined) data.gbpConfigJson = parsed.data.gbpConfigJson;
     if (parsed.data.onboardingDismissed !== undefined)

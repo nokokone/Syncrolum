@@ -140,24 +140,18 @@ describe('KnowledgeRetrievalService (Moteur de Recherche Sémantique RAG)', () =
       },
     } as unknown as GoogleGenAI;
 
-    const mockChunks = [
-      { content: 'Chunk modérément proche', distance: 0.35 },
-    ];
+    const mockChunks = [{ content: 'Chunk modérément proche', distance: 0.35 }];
 
     const mockPrisma = {
       $queryRaw: vi.fn().mockResolvedValue(mockChunks),
     } as unknown as PrismaClient;
 
-    const context = await KnowledgeRetrievalService.searchRelevantContext(
-      'org_1',
-      'Question',
-      {
-        threshold: 0.4, // Seuil élargi
-        limit: 5,
-        prismaClient: mockPrisma,
-        aiClient: mockAi,
-      },
-    );
+    const context = await KnowledgeRetrievalService.searchRelevantContext('org_1', 'Question', {
+      threshold: 0.4, // Seuil élargi
+      limit: 5,
+      prismaClient: mockPrisma,
+      aiClient: mockAi,
+    });
 
     expect(context).toBe('Chunk modérément proche');
   });

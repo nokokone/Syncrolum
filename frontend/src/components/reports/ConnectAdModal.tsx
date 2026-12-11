@@ -34,7 +34,8 @@ export function ConnectAdModal({
     setError(null);
 
     try {
-      const csrf = typeof window !== 'undefined' ? localStorage.getItem('syncrolum_csrf') || '' : '';
+      const csrf =
+        typeof window !== 'undefined' ? localStorage.getItem('syncrolum_csrf') || '' : '';
       const res = await fetch('/api/syncrolum/reports/ads/connections', {
         method: 'POST',
         headers: {
@@ -66,11 +67,7 @@ export function ConnectAdModal({
   return (
     <Modal open={isOpen} onClose={onClose} title="Connecter un compte publicitaire" maxWidth="md">
       <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-        {error && (
-          <div className="rounded-lg bg-rose-50 p-3 text-xs text-rose-700">
-            {error}
-          </div>
-        )}
+        {error && <div className="rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{error}</div>}
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">

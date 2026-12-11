@@ -133,9 +133,7 @@ export function AIStudioPagesLayersTab({
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-slate-900 truncate">
-                          {p.title}
-                        </span>
+                        <span className="text-xs font-bold text-slate-900 truncate">{p.title}</span>
                         {p.isHomePage && (
                           <span className="rounded bg-teal-100 text-teal-800 px-1.5 py-0.2 text-[9px] font-bold">
                             Accueil
@@ -238,9 +236,7 @@ export function AIStudioPagesLayersTab({
                         </h4>
                       </div>
                       {sec.tagline && (
-                        <p className="text-[10px] text-slate-400 truncate mt-0.5">
-                          {sec.tagline}
-                        </p>
+                        <p className="text-[10px] text-slate-400 truncate mt-0.5">{sec.tagline}</p>
                       )}
                     </div>
 

@@ -159,7 +159,7 @@ describe('Hub AI Agents V3 — API Routes & Business Logic', () => {
       expect(prismaMock.aiAgent.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { organizationId: 'org_test_123' },
-        })
+        }),
       );
     });
   });
@@ -185,15 +185,18 @@ describe('Hub AI Agents V3 — API Routes & Business Logic', () => {
 
       prismaMock.knowledgeDocument.create.mockResolvedValue(mockDoc);
 
-      const req = new NextRequest('http://localhost/api/syncrolum/ai-agents/knowledge-base/sources', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sourceType: 'QA',
-          question: 'Quel est le montant minimum ?',
-          answer: 'Le montant minimum est de 50 000 FCFA.',
-        }),
-      });
+      const req = new NextRequest(
+        'http://localhost/api/syncrolum/ai-agents/knowledge-base/sources',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sourceType: 'QA',
+            question: 'Quel est le montant minimum ?',
+            answer: 'Le montant minimum est de 50 000 FCFA.',
+          }),
+        },
+      );
 
       const res = await createSource(req);
       const data = await res.json();
@@ -205,15 +208,18 @@ describe('Hub AI Agents V3 — API Routes & Business Logic', () => {
 
     it('rejects FAQ pair when question or answer exceeds 1000 characters', async () => {
       const longText = 'Q'.repeat(1005);
-      const req = new NextRequest('http://localhost/api/syncrolum/ai-agents/knowledge-base/sources', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sourceType: 'QA',
-          question: longText,
-          answer: 'Réponse valide',
-        }),
-      });
+      const req = new NextRequest(
+        'http://localhost/api/syncrolum/ai-agents/knowledge-base/sources',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sourceType: 'QA',
+            question: longText,
+            answer: 'Réponse valide',
+          }),
+        },
+      );
 
       const res = await createSource(req);
       const data = await res.json();
@@ -224,14 +230,17 @@ describe('Hub AI Agents V3 — API Routes & Business Logic', () => {
     });
 
     it('blocks SSRF attempt when submitting a private IP to the Web Crawler', async () => {
-      const req = new NextRequest('http://localhost/api/syncrolum/ai-agents/knowledge-base/sources', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sourceType: 'WEB',
-          sourceUrl: 'http://169.254.169.254/latest/meta-data/',
-        }),
-      });
+      const req = new NextRequest(
+        'http://localhost/api/syncrolum/ai-agents/knowledge-base/sources',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sourceType: 'WEB',
+            sourceUrl: 'http://169.254.169.254/latest/meta-data/',
+          }),
+        },
+      );
 
       const res = await createSource(req);
       const data = await res.json();
@@ -303,7 +312,7 @@ describe('Hub AI Agents V3 — API Routes & Business Logic', () => {
             voiceAgentId: 'voice_1',
             callerSpeech: 'Bonjour, quels sont vos horaires ?',
           }),
-        }
+        },
       );
 
       const res = await simulateVoiceCall(req);

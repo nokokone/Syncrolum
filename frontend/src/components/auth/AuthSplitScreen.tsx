@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 'use client';
 
 import React, { useState } from 'react';
@@ -173,7 +173,7 @@ export function AuthSplitScreen({ initialMode = 'signup' }: AuthSplitScreenProps
               S
             </span>
             <span className="text-base font-bold tracking-tight text-[#0E1512]">Syncrolum</span>
-            <span className="text-[11px] font-mono text-[#6E7A74] ms-1">OS V2</span>
+            <span className="text-[11px] font-mono text-[#6E7A74] ms-1">ALL-IN-ONE</span>
           </Link>
           <LocaleSwitcher compact={false} />
         </div>
@@ -444,7 +444,7 @@ export function AuthSplitScreen({ initialMode = 'signup' }: AuthSplitScreenProps
             <Lock className="h-3.5 w-3.5 text-[#6E7A74]" />
             <span>Chiffrement AES-256 bit</span>
           </div>
-          <span>Syncrolum OS V2</span>
+          <span>Syncrolum</span>
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5 text-[#0B5D35]" />
             <span>Certifié RGPD / eIDAS</span>
@@ -459,7 +459,7 @@ export function AuthSplitScreen({ initialMode = 'signup' }: AuthSplitScreenProps
           {/* Pilule Supérieure */}
           <div className="inline-flex items-center gap-2 rounded-full bg-[#1FD67A]/15 border border-[#1FD67A]/30 px-3.5 py-1 text-[11px] font-bold text-[#1FD67A] tracking-wider uppercase mb-8">
             <span className="h-1.5 w-1.5 rounded-full bg-[#1FD67A]" />
-            <span>SYNCROLUM OS V2 • ESPACE MULTI-MÉTIERS</span>
+            <span>Syncrolum • ESPACE MULTI-MÉTIERS</span>
           </div>
 
           {/* Titre Fort */}

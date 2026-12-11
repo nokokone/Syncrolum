@@ -87,7 +87,12 @@ export function PipelinesSettingsClient() {
   const handleAddStage = () => {
     setStages([
       ...stages,
-      { name: `Nouvelle étape ${stages.length + 1}`, probability: 50, color: '#0d9488', reportVisible: true },
+      {
+        name: `Nouvelle étape ${stages.length + 1}`,
+        probability: 50,
+        color: '#0d9488',
+        reportVisible: true,
+      },
     ]);
   };
 
@@ -150,7 +155,8 @@ export function PipelinesSettingsClient() {
             <span>Opportunités & Pipelines</span>
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Configurez vos cycles de vente, vos étapes clés, vos pourcentages de probabilité et le calcul prévisionnel de chiffre d'affaires.
+            Configurez vos cycles de vente, vos étapes clés, vos pourcentages de probabilité et le
+            calcul prévisionnel de chiffre d'affaires.
           </p>
         </div>
 
@@ -172,7 +178,8 @@ export function PipelinesSettingsClient() {
           </div>
         ) : pipelines.length === 0 ? (
           <div className="p-8 text-center bg-white border border-slate-200 rounded-xl text-xs text-slate-500">
-            Aucun pipeline configuré. Cliquez sur « + Créer un pipeline » pour modéliser votre tunnel commercial.
+            Aucun pipeline configuré. Cliquez sur « + Créer un pipeline » pour modéliser votre
+            tunnel commercial.
           </div>
         ) : (
           pipelines.map((p) => (
@@ -250,7 +257,9 @@ export function PipelinesSettingsClient() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Nom du pipeline *</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Nom du pipeline *
+              </label>
               <input
                 type="text"
                 required
@@ -308,7 +317,10 @@ export function PipelinesSettingsClient() {
                           const copy = [...stages];
                           const targetStage = copy[idx];
                           if (targetStage) {
-                            copy[idx] = { ...targetStage, probability: parseInt(e.target.value) || 0 };
+                            copy[idx] = {
+                              ...targetStage,
+                              probability: parseInt(e.target.value) || 0,
+                            };
                             setStages(copy);
                           }
                         }}
@@ -343,7 +355,11 @@ export function PipelinesSettingsClient() {
                 disabled={saving}
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow-sm transition disabled:opacity-50"
               >
-                {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                {saving ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )}
                 <span>{editingId ? 'Mettre à jour' : 'Créer le pipeline'}</span>
               </button>
             </div>
@@ -353,4 +369,3 @@ export function PipelinesSettingsClient() {
     </div>
   );
 }
-

@@ -1,5 +1,10 @@
 import { prisma } from '@/lib/server/prisma';
-import type { ReputationSettings, ReputationTemplate, ReviewWidget, ReputationListing } from '@prisma/client';
+import type {
+  ReputationSettings,
+  ReputationTemplate,
+  ReviewWidget,
+  ReputationListing,
+} from '@prisma/client';
 
 export interface OnboardingStep {
   id: string;
@@ -22,7 +27,7 @@ export interface OnboardingProgress {
  */
 export async function getOrCreateReputationSettings(
   organizationId: string,
-  orgSlug?: string
+  orgSlug?: string,
 ): Promise<ReputationSettings> {
   let settings = await prisma.reputationSettings.findUnique({
     where: { organizationId },
@@ -76,7 +81,9 @@ export async function getOrCreateReputationSettings(
 /**
  * Initialise les modèles d'invitation par défaut (Email, WhatsApp, SMS).
  */
-export async function ensureDefaultTemplates(organizationId: string): Promise<ReputationTemplate[]> {
+export async function ensureDefaultTemplates(
+  organizationId: string,
+): Promise<ReputationTemplate[]> {
   const existing = await prisma.reputationTemplate.findMany({
     where: { organizationId },
   });
@@ -292,7 +299,7 @@ export async function ensureDefaultListings(organizationId: string): Promise<Rep
  */
 export async function calculateOnboardingProgress(
   organizationId: string,
-  settings: ReputationSettings
+  settings: ReputationSettings,
 ): Promise<OnboardingProgress> {
   const [widgetsCount, invitesCount, listings] = await Promise.all([
     prisma.reviewWidget.count({ where: { organizationId } }),
@@ -300,7 +307,9 @@ export async function calculateOnboardingProgress(
     prisma.reputationListing.findMany({ where: { organizationId } }),
   ]);
 
-  const googleConnected = settings.gbpConnected || listings.some((l) => l.platform === 'GOOGLE' && l.status === 'CONNECTED');
+  const googleConnected =
+    settings.gbpConnected ||
+    listings.some((l) => l.platform === 'GOOGLE' && l.status === 'CONNECTED');
   const otherConnected = listings.some((l) => l.platform !== 'GOOGLE' && l.status === 'CONNECTED');
 
   const steps: OnboardingStep[] = [
@@ -321,7 +330,8 @@ export async function calculateOnboardingProgress(
     {
       id: 'ai_reviews',
       title: 'Configurer Avis IA',
-      description: 'Activez les suggestions ou réponses automatisées par intelligence artificielle.',
+      description:
+        'Activez les suggestions ou réponses automatisées par intelligence artificielle.',
       completed: settings.reviewsAiMode !== 'OFF',
       actionTab: 'settings',
     },
@@ -363,7 +373,7 @@ export async function calculateOnboardingProgress(
  * Génère un résumé structuré des avis (IA ou algorithmique de haute fidélité).
  */
 export function generateSmartReviewSummary(
-  reviews: Array<{ authorName: string; rating: number; body: string }>
+  reviews: Array<{ authorName: string; rating: number; body: string }>,
 ): {
   strengths: string[];
   improvements: string[];
@@ -375,7 +385,8 @@ export function generateSmartReviewSummary(
       strengths: ['Aucun avis disponible pour le moment'],
       improvements: ['Commencez par envoyer des demandes à vos clients récents'],
       overallSentiment: 'POSITIF',
-      executiveSummary: "Vous n'avez pas encore collecté d'avis clients. Lancez votre première campagne pour obtenir une analyse détaillée.",
+      executiveSummary:
+        "Vous n'avez pas encore collecté d'avis clients. Lancez votre première campagne pour obtenir une analyse détaillée.",
     };
   }
 
@@ -406,14 +417,16 @@ export function generateSmartReviewSummary(
     improvements.push('Suivi plus rapide sur les demandes nécessitant une assistance');
     improvements.push('Clarté des étapes et informations préalables');
   } else {
-    improvements.push('Maintenir le niveau d’excellence actuel et encourager les retours détaillés');
+    improvements.push(
+      'Maintenir le niveau d’excellence actuel et encourager les retours détaillés',
+    );
     improvements.push('Solliciter systématiquement les clients après chaque intervention clé');
   }
 
   const summary = `Sur un échantillon de ${reviews.length} avis analysés, la note moyenne s'établit à ${avg.toFixed(
-    1
+    1,
   )}/5 avec ${Math.round(
-    (highRated.length / reviews.length) * 100
+    (highRated.length / reviews.length) * 100,
   )}% de retours élogieux. Les clients valorisent particulièrement le professionnalisme et la réactivité de vos équipes.`;
 
   return {
@@ -429,7 +442,7 @@ export function generateSmartReviewSummary(
  */
 export function generateReviewReplySuggestion(
   review: { authorName: string; rating: number; body: string },
-  tone: 'PROFESSIONAL' | 'FRIENDLY' | 'CONCISE' = 'PROFESSIONAL'
+  tone: 'PROFESSIONAL' | 'FRIENDLY' | 'CONCISE' = 'PROFESSIONAL',
 ): string {
   const isPositive = review.rating >= 4;
   const name = review.authorName || 'client';

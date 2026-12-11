@@ -72,7 +72,8 @@ export default function AgencyLaunchpadPage() {
       id: 'logo',
       category: 'BASE',
       title: 'Personnaliser l’identité et le logo de l’agence',
-      description: 'Téléversez votre logo sombre et clair pour habiller la plateforme à vos couleurs.',
+      description:
+        'Téléversez votre logo sombre et clair pour habiller la plateforme à vos couleurs.',
       href: '/fr/agency/settings',
       isCompleted: Boolean(agencySettings?.logoUrl),
       actionLabel: 'Configurer le logo',
@@ -82,7 +83,8 @@ export default function AgencyLaunchpadPage() {
       id: 'subaccount',
       category: 'BASE',
       title: 'Créer votre premier sous-compte client',
-      description: 'Créez un espace client dédié ou un sous-compte vitrine pour vos propres démonstrations.',
+      description:
+        'Créez un espace client dédié ou un sous-compte vitrine pour vos propres démonstrations.',
       href: '/fr/agency/sub-accounts?create=true',
       isCompleted: subAccountsCount > 0,
       actionLabel: 'Nouveau sous-compte',
@@ -92,7 +94,8 @@ export default function AgencyLaunchpadPage() {
       id: 'snapshot',
       category: 'BASE',
       title: 'Créer ou importer votre premier Snapshot',
-      description: 'Capturez vos pipelines, calendriers et formulaires types pour les déployer en 1 clic.',
+      description:
+        'Capturez vos pipelines, calendriers et formulaires types pour les déployer en 1 clic.',
       href: '/fr/agency/snapshots',
       isCompleted: snapshotsCount > 0,
       actionLabel: 'Explorer les snapshots',
@@ -112,7 +115,8 @@ export default function AgencyLaunchpadPage() {
       id: 'billing',
       category: 'BRAND',
       title: 'Connecter Stripe ou SasPay pour la refacturation',
-      description: 'Activez les paiements et encaissez automatiquement vos forfaits SaaS et reventes d’API.',
+      description:
+        'Activez les paiements et encaissez automatiquement vos forfaits SaaS et reventes d’API.',
       href: '/fr/agency/settings',
       isCompleted: Boolean(agencySettings?.stripeConnected || agencySettings?.saspayConnected),
       actionLabel: 'Connecter les paiements',
@@ -122,7 +126,8 @@ export default function AgencyLaunchpadPage() {
       id: 'whitelabel',
       category: 'BRAND',
       title: 'Configurer votre nom de domaine personnalisé (Marque Blanche)',
-      description: 'Permettez à vos clients de se connecter sur app.votre-agence.com sans mention de Syncrolum.',
+      description:
+        'Permettez à vos clients de se connecter sur app.votre-agence.com sans mention de Syncrolum.',
       href: '/fr/agency/settings',
       isCompleted: Boolean(agencySettings?.whiteLabelDomain),
       actionLabel: 'Ajouter un domaine',

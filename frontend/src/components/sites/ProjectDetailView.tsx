@@ -89,7 +89,9 @@ export function ProjectDetailView({
   const { toast } = useToast();
   const [project, setProject] = useState<ProjectDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'PAGES' | 'STATS' | 'SALES' | 'SECURITY' | 'SETTINGS'>('PAGES');
+  const [activeTab, setActiveTab] = useState<'PAGES' | 'STATS' | 'SALES' | 'SECURITY' | 'SETTINGS'>(
+    'PAGES',
+  );
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
 
   // New Step Modal
@@ -123,7 +125,9 @@ export function ProjectDetailView({
   const loadProject = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await api<{ project: ProjectDetail }>(`/api/syncrolum/sites/projects/${projectId}`);
+      const data = await api<{ project: ProjectDetail }>(
+        `/api/syncrolum/sites/projects/${projectId}`,
+      );
       setProject(data.project);
       setFormName(data.project.name || '');
       setFormSlug(data.project.slug || '');
@@ -153,7 +157,7 @@ export function ProjectDetailView({
     if (showAttachProduct) {
       api<{ items: CatalogProductOption[] }>('/api/syncrolum/payments/products')
         .then((r) => setCatalogProducts(r.items || []))
-        .catch(() => { });
+        .catch(() => {});
     }
   }, [showAttachProduct]);
 
@@ -162,7 +166,7 @@ export function ProjectDetailView({
     if (activeTab === 'SETTINGS') {
       api<{ items: DomainOption[] }>('/api/syncrolum/sites/domains')
         .then((r) => setAvailableDomains(r.items || []))
-        .catch(() => { });
+        .catch(() => {});
     }
   }, [activeTab]);
 
@@ -172,7 +176,9 @@ export function ProjectDetailView({
     e.preventDefault();
     if (!pageName || !project) return;
     try {
-      const slug = pagePath ? pagePath.replace(/^\//, '') : pageName.toLowerCase().replace(/[^a-z0-9-]/g, '-');
+      const slug = pagePath
+        ? pagePath.replace(/^\//, '')
+        : pageName.toLowerCase().replace(/[^a-z0-9-]/g, '-');
       await api(`/api/syncrolum/sites/pages`, {
         method: 'POST',
         body: {
@@ -315,7 +321,11 @@ export function ProjectDetailView({
   }
 
   if (loading || !project) {
-    return <div className="p-12 text-center text-xs text-slate-400">Chargement des détails du projet…</div>;
+    return (
+      <div className="p-12 text-center text-xs text-slate-400">
+        Chargement des détails du projet…
+      </div>
+    );
   }
 
   const publicUrl = project.domain
@@ -342,10 +352,11 @@ export function ProjectDetailView({
                 {project.kind}
               </span>
               <span
-                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${project.status === 'PUBLISHED'
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                  : 'bg-slate-100 text-slate-600'
-                  }`}
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                  project.status === 'PUBLISHED'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-slate-100 text-slate-600'
+                }`}
               >
                 {project.status === 'PUBLISHED' ? 'En ligne' : 'Brouillon'}
               </span>
@@ -392,11 +403,14 @@ export function ProjectDetailView({
             <button
               key={t.id}
               type="button"
-              onClick={() => setActiveTab(t.id as 'PAGES' | 'STATS' | 'SALES' | 'SECURITY' | 'SETTINGS')}
-              className={`pb-3 flex items-center gap-1.5 transition whitespace-nowrap ${activeTab === t.id
-                ? 'border-b-2 border-teal-600 text-teal-800'
-                : 'hover:text-slate-800'
-                }`}
+              onClick={() =>
+                setActiveTab(t.id as 'PAGES' | 'STATS' | 'SALES' | 'SECURITY' | 'SETTINGS')
+              }
+              className={`pb-3 flex items-center gap-1.5 transition whitespace-nowrap ${
+                activeTab === t.id
+                  ? 'border-b-2 border-teal-600 text-teal-800'
+                  : 'hover:text-slate-800'
+              }`}
             >
               <Icon className="h-4 w-4" />
               {t.label}
@@ -432,10 +446,11 @@ export function ProjectDetailView({
                     setSplitTestEnabled(p.isSplitTestEnabled);
                     setControlPct(p.controlTrafficPct);
                   }}
-                  className={`p-3 rounded-xl border text-xs cursor-pointer transition flex items-center justify-between ${p.id === activePage?.id
-                    ? 'border-teal-600 bg-teal-50/60 text-teal-950 font-bold shadow-2xs'
-                    : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
-                    }`}
+                  className={`p-3 rounded-xl border text-xs cursor-pointer transition flex items-center justify-between ${
+                    p.id === activePage?.id
+                      ? 'border-teal-600 bg-teal-50/60 text-teal-950 font-bold shadow-2xs'
+                      : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                  }`}
                 >
                   <div className="flex items-center gap-2.5 truncate">
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200/60 font-mono text-[10px] text-slate-700 shrink-0">
@@ -500,7 +515,9 @@ export function ProjectDetailView({
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-bold text-slate-900">{activePage.name}</h3>
-                  <p className="text-xs text-slate-500 font-mono mt-0.5">Chemin : {activePage.path}</p>
+                  <p className="text-xs text-slate-500 font-mono mt-0.5">
+                    Chemin : {activePage.path}
+                  </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <a
@@ -530,7 +547,8 @@ export function ProjectDetailView({
                     <div>
                       <h4 className="text-sm font-bold text-slate-900">Test A/B (Split Test)</h4>
                       <p className="text-xs text-slate-500">
-                        Répartissez le trafic entre la page de Contrôle (A) et la Variante (B) pour maximiser vos conversions.
+                        Répartissez le trafic entre la page de Contrôle (A) et la Variante (B) pour
+                        maximiser vos conversions.
                       </p>
                     </div>
                   </div>
@@ -563,13 +581,19 @@ export function ProjectDetailView({
                       <div className="p-3.5 rounded-xl bg-teal-50/60 border border-teal-200 space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-teal-900">Contrôle (A)</span>
-                          <span className="text-[10px] bg-teal-200/60 text-teal-900 px-1.5 py-0.5 rounded font-bold">Actif</span>
+                          <span className="text-[10px] bg-teal-200/60 text-teal-900 px-1.5 py-0.5 rounded font-bold">
+                            Actif
+                          </span>
                         </div>
-                        <p className="text-[11px] text-slate-600">Version originale de votre page de vente.</p>
+                        <p className="text-[11px] text-slate-600">
+                          Version originale de votre page de vente.
+                        </p>
                         <div className="pt-2 flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => router.push(`/${locale}/app/sites/builder/${activePage.id}`)}
+                            onClick={() =>
+                              router.push(`/${locale}/app/sites/builder/${activePage.id}`)
+                            }
                             className="rounded-lg bg-teal-600 px-3 py-1.5 font-bold text-white hover:bg-teal-700 shadow-2xs"
                           >
                             Éditer Variante A
@@ -587,13 +611,19 @@ export function ProjectDetailView({
                       <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-slate-900">Variante (B)</span>
-                          <span className="text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded font-bold">Test</span>
+                          <span className="text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded font-bold">
+                            Test
+                          </span>
                         </div>
-                        <p className="text-[11px] text-slate-600">Variante testée pour optimiser le taux de conversion.</p>
+                        <p className="text-[11px] text-slate-600">
+                          Variante testée pour optimiser le taux de conversion.
+                        </p>
                         <div className="pt-2 flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => router.push(`/${locale}/app/sites/builder/${activePage.id}?variant=B`)}
+                            onClick={() =>
+                              router.push(`/${locale}/app/sites/builder/${activePage.id}?variant=B`)
+                            }
                             className="rounded-lg bg-slate-800 px-3 py-1.5 font-bold text-white hover:bg-slate-900 shadow-2xs"
                           >
                             Éditer Variante B
@@ -616,7 +646,9 @@ export function ProjectDetailView({
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-sm font-bold text-slate-900">Produits du Catalogue Rattachés</h4>
+                    <h4 className="text-sm font-bold text-slate-900">
+                      Produits du Catalogue Rattachés
+                    </h4>
                     <p className="text-xs text-slate-500">
                       Synchronisés avec votre catalogue Paiements (Stripe, Wave, Orange Money).
                     </p>
@@ -633,12 +665,16 @@ export function ProjectDetailView({
 
                 {activePage.pageProducts.length === 0 ? (
                   <div className="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                    Aucun produit rattaché à cette étape. Les bons de commande de cette page afficheront le sélecteur général.
+                    Aucun produit rattaché à cette étape. Les bons de commande de cette page
+                    afficheront le sélecteur général.
                   </div>
                 ) : (
                   <div className="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
                     {activePage.pageProducts.map((p) => (
-                      <div key={p.id} className="p-3.5 flex items-center justify-between hover:bg-slate-50/60 transition text-xs">
+                      <div
+                        key={p.id}
+                        className="p-3.5 flex items-center justify-between hover:bg-slate-50/60 transition text-xs"
+                      >
                         <div className="flex items-center gap-3">
                           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-teal-700 font-bold">
                             📦
@@ -646,7 +682,9 @@ export function ProjectDetailView({
                           <div>
                             <p className="font-bold text-slate-900">{p.product.title}</p>
                             <p className="text-[11px] text-slate-500">
-                              {p.price ? `${p.price.name} — ${p.price.amount} ${p.price.currency}` : 'Prix standard'}
+                              {p.price
+                                ? `${p.price.name} — ${p.price.amount} ${p.price.currency}`
+                                : 'Prix standard'}
                             </p>
                           </div>
                         </div>
@@ -701,12 +739,17 @@ export function ProjectDetailView({
                 const stepVisits = Math.max(200, 2450 - idx * 750);
                 const stepConv = idx === 0 ? '100%' : `${(38 - idx * 8).toFixed(1)}%`;
                 return (
-                  <div key={p.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                  <div
+                    key={p.id}
+                    className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs"
+                  >
                     <div className="flex items-center justify-between font-bold">
                       <span className="text-slate-900">
                         Étape {idx + 1} : {p.name} ({p.path})
                       </span>
-                      <span className="text-teal-700 font-mono">{stepVisits} vues ({stepConv})</span>
+                      <span className="text-teal-700 font-mono">
+                        {stepVisits} vues ({stepConv})
+                      </span>
                     </div>
                     <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
                       <div
@@ -728,7 +771,9 @@ export function ProjectDetailView({
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-base font-bold text-slate-900">Ventes & Commandes Directes</h3>
-              <p className="text-xs text-slate-500">Commandes passées via les étapes de ce projet.</p>
+              <p className="text-xs text-slate-500">
+                Commandes passées via les étapes de ce projet.
+              </p>
             </div>
             <button
               type="button"
@@ -741,18 +786,44 @@ export function ProjectDetailView({
 
           <div className="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden text-xs">
             {[
-              { id: 'CMD-9021', customer: 'Ibrahim Touré', date: 'Aujourd’hui 14:22', method: 'Wave Mobile Money', amount: '25 000 XOF', status: 'PAID' },
-              { id: 'CMD-9020', customer: 'Aïssatou Diallo', date: 'Hier 19:04', method: 'Orange Money CI', amount: '50 000 XOF', status: 'PAID' },
-              { id: 'CMD-9019', customer: 'Jean-Marc Kouamé', date: '20 Nov 2026', method: 'Carte Bancaire (Stripe)', amount: '120 000 XOF', status: 'PAID' },
+              {
+                id: 'CMD-9021',
+                customer: 'Ibrahim Touré',
+                date: 'Aujourd’hui 14:22',
+                method: 'Wave Mobile Money',
+                amount: '25 000 XOF',
+                status: 'PAID',
+              },
+              {
+                id: 'CMD-9020',
+                customer: 'Aïssatou Diallo',
+                date: 'Hier 19:04',
+                method: 'Orange Money CI',
+                amount: '50 000 XOF',
+                status: 'PAID',
+              },
+              {
+                id: 'CMD-9019',
+                customer: 'Jean-Marc Kouamé',
+                date: '20 Nov 2026',
+                method: 'Carte Bancaire (Stripe)',
+                amount: '120 000 XOF',
+                status: 'PAID',
+              },
             ].map((order) => (
-              <div key={order.id} className="p-4 flex items-center justify-between hover:bg-slate-50/60 transition">
+              <div
+                key={order.id}
+                className="p-4 flex items-center justify-between hover:bg-slate-50/60 transition"
+              >
                 <div className="flex items-center gap-3">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700 font-bold">
                     ✓
                   </div>
                   <div>
                     <p className="font-bold text-slate-900">{order.customer}</p>
-                    <p className="text-[11px] text-slate-500">{order.id} • {order.method} • {order.date}</p>
+                    <p className="text-[11px] text-slate-500">
+                      {order.id} • {order.method} • {order.date}
+                    </p>
                   </div>
                 </div>
                 <div className="text-right">
@@ -772,7 +843,9 @@ export function ProjectDetailView({
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs max-w-3xl space-y-6 text-xs">
           <div>
             <h3 className="text-base font-bold text-slate-900">Sécurité, SSL & Conformité RGPD</h3>
-            <p className="text-slate-500 mt-0.5">Paramètres de confidentialité et conformité des pages publiques.</p>
+            <p className="text-slate-500 mt-0.5">
+              Paramètres de confidentialité et conformité des pages publiques.
+            </p>
           </div>
 
           <div className="p-4 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-between">
@@ -780,7 +853,9 @@ export function ProjectDetailView({
               <Shield className="h-5 w-5 text-teal-700" />
               <div>
                 <p className="font-bold text-teal-950">Certificat SSL & Chiffrement HTTPS</p>
-                <p className="text-[11px] text-teal-800">Toutes les pages publiques bénéficient d’un certificat SSL automatique.</p>
+                <p className="text-[11px] text-teal-800">
+                  Toutes les pages publiques bénéficient d’un certificat SSL automatique.
+                </p>
               </div>
             </div>
             <span className="rounded-full bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 text-[10px]">
@@ -792,17 +867,31 @@ export function ProjectDetailView({
             <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200">
               <div>
                 <p className="font-bold text-slate-900">Bannière de consentement des cookies</p>
-                <p className="text-[11px] text-slate-500">Affiche une bannière de conformité aux visiteurs lors de leur première visite.</p>
+                <p className="text-[11px] text-slate-500">
+                  Affiche une bannière de conformité aux visiteurs lors de leur première visite.
+                </p>
               </div>
-              <input type="checkbox" defaultChecked className="h-4 w-4 accent-teal-600 rounded cursor-pointer" />
+              <input
+                type="checkbox"
+                defaultChecked
+                className="h-4 w-4 accent-teal-600 rounded cursor-pointer"
+              />
             </div>
 
             <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200">
               <div>
-                <p className="font-bold text-slate-900">Pied de page avec Mentions Légales & Politique de Confidentialité</p>
-                <p className="text-[11px] text-slate-500">Intègre automatiquement les liens légaux configurés dans votre organisation.</p>
+                <p className="font-bold text-slate-900">
+                  Pied de page avec Mentions Légales & Politique de Confidentialité
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  Intègre automatiquement les liens légaux configurés dans votre organisation.
+                </p>
               </div>
-              <input type="checkbox" defaultChecked className="h-4 w-4 accent-teal-600 rounded cursor-pointer" />
+              <input
+                type="checkbox"
+                defaultChecked
+                className="h-4 w-4 accent-teal-600 rounded cursor-pointer"
+              />
             </div>
           </div>
         </div>
@@ -810,10 +899,15 @@ export function ProjectDetailView({
 
       {/* Tab: SETTINGS */}
       {activeTab === 'SETTINGS' && (
-        <form onSubmit={handleSaveSettings} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs max-w-3xl space-y-6 text-xs">
+        <form
+          onSubmit={handleSaveSettings}
+          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs max-w-3xl space-y-6 text-xs"
+        >
           <div>
             <h3 className="text-base font-bold text-slate-900">Paramètres Généraux du Projet</h3>
-            <p className="text-slate-500 mt-0.5">Configurez le domaine personnalisé, le favicon et les pixels de suivi.</p>
+            <p className="text-slate-500 mt-0.5">
+              Configurez le domaine personnalisé, le favicon et les pixels de suivi.
+            </p>
           </div>
 
           <div className="space-y-4">
@@ -845,7 +939,9 @@ export function ProjectDetailView({
             </div>
 
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Nom de domaine personnalisé</label>
+              <label className="block font-bold text-slate-700 mb-1">
+                Nom de domaine personnalisé
+              </label>
               <select
                 value={formDomainId}
                 onChange={(e) => setFormDomainId(e.target.value)}
@@ -902,7 +998,12 @@ export function ProjectDetailView({
       )}
 
       {/* Modal: New Page/Step */}
-      <Modal open={showNewPage} onClose={() => setShowNewPage(false)} title="Ajouter une étape" maxWidth="md">
+      <Modal
+        open={showNewPage}
+        onClose={() => setShowNewPage(false)}
+        title="Ajouter une étape"
+        maxWidth="md"
+      >
         <form onSubmit={handleCreatePage} className="space-y-4 text-xs">
           <div>
             <label className="block font-bold text-slate-700 mb-1">Nom de l&apos;étape</label>
@@ -916,7 +1017,9 @@ export function ProjectDetailView({
             />
           </div>
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Chemin d&apos;accès URL (Path)</label>
+            <label className="block font-bold text-slate-700 mb-1">
+              Chemin d&apos;accès URL (Path)
+            </label>
             <input
               type="text"
               value={pagePath}
@@ -944,7 +1047,12 @@ export function ProjectDetailView({
       </Modal>
 
       {/* Modal: Attach Product */}
-      <Modal open={showAttachProduct} onClose={() => setShowAttachProduct(false)} title="Rattacher un produit" maxWidth="md">
+      <Modal
+        open={showAttachProduct}
+        onClose={() => setShowAttachProduct(false)}
+        title="Rattacher un produit"
+        maxWidth="md"
+      >
         <form onSubmit={handleAttachProduct} className="space-y-4 text-xs">
           <div>
             <label className="block font-bold text-slate-700 mb-1">Sélectionner le produit</label>

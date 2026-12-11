@@ -18,14 +18,17 @@ export function WhatsAppSettingsClient() {
           <span>Téléphonie & WhatsApp (WaSender)</span>
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Connectez votre passerelle WhatsApp WaSender et définissez le routage des messages clients.
+          Connectez votre passerelle WhatsApp WaSender et définissez le routage des messages
+          clients.
         </p>
       </div>
 
       <div className="p-6 bg-white border border-slate-200 rounded-xl shadow-sm space-y-4 text-xs">
         <h3 className="text-sm font-bold text-slate-900">Passerelle WhatsApp (WaSender API)</h3>
         <div>
-          <label className="block font-medium text-slate-700 mb-1">Clé API WaSender (Session Active)</label>
+          <label className="block font-medium text-slate-700 mb-1">
+            Clé API WaSender (Session Active)
+          </label>
           <input
             type="password"
             value={waSenderKey}
@@ -36,7 +39,9 @@ export function WhatsAppSettingsClient() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block font-medium text-slate-700 mb-1">Indicatif pays par défaut</label>
+            <label className="block font-medium text-slate-700 mb-1">
+              Indicatif pays par défaut
+            </label>
             <input
               type="text"
               value={phonePrefix}

@@ -70,9 +70,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     const approved = allStats.filter((s) => s.status === 'APPROVED').length;
     const hidden = allStats.filter((s) => s.status === 'HIDDEN').length;
     const averageRating =
-      total > 0
-        ? Number((allStats.reduce((sum, s) => sum + s.rating, 0) / total).toFixed(1))
-        : 5.0;
+      total > 0 ? Number((allStats.reduce((sum, s) => sum + s.rating, 0) / total).toFixed(1)) : 5.0;
 
     return NextResponse.json({
       items,

@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import { validateFilePath, isProtectedProjectFile } from '@/lib/ai-studio/code-editor/file-validator';
+import {
+  validateFilePath,
+  isProtectedProjectFile,
+} from '@/lib/ai-studio/code-editor/file-validator';
 
 const CreateFileSchema = z.object({
   filePath: z.string().trim().min(1).max(200),

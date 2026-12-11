@@ -100,7 +100,11 @@ vi.mock('@/lib/server/prisma', () => ({
 
 import { GET as getOverview } from '../overview/route';
 import { GET as getAds } from '../ads/route';
-import { GET as getAdConnections, POST as postAdConnection, DELETE as deleteAdConnection } from '../ads/connections/route';
+import {
+  GET as getAdConnections,
+  POST as postAdConnection,
+  DELETE as deleteAdConnection,
+} from '../ads/connections/route';
 import { GET as getAttribution } from '../attribution/route';
 import { GET as getCalls } from '../calls/route';
 import { GET as getAgents } from '../agents/route';
@@ -123,7 +127,7 @@ describe('Reports Module V2 — API Suite', () => {
   describe('1. GET /api/syncrolum/reports/overview', () => {
     it('returns 401 when unauthenticated', async () => {
       mockRequireUserAndOrg.mockResolvedValueOnce(
-        NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
       );
       const req = new NextRequest('http://localhost:3003/api/syncrolum/reports/overview');
       const res = await getOverview(req);
@@ -149,7 +153,9 @@ describe('Reports Module V2 — API Suite', () => {
       mockOpportunityFindMany.mockResolvedValueOnce([{ createdAt: new Date(), value: 10000 }]);
       mockAppointmentFindMany.mockResolvedValueOnce([{ startAt: new Date() }]);
 
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/reports/overview?startDate=2026-11-01&endDate=2026-11-22');
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/reports/overview?startDate=2026-11-01&endDate=2026-11-22',
+      );
       const res = await getOverview(req);
       expect(res.status).toBe(200);
 
@@ -168,7 +174,9 @@ describe('Reports Module V2 — API Suite', () => {
       mockAdAccountConnectionFindUnique.mockResolvedValueOnce(null);
       mockAdCampaignMetricFindMany.mockResolvedValueOnce([]);
 
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/reports/ads?provider=GOOGLE_ADS');
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/reports/ads?provider=GOOGLE_ADS',
+      );
       const res = await getAds(req);
       expect(res.status).toBe(200);
 
@@ -183,7 +191,9 @@ describe('Reports Module V2 — API Suite', () => {
       mockAdAccountConnectionFindUnique.mockResolvedValueOnce(null);
       mockAdCampaignMetricFindMany.mockResolvedValueOnce([]);
 
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/reports/ads?provider=GOOGLE_ADS&sample=true');
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/reports/ads?provider=GOOGLE_ADS&sample=true',
+      );
       const res = await getAds(req);
       expect(res.status).toBe(200);
 
@@ -219,7 +229,9 @@ describe('Reports Module V2 — API Suite', () => {
         },
       ]);
 
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/reports/ads?provider=GOOGLE_ADS');
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/reports/ads?provider=GOOGLE_ADS',
+      );
       const res = await getAds(req);
       expect(res.status).toBe(200);
 
@@ -265,9 +277,12 @@ describe('Reports Module V2 — API Suite', () => {
     it('disconnects an account via DELETE', async () => {
       mockAdAccountConnectionDeleteMany.mockResolvedValueOnce({ count: 1 });
 
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/reports/ads/connections?provider=GOOGLE_ADS', {
-        method: 'DELETE',
-      });
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/reports/ads/connections?provider=GOOGLE_ADS',
+        {
+          method: 'DELETE',
+        },
+      );
 
       const res = await deleteAdConnection(req);
       expect(res.status).toBe(200);
@@ -280,17 +295,40 @@ describe('Reports Module V2 — API Suite', () => {
   describe('4. GET /api/syncrolum/reports/attribution', () => {
     it('aggregates real conversions and revenue by source', async () => {
       mockContactFindMany.mockResolvedValueOnce([
-        { id: 'ct-1', firstName: 'Jean', lastName: 'Koffi', source: 'facebook_ads', stage: 'CUSTOMER', createdAt: new Date() },
-        { id: 'ct-2', firstName: 'Awa', lastName: 'Diallo', source: 'google_search', stage: 'LEAD', createdAt: new Date() },
+        {
+          id: 'ct-1',
+          firstName: 'Jean',
+          lastName: 'Koffi',
+          source: 'facebook_ads',
+          stage: 'CUSTOMER',
+          createdAt: new Date(),
+        },
+        {
+          id: 'ct-2',
+          firstName: 'Awa',
+          lastName: 'Diallo',
+          source: 'google_search',
+          stage: 'LEAD',
+          createdAt: new Date(),
+        },
       ]);
       mockOpportunityFindMany.mockResolvedValueOnce([
-        { id: 'op-1', contactId: 'ct-1', name: 'Pack Pro', value: 75000, source: 'facebook_ads', createdAt: new Date() },
+        {
+          id: 'op-1',
+          contactId: 'ct-1',
+          name: 'Pack Pro',
+          value: 75000,
+          source: 'facebook_ads',
+          createdAt: new Date(),
+        },
       ]);
       mockPaymentTransactionFindMany.mockResolvedValueOnce([
         { id: 'tx-1', contactId: 'ct-1', amount: 75000, method: 'WAVE', createdAt: new Date() },
       ]);
 
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/reports/attribution?mode=SOURCE');
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/reports/attribution?mode=SOURCE',
+      );
       const res = await getAttribution(req);
       expect(res.status).toBe(200);
 
@@ -305,8 +343,18 @@ describe('Reports Module V2 — API Suite', () => {
   describe('5. GET /api/syncrolum/reports/calls', () => {
     it('aggregates real call statistics and answered rate', async () => {
       mockManualActionItemFindMany.mockResolvedValueOnce([
-        { id: 'call-1', status: 'COMPLETED', createdAt: new Date(), contact: { firstName: 'Moussa', lastName: 'Camara', phone: '+22501020304' } },
-        { id: 'call-2', status: 'SKIPPED', createdAt: new Date(), contact: { firstName: 'Serge', lastName: 'Kouassi', phone: '+22507080910' } },
+        {
+          id: 'call-1',
+          status: 'COMPLETED',
+          createdAt: new Date(),
+          contact: { firstName: 'Moussa', lastName: 'Camara', phone: '+22501020304' },
+        },
+        {
+          id: 'call-2',
+          status: 'SKIPPED',
+          createdAt: new Date(),
+          contact: { firstName: 'Serge', lastName: 'Kouassi', phone: '+22507080910' },
+        },
       ]);
 
       const req = new NextRequest('http://localhost:3003/api/syncrolum/reports/calls');
@@ -325,8 +373,16 @@ describe('Reports Module V2 — API Suite', () => {
   describe('6. GET /api/syncrolum/reports/agents', () => {
     it('ranks agents by revenue generated', async () => {
       mockOrganizationMemberFindMany.mockResolvedValueOnce([
-        { userId: 'u-1', role: 'OWNER', user: { id: 'u-1', name: 'Marc Boss', email: 'marc@syncrolum.ci', image: null } },
-        { userId: 'u-2', role: 'MEMBER', user: { id: 'u-2', name: 'Sarah Closer', email: 'sarah@syncrolum.ci', image: null } },
+        {
+          userId: 'u-1',
+          role: 'OWNER',
+          user: { id: 'u-1', name: 'Marc Boss', email: 'marc@syncrolum.ci', image: null },
+        },
+        {
+          userId: 'u-2',
+          role: 'MEMBER',
+          user: { id: 'u-2', name: 'Sarah Closer', email: 'sarah@syncrolum.ci', image: null },
+        },
       ]);
       mockOpportunityFindMany.mockResolvedValueOnce([
         { ownerId: 'u-2', value: 120000 },
@@ -403,7 +459,9 @@ describe('Reports Module V2 — API Suite', () => {
       mockOpportunityFindMany.mockResolvedValue([]);
       mockAppointmentFindMany.mockResolvedValue([]);
 
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/reports/export?tab=overview');
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/reports/export?tab=overview',
+      );
       const res = await getExport(req);
       expect(res.status).toBe(200);
 
@@ -414,7 +472,7 @@ describe('Reports Module V2 — API Suite', () => {
 
       const buf = await res.arrayBuffer();
       const bytes = new Uint8Array(buf).slice(0, 3);
-      expect(Array.from(bytes)).toEqual([0xEF, 0xBB, 0xBF]);
+      expect(Array.from(bytes)).toEqual([0xef, 0xbb, 0xbf]);
 
       const text = new TextDecoder('utf-8').decode(buf);
       expect(text).toContain('Contacts');

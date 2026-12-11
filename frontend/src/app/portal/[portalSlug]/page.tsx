@@ -82,7 +82,8 @@ export default async function PublicPortalPage({
             {config.portalName}
           </h1>
           <p className="text-sm text-teal-100/90 max-w-xl mx-auto leading-relaxed">
-            {config.description || 'Découvrez nos formations exclusives, rejoignez notre communauté et développez vos compétences.'}
+            {config.description ||
+              'Découvrez nos formations exclusives, rejoignez notre communauté et développez vos compétences.'}
           </p>
         </div>
       </section>
@@ -97,7 +98,9 @@ export default async function PublicPortalPage({
                 <BookOpen className="w-5 h-5 text-teal-600" />
                 Formations & Programmes Disponibles ({courses.length})
               </h2>
-              <p className="text-xs text-slate-500">Parcourez nos cursus d’apprentissage structurés.</p>
+              <p className="text-xs text-slate-500">
+                Parcourez nos cursus d’apprentissage structurés.
+              </p>
             </div>
           </div>
 
@@ -114,7 +117,11 @@ export default async function PublicPortalPage({
                 >
                   <div className="h-40 bg-slate-100 flex items-center justify-center relative overflow-hidden">
                     {course.thumbnailUrl ? (
-                      <img src={course.thumbnailUrl} alt={course.title} className="w-full h-full object-cover" />
+                      <img
+                        src={course.thumbnailUrl}
+                        alt={course.title}
+                        className="w-full h-full object-cover"
+                      />
                     ) : (
                       <BookOpen className="w-10 h-10 text-teal-600/40" />
                     )}
@@ -153,7 +160,9 @@ export default async function PublicPortalPage({
                   <Users className="w-5 h-5 text-teal-600" />
                   Communautés & Groupes d’Échange ({communities.length})
                 </h2>
-                <p className="text-xs text-slate-500">Rejoignez d'autres apprenants et échangez au quotidien.</p>
+                <p className="text-xs text-slate-500">
+                  Rejoignez d'autres apprenants et échangez au quotidien.
+                </p>
               </div>
             </div>
 

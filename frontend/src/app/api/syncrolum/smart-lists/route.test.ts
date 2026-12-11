@@ -49,7 +49,10 @@ describe('Smart Lists API (/api/syncrolum/smart-lists)', () => {
           id: 'sl_1',
           name: 'VIP Ivoiriens',
           organizationId: orgId,
-          rulesJson: { combinator: 'AND', rules: [{ field: 'tags', operator: 'CONTAINS', value: 'VIP' }] },
+          rulesJson: {
+            combinator: 'AND',
+            rules: [{ field: 'tags', operator: 'CONTAINS', value: 'VIP' }],
+          },
         },
       ]);
 
@@ -176,4 +179,3 @@ describe('Smart Lists API (/api/syncrolum/smart-lists)', () => {
     });
   });
 });
-

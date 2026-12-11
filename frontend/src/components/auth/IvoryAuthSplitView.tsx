@@ -85,7 +85,7 @@ export function IvoryAuthSplitView({
                 </span>
               </div>
               <span className="text-[10px] font-mono uppercase tracking-widest text-[#6E7A74]">
-                OS V2
+                ALL-IN-ONE
               </span>
             </div>
 

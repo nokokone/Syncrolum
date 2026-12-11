@@ -38,14 +38,17 @@ describe('OTP Verify Sender Route', () => {
   });
 
   it('generates a 6-digit OTP code on SEND_CODE action', async () => {
-    const req = new NextRequest('http://localhost:3000/api/syncrolum/marketing/emails/settings/verify-sender', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'SEND_CODE',
-        email: 'ceo@syncrolum.com',
-      }),
-    });
+    const req = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketing/emails/settings/verify-sender',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'SEND_CODE',
+          email: 'ceo@syncrolum.com',
+        }),
+      },
+    );
 
     const res = await POST(req);
     expect(res.status).toBe(200);
@@ -57,26 +60,32 @@ describe('OTP Verify Sender Route', () => {
 
   it('rejects incorrect OTP code on VERIFY_CODE action', async () => {
     // 1. Send code first
-    const sendReq = new NextRequest('http://localhost:3000/api/syncrolum/marketing/emails/settings/verify-sender', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'SEND_CODE',
-        email: 'founder@syncrolum.com',
-      }),
-    });
+    const sendReq = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketing/emails/settings/verify-sender',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'SEND_CODE',
+          email: 'founder@syncrolum.com',
+        }),
+      },
+    );
     await POST(sendReq);
 
     // 2. Try verifying with wrong code
-    const verifyReq = new NextRequest('http://localhost:3000/api/syncrolum/marketing/emails/settings/verify-sender', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'VERIFY_CODE',
-        email: 'founder@syncrolum.com',
-        code: '000000',
-      }),
-    });
+    const verifyReq = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketing/emails/settings/verify-sender',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'VERIFY_CODE',
+          email: 'founder@syncrolum.com',
+          code: '000000',
+        }),
+      },
+    );
 
     const res = await POST(verifyReq);
     expect(res.status).toBe(400);
@@ -89,28 +98,34 @@ describe('OTP Verify Sender Route', () => {
     mockUpsertSettings.mockResolvedValue({ organizationId: orgId });
 
     // 1. Send code
-    const sendReq = new NextRequest('http://localhost:3000/api/syncrolum/marketing/emails/settings/verify-sender', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'SEND_CODE',
-        email: 'contact@syncrolum.com',
-      }),
-    });
+    const sendReq = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketing/emails/settings/verify-sender',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'SEND_CODE',
+          email: 'contact@syncrolum.com',
+        }),
+      },
+    );
     const sendRes = await POST(sendReq);
     const sendData = await sendRes.json();
     const validCode = sendData.devOtpCode;
 
     // 2. Verify with correct code
-    const verifyReq = new NextRequest('http://localhost:3000/api/syncrolum/marketing/emails/settings/verify-sender', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'VERIFY_CODE',
-        email: 'contact@syncrolum.com',
-        code: validCode,
-      }),
-    });
+    const verifyReq = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketing/emails/settings/verify-sender',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'VERIFY_CODE',
+          email: 'contact@syncrolum.com',
+          code: validCode,
+        }),
+      },
+    );
 
     const verifyRes = await POST(verifyReq);
     expect(verifyRes.status).toBe(200);

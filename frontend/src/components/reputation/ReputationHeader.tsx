@@ -1,15 +1,6 @@
 'use client';
 
-import {
-  BarChart3,
-  Send,
-  Star,
-  Layers,
-  Globe,
-  Settings,
-  MapPin,
-  Sparkles,
-} from 'lucide-react';
+import { BarChart3, Send, Star, Layers, Globe, Settings, MapPin, Sparkles } from 'lucide-react';
 
 export type ReputationTab =
   | 'overview'
@@ -62,7 +53,8 @@ export function ReputationHeader({
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Gérez vos demandes d'avis multi-canaux, modérez vos témoignages et boostez votre preuve sociale.
+            Gérez vos demandes d'avis multi-canaux, modérez vos témoignages et boostez votre preuve
+            sociale.
           </p>
         </div>
 

@@ -80,7 +80,9 @@ describe('Marketing Multi-Tenant Isolation', () => {
     });
     mockFindManyCampaigns.mockResolvedValueOnce([]);
 
-    const req = new NextRequest('http://localhost:3000/api/syncrolum/marketing/affiliates/campaigns');
+    const req = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketing/affiliates/campaigns',
+    );
     await getCampaigns(req);
 
     expect(mockFindManyCampaigns).toHaveBeenCalledWith(

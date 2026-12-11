@@ -194,7 +194,8 @@ export function BuyNumberModal({ isOpen, onClose, onSuccess }: BuyNumberModalPro
               <div className="flex items-center gap-2.5">
                 <Info className="h-4 w-4 shrink-0 text-amber-600" />
                 <span>
-                  <strong>Conseil pro :</strong> Commencez par acheter un numéro vert ou local pour démarrer rapidement vos campagnes et automatisations !
+                  <strong>Conseil pro :</strong> Commencez par acheter un numéro vert ou local pour
+                  démarrer rapidement vos campagnes et automatisations !
                 </span>
               </div>
               <button
@@ -378,7 +379,9 @@ export function BuyNumberModal({ isOpen, onClose, onSuccess }: BuyNumberModalPro
                 disabled={loading}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
               >
-                <RefreshCw className={`h-3.5 w-3.5 text-slate-500 ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw
+                  className={`h-3.5 w-3.5 text-slate-500 ${loading ? 'animate-spin' : ''}`}
+                />
                 <span>Actualiser les résultats</span>
               </button>
             </div>
@@ -394,8 +397,12 @@ export function BuyNumberModal({ isOpen, onClose, onSuccess }: BuyNumberModalPro
                 </div>
               ) : numbers.length === 0 ? (
                 <div className="p-8 text-center text-slate-500 space-y-1">
-                  <p className="text-xs font-semibold text-slate-700">Aucun numéro correspondant trouvé</p>
-                  <p className="text-[11px]">Essayez d’élargir vos filtres ou de changer de pays.</p>
+                  <p className="text-xs font-semibold text-slate-700">
+                    Aucun numéro correspondant trouvé
+                  </p>
+                  <p className="text-[11px]">
+                    Essayez d’élargir vos filtres ou de changer de pays.
+                  </p>
                 </div>
               ) : (
                 <table className="w-full text-left border-collapse text-xs">
@@ -436,7 +443,10 @@ export function BuyNumberModal({ isOpen, onClose, onSuccess }: BuyNumberModalPro
                           <td className="py-2.5 px-3">
                             <div className="flex items-center gap-1.5">
                               {num.capabilities.includes('VOICE') && (
-                                <span title="Voix (Appels)" className="p-1 rounded bg-teal-50 text-teal-700">
+                                <span
+                                  title="Voix (Appels)"
+                                  className="p-1 rounded bg-teal-50 text-teal-700"
+                                >
                                   <Phone className="h-3 w-3" />
                                 </span>
                               )}
@@ -457,16 +467,16 @@ export function BuyNumberModal({ isOpen, onClose, onSuccess }: BuyNumberModalPro
                               {num.numberType === 'TOLL_FREE'
                                 ? 'Numéro vert'
                                 : num.numberType === 'MOBILE'
-                                ? 'Mobile'
-                                : 'Local'}
+                                  ? 'Mobile'
+                                  : 'Local'}
                             </span>
                           </td>
                           <td className="py-2.5 px-3 text-[11px] text-slate-500">
                             {num.addressRequirement === 'NONE'
                               ? 'Aucune'
                               : num.addressRequirement === 'LOCAL_ANY'
-                              ? 'Adresse nationale'
-                              : 'Adresse locale requise'}
+                                ? 'Adresse nationale'
+                                : 'Adresse locale requise'}
                           </td>
                           <td className="py-2.5 px-3 text-right font-bold text-slate-900">
                             ${(num.monthlyPriceCents / 100).toFixed(2)} / mois
@@ -487,7 +497,8 @@ export function BuyNumberModal({ isOpen, onClose, onSuccess }: BuyNumberModalPro
             {selectedNumber ? (
               <span>
                 <strong className="text-slate-900">1</strong> numéro sélectionné :{' '}
-                <span className="font-semibold text-teal-700">{selectedNumber.e164Number}</span> (${(selectedNumber.monthlyPriceCents / 100).toFixed(2)}/mois)
+                <span className="font-semibold text-teal-700">{selectedNumber.e164Number}</span> ($
+                {(selectedNumber.monthlyPriceCents / 100).toFixed(2)}/mois)
               </span>
             ) : (
               <span>0 numéro sélectionné</span>

@@ -37,7 +37,7 @@ const VOID_HTML_TAGS = new Set([
  */
 export function diagnoseCode(
   file: { path: string; content: string },
-  allProjectFiles: Array<{ path: string }> = []
+  allProjectFiles: Array<{ path: string }> = [],
 ): CodeDiagnostic[] {
   const diagnostics: CodeDiagnostic[] = [];
   const normalizedPath = normalizeFilePath(file.path);
@@ -103,7 +103,7 @@ function diagnoseHtml(
   content: string,
   lines: string[],
   allProjectFiles: Array<{ path: string }>,
-  diagnostics: CodeDiagnostic[]
+  diagnostics: CodeDiagnostic[],
 ) {
   // Vérifier balises script ou style non fermées
   const openScripts = (content.match(/<script\b[^>]*>/gi) || []).length;
@@ -130,7 +130,9 @@ function diagnoseHtml(
 
   // Vérifier les références locales manquantes (href="styles/main.css", src="scripts/app.js")
   if (allProjectFiles.length > 0) {
-    const existingPaths = new Set(allProjectFiles.map((f) => normalizeFilePath(f.path).toLowerCase()));
+    const existingPaths = new Set(
+      allProjectFiles.map((f) => normalizeFilePath(f.path).toLowerCase()),
+    );
 
     lines.forEach((lineText, idx) => {
       // Regex pour href="..." et src="..."
@@ -191,7 +193,12 @@ function diagnoseHtml(
 /**
  * Diagnostics CSS
  */
-function diagnoseCss(path: string, content: string, lines: string[], diagnostics: CodeDiagnostic[]) {
+function diagnoseCss(
+  path: string,
+  content: string,
+  lines: string[],
+  diagnostics: CodeDiagnostic[],
+) {
   let openBraces = 0;
   lines.forEach((lineText, idx) => {
     // Ignorer commentaires simples

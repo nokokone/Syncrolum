@@ -17,7 +17,8 @@ export function ReputationSettingsClient() {
           <span>Paramètres de la Réputation & Avis</span>
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Générez votre lien de collecte d'avis clients et configurez les filtres d'affichage automatique.
+          Générez votre lien de collecte d'avis clients et configurez les filtres d'affichage
+          automatique.
         </p>
       </div>
 

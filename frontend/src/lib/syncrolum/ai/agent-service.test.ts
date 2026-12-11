@@ -76,7 +76,7 @@ describe('ConversationalAIAgent', () => {
     mockSmsLogFindMany.mockResolvedValueOnce([
       {
         id: 'log_prev_2',
-        body: 'Parfait, pouvez-vous m\'en dire plus ?',
+        body: "Parfait, pouvez-vous m'en dire plus ?",
         status: 'RECEIVED',
         createdAt: new Date('2026-11-17T01:00:00Z'),
       },
@@ -175,7 +175,8 @@ describe('ConversationalAIAgent', () => {
         choices: [
           {
             message: {
-              content: 'Bonjour Awa ! Voici le lien vers notre plan 48h : https://syncrolum.app/plan48h. Dis-moi ce que tu en penses ! 🚀',
+              content:
+                'Bonjour Awa ! Voici le lien vers notre plan 48h : https://syncrolum.app/plan48h. Dis-moi ce que tu en penses ! 🚀',
             },
           },
         ],
@@ -208,7 +209,7 @@ describe('ConversationalAIAgent', () => {
     const result = await ConversationalAIAgent.processInboundMessage(
       'contact_2',
       'org_test',
-      'C\'est quoi la prochaine étape ?',
+      "C'est quoi la prochaine étape ?",
       'WHATSAPP',
     );
 
@@ -340,7 +341,7 @@ describe('ConversationalAIAgent', () => {
           agentName: 'Sarah',
           tone: 'PRO',
           objective: 'CALL',
-          customRules: 'Ne jamais citer le prix avant d\'avoir convenu d\'un appel.',
+          customRules: "Ne jamais citer le prix avant d'avoir convenu d'un appel.",
         },
       },
     });
@@ -350,7 +351,9 @@ describe('ConversationalAIAgent', () => {
     const mockFetch = vi.fn().mockResolvedValueOnce({
       ok: true,
       json: async () => ({
-        choices: [{ message: { content: 'Bonjour Madame Sow, convenons d\'un échange téléphonique.' } }],
+        choices: [
+          { message: { content: "Bonjour Madame Sow, convenons d'un échange téléphonique." } },
+        ],
         usage: { total_tokens: 110 },
       }),
     });
@@ -383,8 +386,12 @@ describe('ConversationalAIAgent', () => {
 
     expect(systemPromptContent).toContain('Tu es Sarah');
     expect(systemPromptContent).toContain('professionnel, poli et rassurant');
-    expect(systemPromptContent).toContain('le convaincre de réserver un appel téléphonique avec moi');
-    expect(systemPromptContent).toContain('Ne jamais citer le prix avant d\'avoir convenu d\'un appel.');
+    expect(systemPromptContent).toContain(
+      'le convaincre de réserver un appel téléphonique avec moi',
+    );
+    expect(systemPromptContent).toContain(
+      "Ne jamais citer le prix avant d'avoir convenu d'un appel.",
+    );
 
     vi.unstubAllGlobals();
   });

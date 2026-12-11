@@ -6,7 +6,10 @@ const PublishBodySchema = z.object({
     .string()
     .min(2, 'Le slug public doit contenir au moins 2 caractères')
     .max(60, 'Le slug public ne peut pas dépasser 60 caractères')
-    .regex(/^[a-zA-Z0-9\-_]+$/, 'Le slug ne peut contenir que des lettres, chiffres, tirets et underscores')
+    .regex(
+      /^[a-zA-Z0-9\-_]+$/,
+      'Le slug ne peut contenir que des lettres, chiffres, tirets et underscores',
+    )
     .optional(),
   force: z.boolean().optional(),
 });
@@ -41,7 +44,7 @@ describe('AI Studio API — Deploy & Domains Validation Schemas', () => {
     expect(RollbackSchema.safeParse({}).success).toBe(false);
   });
 
-  it('valide le payload d\'ajout de domaine personnalisé', () => {
+  it("valide le payload d'ajout de domaine personnalisé", () => {
     expect(AddDomainSchema.safeParse({ hostname: 'mon-agence.ci' }).success).toBe(true);
     expect(AddDomainSchema.safeParse({ hostname: '' }).success).toBe(false);
   });

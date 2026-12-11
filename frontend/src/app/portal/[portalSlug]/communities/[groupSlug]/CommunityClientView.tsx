@@ -68,9 +68,7 @@ export function CommunityClientView({
   group: GroupProps;
 }) {
   const [channels, setChannels] = useState<ChannelItem[]>(group.channels);
-  const [selectedChannelId, setSelectedChannelId] = useState<string>(
-    group.channels[0]?.id || ''
-  );
+  const [selectedChannelId, setSelectedChannelId] = useState<string>(group.channels[0]?.id || '');
   const [posts, setPosts] = useState<PostItem[]>(group.posts);
   const [likedPostIds, setLikedPostIds] = useState<string[]>([]);
   const [postTitle, setPostTitle] = useState('');
@@ -83,9 +81,11 @@ export function CommunityClientView({
   const [newChannelName, setNewChannelName] = useState('');
   const [creatingChannel, setCreatingChannel] = useState(false);
 
-  const activeChannel = (Array.isArray(channels) ? channels : []).find((c) => c.id === selectedChannelId) || (Array.isArray(channels) ? channels[0] : null);
+  const activeChannel =
+    (Array.isArray(channels) ? channels : []).find((c) => c.id === selectedChannelId) ||
+    (Array.isArray(channels) ? channels[0] : null);
   const filteredPosts = (Array.isArray(posts) ? posts : []).filter(
-    (p) => !selectedChannelId || p.channelId === selectedChannelId
+    (p) => !selectedChannelId || p.channelId === selectedChannelId,
   );
 
   async function handleCreatePost(e: React.FormEvent) {
@@ -94,19 +94,16 @@ export function CommunityClientView({
     setSubmittingPost(true);
 
     try {
-      const res = await fetch(
-        `/api/public/portal/${portalSlug}/communities/${group.slug}/posts`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            channelId: activeChannel?.id,
-            title: postTitle.trim() || undefined,
-            contentHtml: postContent.trim(),
-            authorName: authorName.trim() || 'Membre Communauté',
-          }),
-        }
-      );
+      const res = await fetch(`/api/public/portal/${portalSlug}/communities/${group.slug}/posts`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channelId: activeChannel?.id,
+          title: postTitle.trim() || undefined,
+          contentHtml: postContent.trim(),
+          authorName: authorName.trim() || 'Membre Communauté',
+        }),
+      });
 
       const data = await res.json().catch(() => null);
 
@@ -137,14 +134,12 @@ export function CommunityClientView({
   function handleLike(postId: string) {
     const isLiked = likedPostIds.includes(postId);
     setLikedPostIds(
-      isLiked ? likedPostIds.filter((id) => id !== postId) : [...likedPostIds, postId]
+      isLiked ? likedPostIds.filter((id) => id !== postId) : [...likedPostIds, postId],
     );
     setPosts(
       posts.map((p) =>
-        p.id === postId
-          ? { ...p, likesCount: p.likesCount + (isLiked ? -1 : 1) }
-          : p
-      )
+        p.id === postId ? { ...p, likesCount: p.likesCount + (isLiked ? -1 : 1) } : p,
+      ),
     );
   }
 
@@ -205,7 +200,9 @@ export function CommunityClientView({
         {/* Colonne Gauche : Canaux de discussion (3 colonnes) */}
         <aside className="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Canaux</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Canaux
+            </span>
             <button
               type="button"
               onClick={() => setShowChannelModal(true)}
@@ -224,12 +221,15 @@ export function CommunityClientView({
                   key={ch.id}
                   type="button"
                   onClick={() => setSelectedChannelId(ch.id)}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition ${isSelected
-                    ? 'bg-teal-50 text-teal-800 font-bold border border-teal-200'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                    }`}
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition ${
+                    isSelected
+                      ? 'bg-teal-50 text-teal-800 font-bold border border-teal-200'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  }`}
                 >
-                  <Hash className={`w-3.5 h-3.5 ${isSelected ? 'text-teal-600' : 'text-slate-400'}`} />
+                  <Hash
+                    className={`w-3.5 h-3.5 ${isSelected ? 'text-teal-600' : 'text-slate-400'}`}
+                  />
                   <span className="truncate">{ch.name}</span>
                 </button>
               );
@@ -298,7 +298,8 @@ export function CommunityClientView({
           <div className="space-y-4">
             {filteredPosts.length === 0 ? (
               <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-xs text-slate-400 italic">
-                Aucune publication pour l'instant dans ce canal. Soyez le premier à lancer la conversation !
+                Aucune publication pour l'instant dans ce canal. Soyez le premier à lancer la
+                conversation !
               </div>
             ) : (
               filteredPosts.map((p) => {
@@ -340,12 +341,15 @@ export function CommunityClientView({
                       <button
                         type="button"
                         onClick={() => handleLike(p.id)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition ${isLiked
-                          ? 'text-red-600 bg-red-50 font-bold'
-                          : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
-                          }`}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition ${
+                          isLiked
+                            ? 'text-red-600 bg-red-50 font-bold'
+                            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
+                        }`}
                       >
-                        <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-red-600 text-red-600' : ''}`} />
+                        <Heart
+                          className={`w-3.5 h-3.5 ${isLiked ? 'fill-red-600 text-red-600' : ''}`}
+                        />
                         <span>{p.likesCount}</span>
                       </button>
 
@@ -378,14 +382,15 @@ export function CommunityClientView({
               >
                 <div className="flex items-center gap-2.5">
                   <span
-                    className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${idx === 0
-                      ? 'bg-amber-100 text-amber-800'
-                      : idx === 1
-                        ? 'bg-slate-200 text-slate-700'
-                        : idx === 2
-                          ? 'bg-orange-100 text-orange-800'
-                          : 'bg-slate-100 text-slate-500'
-                      }`}
+                    className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${
+                      idx === 0
+                        ? 'bg-amber-100 text-amber-800'
+                        : idx === 1
+                          ? 'bg-slate-200 text-slate-700'
+                          : idx === 2
+                            ? 'bg-orange-100 text-orange-800'
+                            : 'bg-slate-100 text-slate-500'
+                    }`}
                   >
                     {idx + 1}
                   </span>
@@ -419,7 +424,9 @@ export function CommunityClientView({
 
             <form onSubmit={handleAddChannel} className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Nom du canal</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Nom du canal
+                </label>
                 <input
                   type="text"
                   required

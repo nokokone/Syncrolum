@@ -2,10 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import { POST as installApp, DELETE as uninstallApp } from '../[slug]/install/route';
 import { GET as listApps } from '../route';
-import {
-  userHasOrgAccess,
-  checkUserCanManageOrgApps,
-} from '@/lib/server/marketplace/auth';
+import { userHasOrgAccess, checkUserCanManageOrgApps } from '@/lib/server/marketplace/auth';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Mocks d'authentification et cookies
@@ -173,16 +170,10 @@ vi.mock('@/lib/server/prisma', () => ({
     },
     installedMarketplaceApp: {
       findFirst: vi.fn(async ({ where }) => {
-        if (
-          where.appId === 'app_whatsapp' &&
-          where.organizationId === 'org_alice'
-        ) {
+        if (where.appId === 'app_whatsapp' && where.organizationId === 'org_alice') {
           return { id: 'inst_alice', appId: 'app_whatsapp', organizationId: 'org_alice' };
         }
-        if (
-          where.appId === 'app_whatsapp' &&
-          where.organizationId === 'org_bob_victim'
-        ) {
+        if (where.appId === 'app_whatsapp' && where.organizationId === 'org_bob_victim') {
           return { id: 'inst_bob', appId: 'app_whatsapp', organizationId: 'org_bob_victim' };
         }
         return null;
@@ -221,10 +212,13 @@ describe('Audit de Sécurité Multi-Tenant Marketplace (SEC-M06-01)', () => {
     mockUserId = 'user_alice';
     mockActiveOrgCookie = 'org_alice';
 
-    const req = new NextRequest('http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install', {
-      method: 'POST',
-      body: JSON.stringify({ config: { autoReply: true } }),
-    });
+    const req = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install',
+      {
+        method: 'POST',
+        body: JSON.stringify({ config: { autoReply: true } }),
+      },
+    );
 
     const res = await installApp(req, { params: Promise.resolve({ slug: 'whatsapp-automation' }) });
     expect(res.status).toBe(200);
@@ -237,10 +231,13 @@ describe('Audit de Sécurité Multi-Tenant Marketplace (SEC-M06-01)', () => {
     mockUserId = 'user_alice';
     mockActiveOrgCookie = 'org_bob_victim'; // TENTATIVE D'USURPATION IDOR
 
-    const req = new NextRequest('http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install', {
-      method: 'POST',
-      body: JSON.stringify({ config: { malicious: true } }),
-    });
+    const req = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install',
+      {
+        method: 'POST',
+        body: JSON.stringify({ config: { malicious: true } }),
+      },
+    );
 
     const res = await installApp(req, { params: Promise.resolve({ slug: 'whatsapp-automation' }) });
     expect(res.status).toBe(403);
@@ -254,10 +251,13 @@ describe('Audit de Sécurité Multi-Tenant Marketplace (SEC-M06-01)', () => {
     mockUserId = 'user_alice';
     mockActiveOrgCookie = undefined; // Pas de cookie explicite
 
-    const req = new NextRequest('http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install', {
-      method: 'POST',
-      body: JSON.stringify({}),
-    });
+    const req = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install',
+      {
+        method: 'POST',
+        body: JSON.stringify({}),
+      },
+    );
 
     const res = await installApp(req, { params: Promise.resolve({ slug: 'whatsapp-automation' }) });
     // Alice possède org_alice, donc la résolution replie sur son organisation légitime
@@ -277,10 +277,13 @@ describe('Audit de Sécurité Multi-Tenant Marketplace (SEC-M06-01)', () => {
     mockUserId = 'user_alice';
     mockActiveOrgCookie = 'org_member_only'; // Alice est simple MEMBER ici
 
-    const req = new NextRequest('http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install', {
-      method: 'POST',
-      body: JSON.stringify({}),
-    });
+    const req = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install',
+      {
+        method: 'POST',
+        body: JSON.stringify({}),
+      },
+    );
 
     const res = await installApp(req, { params: Promise.resolve({ slug: 'whatsapp-automation' }) });
     expect(res.status).toBe(403);
@@ -303,10 +306,13 @@ describe('Audit de Sécurité Multi-Tenant Marketplace (SEC-M06-01)', () => {
     mockUserId = 'user_alice';
     mockActiveOrgCookie = 'org_sub_authorized'; // Sous-compte autorisé pour Alice
 
-    const req = new NextRequest('http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install', {
-      method: 'POST',
-      body: JSON.stringify({}),
-    });
+    const req = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install',
+      {
+        method: 'POST',
+        body: JSON.stringify({}),
+      },
+    );
 
     const res = await installApp(req, { params: Promise.resolve({ slug: 'whatsapp-automation' }) });
     expect(res.status).toBe(200);
@@ -317,10 +323,13 @@ describe('Audit de Sécurité Multi-Tenant Marketplace (SEC-M06-01)', () => {
     mockUserId = 'user_alice';
     mockActiveOrgCookie = 'org_sub_unauthorized'; // Sous-compte non rattaché à son agence
 
-    const req = new NextRequest('http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install', {
-      method: 'POST',
-      body: JSON.stringify({}),
-    });
+    const req = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install',
+      {
+        method: 'POST',
+        body: JSON.stringify({}),
+      },
+    );
 
     const res = await installApp(req, { params: Promise.resolve({ slug: 'whatsapp-automation' }) });
     expect(res.status).toBe(403);
@@ -331,11 +340,16 @@ describe('Audit de Sécurité Multi-Tenant Marketplace (SEC-M06-01)', () => {
     mockUserId = 'user_alice';
     mockActiveOrgCookie = 'org_bob_victim'; // Attaquant tente de désinstaller l'app de Bob
 
-    const req = new NextRequest('http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install', {
-      method: 'DELETE',
-    });
+    const req = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install',
+      {
+        method: 'DELETE',
+      },
+    );
 
-    const res = await uninstallApp(req, { params: Promise.resolve({ slug: 'whatsapp-automation' }) });
+    const res = await uninstallApp(req, {
+      params: Promise.resolve({ slug: 'whatsapp-automation' }),
+    });
     expect(res.status).toBe(403);
     const json = await res.json();
     expect(json.error).toBe('FORBIDDEN');
@@ -346,13 +360,16 @@ describe('Audit de Sécurité Multi-Tenant Marketplace (SEC-M06-01)', () => {
     mockUserId = 'user_alice';
     mockActiveOrgCookie = 'org_alice';
 
-    const req = new NextRequest('http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install', {
-      method: 'POST',
-      body: JSON.stringify({
-        organizationId: 'org_bob_victim', // Tentative d'injection dans le payload
-        config: { hack: 1 },
-      }),
-    });
+    const req = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketplace/apps/whatsapp-automation/install',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          organizationId: 'org_bob_victim', // Tentative d'injection dans le payload
+          config: { hack: 1 },
+        }),
+      },
+    );
 
     const res = await installApp(req, { params: Promise.resolve({ slug: 'whatsapp-automation' }) });
     expect(res.status).toBe(200);
@@ -366,7 +383,9 @@ describe('Audit de Sécurité Multi-Tenant Marketplace (SEC-M06-01)', () => {
     mockUserId = 'user_alice';
     mockActiveOrgCookie = 'org_bob_victim';
 
-    const req = new NextRequest('http://localhost:3000/api/syncrolum/marketplace/apps?tab=INSTALLED');
+    const req = new NextRequest(
+      'http://localhost:3000/api/syncrolum/marketplace/apps?tab=INSTALLED',
+    );
     const res = await listApps(req);
     expect(res.status).toBe(403);
   });

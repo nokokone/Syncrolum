@@ -56,13 +56,7 @@ interface Props {
   onReload: () => void;
 }
 
-export function SettingsTab({
-  settings,
-  templates,
-  organizationName,
-  loading,
-  onReload,
-}: Props) {
+export function SettingsTab({ settings, templates, organizationName, loading, onReload }: Props) {
   const [activeSection, setActiveSection] = useState<
     'ai' | 'link' | 'email' | 'whatsapp' | 'sms' | 'qrcode' | 'spam' | 'integrations'
   >('ai');
@@ -77,7 +71,8 @@ export function SettingsTab({
   // QR Code data
   const [qrPngUrl, setQrPngUrl] = useState<string>('');
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://app.syncrolum.com';
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : 'https://app.syncrolum.com';
   const publicReviewUrl = `${origin}/t/${form.reviewLinkSlug}`;
 
   async function handleSaveSettings(e?: React.FormEvent) {
@@ -163,9 +158,12 @@ export function SettingsTab({
         {activeSection === 'ai' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-base font-bold text-slate-900">Intelligence Artificielle & Avis IA</h3>
+              <h3 className="text-base font-bold text-slate-900">
+                Intelligence Artificielle & Avis IA
+              </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Automatisez l'analyse de sentiment et la génération de réponses personnalisées aux avis de vos clients.
+                Automatisez l'analyse de sentiment et la génération de réponses personnalisées aux
+                avis de vos clients.
               </p>
             </div>
 
@@ -246,9 +244,12 @@ export function SettingsTab({
         {activeSection === 'link' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-base font-bold text-slate-900">Lien d'avis & Page de collecte publique</h3>
+              <h3 className="text-base font-bold text-slate-900">
+                Lien d'avis & Page de collecte publique
+              </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Votre lien exclusif Syncrolum permet à vos clients de déposer un avis en 30 secondes sans inscription préalable.
+                Votre lien exclusif Syncrolum permet à vos clients de déposer un avis en 30 secondes
+                sans inscription préalable.
               </p>
             </div>
 
@@ -274,7 +275,11 @@ export function SettingsTab({
                   onClick={() => copy(publicReviewUrl)}
                   className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition-colors"
                 >
-                  {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedLink ? (
+                    <Check className="w-3.5 h-3.5" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
                   {copiedLink ? 'Copié' : 'Copier'}
                 </button>
                 <a
@@ -319,7 +324,8 @@ export function SettingsTab({
                   className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
                 />
                 <p className="text-[11px] text-slate-500 mt-1">
-                  Si renseigné, vos invitations redirigeront vos clients vers ce lien au lieu du formulaire Syncrolum.
+                  Si renseigné, vos invitations redirigeront vos clients vers ce lien au lieu du
+                  formulaire Syncrolum.
                 </p>
               </div>
 
@@ -349,7 +355,8 @@ export function SettingsTab({
               <div>
                 <h3 className="text-base font-bold text-slate-900">Demandes d'avis par Email</h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Expédition via Resend avec taux de délivrabilité optimisé et entêtes List-Unsubscribe conformes.
+                  Expédition via Resend avec taux de délivrabilité optimisé et entêtes
+                  List-Unsubscribe conformes.
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
@@ -431,7 +438,8 @@ export function SettingsTab({
               <div>
                 <h3 className="text-base font-bold text-slate-900">Demandes d'avis par WhatsApp</h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Le canal avec le plus fort taux d'ouverture (jusqu'à 98% d'ouverture en moins de 10 minutes).
+                  Le canal avec le plus fort taux d'ouverture (jusqu'à 98% d'ouverture en moins de
+                  10 minutes).
                 </p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
@@ -446,9 +454,12 @@ export function SettingsTab({
             </div>
 
             <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-2">
-              <span className="text-xs font-bold text-emerald-950">Statut du connecteur WhatsApp</span>
+              <span className="text-xs font-bold text-emerald-950">
+                Statut du connecteur WhatsApp
+              </span>
               <p className="text-xs text-emerald-900 leading-relaxed">
-                Connecté via la passerelle WaSender de votre sous-compte. Les messages sont expédiés automatiquement avec votre numéro professionnel.
+                Connecté via la passerelle WaSender de votre sous-compte. Les messages sont expédiés
+                automatiquement avec votre numéro professionnel.
               </p>
             </div>
           </div>
@@ -481,9 +492,12 @@ export function SettingsTab({
         {activeSection === 'qrcode' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-base font-bold text-slate-900">QR Code d'avis pour comptoir & flyers</h3>
+              <h3 className="text-base font-bold text-slate-900">
+                QR Code d'avis pour comptoir & flyers
+              </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Placez ce QR code sur vos comptoirs, tables, factures ou vitrines pour récolter des avis en direct.
+                Placez ce QR code sur vos comptoirs, tables, factures ou vitrines pour récolter des
+                avis en direct.
               </p>
             </div>
 
@@ -491,7 +505,7 @@ export function SettingsTab({
               <div className="w-48 h-48 bg-white rounded-2xl border border-slate-200 p-3 shadow-md flex items-center justify-center">
                 <img
                   src={`https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(
-                    publicReviewUrl
+                    publicReviewUrl,
                   )}&size=300x300&color=0d9488&bgcolor=ffffff`}
                   alt="QR Code d'avis"
                   className="w-full h-full object-contain"
@@ -507,7 +521,7 @@ export function SettingsTab({
                 <div className="flex flex-wrap gap-2 pt-2 justify-center sm:justify-start">
                   <a
                     href={`https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(
-                      publicReviewUrl
+                      publicReviewUrl,
                     )}&size=600x600&color=0d9488&bgcolor=ffffff&format=png`}
                     download="qrcode-avis-syncrolum.png"
                     target="_blank"
@@ -536,7 +550,9 @@ export function SettingsTab({
         {activeSection === 'spam' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-base font-bold text-slate-900">Filtre anti-spam & avis indésirables</h3>
+              <h3 className="text-base font-bold text-slate-900">
+                Filtre anti-spam & avis indésirables
+              </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 Bloquez automatiquement les soumissions suspectes, robots et contenus offensants.
               </p>
@@ -544,7 +560,9 @@ export function SettingsTab({
 
             <div className="flex items-center justify-between p-4 rounded-xl border border-slate-200">
               <div>
-                <div className="font-bold text-xs text-slate-900">Filtrage strict par IP & mots-clés</div>
+                <div className="font-bold text-xs text-slate-900">
+                  Filtrage strict par IP & mots-clés
+                </div>
                 <div className="text-[11px] text-slate-500">
                   Limite à 5 soumissions par heure par visiteur et bloque les propos injurieux.
                 </div>
@@ -572,7 +590,9 @@ export function SettingsTab({
             <div className="space-y-3">
               <div className="p-4 rounded-xl border border-slate-200 flex items-center justify-between">
                 <div>
-                  <div className="text-xs font-bold text-slate-900">Sites & Tunnels de vente Syncrolum</div>
+                  <div className="text-xs font-bold text-slate-900">
+                    Sites & Tunnels de vente Syncrolum
+                  </div>
                   <div className="text-[11px] text-slate-500">
                     Insérez le bloc Témoignages natif dans vos pages en 1 clic.
                   </div>
@@ -584,7 +604,9 @@ export function SettingsTab({
 
               <div className="p-4 rounded-xl border border-slate-200 flex items-center justify-between">
                 <div>
-                  <div className="text-xs font-bold text-slate-900">Automatisations & Workflows</div>
+                  <div className="text-xs font-bold text-slate-900">
+                    Automatisations & Workflows
+                  </div>
                   <div className="text-[11px] text-slate-500">
                     Déclenchez une demande d'avis automatique après conclusion d'une opportunité.
                   </div>

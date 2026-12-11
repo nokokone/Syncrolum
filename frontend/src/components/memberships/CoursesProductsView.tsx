@@ -80,7 +80,7 @@ export function CoursesProductsView({
   credentialTemplates,
 }: CoursesProductsViewProps) {
   const [products, setProducts] = useState<CourseProductItem[]>(
-    Array.isArray(initialProducts) ? initialProducts : []
+    Array.isArray(initialProducts) ? initialProducts : [],
   );
   const [search, setSearch] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<CourseProductItem | null>(null);
@@ -93,7 +93,9 @@ export function CoursesProductsView({
   const [createModal, setCreateModal] = useState(false);
   const [createTitle, setCreateTitle] = useState('');
   const [createDesc, setCreateDesc] = useState('');
-  const [createBlueprint, setCreateBlueprint] = useState<'blank' | 'sprint' | 'marathon' | 'membership' | 'kajabi'>('blank');
+  const [createBlueprint, setCreateBlueprint] = useState<
+    'blank' | 'sprint' | 'marathon' | 'membership' | 'kajabi'
+  >('blank');
   const [creating, setCreating] = useState(false);
 
   // Modale Ajout de Module / Catégorie
@@ -127,12 +129,14 @@ export function CoursesProductsView({
     (p) =>
       p &&
       ((p.title || '').toLowerCase().includes(search.toLowerCase()) ||
-        (p.description && p.description.toLowerCase().includes(search.toLowerCase())))
+        (p.description && p.description.toLowerCase().includes(search.toLowerCase()))),
   );
 
   async function reloadProducts() {
     try {
-      const res = await api<{ products: CourseProductItem[] }>('/api/syncrolum/memberships/products');
+      const res = await api<{ products: CourseProductItem[] }>(
+        '/api/syncrolum/memberships/products',
+      );
       setProducts(res.products || []);
     } catch (err) {
       console.error(err);
@@ -143,7 +147,7 @@ export function CoursesProductsView({
     setLoadingDetail(true);
     try {
       const res = await api<{ product: CourseProductItem; comments?: any[] }>(
-        `/api/syncrolum/memberships/products/${productId}`
+        `/api/syncrolum/memberships/products/${productId}`,
       );
       if (res.product) {
         setSelectedProduct(res.product);
@@ -161,14 +165,17 @@ export function CoursesProductsView({
     if (!createTitle.trim()) return;
     setCreating(true);
     try {
-      const res = await api<{ success: boolean; product: CourseProductItem }>('/api/syncrolum/memberships/products', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: createTitle.trim(),
-          description: createDesc.trim() || undefined,
-          blueprint: createBlueprint,
-        }),
-      });
+      const res = await api<{ success: boolean; product: CourseProductItem }>(
+        '/api/syncrolum/memberships/products',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            title: createTitle.trim(),
+            description: createDesc.trim() || undefined,
+            blueprint: createBlueprint,
+          }),
+        },
+      );
       if (res.product) {
         await reloadProducts();
         setCreateModal(false);
@@ -204,7 +211,7 @@ export function CoursesProductsView({
             published: selectedProduct.published,
             communityGroupId: selectedProduct.communityGroupId,
           }),
-        }
+        },
       );
       if (res.product) {
         setSelectedProduct({ ...selectedProduct, ...res.product });
@@ -262,18 +269,21 @@ export function CoursesProductsView({
         });
       } else {
         // Mise à jour de leçon
-        await api(`/api/syncrolum/memberships/products/${selectedProduct.id}/lessons/${editingLesson.id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({
-            title: editingLesson.title,
-            contentType: editingLesson.contentType,
-            videoUrl: editingLesson.videoUrl,
-            audioUrl: editingLesson.audioUrl,
-            thumbnailUrl: editingLesson.thumbnailUrl,
-            bodyHtml: editingLesson.bodyHtml,
-            published: editingLesson.published,
-          }),
-        });
+        await api(
+          `/api/syncrolum/memberships/products/${selectedProduct.id}/lessons/${editingLesson.id}`,
+          {
+            method: 'PATCH',
+            body: JSON.stringify({
+              title: editingLesson.title,
+              contentType: editingLesson.contentType,
+              videoUrl: editingLesson.videoUrl,
+              audioUrl: editingLesson.audioUrl,
+              thumbnailUrl: editingLesson.thumbnailUrl,
+              bodyHtml: editingLesson.bodyHtml,
+              published: editingLesson.published,
+            }),
+          },
+        );
       }
       setEditingLesson(null);
       handleOpenProduct(selectedProduct.id);
@@ -315,16 +325,18 @@ export function CoursesProductsView({
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-slate-900">{selectedProduct.title}</h3>
                 <span
-                  className={`text-xs px-2 py-0.5 rounded font-medium ${selectedProduct.published
-                    ? 'bg-emerald-50 text-emerald-700'
-                    : 'bg-amber-50 text-amber-700'
-                    }`}
+                  className={`text-xs px-2 py-0.5 rounded font-medium ${
+                    selectedProduct.published
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-amber-50 text-amber-700'
+                  }`}
                 >
                   {selectedProduct.published ? 'Publié' : 'Brouillon'}
                 </span>
               </div>
               <div className="text-xs text-slate-500 mt-0.5">
-                Thème : {selectedProduct.themeLayout} • Formateur : {selectedProduct.instructorName || 'Non assigné'}
+                Thème : {selectedProduct.themeLayout} • Formateur :{' '}
+                {selectedProduct.instructorName || 'Non assigné'}
               </div>
             </div>
           </div>
@@ -334,10 +346,11 @@ export function CoursesProductsView({
               onClick={() =>
                 setSelectedProduct({ ...selectedProduct, published: !selectedProduct.published })
               }
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${selectedProduct.published
-                ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                : 'bg-emerald-600 text-white hover:bg-emerald-700'
-                }`}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
+                selectedProduct.published
+                  ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-700'
+              }`}
             >
               {selectedProduct.published ? 'Passer en Brouillon' : 'Publier le cours'}
             </button>
@@ -355,7 +368,11 @@ export function CoursesProductsView({
               disabled={savingCourseDetails}
               className="px-3.5 py-1.5 bg-teal-600 text-white text-xs font-medium rounded-lg hover:bg-teal-700 transition flex items-center gap-1.5 shadow-sm"
             >
-              {savingCourseDetails ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+              {savingCourseDetails ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <CheckCircle2 className="w-3.5 h-3.5" />
+              )}
               {savingCourseDetails ? 'Sauvegarde...' : 'Sauvegarder'}
             </button>
           </div>
@@ -381,11 +398,23 @@ export function CoursesProductsView({
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as 'plan' | 'details' | 'customize' | 'offers' | 'comments' | 'credentials' | 'community')}
-              className={`px-3 py-2 rounded-t-lg transition whitespace-nowrap ${activeTab === tab.id
-                ? 'border-b-2 border-teal-600 text-teal-700 font-semibold bg-teal-50/50'
-                : 'hover:text-slate-900 hover:bg-slate-50'
-                }`}
+              onClick={() =>
+                setActiveTab(
+                  tab.id as
+                    | 'plan'
+                    | 'details'
+                    | 'customize'
+                    | 'offers'
+                    | 'comments'
+                    | 'credentials'
+                    | 'community',
+                )
+              }
+              className={`px-3 py-2 rounded-t-lg transition whitespace-nowrap ${
+                activeTab === tab.id
+                  ? 'border-b-2 border-teal-600 text-teal-700 font-semibold bg-teal-50/50'
+                  : 'hover:text-slate-900 hover:bg-slate-50'
+              }`}
             >
               {tab.label}
             </button>
@@ -398,7 +427,9 @@ export function CoursesProductsView({
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-sm font-semibold text-slate-900">Arborescence du Programme</h4>
-                <p className="text-xs text-slate-500">Organisez vos modules, sous-catégories et leçons.</p>
+                <p className="text-xs text-slate-500">
+                  Organisez vos modules, sous-catégories et leçons.
+                </p>
               </div>
               <button
                 onClick={() => setCategoryModal(true)}
@@ -411,7 +442,10 @@ export function CoursesProductsView({
 
             <div className="space-y-4">
               {(selectedProduct.categories || []).map((cat, idx) => (
-                <div key={cat.id} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <div
+                  key={cat.id}
+                  className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm"
+                >
                   <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="w-6 h-6 rounded bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center">
@@ -434,30 +468,43 @@ export function CoursesProductsView({
                       }}
                       className="px-2.5 py-1 text-xs font-medium text-teal-700 bg-white border border-teal-200 rounded hover:bg-teal-50 transition flex items-center gap-1"
                     >
-                      <Plus className="w-3 h-3" />
-                      + Ajouter une leçon
+                      <Plus className="w-3 h-3" />+ Ajouter une leçon
                     </button>
                   </div>
 
                   <div className="divide-y divide-slate-100">
                     {cat.lessons.length === 0 ? (
                       <div className="p-4 text-xs text-slate-400 text-center italic">
-                        Ce module ne contient pas encore de leçon. Cliquez sur « + Ajouter une leçon ».
+                        Ce module ne contient pas encore de leçon. Cliquez sur « + Ajouter une leçon
+                        ».
                       </div>
                     ) : (
                       cat.lessons.map((lesson, lIdx) => (
-                        <div key={lesson.id} className="px-4 py-3 flex items-center justify-between hover:bg-slate-50">
+                        <div
+                          key={lesson.id}
+                          className="px-4 py-3 flex items-center justify-between hover:bg-slate-50"
+                        >
                           <div className="flex items-center gap-3">
-                            <span className="text-xs text-slate-400 font-mono w-4">{lIdx + 1}.</span>
+                            <span className="text-xs text-slate-400 font-mono w-4">
+                              {lIdx + 1}.
+                            </span>
                             <div className="w-7 h-7 rounded bg-teal-50 text-teal-600 flex items-center justify-center">
                               {lesson.contentType === 'VIDEO' && <Video className="w-3.5 h-3.5" />}
                               {lesson.contentType === 'AUDIO' && <Music className="w-3.5 h-3.5" />}
-                              {lesson.contentType === 'ARTICLE' && <FileText className="w-3.5 h-3.5" />}
-                              {lesson.contentType === 'ASSESSMENT' && <HelpCircle className="w-3.5 h-3.5" />}
+                              {lesson.contentType === 'ARTICLE' && (
+                                <FileText className="w-3.5 h-3.5" />
+                              )}
+                              {lesson.contentType === 'ASSESSMENT' && (
+                                <HelpCircle className="w-3.5 h-3.5" />
+                              )}
                             </div>
                             <div>
-                              <div className="text-xs font-semibold text-slate-800">{lesson.title}</div>
-                              <div className="text-[11px] text-slate-400 capitalize">{lesson.contentType.toLowerCase()}</div>
+                              <div className="text-xs font-semibold text-slate-800">
+                                {lesson.title}
+                              </div>
+                              <div className="text-[11px] text-slate-400 capitalize">
+                                {lesson.contentType.toLowerCase()}
+                              </div>
                             </div>
                           </div>
 
@@ -493,9 +540,13 @@ export function CoursesProductsView({
         {/* ONGLET 2 : DÉTAILS DU COURS */}
         {activeTab === 'details' && (
           <div className="bg-white p-6 border border-slate-200 rounded-xl shadow-sm space-y-4 max-w-2xl">
-            <h4 className="text-sm font-semibold text-slate-900">Informations Générales & Formateur</h4>
+            <h4 className="text-sm font-semibold text-slate-900">
+              Informations Générales & Formateur
+            </h4>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Titre de la formation</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Titre de la formation
+              </label>
               <input
                 type="text"
                 value={selectedProduct.title}
@@ -517,27 +568,37 @@ export function CoursesProductsView({
               <textarea
                 rows={3}
                 value={selectedProduct.description || ''}
-                onChange={(e) => setSelectedProduct({ ...selectedProduct, description: e.target.value })}
+                onChange={(e) =>
+                  setSelectedProduct({ ...selectedProduct, description: e.target.value })
+                }
                 className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:border-teal-500"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Nom du formateur</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Nom du formateur
+                </label>
                 <input
                   type="text"
                   value={selectedProduct.instructorName || ''}
-                  onChange={(e) => setSelectedProduct({ ...selectedProduct, instructorName: e.target.value })}
+                  onChange={(e) =>
+                    setSelectedProduct({ ...selectedProduct, instructorName: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:border-teal-500"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Miniature (1280×720)</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Miniature (1280×720)
+                </label>
                 <input
                   type="text"
                   placeholder="https://..."
                   value={selectedProduct.thumbnailUrl || ''}
-                  onChange={(e) => setSelectedProduct({ ...selectedProduct, thumbnailUrl: e.target.value })}
+                  onChange={(e) =>
+                    setSelectedProduct({ ...selectedProduct, thumbnailUrl: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:border-teal-500"
                 />
               </div>
@@ -549,24 +610,50 @@ export function CoursesProductsView({
         {activeTab === 'customize' && (
           <div className="space-y-4">
             <div>
-              <h4 className="text-sm font-semibold text-slate-900">Sélectionnez le Thème Visuel de l'Espace Apprenant</h4>
-              <p className="text-xs text-slate-500">Chaque thème offre une mise en page adaptée à votre pédagogie.</p>
+              <h4 className="text-sm font-semibold text-slate-900">
+                Sélectionnez le Thème Visuel de l'Espace Apprenant
+              </h4>
+              <p className="text-xs text-slate-500">
+                Chaque thème offre une mise en page adaptée à votre pédagogie.
+              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {[
-                { id: 'CLASSIC', name: 'Classic', desc: 'Barre latérale gauche, vidéo centrale, barre de progression au sommet.' },
-                { id: 'NEW_YORK', name: 'New York', desc: 'Style magazine épuré, typographie soignée et focus lecture & vidéo.' },
-                { id: 'NEUE', name: 'Neue', desc: 'Interface moderne en cartes modulaires et navigation dynamique.' },
-                { id: 'NEO_CLASSIC', name: 'Neo Classic', desc: 'Hybride immersif optimisé pour masterclasses et longues sessions.' },
+                {
+                  id: 'CLASSIC',
+                  name: 'Classic',
+                  desc: 'Barre latérale gauche, vidéo centrale, barre de progression au sommet.',
+                },
+                {
+                  id: 'NEW_YORK',
+                  name: 'New York',
+                  desc: 'Style magazine épuré, typographie soignée et focus lecture & vidéo.',
+                },
+                {
+                  id: 'NEUE',
+                  name: 'Neue',
+                  desc: 'Interface moderne en cartes modulaires et navigation dynamique.',
+                },
+                {
+                  id: 'NEO_CLASSIC',
+                  name: 'Neo Classic',
+                  desc: 'Hybride immersif optimisé pour masterclasses et longues sessions.',
+                },
               ].map((theme) => (
                 <div
                   key={theme.id}
-                  onClick={() => setSelectedProduct({ ...selectedProduct, themeLayout: theme.id as 'CLASSIC' | 'NEW_YORK' | 'NEUE' | 'NEO_CLASSIC' })}
-                  className={`p-4 rounded-xl border-2 cursor-pointer transition ${selectedProduct.themeLayout === theme.id
-                    ? 'border-teal-600 bg-teal-50/40 shadow-sm'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
-                    }`}
+                  onClick={() =>
+                    setSelectedProduct({
+                      ...selectedProduct,
+                      themeLayout: theme.id as 'CLASSIC' | 'NEW_YORK' | 'NEUE' | 'NEO_CLASSIC',
+                    })
+                  }
+                  className={`p-4 rounded-xl border-2 cursor-pointer transition ${
+                    selectedProduct.themeLayout === theme.id
+                      ? 'border-teal-600 bg-teal-50/40 shadow-sm'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-bold text-slate-900">{theme.name}</span>
@@ -584,21 +671,30 @@ export function CoursesProductsView({
         {/* ONGLET 4 : OFFRES ASSOCIÉES */}
         {activeTab === 'offers' && (
           <div className="bg-white p-5 border border-slate-200 rounded-xl shadow-sm space-y-4">
-            <h4 className="text-sm font-semibold text-slate-900">Offres donnant accès à ce cours</h4>
+            <h4 className="text-sm font-semibold text-slate-900">
+              Offres donnant accès à ce cours
+            </h4>
             <p className="text-xs text-slate-500">
               Associez ce cours à une offre payante (XOF, Stripe) ou gratuite dans l'onglet Offres.
             </p>
             {selectedProduct.offers && selectedProduct.offers.length > 0 ? (
               <div className="divide-y divide-slate-100">
                 {selectedProduct.offers.map((item) => (
-                  <div key={item.offer.id} className="py-2.5 flex items-center justify-between text-xs">
+                  <div
+                    key={item.offer.id}
+                    className="py-2.5 flex items-center justify-between text-xs"
+                  >
                     <span className="font-semibold text-slate-800">{item.offer.title}</span>
-                    <span className="font-mono text-teal-700 font-bold">{item.offer.price} {item.offer.currency}</span>
+                    <span className="font-mono text-teal-700 font-bold">
+                      {item.offer.price} {item.offer.currency}
+                    </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="text-xs text-slate-400 italic">Aucune offre n’est encore liée à cette formation.</div>
+              <div className="text-xs text-slate-400 italic">
+                Aucune offre n’est encore liée à cette formation.
+              </div>
             )}
           </div>
         )}
@@ -606,17 +702,25 @@ export function CoursesProductsView({
         {/* ONGLET 5 : MODÉRATION DES COMMENTAIRES */}
         {activeTab === 'comments' && (
           <div className="bg-white p-5 border border-slate-200 rounded-xl shadow-sm space-y-4">
-            <h4 className="text-sm font-semibold text-slate-900">Modération des Commentaires Apprenants ({comments.length})</h4>
+            <h4 className="text-sm font-semibold text-slate-900">
+              Modération des Commentaires Apprenants ({comments.length})
+            </h4>
             {comments.length === 0 ? (
-              <div className="text-xs text-slate-400 italic text-center py-6">Aucun commentaire d'élève pour le moment.</div>
+              <div className="text-xs text-slate-400 italic text-center py-6">
+                Aucun commentaire d'élève pour le moment.
+              </div>
             ) : (
               <div className="divide-y divide-slate-100 space-y-3">
                 {comments.map((c) => (
                   <div key={c.id} className="pt-3 flex items-start justify-between text-xs">
                     <div>
-                      <div className="font-semibold text-slate-800">{c.member?.fullName || c.member?.email}</div>
+                      <div className="font-semibold text-slate-800">
+                        {c.member?.fullName || c.member?.email}
+                      </div>
                       <div className="text-slate-600 mt-1">{c.body}</div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">Leçon : {c.lesson?.title}</div>
+                      <div className="text-[11px] text-slate-400 mt-0.5">
+                        Leçon : {c.lesson?.title}
+                      </div>
                     </div>
                     <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium">
                       {c.status}
@@ -631,16 +735,23 @@ export function CoursesProductsView({
         {/* ONGLET 6 : CERTIFICATS */}
         {activeTab === 'credentials' && (
           <div className="bg-white p-5 border border-slate-200 rounded-xl shadow-sm space-y-4">
-            <h4 className="text-sm font-semibold text-slate-900">Délivrance Automatique de Certificat</h4>
+            <h4 className="text-sm font-semibold text-slate-900">
+              Délivrance Automatique de Certificat
+            </h4>
             <p className="text-xs text-slate-500">
-              Attribuez un certificat de réussite officiel aux élèves dès qu'ils terminent 100% des leçons de ce cours.
+              Attribuez un certificat de réussite officiel aux élèves dès qu'ils terminent 100% des
+              leçons de ce cours.
             </p>
             <div className="max-w-md">
-              <label className="block text-xs font-medium text-slate-700 mb-1">Modèle de certificat associé</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Modèle de certificat associé
+              </label>
               <select className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none bg-white">
                 <option value="">Aucun certificat automatique</option>
                 {credentialTemplates.map((tpl) => (
-                  <option key={tpl.id} value={tpl.id}>{tpl.title}</option>
+                  <option key={tpl.id} value={tpl.id}>
+                    {tpl.title}
+                  </option>
                 ))}
               </select>
             </div>
@@ -652,18 +763,28 @@ export function CoursesProductsView({
           <div className="bg-white p-5 border border-slate-200 rounded-xl shadow-sm space-y-4">
             <h4 className="text-sm font-semibold text-slate-900">Groupe Communautaire Rattaché</h4>
             <p className="text-xs text-slate-500">
-              Les apprenants inscrits à cette formation rejoignent automatiquement ce groupe d'échange.
+              Les apprenants inscrits à cette formation rejoignent automatiquement ce groupe
+              d'échange.
             </p>
             <div className="max-w-md">
-              <label className="block text-xs font-medium text-slate-700 mb-1">Sélectionner un groupe</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Sélectionner un groupe
+              </label>
               <select
                 value={selectedProduct.communityGroupId || ''}
-                onChange={(e) => setSelectedProduct({ ...selectedProduct, communityGroupId: e.target.value || null })}
+                onChange={(e) =>
+                  setSelectedProduct({
+                    ...selectedProduct,
+                    communityGroupId: e.target.value || null,
+                  })
+                }
                 className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none bg-white"
               >
                 <option value="">Aucun groupe rattaché</option>
                 {communities.map((grp) => (
-                  <option key={grp.id} value={grp.id}>{grp.name}</option>
+                  <option key={grp.id} value={grp.id}>
+                    {grp.name}
+                  </option>
                 ))}
               </select>
             </div>
@@ -679,12 +800,19 @@ export function CoursesProductsView({
                   <Video className="w-4 h-4 text-teal-600" />
                   Éditeur de Leçon
                 </h4>
-                <button onClick={() => setEditingLesson(null)} className="text-slate-400 hover:text-slate-600 text-sm">✕</button>
+                <button
+                  onClick={() => setEditingLesson(null)}
+                  className="text-slate-400 hover:text-slate-600 text-sm"
+                >
+                  ✕
+                </button>
               </div>
 
               <form onSubmit={handleSaveLesson} className="space-y-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Titre de la leçon</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Titre de la leçon
+                  </label>
                   <input
                     type="text"
                     required
@@ -699,7 +827,16 @@ export function CoursesProductsView({
                     <label className="block text-xs font-medium text-slate-700 mb-1">Format</label>
                     <select
                       value={editingLesson.contentType}
-                      onChange={(e) => setEditingLesson({ ...editingLesson, contentType: e.target.value as 'VIDEO' | 'AUDIO' | 'ARTICLE' | 'ASSESSMENT' })}
+                      onChange={(e) =>
+                        setEditingLesson({
+                          ...editingLesson,
+                          contentType: e.target.value as
+                            | 'VIDEO'
+                            | 'AUDIO'
+                            | 'ARTICLE'
+                            | 'ASSESSMENT',
+                        })
+                      }
                       className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none bg-white"
                     >
                       <option value="VIDEO">Vidéo</option>
@@ -709,12 +846,16 @@ export function CoursesProductsView({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Miniature 1280×720 (URL)</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Miniature 1280×720 (URL)
+                    </label>
                     <input
                       type="text"
                       placeholder="https://..."
                       value={editingLesson.thumbnailUrl || ''}
-                      onChange={(e) => setEditingLesson({ ...editingLesson, thumbnailUrl: e.target.value })}
+                      onChange={(e) =>
+                        setEditingLesson({ ...editingLesson, thumbnailUrl: e.target.value })
+                      }
                       className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:border-teal-500"
                     />
                   </div>
@@ -722,12 +863,16 @@ export function CoursesProductsView({
 
                 {editingLesson.contentType === 'VIDEO' && (
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">URL Vidéo (Vimeo, YouTube, MP4)</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      URL Vidéo (Vimeo, YouTube, MP4)
+                    </label>
                     <input
                       type="text"
                       placeholder="https://vimeo.com/... ou https://..."
                       value={editingLesson.videoUrl || ''}
-                      onChange={(e) => setEditingLesson({ ...editingLesson, videoUrl: e.target.value })}
+                      onChange={(e) =>
+                        setEditingLesson({ ...editingLesson, videoUrl: e.target.value })
+                      }
                       className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:border-teal-500"
                     />
                   </div>
@@ -735,23 +880,31 @@ export function CoursesProductsView({
 
                 {editingLesson.contentType === 'AUDIO' && (
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">URL Audio (MP3, Podcast)</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      URL Audio (MP3, Podcast)
+                    </label>
                     <input
                       type="text"
                       placeholder="https://..."
                       value={editingLesson.audioUrl || ''}
-                      onChange={(e) => setEditingLesson({ ...editingLesson, audioUrl: e.target.value })}
+                      onChange={(e) =>
+                        setEditingLesson({ ...editingLesson, audioUrl: e.target.value })
+                      }
                       className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:border-teal-500"
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Contenu / Description (HTML ou Texte)</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Contenu / Description (HTML ou Texte)
+                  </label>
                   <textarea
                     rows={4}
                     value={editingLesson.bodyHtml || ''}
-                    onChange={(e) => setEditingLesson({ ...editingLesson, bodyHtml: e.target.value })}
+                    onChange={(e) =>
+                      setEditingLesson({ ...editingLesson, bodyHtml: e.target.value })
+                    }
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:border-teal-500 font-mono"
                   />
                 </div>
@@ -761,7 +914,11 @@ export function CoursesProductsView({
                   disabled={savingLesson}
                   className="w-full py-2 bg-teal-600 text-white rounded-lg text-xs font-medium hover:bg-teal-700 transition flex items-center justify-center gap-2"
                 >
-                  {savingLesson ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                  {savingLesson ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  )}
                   Enregistrer la leçon
                 </button>
               </form>
@@ -775,11 +932,18 @@ export function CoursesProductsView({
             <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4 border border-slate-200">
               <div className="flex items-center justify-between">
                 <h4 className="text-base font-semibold text-slate-900">Ajouter un Module</h4>
-                <button onClick={() => setCategoryModal(false)} className="text-slate-400 hover:text-slate-600 text-sm">✕</button>
+                <button
+                  onClick={() => setCategoryModal(false)}
+                  className="text-slate-400 hover:text-slate-600 text-sm"
+                >
+                  ✕
+                </button>
               </div>
               <form onSubmit={handleAddCategory} className="space-y-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Titre du module</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Titre du module
+                  </label>
                   <input
                     type="text"
                     required
@@ -794,7 +958,11 @@ export function CoursesProductsView({
                   disabled={addingCategory}
                   className="w-full py-2 bg-teal-600 text-white rounded-lg text-xs font-medium hover:bg-teal-700 transition flex items-center justify-center gap-2"
                 >
-                  {addingCategory ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                  {addingCategory ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Plus className="w-3.5 h-3.5" />
+                  )}
                   Créer le module
                 </button>
               </form>
@@ -836,7 +1004,8 @@ export function CoursesProductsView({
           <BookOpen className="w-10 h-10 text-teal-600 mx-auto opacity-70" />
           <h4 className="text-sm font-bold text-slate-900">Aucune formation créée</h4>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Créez votre première formation en partant de zéro, depuis un blueprint ou en important un cours Kajabi.
+            Créez votre première formation en partant de zéro, depuis un blueprint ou en important
+            un cours Kajabi.
           </p>
           <button
             onClick={() => setCreateModal(true)}
@@ -857,7 +1026,11 @@ export function CoursesProductsView({
               {/* Miniature */}
               <div className="h-40 bg-slate-100 relative overflow-hidden flex items-center justify-center">
                 {course.thumbnailUrl ? (
-                  <img src={course.thumbnailUrl} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                  <img
+                    src={course.thumbnailUrl}
+                    alt={course.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                  />
                 ) : (
                   <div className="flex flex-col items-center text-slate-400">
                     <BookOpen className="w-8 h-8 text-teal-600/50 mb-1" />
@@ -865,10 +1038,11 @@ export function CoursesProductsView({
                   </div>
                 )}
                 <span
-                  className={`absolute top-2.5 right-2.5 text-[11px] px-2 py-0.5 rounded font-semibold ${course.published
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-900/60 text-white backdrop-blur-sm'
-                    }`}
+                  className={`absolute top-2.5 right-2.5 text-[11px] px-2 py-0.5 rounded font-semibold ${
+                    course.published
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-900/60 text-white backdrop-blur-sm'
+                  }`}
                 >
                   {course.published ? 'Publié' : 'Brouillon'}
                 </span>
@@ -910,12 +1084,19 @@ export function CoursesProductsView({
                 <Sparkles className="w-4 h-4 text-teal-600" />
                 Créer une Nouvelle Formation
               </h4>
-              <button onClick={() => setCreateModal(false)} className="text-slate-400 hover:text-slate-600 text-sm">✕</button>
+              <button
+                onClick={() => setCreateModal(false)}
+                className="text-slate-400 hover:text-slate-600 text-sm"
+              >
+                ✕
+              </button>
             </div>
 
             <form onSubmit={handleCreateProduct} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Titre de la formation</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Titre de la formation
+                </label>
                 <input
                   type="text"
                   required
@@ -927,7 +1108,9 @@ export function CoursesProductsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Description courte</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Description courte
+                </label>
                 <textarea
                   rows={2}
                   placeholder="Objectif de la formation et résultats attendus..."
@@ -938,21 +1121,44 @@ export function CoursesProductsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-2">Choisir un modèle de départ</label>
+                <label className="block text-xs font-medium text-slate-700 mb-2">
+                  Choisir un modèle de départ
+                </label>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   {[
-                    { id: 'blank', label: 'À partir de zéro', desc: '1 module et 1 leçon de bienvenue' },
-                    { id: 'sprint', label: 'Sprint Course (48h)', desc: '1 module intensif de passage à l’action' },
-                    { id: 'marathon', label: 'Marathon Course', desc: '4 modules complets de la fondation au scaling' },
-                    { id: 'membership', label: 'Membership / Abonnement', desc: 'Orientation et masterclasses mensuelles' },
+                    {
+                      id: 'blank',
+                      label: 'À partir de zéro',
+                      desc: '1 module et 1 leçon de bienvenue',
+                    },
+                    {
+                      id: 'sprint',
+                      label: 'Sprint Course (48h)',
+                      desc: '1 module intensif de passage à l’action',
+                    },
+                    {
+                      id: 'marathon',
+                      label: 'Marathon Course',
+                      desc: '4 modules complets de la fondation au scaling',
+                    },
+                    {
+                      id: 'membership',
+                      label: 'Membership / Abonnement',
+                      desc: 'Orientation et masterclasses mensuelles',
+                    },
                   ].map((bp) => (
                     <div
                       key={bp.id}
-                      onClick={() => setCreateBlueprint(bp.id as 'blank' | 'sprint' | 'marathon' | 'membership' | 'kajabi')}
-                      className={`p-2.5 rounded-lg border cursor-pointer transition ${createBlueprint === bp.id
-                        ? 'border-teal-600 bg-teal-50 font-semibold text-teal-900'
-                        : 'border-slate-200 hover:border-slate-300 text-slate-700'
-                        }`}
+                      onClick={() =>
+                        setCreateBlueprint(
+                          bp.id as 'blank' | 'sprint' | 'marathon' | 'membership' | 'kajabi',
+                        )
+                      }
+                      className={`p-2.5 rounded-lg border cursor-pointer transition ${
+                        createBlueprint === bp.id
+                          ? 'border-teal-600 bg-teal-50 font-semibold text-teal-900'
+                          : 'border-slate-200 hover:border-slate-300 text-slate-700'
+                      }`}
                     >
                       <div>{bp.label}</div>
                       <div className="text-[10px] text-slate-500 font-normal mt-0.5">{bp.desc}</div>
@@ -966,7 +1172,11 @@ export function CoursesProductsView({
                 disabled={creating}
                 className="w-full py-2.5 bg-teal-600 text-white rounded-lg text-xs font-semibold hover:bg-teal-700 transition flex items-center justify-center gap-2"
               >
-                {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                {creating ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Plus className="w-3.5 h-3.5" />
+                )}
                 Créer et Ouvrir le Programme
               </button>
             </form>

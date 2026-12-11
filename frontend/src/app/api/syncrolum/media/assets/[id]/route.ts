@@ -13,10 +13,7 @@ const updateAssetSchema = z.object({
   restore: z.boolean().optional(),
 });
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireUserAndOrg(req);
   if (auth instanceof NextResponse) return auth;
 
@@ -31,7 +28,11 @@ export async function PATCH(
 
   const parsed = updateAssetSchema.safeParse(body);
   if (!parsed.success) {
-    return jsonError('VALIDATION_ERROR', 400, parsed.error.issues[0]?.message || 'Données invalides');
+    return jsonError(
+      'VALIDATION_ERROR',
+      400,
+      parsed.error.issues[0]?.message || 'Données invalides',
+    );
   }
 
   const existing = await prisma.mediaAsset.findFirst({
@@ -73,10 +74,7 @@ export async function PATCH(
   return NextResponse.json({ asset: updated });
 }
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireUserAndOrg(req);
   if (auth instanceof NextResponse) return auth;
 

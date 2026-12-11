@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+﻿/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
 import React, { useState } from 'react';
@@ -77,7 +77,7 @@ export default function AdminDashboardPage() {
             </span>
           </div>
           <p className="mt-1 text-xs text-[#6E7A74]">
-            Centre de commandement et d'administration de l'entreprise cliente · Syncrolum™ OS V2
+            Centre de commandement et d'administration de l'entreprise cliente · Syncrolum™
           </p>
         </div>
 

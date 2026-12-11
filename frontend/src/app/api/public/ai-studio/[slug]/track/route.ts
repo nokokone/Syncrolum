@@ -36,10 +36,7 @@ function computeVisitorHash(req: NextRequest): string {
   const ua = req.headers.get('user-agent') || 'unknown';
   const salt = process.env.ANALYTICS_SALT || 'syncrolum-ai-studio-visitor-salt';
 
-  return crypto
-    .createHash('sha256')
-    .update(`${ip}:${ua}:${salt}`)
-    .digest('hex');
+  return crypto.createHash('sha256').update(`${ip}:${ua}:${salt}`).digest('hex');
 }
 
 export async function POST(
@@ -64,11 +61,7 @@ export async function POST(
     // 1. Résolution du projet (par slug de projet, publicSlug de déploiement, ou customDomain)
     const project = await prisma.aIStudioProject.findFirst({
       where: {
-        OR: [
-          { slug },
-          { customDomain: slug },
-          { deployments: { some: { publicSlug: slug } } },
-        ],
+        OR: [{ slug }, { customDomain: slug }, { deployments: { some: { publicSlug: slug } } }],
       },
       select: {
         id: true,
@@ -82,7 +75,10 @@ export async function POST(
     });
 
     if (!project) {
-      return NextResponse.json({ error: 'Projet introuvable' }, { status: 404, headers: corsHeaders });
+      return NextResponse.json(
+        { error: 'Projet introuvable' },
+        { status: 404, headers: corsHeaders },
+      );
     }
 
     const visitorHash = computeVisitorHash(req);

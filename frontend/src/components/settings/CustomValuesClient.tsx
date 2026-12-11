@@ -183,7 +183,8 @@ export function CustomValuesClient() {
             <span>Valeurs Personnalisées</span>
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Centralisez vos variables globales (liens, coordonnées, tarifs, mentions légales) réutilisables dans tous vos tunnels, emails et SMS.
+            Centralisez vos variables globales (liens, coordonnées, tarifs, mentions légales)
+            réutilisables dans tous vos tunnels, emails et SMS.
           </p>
         </div>
 
@@ -250,7 +251,8 @@ export function CustomValuesClient() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {folders.length === 0 ? (
             <div className="col-span-full py-16 text-center text-xs text-slate-500 bg-white border border-slate-200 rounded-xl">
-              Aucun dossier. Cliquez sur « Ajouter un dossier » pour structurer vos valeurs globales.
+              Aucun dossier. Cliquez sur « Ajouter un dossier » pour structurer vos valeurs
+              globales.
             </div>
           ) : (
             folders.map((f) => (
@@ -405,11 +407,15 @@ export function CustomValuesClient() {
           >
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Variable className="w-4 h-4 text-teal-700" />
-              <span>{editingId ? 'Modifier la valeur personnalisée' : 'Nouvelle valeur personnalisée'}</span>
+              <span>
+                {editingId ? 'Modifier la valeur personnalisée' : 'Nouvelle valeur personnalisée'}
+              </span>
             </h3>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Nom de la variable *</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Nom de la variable *
+              </label>
               <input
                 type="text"
                 required
@@ -421,7 +427,9 @@ export function CustomValuesClient() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Valeur / Contenu *</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Valeur / Contenu *
+              </label>
               <textarea
                 rows={4}
                 required
@@ -433,7 +441,9 @@ export function CustomValuesClient() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Dossier (Optionnel)</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Dossier (Optionnel)
+              </label>
               <select
                 value={form.folderId}
                 onChange={(e) => setForm({ ...form, folderId: e.target.value })}
@@ -461,7 +471,11 @@ export function CustomValuesClient() {
                 disabled={saving}
                 className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50"
               >
-                {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                {saving ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )}
                 <span>{editingId ? 'Mettre à jour' : 'Enregistrer'}</span>
               </button>
             </div>
@@ -482,7 +496,9 @@ export function CustomValuesClient() {
             </h3>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Nom du dossier *</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Nom du dossier *
+              </label>
               <input
                 type="text"
                 required
@@ -506,7 +522,11 @@ export function CustomValuesClient() {
                 disabled={savingFolder}
                 className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50"
               >
-                {savingFolder ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                {savingFolder ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )}
                 <span>Créer le dossier</span>
               </button>
             </div>

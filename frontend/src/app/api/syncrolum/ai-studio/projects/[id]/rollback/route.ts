@@ -72,68 +72,71 @@ export async function POST(
     }
 
     // 3. Transaction atomique de restauration
-    await prisma.$transaction(async (tx) => {
-      // Supprimer les pages actuelles et fichiers actuels
-      await tx.aIStudioPage.deleteMany({ where: { projectId: project.id } });
-      await tx.aIStudioFile.deleteMany({ where: { projectId: project.id } });
+    await prisma.$transaction(
+      async (tx) => {
+        // Supprimer les pages actuelles et fichiers actuels
+        await tx.aIStudioPage.deleteMany({ where: { projectId: project.id } });
+        await tx.aIStudioFile.deleteMany({ where: { projectId: project.id } });
 
-      // Recréer les pages restaurées
-      for (let i = 0; i < pages.length; i++) {
-        const p = pages[i];
-        if (!p) continue;
-        await tx.aIStudioPage.create({
-          data: {
-            projectId: project.id,
-            title: p.title,
-            slug: p.slug,
-            order: p.order ?? i,
-            isHomePage: p.isHomePage ?? i === 0,
-            layoutTreeJson: p.layoutTreeJson ?? { version: '1.0', nodes: [] },
-            seoTitle: p.seoTitle ?? null,
-            seoDescription: p.seoDescription ?? null,
-          },
-        });
-      }
-
-      // Recréer les fichiers restaurés
-      if (Array.isArray(snapshot.files)) {
-        for (const f of snapshot.files) {
-          if (!f) continue;
-          await tx.aIStudioFile.create({
+        // Recréer les pages restaurées
+        for (let i = 0; i < pages.length; i++) {
+          const p = pages[i];
+          if (!p) continue;
+          await tx.aIStudioPage.create({
             data: {
               projectId: project.id,
-              path: f.path,
-              content: f.content,
-              fileType: f.fileType ?? 'html',
-              sizeBytes: f.sizeBytes ?? f.content.length,
+              title: p.title,
+              slug: p.slug,
+              order: p.order ?? i,
+              isHomePage: p.isHomePage ?? i === 0,
+              layoutTreeJson: p.layoutTreeJson ?? { version: '1.0', nodes: [] },
+              seoTitle: p.seoTitle ?? null,
+              seoDescription: p.seoDescription ?? null,
             },
           });
         }
-      }
 
-      // Mettre à jour le designDna et le timestamp du projet
-      await tx.aIStudioProject.update({
-        where: { id: project.id },
-        data: {
-          designDna: snapshot.designDna ?? project.designDna,
-          updatedAt: new Date(),
-        },
-      });
+        // Recréer les fichiers restaurés
+        if (Array.isArray(snapshot.files)) {
+          for (const f of snapshot.files) {
+            if (!f) continue;
+            await tx.aIStudioFile.create({
+              data: {
+                projectId: project.id,
+                path: f.path,
+                content: f.content,
+                fileType: f.fileType ?? 'html',
+                sizeBytes: f.sizeBytes ?? f.content.length,
+              },
+            });
+          }
+        }
 
-      // Journaliser un message système dans la conversation
-      const conv = await tx.aIStudioConversation.findFirst({
-        where: { projectId: project.id },
-      });
-      if (conv) {
-        await tx.aIStudioMessage.create({
+        // Mettre à jour le designDna et le timestamp du projet
+        await tx.aIStudioProject.update({
+          where: { id: project.id },
           data: {
-            conversationId: conv.id,
-            role: 'system',
-            content: `Restauration effectuée avec succès vers la Version ${version.versionNumber} (${version.name || 'Snapshot'}).`,
+            designDna: snapshot.designDna ?? project.designDna,
+            updatedAt: new Date(),
           },
         });
-      }
-    }, { timeout: 30000, maxWait: 15000 });
+
+        // Journaliser un message système dans la conversation
+        const conv = await tx.aIStudioConversation.findFirst({
+          where: { projectId: project.id },
+        });
+        if (conv) {
+          await tx.aIStudioMessage.create({
+            data: {
+              conversationId: conv.id,
+              role: 'system',
+              content: `Restauration effectuée avec succès vers la Version ${version.versionNumber} (${version.name || 'Snapshot'}).`,
+            },
+          });
+        }
+      },
+      { timeout: 30000, maxWait: 15000 },
+    );
 
     return NextResponse.json({
       success: true,

@@ -1,15 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import {
-  assertSafePublicUrl,
-  injectTrackingSnippets,
-} from '../external-connectors';
+import { assertSafePublicUrl, injectTrackingSnippets } from '../external-connectors';
 
 describe('Mission 007 — Connectors & Anti-SSRF Validation', () => {
   describe('assertSafePublicUrl (Anti-SSRF Protection)', () => {
     it('accepts legitimate public HTTPS and HTTP URLs', () => {
       expect(() => assertSafePublicUrl('https://hook.eu1.make.com/abcdef123456')).not.toThrow();
       expect(() => assertSafePublicUrl('https://api.stripe.com/v1/webhook')).not.toThrow();
-      expect(() => assertSafePublicUrl('http://webhook.site/550e8400-e29b-41d4-a716-446655440000')).not.toThrow();
+      expect(() =>
+        assertSafePublicUrl('http://webhook.site/550e8400-e29b-41d4-a716-446655440000'),
+      ).not.toThrow();
     });
 
     it('rejects invalid or non-http protocols', () => {
@@ -38,7 +37,7 @@ describe('Mission 007 — Connectors & Anti-SSRF Validation', () => {
 
     it('blocks Cloud metadata service IP (169.254.169.254)', () => {
       expect(() => assertSafePublicUrl('http://169.254.169.254/latest/meta-data/')).toThrow(
-        /métadonnées cloud interdite/
+        /métadonnées cloud interdite/,
       );
     });
   });

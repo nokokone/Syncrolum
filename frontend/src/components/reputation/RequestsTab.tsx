@@ -207,7 +207,8 @@ export function RequestsTab({
             <Send className="w-10 h-10 text-slate-300 mx-auto" />
             <p className="text-sm font-semibold text-slate-800">Aucune demande d'avis trouvée</p>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Sollicitez vos clients récents pour obtenir vos premiers témoignages positifs et nourrir votre widget.
+              Sollicitez vos clients récents pour obtenir vos premiers témoignages positifs et
+              nourrir votre widget.
             </p>
             <button
               type="button"
@@ -242,9 +243,15 @@ export function RequestsTab({
                       <span>{item.contactName}</span>
                     </td>
                     <td className="py-3 px-4 text-slate-600">
-                      {item.contactEmail && <div className="font-mono text-[11px]">{item.contactEmail}</div>}
-                      {item.contactPhone && <div className="text-[11px] text-slate-500">{item.contactPhone}</div>}
-                      {!item.contactEmail && !item.contactPhone && <span className="text-slate-400">—</span>}
+                      {item.contactEmail && (
+                        <div className="font-mono text-[11px]">{item.contactEmail}</div>
+                      )}
+                      {item.contactPhone && (
+                        <div className="text-[11px] text-slate-500">{item.contactPhone}</div>
+                      )}
+                      {!item.contactEmail && !item.contactPhone && (
+                        <span className="text-slate-400">—</span>
+                      )}
                     </td>
                     <td className="py-3 px-4">{renderChannelBadge(item.channel)}</td>
                     <td className="py-3 px-4 text-slate-600">

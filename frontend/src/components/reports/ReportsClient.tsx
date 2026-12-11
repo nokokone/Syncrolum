@@ -38,7 +38,9 @@ export function ReportsClient({ initialOverviewData }: ReportsClientProps) {
 
   // Connect modal
   const [isConnectModalOpen, setIsConnectModalOpen] = useState(false);
-  const [connectProvider, setConnectProvider] = useState<'GOOGLE_ADS' | 'FACEBOOK_ADS'>('GOOGLE_ADS');
+  const [connectProvider, setConnectProvider] = useState<'GOOGLE_ADS' | 'FACEBOOK_ADS'>(
+    'GOOGLE_ADS',
+  );
 
   // Attribution mode
   const [attributionMode, setAttributionMode] = useState<'SOURCE' | 'CONVERSION'>('SOURCE');

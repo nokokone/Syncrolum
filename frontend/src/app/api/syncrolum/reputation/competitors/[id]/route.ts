@@ -7,7 +7,7 @@ import { requireUserAndOrg, jsonError } from '@/app/api/syncrolum/_helpers';
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {

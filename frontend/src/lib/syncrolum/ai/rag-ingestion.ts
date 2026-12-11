@@ -38,13 +38,15 @@ export class KnowledgeIngestionService {
     let documentId = options?.existingDocumentId;
 
     if (documentId) {
-      await db.knowledgeDocument?.update?.({
-        where: { id: documentId },
-        data: {
-          status: 'PROCESSING',
-          errorMessage: null,
-        },
-      }).catch(() => {});
+      await db.knowledgeDocument
+        ?.update?.({
+          where: { id: documentId },
+          data: {
+            status: 'PROCESSING',
+            errorMessage: null,
+          },
+        })
+        .catch(() => {});
     } else {
       const created = await db.knowledgeDocument.create({
         data: {
@@ -65,7 +67,9 @@ export class KnowledgeIngestionService {
       const chunks = this.chunkText(fullText, chunkSize);
 
       // 3. Vectorisation via Google Embeddings (text-embedding-004) ou simulation
-      const ai = options?.aiClient ?? (apiKey && apiKey !== 'mock_gemini_key' ? new GoogleGenAI({ apiKey }) : null);
+      const ai =
+        options?.aiClient ??
+        (apiKey && apiKey !== 'mock_gemini_key' ? new GoogleGenAI({ apiKey }) : null);
 
       for (const chunkText of chunks) {
         if (!chunkText.trim()) continue;
@@ -101,24 +105,28 @@ export class KnowledgeIngestionService {
       }
 
       // 5. Finalisation : marquage en statut READY si supporté par le client Prisma
-      await db.knowledgeDocument?.update?.({
-        where: { id: documentId },
-        data: {
-          status: 'READY',
-          errorMessage: null,
-        },
-      }).catch(() => {});
+      await db.knowledgeDocument
+        ?.update?.({
+          where: { id: documentId },
+          data: {
+            status: 'READY',
+            errorMessage: null,
+          },
+        })
+        .catch(() => {});
 
       return documentId;
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : String(err);
-      await db.knowledgeDocument?.update?.({
-        where: { id: documentId },
-        data: {
-          status: 'FAILED',
-          errorMessage: errorMsg,
-        },
-      }).catch(() => {});
+      await db.knowledgeDocument
+        ?.update?.({
+          where: { id: documentId },
+          data: {
+            status: 'FAILED',
+            errorMessage: errorMsg,
+          },
+        })
+        .catch(() => {});
       throw err;
     }
   }

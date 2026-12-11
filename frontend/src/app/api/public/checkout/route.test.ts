@@ -224,4 +224,3 @@ describe('POST /api/public/checkout', () => {
     });
   });
 });
-

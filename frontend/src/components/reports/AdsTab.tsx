@@ -90,8 +90,8 @@ export function AdsTab({
     let list = [...rawCampaigns];
     if (searchTerm.trim()) {
       const q = searchTerm.toLowerCase();
-      list = list.filter((c: any) =>
-        c.campaignName.toLowerCase().includes(q) || c.status.toLowerCase().includes(q)
+      list = list.filter(
+        (c: any) => c.campaignName.toLowerCase().includes(q) || c.status.toLowerCase().includes(q),
       );
     }
     list.sort((a: any, b: any) => {
@@ -137,7 +137,11 @@ export function AdsTab({
 
     return (
       <div className="h-16 w-full pt-2">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full overflow-visible">
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="h-full w-full overflow-visible"
+        >
           <polygon points={fillPoints} className="fill-teal-500/10" />
           <polyline
             points={points}
@@ -167,7 +171,8 @@ export function AdsTab({
                 Connectez votre compte {providerLabel}
               </h3>
               <p className="text-xs text-slate-500">
-                Synchronisez automatiquement vos dépenses, clics, conversions et calcul de ROI en temps réel.
+                Synchronisez automatiquement vos dépenses, clics, conversions et calcul de ROI en
+                temps réel.
               </p>
             </div>
           </div>
@@ -198,7 +203,9 @@ export function AdsTab({
         {/* Impressions */}
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Impressions</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Impressions
+            </p>
             <span className="rounded-md bg-teal-50 p-1.5 text-teal-700">
               <TrendingUp className="h-4 w-4" />
             </span>
@@ -221,14 +228,18 @@ export function AdsTab({
           <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
             {totals.clicks.toLocaleString('fr-FR')}
           </p>
-          <p className="text-xs text-slate-500">CPC moyen : {totals.averageCpc} {totals.currency}</p>
+          <p className="text-xs text-slate-500">
+            CPC moyen : {totals.averageCpc} {totals.currency}
+          </p>
           {renderAreaChart('clicks', 'text-emerald-600')}
         </div>
 
         {/* Conversions */}
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Conversions</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Conversions
+            </p>
             <span className="rounded-md bg-teal-50 p-1.5 text-teal-700">
               <CheckCircle2 className="h-4 w-4" />
             </span>
@@ -248,7 +259,9 @@ export function AdsTab({
           <p className="mt-1 text-xl font-bold text-slate-900">
             {totals.clientSpends.toLocaleString('fr-FR')} {totals.currency}
           </p>
-          <p className="mt-0.5 text-xs text-emerald-600 font-medium">ROI estimé : +{totals.roiPercent}%</p>
+          <p className="mt-0.5 text-xs text-emerald-600 font-medium">
+            ROI estimé : +{totals.roiPercent}%
+          </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
           <p className="text-xs font-medium text-slate-500">CPC moyen (Coût par clic)</p>
@@ -457,9 +470,7 @@ export function AdsTab({
                 filteredCampaigns.map((camp: any) => (
                   <tr key={camp.campaignExternalId} className="hover:bg-slate-50 transition-colors">
                     {visibleColumns.campaignName && (
-                      <td className="px-4 py-3 font-medium text-slate-900">
-                        {camp.campaignName}
-                      </td>
+                      <td className="px-4 py-3 font-medium text-slate-900">{camp.campaignName}</td>
                     )}
                     {visibleColumns.status && (
                       <td className="px-4 py-3">
@@ -484,20 +495,14 @@ export function AdsTab({
                         {camp.clicks.toLocaleString('fr-FR')}
                       </td>
                     )}
-                    {visibleColumns.ctr && (
-                      <td className="px-4 py-3 text-right">{camp.ctr}%</td>
-                    )}
-                    {visibleColumns.cpc && (
-                      <td className="px-4 py-3 text-right">{camp.cpc}</td>
-                    )}
+                    {visibleColumns.ctr && <td className="px-4 py-3 text-right">{camp.ctr}%</td>}
+                    {visibleColumns.cpc && <td className="px-4 py-3 text-right">{camp.cpc}</td>}
                     {visibleColumns.conversions && (
                       <td className="px-4 py-3 text-right font-medium text-emerald-700">
                         {camp.conversions}
                       </td>
                     )}
-                    {visibleColumns.sales && (
-                      <td className="px-4 py-3 text-right">{camp.sales}</td>
-                    )}
+                    {visibleColumns.sales && <td className="px-4 py-3 text-right">{camp.sales}</td>}
                     {visibleColumns.cost && (
                       <td className="px-4 py-3 text-right font-semibold text-slate-900">
                         {camp.cost.toLocaleString('fr-FR')} {totals.currency}
@@ -513,9 +518,7 @@ export function AdsTab({
                         +{camp.roiPercent}%
                       </td>
                     )}
-                    {visibleColumns.cps && (
-                      <td className="px-4 py-3 text-right">{camp.cps}</td>
-                    )}
+                    {visibleColumns.cps && <td className="px-4 py-3 text-right">{camp.cps}</td>}
                   </tr>
                 ))
               )}

@@ -1,9 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import {
-  fetchWalletOverview,
-  updateWalletAutoRecharge,
-  topUpWallet,
-} from './wallet';
+import { fetchWalletOverview, updateWalletAutoRecharge, topUpWallet } from './wallet';
 import {
   getWalletStatement,
   getOrCreateWallet,
@@ -102,7 +98,7 @@ describe('Wallet Server Actions', () => {
     it('returns error if organizationId is missing', async () => {
       const res = await fetchWalletOverview('');
       expect(res.success).toBe(false);
-      expect(res.error).toBe('Identifiant d\'organisation requis.');
+      expect(res.error).toBe("Identifiant d'organisation requis.");
     });
   });
 

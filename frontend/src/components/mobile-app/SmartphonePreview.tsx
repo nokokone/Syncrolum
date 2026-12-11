@@ -27,25 +27,29 @@ const SLIDES = [
   {
     id: 'conversations',
     title: 'Conversations & Messagerie',
-    description: 'Centralisez WhatsApp, SMS, Email et Instagram dans une boîte de réception unique en déplacement.',
+    description:
+      'Centralisez WhatsApp, SMS, Email et Instagram dans une boîte de réception unique en déplacement.',
     icon: MessageSquare,
   },
   {
     id: 'pipelines',
     title: 'Pipelines & Opportunités',
-    description: 'Déplacez vos deals d’un simple glissement et mettez à jour la valeur de vos opportunités en temps réel.',
+    description:
+      'Déplacez vos deals d’un simple glissement et mettez à jour la valeur de vos opportunités en temps réel.',
     icon: Kanban,
   },
   {
     id: 'calendars',
     title: 'Calendriers & Rendez-vous',
-    description: 'Consultez votre planning du jour, bloquez des créneaux et reprogrammez vos rendez-vous en 1 clic.',
+    description:
+      'Consultez votre planning du jour, bloquez des créneaux et reprogrammez vos rendez-vous en 1 clic.',
     icon: Calendar,
   },
   {
     id: 'reputation',
     title: 'Avis & Réputation',
-    description: 'Recevez des alertes instantanées pour chaque nouvel avis client et répondez avec l’assistant IA.',
+    description:
+      'Recevez des alertes instantanées pour chaque nouvel avis client et répondez avec l’assistant IA.',
     icon: Star,
   },
 ];
@@ -106,9 +110,7 @@ export function SmartphonePreview({
                   {brandName.slice(0, 1).toUpperCase()}
                 </div>
               )}
-              <span className="text-xs font-bold truncate max-w-[150px]">
-                {brandName}
-              </span>
+              <span className="text-xs font-bold truncate max-w-[150px]">{brandName}</span>
             </div>
 
             {isCustomBrand && (
@@ -239,7 +241,9 @@ export function SmartphonePreview({
                       <Clock className="h-3 w-3" />
                       <span>14:00 - 14:30</span>
                     </div>
-                    <div className="text-xs font-bold text-slate-900">Démonstration CRM Syncrolum</div>
+                    <div className="text-xs font-bold text-slate-900">
+                      Démonstration CRM Syncrolum
+                    </div>
                     <div className="text-[10px] text-slate-500">Avec Sarah Kouassi</div>
                   </div>
                 </div>
@@ -260,12 +264,11 @@ export function SmartphonePreview({
                 <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900">Yannick N’Goran</span>
-                    <div className="flex text-amber-500">
-                      {'★'.repeat(5)}
-                    </div>
+                    <div className="flex text-amber-500">{'★'.repeat(5)}</div>
                   </div>
                   <p className="text-[11px] text-slate-600 italic">
-                    « Équipe ultra réactive et plateforme complète. Nous avons doublé notre prise de rendez-vous en 3 semaines ! »
+                    « Équipe ultra réactive et plateforme complète. Nous avons doublé notre prise de
+                    rendez-vous en 3 semaines ! »
                   </p>
                   <div className="pt-1 flex items-center justify-between text-[10px]">
                     <span className="text-slate-400">Google Review</span>
@@ -368,9 +371,7 @@ export function SmartphonePreview({
 
         <div>
           <h4 className="text-xs font-bold text-slate-900">{slide.title}</h4>
-          <p className="text-[11px] text-slate-500 leading-tight mt-0.5">
-            {slide.description}
-          </p>
+          <p className="text-[11px] text-slate-500 leading-tight mt-0.5">{slide.description}</p>
         </div>
       </div>
     </div>

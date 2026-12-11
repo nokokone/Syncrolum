@@ -17,9 +17,7 @@ export class OfficeParser implements SourceParser {
     // 1. Documents Word (.docx)
     if (lowerName.endsWith('.docx')) {
       const result = await mammoth.extractRawText({ buffer });
-      const cleaned = result.value
-        .replace(/\n{3,}/g, '\n\n')
-        .trim();
+      const cleaned = result.value.replace(/\n{3,}/g, '\n\n').trim();
 
       if (!cleaned || cleaned.length < 10) {
         return {

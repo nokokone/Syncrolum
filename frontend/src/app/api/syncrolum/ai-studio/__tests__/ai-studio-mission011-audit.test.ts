@@ -12,7 +12,9 @@ describe('Mission 011 — Audit Final, Sécurité, Multi-Tenant & Validation Pro
   describe('1. Isolation Multi-Tenant & Protection Anti-IDOR', () => {
     it('isole strictement les requêtes par organizationId et rejette l’accès aux projets d’un autre tenant', async () => {
       // Simuler que le projet existe mais appartient à org-victim
-      const findFirstSpy = vi.spyOn(prisma.aIStudioProject, 'findFirst').mockResolvedValueOnce(null);
+      const findFirstSpy = vi
+        .spyOn(prisma.aIStudioProject, 'findFirst')
+        .mockResolvedValueOnce(null);
 
       // Le tenant attaquant org-attacker tente d'accéder au projet proj-victim
       const result = await prisma.aIStudioProject.findFirst({
@@ -54,13 +56,13 @@ describe('Mission 011 — Audit Final, Sécurité, Multi-Tenant & Validation Pro
   describe('2. Protection Anti-SSRF (Webhooks & Connecteurs Externes)', () => {
     it('bloque formellement localhost et les adresses de loopback', () => {
       expect(() => assertSafePublicUrl('http://localhost:3000/webhook')).toThrow(
-        /anti-SSRF : localhost\/loopback/i
+        /anti-SSRF : localhost\/loopback/i,
       );
       expect(() => assertSafePublicUrl('http://127.0.0.1:8080/hook')).toThrow(
-        /anti-SSRF : localhost\/loopback/i
+        /anti-SSRF : localhost\/loopback/i,
       );
       expect(() => assertSafePublicUrl('http://0.0.0.0/test')).toThrow(
-        /anti-SSRF : localhost\/loopback/i
+        /anti-SSRF : localhost\/loopback/i,
       );
     });
 
@@ -71,9 +73,9 @@ describe('Mission 011 — Audit Final, Sécurité, Multi-Tenant & Validation Pro
     });
 
     it('bloque le service de métadonnées Cloud AWS/GCP (169.254.169.254)', () => {
-      expect(() =>
-        assertSafePublicUrl('http://169.254.169.254/latest/meta-data/')
-      ).toThrow(/169\.254\.0\.0\/16/);
+      expect(() => assertSafePublicUrl('http://169.254.169.254/latest/meta-data/')).toThrow(
+        /169\.254\.0\.0\/16/,
+      );
     });
 
     it('autorise les URL HTTPS publiques légitimes', () => {

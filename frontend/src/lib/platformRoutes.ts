@@ -1,5 +1,5 @@
-/* =======================================================================
-   V31 — Registre centralisé Syncrolum OS V2 : routes + plans tarifaires.
+﻿/* =======================================================================
+   V31 — Registre centralisé Syncrolum : routes + plans tarifaires.
 
    Côté landing / pages publiques : on ne frappe PAS directement les
    endpoints /api/auth/* (pipeline PROTECTED du CLAUDE.md : refresh-token

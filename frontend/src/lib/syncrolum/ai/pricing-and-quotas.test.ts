@@ -1,10 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import {
-  AiPricingEngine,
-  QuotaGuard,
-  USD_TO_XOF,
-  AI_REBILLING_RULES,
-} from './pricing-and-quotas';
+import { AiPricingEngine, QuotaGuard, USD_TO_XOF, AI_REBILLING_RULES } from './pricing-and-quotas';
 
 vi.mock('@/lib/server/prisma', () => ({
   prisma: {
@@ -154,7 +149,9 @@ describe('AI Operating Engine — Pricing & Quota Guard', () => {
       const checkOver = await QuotaGuard.assertFileSize('org_starter', 6 * 1024 * 1024);
       expect(checkOver.allowed).toBe(false);
 
-      vi.mocked(prisma.organization.findUnique).mockResolvedValueOnce({ plan: 'INFINITY' } as never);
+      vi.mocked(prisma.organization.findUnique).mockResolvedValueOnce({
+        plan: 'INFINITY',
+      } as never);
       // 20 Mo sur Infinity (max 25 Mo) -> Accepté
       const checkValid = await QuotaGuard.assertFileSize('org_inf', 20 * 1024 * 1024);
       expect(checkValid.allowed).toBe(true);

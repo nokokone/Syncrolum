@@ -43,10 +43,7 @@ export default async function PageBuilderPage({
 
   return (
     <Suspense fallback={null}>
-      <PageBuilderClient
-        initialPage={JSON.parse(JSON.stringify(page))}
-        locale={locale}
-      />
+      <PageBuilderClient initialPage={JSON.parse(JSON.stringify(page))} locale={locale} />
     </Suspense>
   );
 }

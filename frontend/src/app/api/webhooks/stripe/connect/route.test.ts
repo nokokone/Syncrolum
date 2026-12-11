@@ -19,11 +19,12 @@ vi.mock('@/lib/server/prisma', () => ({
     webhookLog: {
       create: (...args: unknown[]) => mockWebhookLogCreate(...args),
     },
-    $transaction: (fn: (tx: unknown) => Promise<unknown>) => fn({
-      webhookLog: {
-        create: (...args: unknown[]) => mockWebhookLogCreate(...args),
-      },
-    }),
+    $transaction: (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        webhookLog: {
+          create: (...args: unknown[]) => mockWebhookLogCreate(...args),
+        },
+      }),
   },
 }));
 
@@ -98,4 +99,3 @@ describe('POST /api/webhooks/stripe/connect', () => {
     expect(data.replay).toBe(true);
   });
 });
-

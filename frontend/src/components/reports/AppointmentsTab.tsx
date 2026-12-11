@@ -32,7 +32,9 @@ export function AppointmentsTab({ data, loading = false }: AppointmentsTabProps)
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Planifiés</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Planifiés
+            </p>
             <span className="rounded-lg bg-teal-50 p-2 text-teal-700">
               <CalendarCheck className="h-4 w-4" />
             </span>
@@ -43,7 +45,9 @@ export function AppointmentsTab({ data, loading = false }: AppointmentsTabProps)
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Confirmés</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Confirmés
+            </p>
             <span className="rounded-lg bg-teal-50 p-2 text-teal-700">
               <CheckCircle2 className="h-4 w-4" />
             </span>
@@ -92,7 +96,10 @@ export function AppointmentsTab({ data, loading = false }: AppointmentsTabProps)
           <h3 className="text-sm font-semibold text-slate-900">Répartition par calendrier</h3>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {byCalendar.map((cal: any) => (
-              <div key={cal.calendar} className="rounded-lg border border-slate-100 bg-slate-50/50 p-3">
+              <div
+                key={cal.calendar}
+                className="rounded-lg border border-slate-100 bg-slate-50/50 p-3"
+              >
                 <p className="text-xs font-semibold text-slate-800">{cal.calendar}</p>
                 <p className="mt-1 text-lg font-bold text-teal-700">{cal.count} rdv</p>
               </div>
@@ -105,7 +112,9 @@ export function AppointmentsTab({ data, loading = false }: AppointmentsTabProps)
       <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
         <div className="border-b border-slate-200 px-6 py-4">
           <h3 className="text-sm font-semibold text-slate-900">Rendez-vous sur la période</h3>
-          <p className="text-xs text-slate-500">Suivi direct des sessions clients et liens de visio</p>
+          <p className="text-xs text-slate-500">
+            Suivi direct des sessions clients et liens de visio
+          </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -139,10 +148,10 @@ export function AppointmentsTab({ data, loading = false }: AppointmentsTabProps)
                           appt.status === 'COMPLETED'
                             ? 'bg-emerald-50 text-emerald-700'
                             : appt.status === 'CANCELLED'
-                            ? 'bg-rose-50 text-rose-700'
-                            : appt.status === 'NO_SHOW'
-                            ? 'bg-amber-50 text-amber-700'
-                            : 'bg-teal-50 text-teal-700'
+                              ? 'bg-rose-50 text-rose-700'
+                              : appt.status === 'NO_SHOW'
+                                ? 'bg-amber-50 text-amber-700'
+                                : 'bg-teal-50 text-teal-700'
                         }`}
                       >
                         {appt.status}

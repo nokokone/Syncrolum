@@ -146,7 +146,10 @@ export async function getReportsOverviewData(organizationId: string, start: Date
     (wonOpportunities._sum.value ? wonOpportunities._sum.value : 0);
 
   // Group timeline by day (YYYY-MM-DD)
-  const timelineMap: Record<string, { date: string; contacts: number; wonDeals: number; appointments: number }> = {};
+  const timelineMap: Record<
+    string,
+    { date: string; contacts: number; wonDeals: number; appointments: number }
+  > = {};
   const current = new Date(start);
   while (current <= end) {
     const key = current.toISOString().split('T')[0] ?? '';
@@ -176,7 +179,12 @@ export async function getReportsOverviewData(organizationId: string, start: Date
         revenue: wonDealsRevenue,
         formattedRevenue: `${wonDealsRevenue.toLocaleString('fr-FR')} XOF`,
       },
-      tasks: { total: totalTasks, inRange: tasksInRange, done: doneTasks, completionPercent: taskCompletion },
+      tasks: {
+        total: totalTasks,
+        inRange: tasksInRange,
+        done: doneTasks,
+        completionPercent: taskCompletion,
+      },
       appointments: { total: appointmentsCount, inRange: appointmentsInRange },
       forms: { total: formsCount, submissionsInRange: formSubmissionsInRange },
       campaigns: { total: campaignsCount, inRange: campaignsInRange },
@@ -488,12 +496,28 @@ export async function getReportsAttributionData(
   ]);
 
   const sourceCategories = [
-    { key: 'Direct', label: 'Direct & Réseau', aliases: ['direct', 'referral', 'bouche a oreille', 'reseau'] },
-    { key: 'Facebook', label: 'Facebook / Meta Ads', aliases: ['facebook', 'fb', 'meta', 'instagram', 'ig'] },
+    {
+      key: 'Direct',
+      label: 'Direct & Réseau',
+      aliases: ['direct', 'referral', 'bouche a oreille', 'reseau'],
+    },
+    {
+      key: 'Facebook',
+      label: 'Facebook / Meta Ads',
+      aliases: ['facebook', 'fb', 'meta', 'instagram', 'ig'],
+    },
     { key: 'Google', label: 'Google Search & Ads', aliases: ['google', 'gads', 'seo', 'adwords'] },
     { key: 'WhatsApp', label: 'WhatsApp & SMS Marketing', aliases: ['whatsapp', 'sms', 'wa'] },
-    { key: 'MLM / Parrainage', label: 'MLM & Parrainage Filleuls', aliases: ['mlm', 'parrainage', 'affiliate', 'filleul'] },
-    { key: 'AI Studio', label: 'AI Studio & Landing Pages', aliases: ['ai-studio', 'ai_studio', 'landing', 'site'] },
+    {
+      key: 'MLM / Parrainage',
+      label: 'MLM & Parrainage Filleuls',
+      aliases: ['mlm', 'parrainage', 'affiliate', 'filleul'],
+    },
+    {
+      key: 'AI Studio',
+      label: 'AI Studio & Landing Pages',
+      aliases: ['ai-studio', 'ai_studio', 'landing', 'site'],
+    },
     { key: 'Autre', label: 'Autres sources', aliases: [] },
   ];
 
@@ -508,7 +532,13 @@ export async function getReportsAttributionData(
 
   const sourceMap: Record<
     string,
-    { source: string; contacts: number; convertedContacts: number; opportunities: number; revenue: number }
+    {
+      source: string;
+      contacts: number;
+      convertedContacts: number;
+      opportunities: number;
+      revenue: number;
+    }
   > = {};
 
   for (const cat of sourceCategories) {
@@ -547,7 +577,8 @@ export async function getReportsAttributionData(
   }
 
   const bySource = Object.entries(sourceMap).map(([key, v]) => {
-    const conversionRate = v.contacts > 0 ? Number(((v.convertedContacts / v.contacts) * 100).toFixed(1)) : 0;
+    const conversionRate =
+      v.contacts > 0 ? Number(((v.convertedContacts / v.contacts) * 100).toFixed(1)) : 0;
     return {
       key,
       source: v.source,
@@ -602,7 +633,9 @@ export async function getReportsCallsData(organizationId: string, start: Date, e
 
   const totalCalls = manualCalls.length;
   const answeredCalls = manualCalls.filter((c) => c.status === 'COMPLETED').length;
-  const missedCalls = manualCalls.filter((c) => c.status === 'SKIPPED' || c.status === 'PENDING').length;
+  const missedCalls = manualCalls.filter(
+    (c) => c.status === 'SKIPPED' || c.status === 'PENDING',
+  ).length;
   const answerRate = totalCalls > 0 ? Math.round((answeredCalls / totalCalls) * 100) : 0;
 
   const dailyMap: Record<string, { date: string; answered: number; missed: number }> = {};
@@ -622,7 +655,8 @@ export async function getReportsCallsData(organizationId: string, start: Date, e
   }
 
   const callLogs = manualCalls.map((c) => {
-    const contactName = [c.contact?.firstName, c.contact?.lastName].filter(Boolean).join(' ') || 'Contact';
+    const contactName =
+      [c.contact?.firstName, c.contact?.lastName].filter(Boolean).join(' ') || 'Contact';
     return {
       id: c.id,
       contactName,
@@ -711,7 +745,7 @@ export async function getReportsAgentsData(organizationId: string, start: Date, 
 
     return {
       userId: m.userId,
-      name: m.user ? (m.user.name || m.user.email) : 'Agent',
+      name: m.user ? m.user.name || m.user.email : 'Agent',
       email: m.user?.email || '',
       role: m.role,
       image: m.user?.avatarUrl || null,
@@ -830,48 +864,138 @@ export function generateReportsCsv(tab: string, data: any): string {
 
   if (tab === 'overview') {
     lines.push(['Métrique', 'Total Global', 'Période Sélectionnée'].map(escapeCell).join(';'));
-    lines.push(['Contacts', data.kpis.contacts.total, data.kpis.contacts.inRange].map(escapeCell).join(';'));
-    lines.push(['Opportunités', data.kpis.opportunities.total, data.kpis.opportunities.inRange].map(escapeCell).join(';'));
-    lines.push(['Deals Gagnés', data.kpis.wonDeals.count, data.kpis.wonDeals.formattedRevenue].map(escapeCell).join(';'));
-    lines.push(['Tâches Terminées', data.kpis.tasks.total, `${data.kpis.tasks.completionPercent}%`].map(escapeCell).join(';'));
-    lines.push(['Rendez-vous', data.kpis.appointments.total, data.kpis.appointments.inRange].map(escapeCell).join(';'));
-    lines.push(['Formulaires Soumis', data.kpis.forms.total, data.kpis.forms.submissionsInRange].map(escapeCell).join(';'));
+    lines.push(
+      ['Contacts', data.kpis.contacts.total, data.kpis.contacts.inRange].map(escapeCell).join(';'),
+    );
+    lines.push(
+      ['Opportunités', data.kpis.opportunities.total, data.kpis.opportunities.inRange]
+        .map(escapeCell)
+        .join(';'),
+    );
+    lines.push(
+      ['Deals Gagnés', data.kpis.wonDeals.count, data.kpis.wonDeals.formattedRevenue]
+        .map(escapeCell)
+        .join(';'),
+    );
+    lines.push(
+      ['Tâches Terminées', data.kpis.tasks.total, `${data.kpis.tasks.completionPercent}%`]
+        .map(escapeCell)
+        .join(';'),
+    );
+    lines.push(
+      ['Rendez-vous', data.kpis.appointments.total, data.kpis.appointments.inRange]
+        .map(escapeCell)
+        .join(';'),
+    );
+    lines.push(
+      ['Formulaires Soumis', data.kpis.forms.total, data.kpis.forms.submissionsInRange]
+        .map(escapeCell)
+        .join(';'),
+    );
   } else if (tab === 'google-ads' || tab === 'facebook-ads') {
-    lines.push(['Campagne', 'Statut', 'Impressions', 'Clics', 'CTR %', 'CPC', 'Conversions', 'Ventes', 'Coût', 'Revenu', 'ROI %'].map(escapeCell).join(';'));
+    lines.push(
+      [
+        'Campagne',
+        'Statut',
+        'Impressions',
+        'Clics',
+        'CTR %',
+        'CPC',
+        'Conversions',
+        'Ventes',
+        'Coût',
+        'Revenu',
+        'ROI %',
+      ]
+        .map(escapeCell)
+        .join(';'),
+    );
     for (const c of data.campaigns || []) {
-      lines.push([
-        c.campaignName,
-        c.status,
-        c.impressions,
-        c.clicks,
-        `${c.ctr}%`,
-        c.cpc,
-        c.conversions,
-        c.sales,
-        c.cost,
-        c.revenue,
-        `${c.roiPercent}%`,
-      ].map(escapeCell).join(';'));
+      lines.push(
+        [
+          c.campaignName,
+          c.status,
+          c.impressions,
+          c.clicks,
+          `${c.ctr}%`,
+          c.cpc,
+          c.conversions,
+          c.sales,
+          c.cost,
+          c.revenue,
+          `${c.roiPercent}%`,
+        ]
+          .map(escapeCell)
+          .join(';'),
+      );
     }
   } else if (tab === 'attribution') {
-    lines.push(['Source', 'Contacts Créés', 'Contacts Convertis', 'Taux de Conversion %', 'Revenu Attribué'].map(escapeCell).join(';'));
+    lines.push(
+      ['Source', 'Contacts Créés', 'Contacts Convertis', 'Taux de Conversion %', 'Revenu Attribué']
+        .map(escapeCell)
+        .join(';'),
+    );
     for (const s of data.bySource || []) {
-      lines.push([s.source, s.contacts, s.convertedContacts, `${s.conversionRate}%`, s.formattedRevenue].map(escapeCell).join(';'));
+      lines.push(
+        [s.source, s.contacts, s.convertedContacts, `${s.conversionRate}%`, s.formattedRevenue]
+          .map(escapeCell)
+          .join(';'),
+      );
     }
   } else if (tab === 'calls') {
-    lines.push(['Date & Heure', 'Contact', 'Téléphone', 'Direction', 'Statut', 'Durée (sec)'].map(escapeCell).join(';'));
+    lines.push(
+      ['Date & Heure', 'Contact', 'Téléphone', 'Direction', 'Statut', 'Durée (sec)']
+        .map(escapeCell)
+        .join(';'),
+    );
     for (const cl of data.callLogs || []) {
-      lines.push([cl.date, cl.contactName, cl.phone, cl.direction, cl.status, cl.durationSeconds].map(escapeCell).join(';'));
+      lines.push(
+        [cl.date, cl.contactName, cl.phone, cl.direction, cl.status, cl.durationSeconds]
+          .map(escapeCell)
+          .join(';'),
+      );
     }
   } else if (tab === 'agents') {
-    lines.push(['Agent', 'Rôle', 'Leads Assignés', 'Deals Gagnés', 'Revenu Gagné', 'Rendez-vous', 'Temps Réponse (min)'].map(escapeCell).join(';'));
+    lines.push(
+      [
+        'Agent',
+        'Rôle',
+        'Leads Assignés',
+        'Deals Gagnés',
+        'Revenu Gagné',
+        'Rendez-vous',
+        'Temps Réponse (min)',
+      ]
+        .map(escapeCell)
+        .join(';'),
+    );
     for (const a of data.agents || []) {
-      lines.push([a.name, a.role, a.leadsAssigned, a.opportunitiesWon, a.formattedRevenue, a.appointmentsHandled, a.avgResponseTimeMinutes].map(escapeCell).join(';'));
+      lines.push(
+        [
+          a.name,
+          a.role,
+          a.leadsAssigned,
+          a.opportunitiesWon,
+          a.formattedRevenue,
+          a.appointmentsHandled,
+          a.avgResponseTimeMinutes,
+        ]
+          .map(escapeCell)
+          .join(';'),
+      );
     }
   } else if (tab === 'appointments') {
-    lines.push(['Titre', 'Contact', 'Calendrier', 'Date & Heure', 'Statut', 'Lien'].map(escapeCell).join(';'));
+    lines.push(
+      ['Titre', 'Contact', 'Calendrier', 'Date & Heure', 'Statut', 'Lien']
+        .map(escapeCell)
+        .join(';'),
+    );
     for (const ap of data.appointmentList || []) {
-      lines.push([ap.title, ap.contactName, ap.calendarName, ap.startAt, ap.status, ap.meetingUrl || '—'].map(escapeCell).join(';'));
+      lines.push(
+        [ap.title, ap.contactName, ap.calendarName, ap.startAt, ap.status, ap.meetingUrl || '—']
+          .map(escapeCell)
+          .join(';'),
+      );
     }
   }
 

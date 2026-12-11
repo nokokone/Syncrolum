@@ -30,7 +30,12 @@ export interface CommunityGroupItem {
   coverImageUrl: string | null;
   ownerEmail: string | null;
   channels?: Array<{ id: string; name: string; slug: string; type: string }>;
-  members?: Array<{ id: string; role: string; points30d: number; member: { fullName: string | null; email: string; avatarUrl: string | null } }>;
+  members?: Array<{
+    id: string;
+    role: string;
+    points30d: number;
+    member: { fullName: string | null; email: string; avatarUrl: string | null };
+  }>;
   _count?: { members: number; posts: number; courses: number };
 }
 
@@ -60,13 +65,19 @@ interface CommunitiesViewProps {
   subTab?: 'groups' | 'settings' | 'mobile';
 }
 
-export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }: CommunitiesViewProps) {
+export function CommunitiesView({
+  initialGroups,
+  portalSlug,
+  subTab = 'groups',
+}: CommunitiesViewProps) {
   const [groups, setGroups] = useState<CommunityGroupItem[]>(initialGroups);
   const [search, setSearch] = useState('');
   const [selectedGroup, setSelectedGroup] = useState<CommunityGroupItem | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardItem[]>([]);
   const [posts, setPosts] = useState<CommunityPostItem[]>([]);
-  const [activeTab, setActiveTab] = useState<'discussion' | 'learning' | 'events' | 'leaderboard' | 'members' | 'chat'>('discussion');
+  const [activeTab, setActiveTab] = useState<
+    'discussion' | 'learning' | 'events' | 'leaderboard' | 'members' | 'chat'
+  >('discussion');
 
   // Modale création groupe
   const [createModal, setCreateModal] = useState(false);
@@ -92,7 +103,9 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
 
   async function reloadGroups() {
     try {
-      const res = await api<{ groups: CommunityGroupItem[] }>('/api/syncrolum/memberships/communities');
+      const res = await api<{ groups: CommunityGroupItem[] }>(
+        '/api/syncrolum/memberships/communities',
+      );
       setGroups(res.groups || []);
     } catch (err) {
       console.error(err);
@@ -102,13 +115,15 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
   async function handleOpenGroup(groupId: string) {
     try {
       const res = await api<{ group: CommunityGroupItem; leaderboard: any[] }>(
-        `/api/syncrolum/memberships/communities/${groupId}`
+        `/api/syncrolum/memberships/communities/${groupId}`,
       );
       if (res.group) {
         setSelectedGroup(res.group);
         setLeaderboard(res.leaderboard || []);
         // Charger les posts
-        const postsRes = await api<{ posts: CommunityPostItem[] }>(`/api/syncrolum/memberships/communities/${groupId}/posts`);
+        const postsRes = await api<{ posts: CommunityPostItem[] }>(
+          `/api/syncrolum/memberships/communities/${groupId}/posts`,
+        );
         setPosts(postsRes.posts || []);
       }
     } catch (err) {
@@ -121,14 +136,17 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
     if (!createName.trim()) return;
     setCreating(true);
     try {
-      const res = await api<{ success: boolean; group: CommunityGroupItem }>('/api/syncrolum/memberships/communities', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: createName.trim(),
-          description: createDesc.trim().slice(0, 150) || undefined,
-          isPublic: createIsPublic,
-        }),
-      });
+      const res = await api<{ success: boolean; group: CommunityGroupItem }>(
+        '/api/syncrolum/memberships/communities',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            name: createName.trim(),
+            description: createDesc.trim().slice(0, 150) || undefined,
+            isPublic: createIsPublic,
+          }),
+        },
+      );
       if (res.group) {
         await reloadGroups();
         setCreateModal(false);
@@ -158,7 +176,9 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
         }),
       });
       setNewPostContent('');
-      const postsRes = await api<{ posts: any[] }>(`/api/syncrolum/memberships/communities/${selectedGroup.id}/posts`);
+      const postsRes = await api<{ posts: any[] }>(
+        `/api/syncrolum/memberships/communities/${selectedGroup.id}/posts`,
+      );
       setPosts(postsRes.posts || []);
     } catch (err) {
       console.error(err);
@@ -233,7 +253,8 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
                 </span>
               </div>
               <div className="text-xs text-slate-500 mt-0.5">
-                Propriétaire : {selectedGroup.ownerEmail || 'Admin'} • {selectedGroup._count?.members || 0} membres
+                Propriétaire : {selectedGroup.ownerEmail || 'Admin'} •{' '}
+                {selectedGroup._count?.members || 0} membres
               </div>
             </div>
           </div>
@@ -278,7 +299,17 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as 'discussion' | 'learning' | 'events' | 'leaderboard' | 'members' | 'chat')}
+                onClick={() =>
+                  setActiveTab(
+                    tab.id as
+                      | 'discussion'
+                      | 'learning'
+                      | 'events'
+                      | 'leaderboard'
+                      | 'members'
+                      | 'chat',
+                  )
+                }
                 className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition ${
                   activeTab === tab.id
                     ? 'bg-teal-50 text-teal-700 font-bold'
@@ -305,13 +336,19 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
                 className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:border-teal-500"
               />
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-slate-400">Canal : Général (+10 points membre)</span>
+                <span className="text-[11px] text-slate-400">
+                  Canal : Général (+10 points membre)
+                </span>
                 <button
                   onClick={handleCreatePost}
                   disabled={posting || !newPostContent.trim()}
                   className="px-4 py-1.5 bg-teal-600 text-white rounded-lg text-xs font-semibold hover:bg-teal-700 transition flex items-center gap-1.5"
                 >
-                  {posting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                  {posting ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Send className="w-3.5 h-3.5" />
+                  )}
                   Publier
                 </button>
               </div>
@@ -325,15 +362,22 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
                 </div>
               ) : (
                 posts.map((post) => (
-                  <div key={post.id} className="bg-white p-4 border border-slate-200 rounded-xl shadow-sm space-y-2">
+                  <div
+                    key={post.id}
+                    className="bg-white p-4 border border-slate-200 rounded-xl shadow-sm space-y-2"
+                  >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div className="w-7 h-7 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-xs uppercase">
                           {((post.member?.fullName || post.member?.email) ?? '').slice(0, 2)}
                         </div>
                         <div>
-                          <div className="text-xs font-bold text-slate-900">{post.member?.fullName || post.member?.email}</div>
-                          <div className="text-[10px] text-slate-400">{new Date(post.createdAt).toLocaleDateString('fr-FR')}</div>
+                          <div className="text-xs font-bold text-slate-900">
+                            {post.member?.fullName || post.member?.email}
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {new Date(post.createdAt).toLocaleDateString('fr-FR')}
+                          </div>
                         </div>
                       </div>
                       {post.pinned && (
@@ -342,7 +386,9 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">{post.contentHtml}</p>
+                    <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed">
+                      {post.contentHtml}
+                    </p>
                   </div>
                 ))
               )}
@@ -358,7 +404,9 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
                 <Trophy className="w-4 h-4 text-amber-500" />
                 Classement des Membres les Plus Actifs (30 derniers jours)
               </h4>
-              <p className="text-xs text-slate-500">Les points récompensent les publications, réponses et entraide.</p>
+              <p className="text-xs text-slate-500">
+                Les points récompensent les publications, réponses et entraide.
+              </p>
             </div>
 
             <div className="divide-y divide-slate-100">
@@ -370,10 +418,10 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
                         item.rank === 1
                           ? 'bg-amber-100 text-amber-800'
                           : item.rank === 2
-                          ? 'bg-slate-200 text-slate-700'
-                          : item.rank === 3
-                          ? 'bg-amber-50 text-amber-900'
-                          : 'text-slate-400'
+                            ? 'bg-slate-200 text-slate-700'
+                            : item.rank === 3
+                              ? 'bg-amber-50 text-amber-900'
+                              : 'text-slate-400'
                       }`}
                     >
                       {item.rank}
@@ -394,7 +442,9 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
         {activeTab === 'members' && (
           <div className="bg-white p-5 border border-slate-200 rounded-xl shadow-sm space-y-4 max-w-2xl">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-bold text-slate-900">Membres du Groupe ({selectedGroup.members?.length || 0})</h4>
+              <h4 className="text-sm font-bold text-slate-900">
+                Membres du Groupe ({selectedGroup.members?.length || 0})
+              </h4>
               <button
                 onClick={() => setInviteModal(true)}
                 className="px-3 py-1.5 bg-teal-600 text-white rounded-lg text-xs font-semibold hover:bg-teal-700 transition"
@@ -410,7 +460,9 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
                       {(m.member.fullName || m.member.email).slice(0, 2)}
                     </div>
                     <div>
-                      <div className="font-bold text-slate-900">{m.member.fullName || 'Membre'}</div>
+                      <div className="font-bold text-slate-900">
+                        {m.member.fullName || 'Membre'}
+                      </div>
                       <div className="text-slate-400">{m.member.email}</div>
                     </div>
                   </div>
@@ -426,7 +478,8 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
         {/* VUE APPRENTISSAGE */}
         {activeTab === 'learning' && (
           <div className="bg-white p-5 border border-slate-200 rounded-xl shadow-sm text-xs text-slate-500">
-            Formations liées à ce groupe communautaire. Les membres y accèdent directement depuis leur portail.
+            Formations liées à ce groupe communautaire. Les membres y accèdent directement depuis
+            leur portail.
           </div>
         )}
 
@@ -449,12 +502,21 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
           <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
             <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4 border border-slate-200">
               <div className="flex items-center justify-between">
-                <h4 className="text-base font-semibold text-slate-900">Inviter dans {selectedGroup.name}</h4>
-                <button onClick={() => setInviteModal(false)} className="text-slate-400 hover:text-slate-600 text-sm">✕</button>
+                <h4 className="text-base font-semibold text-slate-900">
+                  Inviter dans {selectedGroup.name}
+                </h4>
+                <button
+                  onClick={() => setInviteModal(false)}
+                  className="text-slate-400 hover:text-slate-600 text-sm"
+                >
+                  ✕
+                </button>
               </div>
               <form onSubmit={handleInviteMember} className="space-y-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Email du membre</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Email du membre
+                  </label>
                   <input
                     type="email"
                     required
@@ -465,10 +527,14 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Rôle accordé</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Rôle accordé
+                  </label>
                   <select
                     value={inviteRole}
-                    onChange={(e) => setInviteRole(e.target.value as 'MEMBER' | 'MODERATOR' | 'ADMIN')}
+                    onChange={(e) =>
+                      setInviteRole(e.target.value as 'MEMBER' | 'MODERATOR' | 'ADMIN')
+                    }
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none bg-white"
                   >
                     <option value="MEMBER">Membre Standard</option>
@@ -481,7 +547,11 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
                   disabled={inviting}
                   className="w-full py-2 bg-teal-600 text-white rounded-lg text-xs font-semibold hover:bg-teal-700 transition flex items-center justify-center gap-2"
                 >
-                  {inviting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
+                  {inviting ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <UserPlus className="w-3.5 h-3.5" />
+                  )}
                   Valider l’invitation
                 </button>
               </form>
@@ -494,15 +564,25 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
           <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
             <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4 border border-slate-200">
               <div className="flex items-center justify-between">
-                <h4 className="text-base font-semibold text-slate-900">Transférer la Propriété du Groupe</h4>
-                <button onClick={() => setTransferModal(false)} className="text-slate-400 hover:text-slate-600 text-sm">✕</button>
+                <h4 className="text-base font-semibold text-slate-900">
+                  Transférer la Propriété du Groupe
+                </h4>
+                <button
+                  onClick={() => setTransferModal(false)}
+                  className="text-slate-400 hover:text-slate-600 text-sm"
+                >
+                  ✕
+                </button>
               </div>
               <p className="text-xs text-slate-500">
-                Cette action transfère l’administration suprême du groupe à un autre membre. Votre compte restera Administrateur.
+                Cette action transfère l’administration suprême du groupe à un autre membre. Votre
+                compte restera Administrateur.
               </p>
               <form onSubmit={handleTransferOwnership} className="space-y-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Email du nouveau propriétaire</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Email du nouveau propriétaire
+                  </label>
                   <input
                     type="email"
                     required
@@ -517,7 +597,11 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
                   disabled={transferring}
                   className="w-full py-2 bg-rose-600 text-white rounded-lg text-xs font-semibold hover:bg-rose-700 transition flex items-center justify-center gap-2"
                 >
-                  {transferring ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Shield className="w-3.5 h-3.5" />}
+                  {transferring ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Shield className="w-3.5 h-3.5" />
+                  )}
                   Confirmer le Transfert
                 </button>
               </form>
@@ -557,7 +641,8 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
           <Users className="w-10 h-10 text-teal-600 mx-auto opacity-70" />
           <h4 className="text-sm font-bold text-slate-900">Aucun groupe communautaire</h4>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Créez votre premier espace communautaire avec des canaux de discussion, des événements et un classement gamifié.
+            Créez votre premier espace communautaire avec des canaux de discussion, des événements
+            et un classement gamifié.
           </p>
           <button
             onClick={() => setCreateModal(true)}
@@ -611,12 +696,19 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
                 <Users className="w-4 h-4 text-teal-600" />
                 Créer un Groupe Communautaire
               </h4>
-              <button onClick={() => setCreateModal(false)} className="text-slate-400 hover:text-slate-600 text-sm">✕</button>
+              <button
+                onClick={() => setCreateModal(false)}
+                className="text-slate-400 hover:text-slate-600 text-sm"
+              >
+                ✕
+              </button>
             </div>
 
             <form onSubmit={handleCreateGroup} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Nom du groupe</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Nom du groupe
+                </label>
                 <input
                   type="text"
                   required
@@ -656,7 +748,11 @@ export function CommunitiesView({ initialGroups, portalSlug, subTab = 'groups' }
                 disabled={creating}
                 className="w-full py-2.5 bg-teal-600 text-white rounded-lg text-xs font-semibold hover:bg-teal-700 transition flex items-center justify-center gap-2"
               >
-                {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                {creating ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Plus className="w-3.5 h-3.5" />
+                )}
                 Créer le Groupe
               </button>
             </form>

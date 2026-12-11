@@ -51,7 +51,9 @@ beforeEach(() => {
   mockExecuteAndFinalize.mockReset();
 
   mockExecuteAndFinalize.mockResolvedValue('SUCCESS');
-  mockTransaction.mockImplementation(async (ops: unknown[]) => Promise.all(ops as Promise<unknown>[]));
+  mockTransaction.mockImplementation(async (ops: unknown[]) =>
+    Promise.all(ops as Promise<unknown>[]),
+  );
 });
 
 describe('Bulk Contacts API (/api/syncrolum/contacts/bulk)', () => {
@@ -66,7 +68,11 @@ describe('Bulk Contacts API (/api/syncrolum/contacts/bulk)', () => {
     const req = new NextRequest('http://localhost:3000/api/syncrolum/contacts/bulk', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contactIds: ['c1'], action: 'SET_STAGE', payload: { stage: 'CUSTOMER' } }),
+      body: JSON.stringify({
+        contactIds: ['c1'],
+        action: 'SET_STAGE',
+        payload: { stage: 'CUSTOMER' },
+      }),
     });
 
     const res = await POST(req);

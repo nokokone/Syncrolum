@@ -93,23 +93,25 @@ describe('AI Operating Engine V2 — AgentExecutionEngine', () => {
       );
 
       const { prisma } = await import('@/lib/server/prisma');
-      await expect(
-        prisma.wallet.delete({ where: { id: 'wallet_with_ledger' } }),
-      ).rejects.toThrow(/Foreign key constraint failed/);
+      await expect(prisma.wallet.delete({ where: { id: 'wallet_with_ledger' } })).rejects.toThrow(
+        /Foreign key constraint failed/,
+      );
     });
   });
 
   describe('Lot 2 : RAG Hybride & Isolation Multi-Agent', () => {
     it('enforces multi-agent isolation: Agent A only reads documents in its allowed folder and not Agent B folder', async () => {
-      mockAgentKnowledgeAccessFindMany.mockImplementation(({ where }: { where: { agentId: string } }) => {
-        if (where.agentId === 'agent_A') {
-          return Promise.resolve([{ folderId: 'folder_A' }]);
-        }
-        if (where.agentId === 'agent_B') {
-          return Promise.resolve([{ folderId: 'folder_B' }]);
-        }
-        return Promise.resolve([]);
-      });
+      mockAgentKnowledgeAccessFindMany.mockImplementation(
+        ({ where }: { where: { agentId: string } }) => {
+          if (where.agentId === 'agent_A') {
+            return Promise.resolve([{ folderId: 'folder_A' }]);
+          }
+          if (where.agentId === 'agent_B') {
+            return Promise.resolve([{ folderId: 'folder_B' }]);
+          }
+          return Promise.resolve([]);
+        },
+      );
 
       const mockAiClient = {
         models: {
@@ -228,7 +230,9 @@ describe('AI Operating Engine V2 — AgentExecutionEngine', () => {
       // On espionne invokeModel pour forcer le throw sur le premier appel Google
       const spyInvoke = vi.spyOn(AgentExecutionEngine as any, 'invokeModel');
       spyInvoke
-        .mockRejectedValueOnce(new Error('Google GenAI 429 Too Many Requests (Rate limit exceeded)'))
+        .mockRejectedValueOnce(
+          new Error('Google GenAI 429 Too Many Requests (Rate limit exceeded)'),
+        )
         .mockResolvedValueOnce({
           replyText: 'Bonjour Moussa ! Je suis le Closer Elite de repli via DeepSeek.',
           tokensUsed: 140,

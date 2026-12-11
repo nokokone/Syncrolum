@@ -30,10 +30,7 @@ describe('Smart List Dynamic Query Builder', () => {
 
     const where = buildContactWhereClause(rules, orgId);
     expect(where).toEqual({
-      AND: [
-        { organizationId: orgId },
-        { tags: { has: 'VIP' } },
-      ],
+      AND: [{ organizationId: orgId }, { tags: { has: 'VIP' } }],
     });
   });
 
@@ -51,10 +48,7 @@ describe('Smart List Dynamic Query Builder', () => {
 
     const where = buildContactWhereClause(rules, orgId);
     expect(where).toEqual({
-      AND: [
-        { organizationId: orgId },
-        { stage: 'CUSTOMER' },
-      ],
+      AND: [{ organizationId: orgId }, { stage: 'CUSTOMER' }],
     });
   });
 
@@ -93,10 +87,7 @@ describe('Smart List Dynamic Query Builder', () => {
 
     const where = buildContactWhereClause(rules, orgId);
     expect(where).toEqual({
-      AND: [
-        { organizationId: orgId },
-        { orders: { some: { status: 'PAID' } } },
-      ],
+      AND: [{ organizationId: orgId }, { orders: { some: { status: 'PAID' } } }],
     });
   });
 
@@ -122,10 +113,7 @@ describe('Smart List Dynamic Query Builder', () => {
       AND: [
         { organizationId: orgId },
         {
-          OR: [
-            { tags: { has: 'VIP' } },
-            { stage: 'CUSTOMER' },
-          ],
+          OR: [{ tags: { has: 'VIP' } }, { stage: 'CUSTOMER' }],
         },
       ],
     });
@@ -169,10 +157,7 @@ describe('Smart List Dynamic Query Builder', () => {
             AND: [
               { tags: { has: 'VIP' } },
               {
-                OR: [
-                  { deals: { some: { valueCents: { gte: 10000 } } } },
-                  { stage: 'CUSTOMER' },
-                ],
+                OR: [{ deals: { some: { valueCents: { gte: 10000 } } } }, { stage: 'CUSTOMER' }],
               },
             ],
           },
@@ -225,10 +210,7 @@ describe('Smart List Dynamic Query Builder', () => {
 
       const where = buildContactWhereClause(ast, orgId);
       expect(where).toEqual({
-        AND: [
-          { organizationId: orgId },
-          { tags: { hasSome: ['VIP', 'PROSPECT_CHAUD'] } },
-        ],
+        AND: [{ organizationId: orgId }, { tags: { hasSome: ['VIP', 'PROSPECT_CHAUD'] } }],
       });
     });
   });
@@ -237,8 +219,13 @@ describe('Smart List Dynamic Query Builder', () => {
     it('maps EQUALS, NOT_EQUALS, CONTAINS, NOT_CONTAINS, IN_LIST', () => {
       expect(buildPrismaCondition('EQUALS', 'test')).toEqual({ equals: 'test' });
       expect(buildPrismaCondition('NOT_EQUALS', 'test')).toEqual({ not: 'test' });
-      expect(buildPrismaCondition('CONTAINS', 'abc')).toEqual({ contains: 'abc', mode: 'insensitive' });
-      expect(buildPrismaCondition('NOT_CONTAINS', 'abc')).toEqual({ not: { contains: 'abc', mode: 'insensitive' } });
+      expect(buildPrismaCondition('CONTAINS', 'abc')).toEqual({
+        contains: 'abc',
+        mode: 'insensitive',
+      });
+      expect(buildPrismaCondition('NOT_CONTAINS', 'abc')).toEqual({
+        not: { contains: 'abc', mode: 'insensitive' },
+      });
       expect(buildPrismaCondition('IN_LIST', ['a', 'b'])).toEqual({ in: ['a', 'b'] });
     });
   });
@@ -310,14 +297,10 @@ describe('Smart List Dynamic Query Builder', () => {
         OR: [
           { stage: 'CUSTOMER' },
           {
-            AND: [
-              { tags: { has: 'VIP' } },
-              { source: { equals: 'referral' } },
-            ],
+            AND: [{ tags: { has: 'VIP' } }, { source: { equals: 'referral' } }],
           },
         ],
       });
     });
   });
 });
-

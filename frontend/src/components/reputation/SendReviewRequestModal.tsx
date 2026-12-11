@@ -27,7 +27,9 @@ export function SendReviewRequestModal({ open, onClose, onSuccess, reviewLinkSlu
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [channels, setChannels] = useState<Array<'EMAIL' | 'SMS' | 'WHATSAPP'>>(['EMAIL']);
-  const [activePreviewChannel, setActivePreviewChannel] = useState<'EMAIL' | 'SMS' | 'WHATSAPP'>('EMAIL');
+  const [activePreviewChannel, setActivePreviewChannel] = useState<'EMAIL' | 'SMS' | 'WHATSAPP'>(
+    'EMAIL',
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -160,7 +162,9 @@ export function SendReviewRequestModal({ open, onClose, onSuccess, reviewLinkSlu
               }`}
             >
               <div className="flex items-center gap-2">
-                <Mail className={`w-4 h-4 ${channels.includes('EMAIL') ? 'text-teal-600' : 'text-slate-400'}`} />
+                <Mail
+                  className={`w-4 h-4 ${channels.includes('EMAIL') ? 'text-teal-600' : 'text-slate-400'}`}
+                />
                 <span className="text-xs font-semibold">Email</span>
               </div>
               {channels.includes('EMAIL') && <Check className="w-4 h-4 text-teal-600" />}
@@ -176,7 +180,9 @@ export function SendReviewRequestModal({ open, onClose, onSuccess, reviewLinkSlu
               }`}
             >
               <div className="flex items-center gap-2">
-                <MessageSquare className={`w-4 h-4 ${channels.includes('WHATSAPP') ? 'text-emerald-600' : 'text-slate-400'}`} />
+                <MessageSquare
+                  className={`w-4 h-4 ${channels.includes('WHATSAPP') ? 'text-emerald-600' : 'text-slate-400'}`}
+                />
                 <span className="text-xs font-semibold">WhatsApp</span>
               </div>
               {channels.includes('WHATSAPP') && <Check className="w-4 h-4 text-emerald-600" />}
@@ -192,7 +198,9 @@ export function SendReviewRequestModal({ open, onClose, onSuccess, reviewLinkSlu
               }`}
             >
               <div className="flex items-center gap-2">
-                <Smartphone className={`w-4 h-4 ${channels.includes('SMS') ? 'text-teal-600' : 'text-slate-400'}`} />
+                <Smartphone
+                  className={`w-4 h-4 ${channels.includes('SMS') ? 'text-teal-600' : 'text-slate-400'}`}
+                />
                 <span className="text-xs font-semibold">SMS</span>
               </div>
               {channels.includes('SMS') && <Check className="w-4 h-4 text-teal-600" />}
@@ -225,19 +233,26 @@ export function SendReviewRequestModal({ open, onClose, onSuccess, reviewLinkSlu
           <div className="text-xs text-slate-700 bg-white p-3 rounded-lg border border-slate-200 font-mono whitespace-pre-wrap leading-relaxed">
             {activePreviewChannel === 'EMAIL' && (
               <>
-                <div className="font-semibold text-slate-900 mb-1">Objet : Votre avis compte pour nous !</div>
-                Bonjour {name || 'Alexandre'}, merci d'avoir fait confiance à notre équipe. Pourriez-vous prendre 30 secondes pour partager votre avis ?{'\n\n'}
+                <div className="font-semibold text-slate-900 mb-1">
+                  Objet : Votre avis compte pour nous !
+                </div>
+                Bonjour {name || 'Alexandre'}, merci d'avoir fait confiance à notre équipe.
+                Pourriez-vous prendre 30 secondes pour partager votre avis ?{'\n\n'}
                 🔗 https://app.syncrolum.com/t/{reviewLinkSlug || 'mon-entreprise'}
               </>
             )}
             {activePreviewChannel === 'WHATSAPP' && (
               <>
-                Bonjour {name || 'Alexandre'}, merci pour votre confiance ! Votre avis compte énormément pour nous. Pourriez-vous nous laisser une note rapide ici : https://app.syncrolum.com/t/{reviewLinkSlug || 'mon-entreprise'} ? Merci beaucoup !
+                Bonjour {name || 'Alexandre'}, merci pour votre confiance ! Votre avis compte
+                énormément pour nous. Pourriez-vous nous laisser une note rapide ici :
+                https://app.syncrolum.com/t/{reviewLinkSlug || 'mon-entreprise'} ? Merci beaucoup !
               </>
             )}
             {activePreviewChannel === 'SMS' && (
               <>
-                Bonjour {name || 'Alexandre'}, merci de nous faire confiance. Partagez votre avis sur nos services en cliquant ici : https://app.syncrolum.com/t/{reviewLinkSlug || 'mon-entreprise'}
+                Bonjour {name || 'Alexandre'}, merci de nous faire confiance. Partagez votre avis
+                sur nos services en cliquant ici : https://app.syncrolum.com/t/
+                {reviewLinkSlug || 'mon-entreprise'}
               </>
             )}
           </div>

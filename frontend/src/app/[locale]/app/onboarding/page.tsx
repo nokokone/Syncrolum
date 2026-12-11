@@ -3,11 +3,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser, getCurrentOrg } from '@/lib/syncrolum/current-user';
 import { OnboardingForm } from './OnboardingForm';
 
-export default async function OnboardingPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function OnboardingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
 

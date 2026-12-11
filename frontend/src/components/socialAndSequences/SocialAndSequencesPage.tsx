@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+﻿/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
 import React, { useState } from 'react';
@@ -22,9 +22,7 @@ export default function SocialAndSequencesPage() {
           <span className="text-[#1F2B26]">|</span>
           <span>Fuseau : GMT+0 (Abidjan)</span>
         </div>
-        <span className="font-mono text-[11px] text-[#1FD67A]">
-          Nœud Abidjan-01 • Syncrolum OS V2
-        </span>
+        <span className="font-mono text-[11px] text-[#1FD67A]">Nœud Abidjan-01 • Syncrolum</span>
       </div>
 
       <div className="max-w-[1600px] mx-auto p-6 space-y-6">

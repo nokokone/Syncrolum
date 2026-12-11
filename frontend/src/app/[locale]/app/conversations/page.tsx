@@ -11,7 +11,13 @@ export default async function ConversationsPage({
   setRequestLocale(locale);
 
   return (
-    <Suspense fallback={<div className="flex items-center justify-center h-full min-h-[600px] text-slate-500">Chargement des conversations...</div>}>
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center h-full min-h-[600px] text-slate-500">
+          Chargement des conversations...
+        </div>
+      }
+    >
       <ConversationsClient />
     </Suspense>
   );

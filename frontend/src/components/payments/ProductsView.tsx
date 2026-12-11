@@ -190,28 +190,31 @@ export function ProductsView({ initialProducts, collections = [], onRefresh }: P
         <div className="flex items-center gap-2">
           <button
             onClick={() => setTypeFilter('ALL')}
-            className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${typeFilter === 'ALL'
-              ? 'bg-teal-50 text-teal-800 border border-teal-200'
-              : 'text-slate-600'
-              }`}
+            className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
+              typeFilter === 'ALL'
+                ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                : 'text-slate-600'
+            }`}
           >
             Tous ({products.length})
           </button>
           <button
             onClick={() => setTypeFilter('PHYSICAL')}
-            className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${typeFilter === 'PHYSICAL'
-              ? 'bg-teal-50 text-teal-800 border border-teal-200'
-              : 'text-slate-600'
-              }`}
+            className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
+              typeFilter === 'PHYSICAL'
+                ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                : 'text-slate-600'
+            }`}
           >
             Physiques
           </button>
           <button
             onClick={() => setTypeFilter('DIGITAL')}
-            className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${typeFilter === 'DIGITAL'
-              ? 'bg-teal-50 text-teal-800 border border-teal-200'
-              : 'text-slate-600'
-              }`}
+            className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
+              typeFilter === 'DIGITAL'
+                ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                : 'text-slate-600'
+            }`}
           >
             Numériques
           </button>
@@ -271,10 +274,11 @@ export function ProductsView({ initialProducts, collections = [], onRefresh }: P
                     </td>
                     <td className="py-3 px-4">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${prod.productType === 'DIGITAL'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-slate-100 text-slate-700'
-                          }`}
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
+                          prod.productType === 'DIGITAL'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-slate-100 text-slate-700'
+                        }`}
                       >
                         {prod.productType === 'DIGITAL' ? 'Numérique' : 'Physique'}
                       </span>
@@ -302,8 +306,9 @@ export function ProductsView({ initialProducts, collections = [], onRefresh }: P
                         </span>
                       ) : prod.trackInventory ? (
                         <span
-                          className={`font-medium ${(prod.availableQty || 0) > 0 ? 'text-slate-700' : 'text-rose-600'
-                            }`}
+                          className={`font-medium ${
+                            (prod.availableQty || 0) > 0 ? 'text-slate-700' : 'text-rose-600'
+                          }`}
                         >
                           {prod.availableQty || 0} en stock
                         </span>

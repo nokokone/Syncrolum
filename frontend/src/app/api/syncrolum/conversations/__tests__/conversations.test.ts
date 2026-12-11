@@ -138,7 +138,9 @@ describe('Conversations API Surface & Logic', () => {
       mockThreadCount.mockResolvedValue(1);
 
       const { GET } = await import('../threads/route');
-      const req = new NextRequest('http://localhost:3000/api/syncrolum/conversations/threads?tab=recents');
+      const req = new NextRequest(
+        'http://localhost:3000/api/syncrolum/conversations/threads?tab=recents',
+      );
       const res = await GET(req);
 
       expect(res.status).toBe(200);
@@ -208,11 +210,14 @@ describe('Conversations API Surface & Logic', () => {
       });
 
       const { PATCH } = await import('../threads/[id]/route');
-      const req = new NextRequest('http://localhost:3000/api/syncrolum/conversations/threads/th_1', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isStarred: true, unreadCount: 0 }),
-      });
+      const req = new NextRequest(
+        'http://localhost:3000/api/syncrolum/conversations/threads/th_1',
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ isStarred: true, unreadCount: 0 }),
+        },
+      );
       const res = await PATCH(req, { params: Promise.resolve({ id: 'th_1' }) });
 
       expect(res.status).toBe(200);
@@ -247,9 +252,7 @@ describe('Conversations API Surface & Logic', () => {
         email: 'coach@syncrolum.com',
       });
 
-      mockTriggerLinkFindMany.mockResolvedValueOnce([
-        { id: 'tl_1', slug: 'promo-flash' },
-      ]);
+      mockTriggerLinkFindMany.mockResolvedValueOnce([{ id: 'tl_1', slug: 'promo-flash' }]);
 
       mockSendSmsForOrg.mockResolvedValueOnce({ success: true });
 
@@ -267,15 +270,18 @@ describe('Conversations API Surface & Logic', () => {
       });
 
       const { POST } = await import('../threads/[id]/messages/route');
-      const req = new NextRequest('http://localhost:3000/api/syncrolum/conversations/threads/th_1/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          channel: 'SMS',
-          direction: 'OUTBOUND',
-          body: 'Bonjour {{contact.first_name}}, voici votre lien : {{trigger_link.promo-flash}} de la part de {{user.name}} !',
-        }),
-      });
+      const req = new NextRequest(
+        'http://localhost:3000/api/syncrolum/conversations/threads/th_1/messages',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            channel: 'SMS',
+            direction: 'OUTBOUND',
+            body: 'Bonjour {{contact.first_name}}, voici votre lien : {{trigger_link.promo-flash}} de la part de {{user.name}} !',
+          }),
+        },
+      );
       const res = await POST(req, { params: Promise.resolve({ id: 'th_1' }) });
 
       expect(res.status).toBe(201);

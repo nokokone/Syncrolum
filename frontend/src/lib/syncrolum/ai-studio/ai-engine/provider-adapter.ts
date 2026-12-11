@@ -30,7 +30,9 @@ export interface AICompletionResult {
 
 export interface AIProviderAdapter {
   generateText(opts: AICompletionOptions): Promise<AICompletionResult>;
-  generateStructured<T = any>(opts: AICompletionOptions): Promise<{ data: T; result: AICompletionResult }>;
+  generateStructured<T = any>(
+    opts: AICompletionOptions,
+  ): Promise<{ data: T; result: AICompletionResult }>;
 }
 
 export class UnifiedAIProviderAdapter implements AIProviderAdapter {
@@ -51,7 +53,9 @@ export class UnifiedAIProviderAdapter implements AIProviderAdapter {
         const response = await ai.models.generateContent({
           model: modelName,
           contents: [
-            ...(opts.systemPrompt ? [{ role: 'system', parts: [{ text: opts.systemPrompt }] }] : []),
+            ...(opts.systemPrompt
+              ? [{ role: 'system', parts: [{ text: opts.systemPrompt }] }]
+              : []),
             { role: 'user', parts: [{ text: opts.prompt }] },
           ],
           config: {
@@ -77,7 +81,9 @@ export class UnifiedAIProviderAdapter implements AIProviderAdapter {
           latencyMs: Date.now() - startTime,
         };
       } catch (err: any) {
-        log.warn('[AI Engine] Erreur Gemini, bascule sur les alternatives configurées', { error: err.message });
+        log.warn('[AI Engine] Erreur Gemini, bascule sur les alternatives configurées', {
+          error: err.message,
+        });
       }
     }
 
@@ -108,7 +114,9 @@ export class UnifiedAIProviderAdapter implements AIProviderAdapter {
           latencyMs: Date.now() - startTime,
         };
       } catch (err: any) {
-        log.warn('[AI Engine] Erreur OpenRouter, bascule sur les alternatives', { error: err.message });
+        log.warn('[AI Engine] Erreur OpenRouter, bascule sur les alternatives', {
+          error: err.message,
+        });
       }
     }
 
@@ -175,7 +183,9 @@ export class UnifiedAIProviderAdapter implements AIProviderAdapter {
     };
   }
 
-  async generateStructured<T = any>(opts: AICompletionOptions): Promise<{ data: T; result: AICompletionResult }> {
+  async generateStructured<T = any>(
+    opts: AICompletionOptions,
+  ): Promise<{ data: T; result: AICompletionResult }> {
     const res = await this.generateText({ ...opts, jsonMode: true });
     if (res.json) {
       return { data: res.json as T, result: res };
@@ -211,10 +221,26 @@ export class UnifiedAIProviderAdapter implements AIProviderAdapter {
             slug: 'accueil',
             path: '/',
             sections: [
-              { type: 'hero', title: 'Propulsez votre Activité vers le Succès', description: 'Accroche claire et impactante avec bouton d’action principal.' },
-              { type: 'features', title: 'Nos Piliers Fondamentaux', description: 'Présentation des 3 atouts majeurs et bénéfices clients.' },
-              { type: 'testimonials', title: 'Ils Témoignent de Leurs Résultats', description: 'Preuve sociale avec avis vérifiés de membres et partenaires.' },
-              { type: 'cta', title: 'Rejoignez l’Aventure Maintenant', description: 'Formulaire d’inscription rapide et démarrage guidé.' },
+              {
+                type: 'hero',
+                title: 'Propulsez votre Activité vers le Succès',
+                description: 'Accroche claire et impactante avec bouton d’action principal.',
+              },
+              {
+                type: 'features',
+                title: 'Nos Piliers Fondamentaux',
+                description: 'Présentation des 3 atouts majeurs et bénéfices clients.',
+              },
+              {
+                type: 'testimonials',
+                title: 'Ils Témoignent de Leurs Résultats',
+                description: 'Preuve sociale avec avis vérifiés de membres et partenaires.',
+              },
+              {
+                type: 'cta',
+                title: 'Rejoignez l’Aventure Maintenant',
+                description: 'Formulaire d’inscription rapide et démarrage guidé.',
+              },
             ],
           },
         ],

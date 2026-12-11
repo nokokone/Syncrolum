@@ -14,7 +14,9 @@ interface CreatePoolModalProps {
 export function CreatePoolModal({ isOpen, onClose, onSuccess }: CreatePoolModalProps) {
   const { toast } = useToast();
   const [name, setName] = useState('');
-  const [trackingOption, setTrackingOption] = useState<'ALL_VISITORS' | 'PPC_SEARCH' | 'DIRECT'>('ALL_VISITORS');
+  const [trackingOption, setTrackingOption] = useState<'ALL_VISITORS' | 'PPC_SEARCH' | 'DIRECT'>(
+    'ALL_VISITORS',
+  );
   const [poolSize, setPoolSize] = useState(4);
   const [forwardingNumber, setForwardingNumber] = useState('');
   const [whisperMessage, setWhisperMessage] = useState('Appel provenant du pool web');
@@ -64,7 +66,8 @@ export function CreatePoolModal({ isOpen, onClose, onSuccess }: CreatePoolModalP
             <div>
               <h3 className="text-base font-bold text-slate-900">Ajouter un pool de numéros</h3>
               <p className="text-xs text-slate-500">
-                Attribuez dynamiquement un numéro unique à chaque visiteur pour tracker la source exacte des appels.
+                Attribuez dynamiquement un numéro unique à chaque visiteur pour tracker la source
+                exacte des appels.
               </p>
             </div>
           </div>
@@ -80,9 +83,7 @@ export function CreatePoolModal({ isOpen, onClose, onSuccess }: CreatePoolModalP
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Nom du pool *
-            </label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Nom du pool *</label>
             <input
               type="text"
               required

@@ -66,17 +66,20 @@ const mlmDuplicationTemplate: CourseTemplateItem = {
   title: 'Blueprint Duplication MLM 48h',
   slug: 'blueprint-duplication-mlm-48h',
   category: 'Marketing Relationnel & MLM',
-  description: 'Système complet de démarrage express : liste de contacts qualifiés, scripts WhatsApp prêts à l’emploi et méthode de parrainage duplicable.',
+  description:
+    'Système complet de démarrage express : liste de contacts qualifiés, scripts WhatsApp prêts à l’emploi et méthode de parrainage duplicable.',
   badge: 'Recommandé',
   themeLayout: 'CLASSIC',
   instructorName: 'Directeur Réseau & Académie Syncrolum',
-  instructorBio: 'Leader Top Earner et formateur en marketing de réseau ayant accompagné plus de 3 000 distributeurs vers l’indépendance financière.',
+  instructorBio:
+    'Leader Top Earner et formateur en marketing de réseau ayant accompagné plus de 3 000 distributeurs vers l’indépendance financière.',
   defaultOffer: {
     title: 'Accès Intégral Blueprint MLM 48h',
     pricingType: 'FREE',
     price: 0,
     currency: 'XOF',
-    description: 'Offert à tous les nouveaux distributeurs de votre réseau pour accélérer leur premier parrainage.',
+    description:
+      'Offert à tous les nouveaux distributeurs de votre réseau pour accélérer leur premier parrainage.',
   },
   linkedCertificate: {
     title: 'Certificat de Démarrage & Duplication MLM 48h',
@@ -86,7 +89,8 @@ const mlmDuplicationTemplate: CourseTemplateItem = {
       title: 'CERTIFICAT DE DUPLICATION & LEADERSHIP',
       subtitle: 'Décerné avec toutes les félicitations du réseau à',
       recipientPlaceholder: '{{contact.name}}',
-      reason: 'Pour avoir complété avec succès les protocoles de démarrage rapide et parrainage éthique du programme',
+      reason:
+        'Pour avoir complété avec succès les protocoles de démarrage rapide et parrainage éthique du programme',
       coursePlaceholder: '{{membership.productTitle}}',
       instructorPlaceholder: '{{membership.instructorName}}',
       dateText: 'Délivré le {{date.issued}}',
@@ -97,7 +101,8 @@ const mlmDuplicationTemplate: CourseTemplateItem = {
   categories: [
     {
       title: 'Module 1 — Fondations & Démarrage Rapide',
-      description: 'Posez les bases solides de votre entreprise relationnelle dès les premières 48 heures.',
+      description:
+        'Posez les bases solides de votre entreprise relationnelle dès les premières 48 heures.',
       order: 1,
       lessons: [
         {
@@ -164,7 +169,8 @@ const mlmDuplicationTemplate: CourseTemplateItem = {
     },
     {
       title: 'Module 2 — Prospection & Premier Parrainage',
-      description: 'Passez à l’action avec les scripts éprouvés et validez votre première affiliation.',
+      description:
+        'Passez à l’action avec les scripts éprouvés et validez votre première affiliation.',
       order: 2,
       lessons: [
         {
@@ -203,7 +209,8 @@ Si ce n'est pas pour toi, aucun souci du tout, mais si ça te parle, tu vas ador
             questions: [
               {
                 id: 'q1',
-                question: 'Quel est l’objectif principal des 48 premières heures en marketing de réseau ?',
+                question:
+                  'Quel est l’objectif principal des 48 premières heures en marketing de réseau ?',
                 options: [
                   'Devenir millionnaire immédiatement',
                   'Établir sa liste de 50 contacts et planifier ses premiers appels avec son parrain',
@@ -214,7 +221,8 @@ Si ce n'est pas pour toi, aucun souci du tout, mais si ça te parle, tu vas ador
               },
               {
                 id: 'q2',
-                question: 'Comment devez-vous réagir si un contact vous demande « C’est quoi exactement ? » par message ?',
+                question:
+                  'Comment devez-vous réagir si un contact vous demande « C’est quoi exactement ? » par message ?',
                 options: [
                   'Lui envoyer un roman de 50 lignes détaillant toute la société',
                   'Lui proposer un échange vocal rapide de 10 minutes pour lui expliquer clairement',
@@ -250,27 +258,32 @@ const salesMasteryTemplate: CourseTemplateItem = {
   title: 'Bootcamp Ventes & Closing Haute Conversion',
   slug: 'bootcamp-ventes-closing-haute-conversion',
   category: 'Ventes & Négociation',
-  description: 'Méthodologie commerciale complète : psychologie d’achat, qualification rigoureuse, traitement des objections et closing assertif avec suivi CRM.',
+  description:
+    'Méthodologie commerciale complète : psychologie d’achat, qualification rigoureuse, traitement des objections et closing assertif avec suivi CRM.',
   badge: 'Populaire',
   themeLayout: 'NEW_YORK',
   instructorName: 'Directeur Commercial & Closing Syncrolum',
-  instructorBio: 'Expert en négociation B2B et B2C, plus de 12 millions de FCFA de contrats signés et formateur certifié.',
+  instructorBio:
+    'Expert en négociation B2B et B2C, plus de 12 millions de FCFA de contrats signés et formateur certifié.',
   defaultOffer: {
     title: 'Accès Bootcamp Ventes & Closing',
     pricingType: 'ONE_TIME',
     price: 35000,
     currency: 'XOF',
-    description: 'Formation complète 12 leçons avec modèles d’offres, fiches de qualification et scripts de closing.',
+    description:
+      'Formation complète 12 leçons avec modèles d’offres, fiches de qualification et scripts de closing.',
   },
   linkedCertificate: {
     title: 'Certificat Professionnel de Closer Commercial',
     type: 'CERTIFICATE',
-    description: 'Certification validant les techniques de vente consultative et de closing haute valeur.',
+    description:
+      'Certification validant les techniques de vente consultative et de closing haute valeur.',
     canvasJson: {
       title: 'CERTIFICATION PROFESSIONNELLE EN VENTE & CLOSING',
       subtitle: 'Attribuée avec mention spéciale d’excellence à',
       recipientPlaceholder: '{{contact.name}}',
-      reason: 'Pour sa maîtrise des techniques de découverte des besoins, de négociation et de closing éthique dans le programme',
+      reason:
+        'Pour sa maîtrise des techniques de découverte des besoins, de négociation et de closing éthique dans le programme',
       coursePlaceholder: '{{membership.productTitle}}',
       instructorPlaceholder: '{{membership.instructorName}}',
       dateText: 'Délivré le {{date.issued}}',
@@ -290,27 +303,31 @@ const salesMasteryTemplate: CourseTemplateItem = {
           order: 1,
           contentType: 'VIDEO',
           videoUrl: 'https://assets.syncrolum.com/videos/sales-psychology.mp4',
-          bodyHtml: '<p>On achète par émotion et on justifie par la logique. Découvrez comment identifier la douleur cachée qui motive réellement votre prospect.</p>',
+          bodyHtml:
+            '<p>On achète par émotion et on justifie par la logique. Découvrez comment identifier la douleur cachée qui motive réellement votre prospect.</p>',
         },
         {
           title: 'Le coût de l’inaction',
           slug: 'le-cout-de-l-inaction',
           order: 2,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Aider le prospect à quantifier précisément ce que lui coûte son problème non résolu en temps, en stress et en argent.</p>',
+          bodyHtml:
+            '<p>Aider le prospect à quantifier précisément ce que lui coûte son problème non résolu en temps, en stress et en argent.</p>',
         },
         {
           title: 'Cartographie des croyances limitantes',
           slug: 'croyances-limitantes-du-closer',
           order: 3,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Éliminez le syndrome de l’imposteur et la peur de demander le paiement. Vendre est un acte de service et d’aide.</p>',
+          bodyHtml:
+            '<p>Éliminez le syndrome de l’imposteur et la peur de demander le paiement. Vendre est un acte de service et d’aide.</p>',
         },
       ],
     },
     {
       title: 'Module 2 — Qualification & Découverte Approfondie',
-      description: 'Posez les bonnes questions pour filtrer les prospects et positionner la solution parfaite.',
+      description:
+        'Posez les bonnes questions pour filtrer les prospects et positionner la solution parfaite.',
       order: 2,
       lessons: [
         {
@@ -318,21 +335,24 @@ const salesMasteryTemplate: CourseTemplateItem = {
           slug: 'methode-spin-selling-digital',
           order: 1,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Situation, Problème, Implication, Need-Payoff : la structure infaillible pour mener une consultation sans forcer.</p>',
+          bodyHtml:
+            '<p>Situation, Problème, Implication, Need-Payoff : la structure infaillible pour mener une consultation sans forcer.</p>',
         },
         {
           title: 'Questions ouvertes à fort impact émotionnel',
           slug: 'questions-ouvertes-impact',
           order: 2,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Comment amener le prospect à verbaliser lui-même pourquoi votre solution est exactement ce dont il a besoin.</p>',
+          bodyHtml:
+            '<p>Comment amener le prospect à verbaliser lui-même pourquoi votre solution est exactement ce dont il a besoin.</p>',
         },
         {
           title: 'Détecter le vrai décideur et le budget disponible',
           slug: 'detecter-decideur-budget',
           order: 3,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Les questions clés pour s’assurer que vous n’êtes pas en train de présenter à une personne qui n’a pas le pouvoir de payer.</p>',
+          bodyHtml:
+            '<p>Les questions clés pour s’assurer que vous n’êtes pas en train de présenter à une personne qui n’a pas le pouvoir de payer.</p>',
         },
       ],
     },
@@ -347,21 +367,24 @@ const salesMasteryTemplate: CourseTemplateItem = {
           order: 1,
           contentType: 'VIDEO',
           videoUrl: 'https://assets.syncrolum.com/videos/sales-valuestack.mp4',
-          bodyHtml: '<p>Faites passer la perception de valeur de votre produit à 10 fois son prix réel avec des bonus et garanties stratégiques.</p>',
+          bodyHtml:
+            '<p>Faites passer la perception de valeur de votre produit à 10 fois son prix réel avec des bonus et garanties stratégiques.</p>',
         },
         {
           title: 'Démystifier les 5 objections universelles',
           slug: 'les-5-objections-universelles',
           order: 2,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>« C’est trop cher », « Je n’ai pas le temps », « Je dois en parler à mon conjoint », « Je vais réfléchir », « Est-ce que ça marche pour moi ? » : les réponses rédigées au mot près.</p>',
+          bodyHtml:
+            '<p>« C’est trop cher », « Je n’ai pas le temps », « Je dois en parler à mon conjoint », « Je vais réfléchir », « Est-ce que ça marche pour moi ? » : les réponses rédigées au mot près.</p>',
         },
         {
           title: 'Technique du recadrage en douceur',
           slug: 'technique-du-recadrage',
           order: 3,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Comment transformer un doute en opportunité de dialogue sans jamais paraître agressif ni sur la défensive.</p>',
+          bodyHtml:
+            '<p>Comment transformer un doute en opportunité de dialogue sans jamais paraître agressif ni sur la défensive.</p>',
         },
       ],
     },
@@ -375,21 +398,24 @@ const salesMasteryTemplate: CourseTemplateItem = {
           slug: 'les-4-questions-de-closing',
           order: 1,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>La transition fluide entre la présentation et l’envoi du lien de paiement Wave/Orange Money/Stripe.</p>',
+          bodyHtml:
+            '<p>La transition fluide entre la présentation et l’envoi du lien de paiement Wave/Orange Money/Stripe.</p>',
         },
         {
           title: 'Suivi multicanal WhatsApp & Email à J+1 et J+3',
           slug: 'suivi-multicanal-relances',
           order: 2,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>La séquence de relance bienveillante qui récupère 35 % des indécis sans passer pour un démarcheur lourd.</p>',
+          bodyHtml:
+            '<p>La séquence de relance bienveillante qui récupère 35 % des indécis sans passer pour un démarcheur lourd.</p>',
         },
         {
           title: 'Automatiser ses pipelines commerciaux dans Syncrolum',
           slug: 'automatiser-pipelines-crm',
           order: 3,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Connectez vos formulaires, vos liens de paiement et vos rappels SMS dans le module Opportunités & Paiements.</p>',
+          bodyHtml:
+            '<p>Connectez vos formulaires, vos liens de paiement et vos rappels SMS dans le module Opportunités & Paiements.</p>',
         },
       ],
     },
@@ -404,7 +430,8 @@ const vipCoachingTemplate: CourseTemplateItem = {
   title: 'Académie Membership & Coaching VIP',
   slug: 'academie-membership-coaching-vip',
   category: 'Abonnement & Communauté',
-  description: 'Modèle clé en main pour espace membre récurrent : onboarding VIP, masterclasses stratégiques et sessions questions-réponses.',
+  description:
+    'Modèle clé en main pour espace membre récurrent : onboarding VIP, masterclasses stratégiques et sessions questions-réponses.',
   badge: 'Prêt à l’emploi',
   themeLayout: 'NEUE',
   instructorName: 'Directrice Programmes & Mentorat Syncrolum',
@@ -414,7 +441,8 @@ const vipCoachingTemplate: CourseTemplateItem = {
     pricingType: 'RECURRING',
     price: 15000,
     currency: 'XOF',
-    description: 'Accès illimité aux masterclasses mensuelles, au forum privé et aux enregistrements exclusifs.',
+    description:
+      'Accès illimité aux masterclasses mensuelles, au forum privé et aux enregistrements exclusifs.',
   },
   linkedCertificate: {
     title: 'Badge d’Honneur Membre VIP',
@@ -424,7 +452,8 @@ const vipCoachingTemplate: CourseTemplateItem = {
       title: 'MEMBRE OFFICIEL DU CERCLE VIP',
       subtitle: 'Délivré pour engagement continu au sein de l’Académie',
       recipientPlaceholder: '{{contact.name}}',
-      reason: 'Participation active aux ateliers mensuels et contribution à l’intelligence collective',
+      reason:
+        'Participation active aux ateliers mensuels et contribution à l’intelligence collective',
       coursePlaceholder: '{{membership.productTitle}}',
       instructorPlaceholder: '{{membership.instructorName}}',
       dateText: 'Délivré le {{date.issued}}',
@@ -444,14 +473,16 @@ const vipCoachingTemplate: CourseTemplateItem = {
           order: 1,
           contentType: 'VIDEO',
           videoUrl: 'https://assets.syncrolum.com/videos/vip-welcome.mp4',
-          bodyHtml: '<p>Toutes nos félicitations pour votre adhésion. Prenez connaissance des règles d’entraide et de confidentialité de notre groupe.</p>',
+          bodyHtml:
+            '<p>Toutes nos félicitations pour votre adhésion. Prenez connaissance des règles d’entraide et de confidentialité de notre groupe.</p>',
         },
         {
           title: 'Définition de votre feuille de route personnalisée',
           slug: 'feuille-de-route-personnalisee',
           order: 2,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Téléchargez votre carnet de bord trimestriel pour fixer vos 3 indicateurs de progression clés.</p>',
+          bodyHtml:
+            '<p>Téléchargez votre carnet de bord trimestriel pour fixer vos 3 indicateurs de progression clés.</p>',
         },
       ],
     },
@@ -466,7 +497,8 @@ const vipCoachingTemplate: CourseTemplateItem = {
           order: 1,
           contentType: 'VIDEO',
           videoUrl: 'https://assets.syncrolum.com/videos/masterclass-scaling.mp4',
-          bodyHtml: '<p>Comment structurer son activité pour passer de 500 000 FCFA à 3 000 000 FCFA de chiffre d’affaires mensuel récurrent.</p>',
+          bodyHtml:
+            '<p>Comment structurer son activité pour passer de 500 000 FCFA à 3 000 000 FCFA de chiffre d’affaires mensuel récurrent.</p>',
         },
         {
           title: 'Questions-Réponses Privées & Retours d’expérience',
@@ -474,7 +506,8 @@ const vipCoachingTemplate: CourseTemplateItem = {
           order: 2,
           contentType: 'AUDIO',
           audioUrl: 'https://assets.syncrolum.com/audio/qa-session.mp3',
-          bodyHtml: '<p>Écoutez l’enregistrement de notre dernière session de coaching de groupe avec les études de cas des membres.</p>',
+          bodyHtml:
+            '<p>Écoutez l’enregistrement de notre dernière session de coaching de groupe avec les études de cas des membres.</p>',
         },
       ],
     },
@@ -489,27 +522,32 @@ const digitalCreatorTemplate: CourseTemplateItem = {
   title: 'Personal Branding & Création de Contenu',
   slug: 'personal-branding-creation-de-contenu',
   category: 'Marketing Digital & Réseaux',
-  description: 'Système d’attraction organique de prospects : positionnement d’autorité, création de vidéos courtes à fort impact et conversion WhatsApp.',
+  description:
+    'Système d’attraction organique de prospects : positionnement d’autorité, création de vidéos courtes à fort impact et conversion WhatsApp.',
   badge: 'Nouveau',
   themeLayout: 'NEO_CLASSIC',
   instructorName: 'Responsable Médias & Création de Contenu',
-  instructorBio: 'Créateur de contenu aux millions de vues sur TikTok et YouTube, formateur en vidéo smartphone et storytelling.',
+  instructorBio:
+    'Créateur de contenu aux millions de vues sur TikTok et YouTube, formateur en vidéo smartphone et storytelling.',
   defaultOffer: {
     title: 'Programme Personal Branding Immersion',
     pricingType: 'ONE_TIME',
     price: 25000,
     currency: 'XOF',
-    description: 'Accès à toutes les leçons vidéo, templates de scripts viraux et fiches techniques de tournage.',
+    description:
+      'Accès à toutes les leçons vidéo, templates de scripts viraux et fiches techniques de tournage.',
   },
   linkedCertificate: {
     title: 'Certificat d’Expert en Création de Contenu & Influence',
     type: 'CERTIFICATE',
-    description: 'Reconnaissance de l’aptitude à produire du contenu d’autorité et générer des leads qualifiés.',
+    description:
+      'Reconnaissance de l’aptitude à produire du contenu d’autorité et générer des leads qualifiés.',
     canvasJson: {
       title: 'CERTIFICATION EXPERT PERSONAL BRANDING',
       subtitle: 'Décernée avec reconnaissance de créativité à',
       recipientPlaceholder: '{{contact.name}}',
-      reason: 'Pour avoir développé avec succès une stratégie d’attraction et d’influence digitale dans le programme',
+      reason:
+        'Pour avoir développé avec succès une stratégie d’attraction et d’influence digitale dans le programme',
       coursePlaceholder: '{{membership.productTitle}}',
       instructorPlaceholder: '{{membership.instructorName}}',
       dateText: 'Délivré le {{date.issued}}',
@@ -529,14 +567,16 @@ const digitalCreatorTemplate: CourseTemplateItem = {
           order: 1,
           contentType: 'VIDEO',
           videoUrl: 'https://assets.syncrolum.com/videos/branding-positioning.mp4',
-          bodyHtml: '<p>Pourquoi vouloir parler à tout le monde vous rend invisible. Trouvez votre angle différenciant en 3 questions.</p>',
+          bodyHtml:
+            '<p>Pourquoi vouloir parler à tout le monde vous rend invisible. Trouvez votre angle différenciant en 3 questions.</p>',
         },
         {
           title: 'Identifier son avatar client idéal',
           slug: 'identifier-avatar-client',
           order: 2,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Construisez le profil détaillé de la personne prête à investir dans vos solutions sans hésiter.</p>',
+          bodyHtml:
+            '<p>Construisez le profil détaillé de la personne prête à investir dans vos solutions sans hésiter.</p>',
         },
       ],
     },
@@ -551,21 +591,24 @@ const digitalCreatorTemplate: CourseTemplateItem = {
           order: 1,
           contentType: 'VIDEO',
           videoUrl: 'https://assets.syncrolum.com/videos/hooks-examples.mp4',
-          bodyHtml: '<p>20 exemples de phrases d’accroche qui arrêtent le scroll et obligent l’internaute à regarder votre vidéo.</p>',
+          bodyHtml:
+            '<p>20 exemples de phrases d’accroche qui arrêtent le scroll et obligent l’internaute à regarder votre vidéo.</p>',
         },
         {
           title: 'Tournage et montage fluide au smartphone',
           slug: 'tournage-montage-smartphone',
           order: 2,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Éclairage, son, cadrage et sous-titrage dynamique avec CapCut sans avoir besoin de matériel coûteux.</p>',
+          bodyHtml:
+            '<p>Éclairage, son, cadrage et sous-titrage dynamique avec CapCut sans avoir besoin de matériel coûteux.</p>',
         },
         {
           title: 'Comprendre les algorithmes et la rétention d’audience',
           slug: 'algorithmes-retention-video',
           order: 3,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Les métriques qui comptent vraiment : temps de visionnage moyen, partages et sauvegardes.</p>',
+          bodyHtml:
+            '<p>Les métriques qui comptent vraiment : temps de visionnage moyen, partages et sauvegardes.</p>',
         },
       ],
     },
@@ -579,21 +622,24 @@ const digitalCreatorTemplate: CourseTemplateItem = {
           slug: 'transformer-vues-en-contacts-whatsapp',
           order: 1,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Comment intégrer un appel à l’action élégant à la fin de chaque contenu vers votre lien WhatsApp Syncrolum.</p>',
+          bodyHtml:
+            '<p>Comment intégrer un appel à l’action élégant à la fin de chaque contenu vers votre lien WhatsApp Syncrolum.</p>',
         },
         {
           title: 'Créer un Lead Magnet irrésistible en 1 heure',
           slug: 'lead-magnet-irresistible',
           order: 2,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Guide PDF, checklist, mini-formation vidéo : offrez une victoire rapide pour obtenir les coordonnées de vos prospects.</p>',
+          bodyHtml:
+            '<p>Guide PDF, checklist, mini-formation vidéo : offrez une victoire rapide pour obtenir les coordonnées de vos prospects.</p>',
         },
         {
           title: 'Le système d’automatisation complet avec Syncrolum',
           slug: 'systeme-automatisation-syncrolum',
           order: 3,
           contentType: 'ARTICLE',
-          bodyHtml: '<p>Connectez vos formulaires, campagnes d’emails et tunnels pour générer des leads même pendant votre sommeil.</p>',
+          bodyHtml:
+            '<p>Connectez vos formulaires, campagnes d’emails et tunnels pour générer des leads même pendant votre sommeil.</p>',
         },
       ],
     },
@@ -608,12 +654,14 @@ export const CERTIFICATES_TEMPLATES_CATALOG: CertificateTemplateItem[] = [
     id: 'cert-official-gold-teal',
     title: 'Certificat Officiel de Réussite (Vert/Teal & Or)',
     type: 'CERTIFICATE',
-    description: 'Bordure élégante vert émeraude et dorée, typographie solennelle et sceau d’authenticité.',
+    description:
+      'Bordure élégante vert émeraude et dorée, typographie solennelle et sceau d’authenticité.',
     canvasJson: {
       title: 'CERTIFICAT OFFICIEL DE RÉUSSITE',
       subtitle: 'Le présent certificat est décerné avec mention à',
       recipientPlaceholder: '{{contact.name}}',
-      reason: 'Pour avoir validé avec succès l’intégralité des épreuves et acquis pédagogiques du cursus',
+      reason:
+        'Pour avoir validé avec succès l’intégralité des épreuves et acquis pédagogiques du cursus',
       coursePlaceholder: '{{membership.productTitle}}',
       instructorPlaceholder: '{{membership.instructorName}}',
       dateText: 'Délivré officiellement le {{date.issued}}',
@@ -625,12 +673,14 @@ export const CERTIFICATES_TEMPLATES_CATALOG: CertificateTemplateItem[] = [
     id: 'cert-modern-minimal-teal',
     title: 'Attestation Moderne de Formation (Épuré Blanc/Teal)',
     type: 'CERTIFICATE',
-    description: 'Design contemporain et épuré, parfait pour les agences, freelances et formations corporate.',
+    description:
+      'Design contemporain et épuré, parfait pour les agences, freelances et formations corporate.',
     canvasJson: {
       title: 'ATTESTATION DE COMPÉTENCES',
       subtitle: 'Délivrée en bonne et due forme à',
       recipientPlaceholder: '{{contact.name}}',
-      reason: 'En reconnaissance de l’excellence des résultats et de la maîtrise pratique dans le cadre de la formation',
+      reason:
+        'En reconnaissance de l’excellence des résultats et de la maîtrise pratique dans le cadre de la formation',
       coursePlaceholder: '{{membership.productTitle}}',
       instructorPlaceholder: '{{membership.instructorName}}',
       dateText: 'Fait le {{date.issued}}',

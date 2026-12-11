@@ -69,9 +69,7 @@ export function CourseReaderClient({
   initialComments: CommentDef[];
 }) {
   const allLessons = course.categories.flatMap((c) => c.lessons);
-  const [selectedLessonId, setSelectedLessonId] = useState<string>(
-    allLessons[0]?.id || ''
-  );
+  const [selectedLessonId, setSelectedLessonId] = useState<string>(allLessons[0]?.id || '');
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
   const [comments, setComments] = useState<CommentDef[]>(initialComments);
   const [commentText, setCommentText] = useState('');
@@ -86,9 +84,8 @@ export function CourseReaderClient({
   const prevLesson = activeIndex > 0 ? allLessons[activeIndex - 1] : null;
   const nextLesson = activeIndex < allLessons.length - 1 ? allLessons[activeIndex + 1] : null;
 
-  const progressPercent = allLessons.length > 0
-    ? Math.round((completedLessonIds.length / allLessons.length) * 100)
-    : 0;
+  const progressPercent =
+    allLessons.length > 0 ? Math.round((completedLessonIds.length / allLessons.length) * 100) : 0;
 
   async function handleToggleComplete(lessonId: string) {
     const isCompleted = completedLessonIds.includes(lessonId);
@@ -164,8 +161,12 @@ export function CourseReaderClient({
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div className="hidden sm:block">
-            <span className="text-[10px] uppercase font-bold text-teal-600 tracking-wider">{portalName}</span>
-            <h1 className="text-sm font-bold text-slate-900 truncate max-w-sm lg:max-w-md">{course.title}</h1>
+            <span className="text-[10px] uppercase font-bold text-teal-600 tracking-wider">
+              {portalName}
+            </span>
+            <h1 className="text-sm font-bold text-slate-900 truncate max-w-sm lg:max-w-md">
+              {course.title}
+            </h1>
           </div>
         </div>
 
@@ -199,7 +200,9 @@ export function CourseReaderClient({
               <BookOpen className="w-4 h-4 text-teal-600" />
               Plan de la formation
             </h2>
-            <span className="text-[11px] font-semibold text-slate-500">{allLessons.length} leçons</span>
+            <span className="text-[11px] font-semibold text-slate-500">
+              {allLessons.length} leçons
+            </span>
           </div>
 
           <div className="flex-1 overflow-y-auto divide-y divide-slate-100 max-h-[calc(100vh-3.5rem)]">
@@ -283,7 +286,9 @@ export function CourseReaderClient({
                   }`}
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  {completedLessonIds.includes(activeLesson.id) ? 'Complété ✓' : 'Marquer comme terminé'}
+                  {completedLessonIds.includes(activeLesson.id)
+                    ? 'Complété ✓'
+                    : 'Marquer comme terminé'}
                 </button>
               </div>
 
@@ -302,7 +307,9 @@ export function CourseReaderClient({
                       <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center mx-auto text-teal-400">
                         <Play className="w-6 h-6 ml-0.5" />
                       </div>
-                      <p className="text-xs text-slate-300">Vidéo de la leçon prête pour diffusion</p>
+                      <p className="text-xs text-slate-300">
+                        Vidéo de la leçon prête pour diffusion
+                      </p>
                     </div>
                   )}
                 </div>
@@ -321,75 +328,81 @@ export function CourseReaderClient({
               )}
 
               {/* Évaluation / Quiz interactif */}
-              {activeLesson.contentType === 'ASSESSMENT' && activeLesson.assessmentJson?.questions && (
-                <div className="p-6 bg-slate-50 border border-slate-200 rounded-xl space-y-5">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-teal-600" />
-                    <h3 className="text-sm font-bold text-slate-900">
-                      {activeLesson.assessmentJson.title || 'Évaluation des Connaissances'}
-                    </h3>
-                  </div>
+              {activeLesson.contentType === 'ASSESSMENT' &&
+                activeLesson.assessmentJson?.questions && (
+                  <div className="p-6 bg-slate-50 border border-slate-200 rounded-xl space-y-5">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-teal-600" />
+                      <h3 className="text-sm font-bold text-slate-900">
+                        {activeLesson.assessmentJson.title || 'Évaluation des Connaissances'}
+                      </h3>
+                    </div>
 
-                  <div className="space-y-4">
-                    {activeLesson.assessmentJson.questions.map((q: any, qIdx: number) => {
-                      const selectedOpt = quizAnswers[q.id];
-                      return (
-                        <div key={q.id || qIdx} className="p-4 bg-white border border-slate-200 rounded-xl space-y-2">
-                          <p className="text-xs font-bold text-slate-900">
-                            Question {qIdx + 1} : {q.question}
-                          </p>
-                          <div className="space-y-1.5 pt-1">
-                            {q.options.map((opt: string, optIdx: number) => {
-                              const isChosen = selectedOpt === optIdx;
-                              const isCorrect = q.correctIndex === optIdx;
+                    <div className="space-y-4">
+                      {activeLesson.assessmentJson.questions.map((q: any, qIdx: number) => {
+                        const selectedOpt = quizAnswers[q.id];
+                        return (
+                          <div
+                            key={q.id || qIdx}
+                            className="p-4 bg-white border border-slate-200 rounded-xl space-y-2"
+                          >
+                            <p className="text-xs font-bold text-slate-900">
+                              Question {qIdx + 1} : {q.question}
+                            </p>
+                            <div className="space-y-1.5 pt-1">
+                              {q.options.map((opt: string, optIdx: number) => {
+                                const isChosen = selectedOpt === optIdx;
+                                const isCorrect = q.correctIndex === optIdx;
 
-                              return (
-                                <button
-                                  key={optIdx}
-                                  type="button"
-                                  onClick={() => setQuizAnswers({ ...quizAnswers, [q.id]: optIdx })}
-                                  className={`w-full text-left p-2.5 rounded-lg text-xs border transition ${
-                                    quizSubmitted
-                                      ? isCorrect
-                                        ? 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold'
+                                return (
+                                  <button
+                                    key={optIdx}
+                                    type="button"
+                                    onClick={() =>
+                                      setQuizAnswers({ ...quizAnswers, [q.id]: optIdx })
+                                    }
+                                    className={`w-full text-left p-2.5 rounded-lg text-xs border transition ${
+                                      quizSubmitted
+                                        ? isCorrect
+                                          ? 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold'
+                                          : isChosen
+                                            ? 'bg-red-50 border-red-300 text-red-900'
+                                            : 'border-slate-200 text-slate-600'
                                         : isChosen
-                                        ? 'bg-red-50 border-red-300 text-red-900'
-                                        : 'border-slate-200 text-slate-600'
-                                      : isChosen
-                                      ? 'bg-teal-50 border-teal-500 text-teal-900 font-semibold'
-                                      : 'border-slate-200 hover:bg-slate-50 text-slate-700'
-                                  }`}
-                                >
-                                  {opt}
-                                </button>
-                              );
-                            })}
+                                          ? 'bg-teal-50 border-teal-500 text-teal-900 font-semibold'
+                                          : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                                    }`}
+                                  >
+                                    {opt}
+                                  </button>
+                                );
+                              })}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                        );
+                      })}
+                    </div>
 
-                  <div className="flex items-center justify-between pt-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setQuizSubmitted(true);
-                        void handleToggleComplete(activeLesson.id);
-                      }}
-                      className="px-4 py-2 bg-teal-600 text-white text-xs font-bold rounded-xl hover:bg-teal-700 transition shadow-xs"
-                    >
-                      Valider mes réponses
-                    </button>
-                    {quizSubmitted && (
-                      <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                        Évaluation validée avec succès !
-                      </span>
-                    )}
+                    <div className="flex items-center justify-between pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuizSubmitted(true);
+                          void handleToggleComplete(activeLesson.id);
+                        }}
+                        className="px-4 py-2 bg-teal-600 text-white text-xs font-bold rounded-xl hover:bg-teal-700 transition shadow-xs"
+                      >
+                        Valider mes réponses
+                      </button>
+                      {quizSubmitted && (
+                        <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                          Évaluation validée avec succès !
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               {/* Corps textuel riche de la leçon */}
               {activeLesson.bodyHtml && (
@@ -438,7 +451,10 @@ export function CourseReaderClient({
             </h3>
 
             {/* Formulaire nouveau commentaire */}
-            <form onSubmit={handleAddComment} className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <form
+              onSubmit={handleAddComment}
+              className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200"
+            >
               <input
                 type="text"
                 placeholder="Votre nom ou prénom"

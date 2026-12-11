@@ -242,7 +242,11 @@ export function StaffClient() {
               disabled={savingMember}
               className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow-sm transition disabled:opacity-50"
             >
-              {savingMember ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+              {savingMember ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Save className="w-3.5 h-3.5" />
+              )}
               <span>Enregistrer</span>
             </button>
           </div>
@@ -288,7 +292,11 @@ export function StaffClient() {
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 rounded-full border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden">
                     {editingMember.avatarUrl ? (
-                      <img src={editingMember.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                      <img
+                        src={editingMember.avatarUrl}
+                        alt="Avatar"
+                        className="w-full h-full object-cover"
+                      />
                     ) : (
                       <User className="w-8 h-8 text-slate-400" />
                     )}
@@ -301,7 +309,9 @@ export function StaffClient() {
                       type="text"
                       placeholder="https://..."
                       value={editingMember.avatarUrl || ''}
-                      onChange={(e) => setEditingMember({ ...editingMember, avatarUrl: e.target.value })}
+                      onChange={(e) =>
+                        setEditingMember({ ...editingMember, avatarUrl: e.target.value })
+                      }
                       className="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                     />
                   </div>
@@ -318,24 +328,32 @@ export function StaffClient() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Téléphone</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Téléphone
+                    </label>
                     <input
                       type="text"
                       placeholder="+225..."
                       value={editingMember.phone || ''}
-                      onChange={(e) => setEditingMember({ ...editingMember, phone: e.target.value })}
+                      onChange={(e) =>
+                        setEditingMember({ ...editingMember, phone: e.target.value })
+                      }
                       className="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Poste Téléphonique (Extension)</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Poste Téléphonique (Extension)
+                  </label>
                   <input
                     type="text"
                     placeholder="102"
                     value={editingMember.extension || ''}
-                    onChange={(e) => setEditingMember({ ...editingMember, extension: e.target.value })}
+                    onChange={(e) =>
+                      setEditingMember({ ...editingMember, extension: e.target.value })
+                    }
                     className="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                   />
                 </div>
@@ -345,7 +363,9 @@ export function StaffClient() {
             {activeEditorTab === 'ROLES_PERMISSIONS' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <h3 className="text-sm font-bold text-slate-900">Rôles & Matrice des Permissions</h3>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Rôles & Matrice des Permissions
+                  </h3>
                   <button
                     type="button"
                     onClick={() => setShowCopyModal(true)}
@@ -357,13 +377,17 @@ export function StaffClient() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Rôle dans le Sous-Compte</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Rôle dans le Sous-Compte
+                    </label>
                     <select
                       value={editingMember.role}
                       onChange={(e) => setEditingMember({ ...editingMember, role: e.target.value })}
                       className="w-full text-xs px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                     >
-                      <option value="ACCOUNT_ADMIN">Administrateur du compte (ACCOUNT_ADMIN)</option>
+                      <option value="ACCOUNT_ADMIN">
+                        Administrateur du compte (ACCOUNT_ADMIN)
+                      </option>
                       <option value="ACCOUNT_USER">Utilisateur standard (ACCOUNT_USER)</option>
                     </select>
                   </div>
@@ -483,7 +507,8 @@ export function StaffClient() {
                   Plages de Disponibilités
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Définissez les créneaux hebdomadaires où ce collaborateur peut recevoir des rendez-vous.
+                  Définissez les créneaux hebdomadaires où ce collaborateur peut recevoir des
+                  rendez-vous.
                 </p>
                 <div className="space-y-2">
                   {['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'].map((day) => (
@@ -513,7 +538,8 @@ export function StaffClient() {
                   Associez ce collaborateur aux calendriers d'équipe et round-robin.
                 </p>
                 <div className="p-4 bg-teal-50 border border-teal-100 rounded-xl text-xs text-teal-800">
-                  Ce membre est éligible à la distribution automatique des rendez-vous entrants selon les algorithmes Round-Robin configurés dans la section Calendriers.
+                  Ce membre est éligible à la distribution automatique des rendez-vous entrants
+                  selon les algorithmes Round-Robin configurés dans la section Calendriers.
                 </div>
               </div>
             )}
@@ -524,7 +550,9 @@ export function StaffClient() {
         {showCopyModal && (
           <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
             <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
-              <h3 className="text-sm font-bold text-slate-900">Copier les permissions d'un autre membre</h3>
+              <h3 className="text-sm font-bold text-slate-900">
+                Copier les permissions d'un autre membre
+              </h3>
               <p className="text-xs text-slate-500">
                 Sélectionnez le membre dont vous souhaitez dupliquer les permissions exactes :
               </p>
@@ -577,7 +605,8 @@ export function StaffClient() {
             <span>Mon Équipe (My Staff)</span>
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Gérez les collaborateurs, invitez de nouveaux membres et définissez leurs permissions granulaires.
+            Gérez les collaborateurs, invitez de nouveaux membres et définissez leurs permissions
+            granulaires.
           </p>
         </div>
 
@@ -670,7 +699,11 @@ export function StaffClient() {
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-teal-50 text-teal-700 font-bold flex items-center justify-center text-xs overflow-hidden">
                           {m.avatarUrl ? (
-                            <img src={m.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                            <img
+                              src={m.avatarUrl}
+                              alt="Avatar"
+                              className="w-full h-full object-cover"
+                            />
                           ) : (
                             m.email.slice(0, 2).toUpperCase()
                           )}
@@ -758,7 +791,9 @@ export function StaffClient() {
             </h3>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Email professionnel *</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Email professionnel *
+              </label>
               <input
                 type="email"
                 required
@@ -770,7 +805,9 @@ export function StaffClient() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Numéro de téléphone</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Numéro de téléphone
+              </label>
               <input
                 type="text"
                 placeholder="+225..."
@@ -805,7 +842,11 @@ export function StaffClient() {
                 disabled={creating}
                 className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50"
               >
-                {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                {creating ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Plus className="w-3.5 h-3.5" />
+                )}
                 <span>Envoyer l'invitation</span>
               </button>
             </div>

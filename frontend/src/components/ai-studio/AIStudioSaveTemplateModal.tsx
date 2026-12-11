@@ -21,7 +21,7 @@ export function AIStudioSaveTemplateModal({
   const { toast } = useToast();
   const [title, setTitle] = useState(projectName);
   const [description, setDescription] = useState(
-    `Modèle d'équipe basé sur le projet ${projectName}`
+    `Modèle d'équipe basé sur le projet ${projectName}`,
   );
   const [category, setCategory] = useState('BUSINESS');
   const [saving, setSaving] = useState(false);
@@ -85,9 +85,7 @@ export function AIStudioSaveTemplateModal({
 
         <form onSubmit={handleSave} className="mt-5 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Nom du modèle
-            </label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Nom du modèle</label>
             <input
               type="text"
               required

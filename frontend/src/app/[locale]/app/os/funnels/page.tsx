@@ -1,8 +1,8 @@
-import React, { Suspense } from 'react';
+﻿import React, { Suspense } from 'react';
 import { AppWorkspaceShell } from '@/components/app/AppWorkspaceShell';
 
 export const metadata = {
-  title: 'Tunnels & Modèles — Syncrolum OS V2',
+  title: 'Tunnels & Modèles — Syncrolum',
 };
 
 function Fallback() {

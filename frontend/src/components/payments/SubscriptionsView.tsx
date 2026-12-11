@@ -278,10 +278,11 @@ export function SubscriptionsView({
                   <td className="py-3 px-4 text-right">
                     <button
                       onClick={() => handleToggleStatus(sub.id, sub.status)}
-                      className={`text-xs font-semibold px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${sub.status === 'CANCELLED'
-                        ? 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-100'
-                        }`}
+                      className={`text-xs font-semibold px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${
+                        sub.status === 'CANCELLED'
+                          ? 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
+                          : 'border-slate-200 text-slate-600 hover:bg-slate-100'
+                      }`}
                     >
                       {sub.status === 'CANCELLED' ? 'Réactiver' : 'Résilier'}
                     </button>

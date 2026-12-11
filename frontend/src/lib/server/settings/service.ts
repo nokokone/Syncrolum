@@ -107,7 +107,11 @@ export async function isUserAgencyAdmin(userId: string, organizationId: string):
     where: { id: userId },
     select: { role: true },
   });
-  if (user?.role === 'SUPERADMIN' || user?.role === 'AGENCY_OWNER' || user?.role === 'AGENCY_ADMIN') {
+  if (
+    user?.role === 'SUPERADMIN' ||
+    user?.role === 'AGENCY_OWNER' ||
+    user?.role === 'AGENCY_ADMIN'
+  ) {
     return true;
   }
 
@@ -197,7 +201,9 @@ export async function updateUnsubscribeContent(
   if (applyToAllSubAccounts) {
     const isAgencyAdmin = await isUserAgencyAdmin(userId, organizationId);
     if (!isAgencyAdmin) {
-      throw new Error('Action réservée aux administrateurs agence pour propager à tous les sous-comptes');
+      throw new Error(
+        'Action réservée aux administrateurs agence pour propager à tous les sous-comptes',
+      );
     }
 
     const parentId = currentOrg.parentOrganizationId || currentOrg.id;
@@ -293,7 +299,11 @@ export async function getUserProfile(userId: string, organizationId?: string | u
   };
 }
 
-export async function updateUserProfile(userId: string, organizationId: string, data: UserProfileInput) {
+export async function updateUserProfile(
+  userId: string,
+  organizationId: string,
+  data: UserProfileInput,
+) {
   const member = await prisma.organizationMember.findFirst({
     where: { userId, organizationId },
   });
@@ -375,10 +385,10 @@ export async function listStaffMembers(
       ...(query?.role && query.role !== 'ALL' ? { role: query.role } : {}),
       ...(query?.search
         ? {
-          user: {
-            email: { contains: query.search, mode: 'insensitive' },
-          },
-        }
+            user: {
+              email: { contains: query.search, mode: 'insensitive' },
+            },
+          }
         : {}),
     },
     include: {
@@ -486,7 +496,11 @@ export async function createStaffMember(organizationId: string, data: CreateStaf
   });
 }
 
-export async function updateStaffMember(organizationId: string, memberId: string, data: UpdateStaffInput) {
+export async function updateStaffMember(
+  organizationId: string,
+  memberId: string,
+  data: UpdateStaffInput,
+) {
   const updateData: Record<string, any> = {};
   for (const [key, val] of Object.entries(data)) {
     if (val !== undefined) updateData[key] = val;
@@ -504,7 +518,11 @@ export async function deleteStaffMember(organizationId: string, memberId: string
   });
 }
 
-export async function copyStaffPermissions(organizationId: string, targetMemberId: string, sourceMemberId: string) {
+export async function copyStaffPermissions(
+  organizationId: string,
+  targetMemberId: string,
+  sourceMemberId: string,
+) {
   const source = await prisma.organizationMember.findFirst({
     where: { id: sourceMemberId, organizationId },
     select: { permissions: true, restrictToAssignedOnly: true },
@@ -562,14 +580,16 @@ export interface CreatePipelineInput {
 
 export interface UpdatePipelineInput {
   name?: string | undefined;
-  stages?: Array<{
-    id?: string | undefined;
-    name: string;
-    probability?: number | undefined;
-    color?: string | undefined;
-    reportVisible?: boolean | undefined;
-    position?: number | undefined;
-  }> | undefined;
+  stages?:
+    | Array<{
+        id?: string | undefined;
+        name: string;
+        probability?: number | undefined;
+        color?: string | undefined;
+        reportVisible?: boolean | undefined;
+        position?: number | undefined;
+      }>
+    | undefined;
 }
 
 export async function listPipelines(organizationId: string) {
@@ -603,7 +623,11 @@ export async function createPipeline(organizationId: string, data: CreatePipelin
   });
 }
 
-export async function updatePipeline(organizationId: string, pipelineId: string, data: UpdatePipelineInput) {
+export async function updatePipeline(
+  organizationId: string,
+  pipelineId: string,
+  data: UpdatePipelineInput,
+) {
   const pipeline = await prisma.pipeline.findFirst({
     where: { id: pipelineId, organizationId },
   });
@@ -768,13 +792,18 @@ export async function createCustomField(organizationId: string, data: CreateCust
   });
 }
 
-export async function updateCustomField(organizationId: string, fieldId: string, data: UpdateCustomFieldInput) {
+export async function updateCustomField(
+  organizationId: string,
+  fieldId: string,
+  data: UpdateCustomFieldInput,
+) {
   const updateData: Record<string, any> = {};
   if (data.name !== undefined) {
     updateData.name = data.name;
     updateData.label = data.name;
   }
-  if (data.folderId !== undefined) updateData.folderId = data.folderId === '' ? null : data.folderId;
+  if (data.folderId !== undefined)
+    updateData.folderId = data.folderId === '' ? null : data.folderId;
   if (data.placeholder !== undefined) updateData.placeholder = data.placeholder;
   if (data.prefillValue !== undefined) updateData.prefillValue = data.prefillValue;
   if (data.options !== undefined) updateData.options = data.options;
@@ -791,7 +820,11 @@ export async function updateCustomField(organizationId: string, fieldId: string,
   });
 }
 
-export async function deleteCustomField(organizationId: string, fieldId: string, permanent: boolean = false) {
+export async function deleteCustomField(
+  organizationId: string,
+  fieldId: string,
+  permanent: boolean = false,
+) {
   if (permanent) {
     return prisma.customField.deleteMany({
       where: { id: fieldId, organizationId },
@@ -823,7 +856,10 @@ export async function reorderCustomFields(organizationId: string, orderedIds: st
 }
 
 // Custom Field Folders
-export async function listCustomFieldFolders(organizationId: string, objectType?: string | undefined) {
+export async function listCustomFieldFolders(
+  organizationId: string,
+  objectType?: string | undefined,
+) {
   return prisma.customFieldFolder.findMany({
     where: {
       organizationId,
@@ -880,7 +916,10 @@ export interface UpdateCustomValueInput {
   folderId?: string | undefined;
 }
 
-export async function listCustomValues(organizationId: string, query?: { folderId?: string | undefined; search?: string | undefined }) {
+export async function listCustomValues(
+  organizationId: string,
+  query?: { folderId?: string | undefined; search?: string | undefined },
+) {
   const where: any = { organizationId };
 
   if (query?.folderId) {
@@ -935,11 +974,16 @@ export async function createCustomValue(organizationId: string, data: CreateCust
   });
 }
 
-export async function updateCustomValue(organizationId: string, valueId: string, data: UpdateCustomValueInput) {
+export async function updateCustomValue(
+  organizationId: string,
+  valueId: string,
+  data: UpdateCustomValueInput,
+) {
   const updateData: Record<string, any> = {};
   if (data.name !== undefined) updateData.name = data.name.trim();
   if (data.value !== undefined) updateData.value = data.value;
-  if (data.folderId !== undefined) updateData.folderId = data.folderId === '' ? null : data.folderId;
+  if (data.folderId !== undefined)
+    updateData.folderId = data.folderId === '' ? null : data.folderId;
 
   return prisma.customValue.update({
     where: { id: valueId },
@@ -1004,8 +1048,16 @@ export async function listCustomDomains(organizationId: string) {
   });
 }
 
-export async function createCustomDomain(organizationId: string, domainName: string, type: string = 'WEBSITE') {
-  const clean = domainName.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+export async function createCustomDomain(
+  organizationId: string,
+  domainName: string,
+  type: string = 'WEBSITE',
+) {
+  const clean = domainName
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/\/.*$/, '');
 
   const existing = await prisma.customDomain.findUnique({
     where: { hostname: clean },
@@ -1232,4 +1284,3 @@ export async function deleteScoringRule(organizationId: string, ruleId: string) 
     where: { id: ruleId, organizationId },
   });
 }
-

@@ -28,7 +28,8 @@ describe('Sites Module — Moteur & Données', () => {
   });
 
   it('resolveCustomValues remplace correctement les tokens dynamiques contact et custom_values', () => {
-    const template = 'Bonjour {{ contact.name }}, bienvenue chez {{ custom_values.company_name }} ! Contactez le {{ custom_values.phone }}.';
+    const template =
+      'Bonjour {{ contact.name }}, bienvenue chez {{ custom_values.company_name }} ! Contactez le {{ custom_values.phone }}.';
     const variables = {
       'contact.name': 'Amadou Koné',
       'contact.email': 'amadou@example.com',
@@ -37,7 +38,9 @@ describe('Sites Module — Moteur & Données', () => {
     };
 
     const resolved = resolveCustomValues(template, variables);
-    expect(resolved).toBe('Bonjour Amadou Koné, bienvenue chez Syncrolum Pro ! Contactez le +225 07 00 00 00.');
+    expect(resolved).toBe(
+      'Bonjour Amadou Koné, bienvenue chez Syncrolum Pro ! Contactez le +225 07 00 00 00.',
+    );
   });
 
   it('compte correctement les mots en direct pour les articles de blog', () => {

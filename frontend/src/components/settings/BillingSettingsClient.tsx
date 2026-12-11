@@ -103,7 +103,8 @@ export function BillingSettingsClient() {
           </div>
 
           <p className="text-xs text-slate-500">
-            Utilisé pour les consommations d’envois SMS, minutes d’appels téléphoniques et tokens d’IA.
+            Utilisé pour les consommations d’envois SMS, minutes d’appels téléphoniques et tokens
+            d’IA.
           </p>
 
           <button
@@ -148,7 +149,9 @@ export function BillingSettingsClient() {
                 WAVE
               </div>
               <div>
-                <span className="text-xs font-bold text-slate-800 block">Mobile Money (+225 07...)</span>
+                <span className="text-xs font-bold text-slate-800 block">
+                  Mobile Money (+225 07...)
+                </span>
                 <span className="text-[10px] text-slate-400">SasPay Passerelle</span>
               </div>
             </div>
@@ -168,7 +171,9 @@ export function BillingSettingsClient() {
           <div className="py-3 flex items-center justify-between">
             <div>
               <span className="font-semibold text-slate-900">Facture #SYN-2026-004</span>
-              <span className="text-slate-400 block text-[11px]">18 Novembre 2026 • Forfait Pro</span>
+              <span className="text-slate-400 block text-[11px]">
+                18 Novembre 2026 • Forfait Pro
+              </span>
             </div>
             <div className="flex items-center gap-4">
               <span className="font-bold text-slate-900">49 000 FCFA</span>

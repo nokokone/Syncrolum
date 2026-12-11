@@ -69,7 +69,9 @@ export async function POST(
             isSplitTestEnabled: p.isSplitTestEnabled,
             controlTrafficPct: p.controlTrafficPct,
             contentJson: p.contentJson ? (p.contentJson as any) : undefined,
-            variationContentJson: p.variationContentJson ? (p.variationContentJson as any) : undefined,
+            variationContentJson: p.variationContentJson
+              ? (p.variationContentJson as any)
+              : undefined,
             blocksJson: p.blocksJson ? (p.blocksJson as any) : undefined,
             seoMetaJson: p.seoMetaJson ? (p.seoMetaJson as any) : undefined,
           },

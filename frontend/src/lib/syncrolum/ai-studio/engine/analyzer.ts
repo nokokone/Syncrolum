@@ -82,15 +82,33 @@ Retourne ce format JSON exact :
   let detectedType: ProjectType = preferredType || 'WEBSITE';
   if (lower.includes('tunnel') || lower.includes('capture') || lower.includes('prospect')) {
     detectedType = 'FUNNEL';
-  } else if (lower.includes('landing') || lower.includes('page de vente') || lower.includes('one page')) {
+  } else if (
+    lower.includes('landing') ||
+    lower.includes('page de vente') ||
+    lower.includes('one page')
+  ) {
     detectedType = 'LANDING_PAGE';
-  } else if (lower.includes('formation') || lower.includes('cours') || lower.includes('membre') || lower.includes('académie')) {
+  } else if (
+    lower.includes('formation') ||
+    lower.includes('cours') ||
+    lower.includes('membre') ||
+    lower.includes('académie')
+  ) {
     detectedType = 'MEMBERSHIP_PORTAL';
-  } else if (lower.includes('application') || lower.includes('saas') || lower.includes('outil') || lower.includes('calculateur')) {
+  } else if (
+    lower.includes('application') ||
+    lower.includes('saas') ||
+    lower.includes('outil') ||
+    lower.includes('calculateur')
+  ) {
     detectedType = 'WEB_APP';
   }
 
-  const cleanTitle = prompt.slice(0, 40).replace(/[^a-zA-Z0-9\sàâéèêîôùûç-]/g, '').trim() || 'Mon Projet Digital';
+  const cleanTitle =
+    prompt
+      .slice(0, 40)
+      .replace(/[^a-zA-Z0-9\sàâéèêîôùûç-]/g, '')
+      .trim() || 'Mon Projet Digital';
 
   return {
     projectType: detectedType,

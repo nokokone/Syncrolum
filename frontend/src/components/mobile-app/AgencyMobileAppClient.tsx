@@ -44,10 +44,7 @@ interface AgencyMobileAppClientProps {
   initialData?: AgencyConfigData | null;
 }
 
-export function AgencyMobileAppClient({
-  locale,
-  initialData,
-}: AgencyMobileAppClientProps) {
+export function AgencyMobileAppClient({ locale, initialData }: AgencyMobileAppClientProps) {
   const [data, setData] = useState<AgencyConfigData | null>(initialData || null);
   const [loading, setLoading] = useState(!initialData);
   const [saving, setSaving] = useState(false);
@@ -61,9 +58,7 @@ export function AgencyMobileAppClient({
   const [appType, setAppType] = useState<'CUSTOM_BRAND' | 'GENERIC' | 'PLATFORM'>(
     initialData?.config?.appType ?? 'GENERIC',
   );
-  const [customIosUrl, setCustomIosUrl] = useState(
-    initialData?.config?.customIosUrl ?? '',
-  );
+  const [customIosUrl, setCustomIosUrl] = useState(initialData?.config?.customIosUrl ?? '');
   const [customAndroidUrl, setCustomAndroidUrl] = useState(
     initialData?.config?.customAndroidUrl ?? '',
   );
@@ -140,9 +135,7 @@ export function AgencyMobileAppClient({
     : appType === 'PLATFORM'
       ? 'Syncrolum Mobile'
       : 'LeadConnector';
-  const previewColor = isCustom
-    ? data?.draft?.primaryColor || '#0D9488'
-    : '#0D9488';
+  const previewColor = isCustom ? data?.draft?.primaryColor || '#0D9488' : '#0D9488';
   const previewIcon = isCustom ? data?.draft?.iconLightUrl || null : null;
 
   const builderStatus = data?.config?.builderStatus || 'NOT_STARTED';
@@ -183,7 +176,8 @@ export function AgencyMobileAppClient({
             Application Mobile
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Configurez l'application mobile proposée à vos clients sous-comptes et à vos équipes terrain.
+            Configurez l'application mobile proposée à vos clients sous-comptes et à vos équipes
+            terrain.
           </p>
         </div>
 
@@ -220,7 +214,8 @@ export function AgencyMobileAppClient({
                   Visibilité du lien de téléchargement
                 </h2>
                 <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                  Autoriser l'affichage des liens de téléchargement de l'application mobile dans l'espace de vos clients sous-comptes.
+                  Autoriser l'affichage des liens de téléchargement de l'application mobile dans
+                  l'espace de vos clients sous-comptes.
                 </p>
               </div>
 
@@ -274,7 +269,9 @@ export function AgencyMobileAppClient({
                           : 'border-slate-300 bg-white'
                       }`}
                     >
-                      {appType === 'CUSTOM_BRAND' && <div className="h-2 w-2 rounded-full bg-white" />}
+                      {appType === 'CUSTOM_BRAND' && (
+                        <div className="h-2 w-2 rounded-full bg-white" />
+                      )}
                     </div>
 
                     <div>
@@ -287,7 +284,8 @@ export function AgencyMobileAppClient({
                         </span>
                       </div>
                       <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                        Diffusez votre propre application native sur l'App Store et Google Play avec votre logo, vos couleurs et votre identité propre.
+                        Diffusez votre propre application native sur l'App Store et Google Play avec
+                        votre logo, vos couleurs et votre identité propre.
                       </p>
 
                       {/* Builder Status Pills */}
@@ -391,7 +389,9 @@ export function AgencyMobileAppClient({
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                      Utilisez l'application générique prête à l'emploi sans aucune mention de Syncrolum. Vos clients se connectent simplement avec leurs identifiants usuels.
+                      Utilisez l'application générique prête à l'emploi sans aucune mention de
+                      Syncrolum. Vos clients se connectent simplement avec leurs identifiants
+                      usuels.
                     </p>
                     <div className="mt-2.5 flex items-center gap-3 text-xs text-slate-500">
                       <span className="inline-flex items-center gap-1 font-medium text-slate-700">
@@ -435,7 +435,8 @@ export function AgencyMobileAppClient({
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                      Utilisez l'application officielle Syncrolum Mobile. Recommandé pour tester rapidement ou lorsque vos clients connaissent déjà la plateforme.
+                      Utilisez l'application officielle Syncrolum Mobile. Recommandé pour tester
+                      rapidement ou lorsque vos clients connaissent déjà la plateforme.
                     </p>
                   </div>
                 </div>
@@ -478,7 +479,9 @@ export function AgencyMobileAppClient({
                   </h3>
                 </div>
                 <p className="mt-2 text-xs text-slate-600 max-w-xl leading-relaxed">
-                  Offrez une expérience ultra-professionnelle à vos clients : votre logo sur l'écran d'accueil, votre nom sur l'App Store et Google Play, et des notifications push signées par votre agence.
+                  Offrez une expérience ultra-professionnelle à vos clients : votre logo sur l'écran
+                  d'accueil, votre nom sur l'App Store et Google Play, et des notifications push
+                  signées par votre agence.
                 </p>
 
                 <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs text-slate-700 font-medium">

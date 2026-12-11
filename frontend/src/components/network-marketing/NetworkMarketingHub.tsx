@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -259,7 +259,7 @@ function HubHeader({
         <div className="min-w-0">
           <span className={cx(PILL_CLASSES.signature, 'inline-flex items-center gap-1.5')}>
             <Zap className="h-3 w-3" />
-            Marketing de réseau · RezoFlow OS v2
+            Marketing de réseau · RezoFlow
           </span>
           <h1 className="mt-3 text-[28px] leading-tight font-bold tracking-tight text-[#0E1512] lg:text-[34px]">
             Portefeuille Réseau &amp; Pilotage Commercial
@@ -836,9 +836,7 @@ function ComplianceStrip() {
           Passerelle BCEAO · Séquestre AES-256 · Conformité RGPD &amp; eIDAS
         </span>
       </div>
-      <span className="font-mono text-[11px] text-[#6E7A74]">
-        Syncrolum OS v2 · RezoFlow Edition
-      </span>
+      <span className="font-mono text-[11px] text-[#6E7A74]">Syncrolum · RezoFlow Edition</span>
     </footer>
   );
 }

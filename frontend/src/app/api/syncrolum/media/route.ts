@@ -119,10 +119,11 @@ export async function GET(req: NextRequest) {
     let safetyCounter = 0;
     while (currId && safetyCounter < 15) {
       safetyCounter++;
-      const folderLookup: { id: string; name: string; parentId: string | null } | null = await prisma.mediaFolder.findFirst({
-        where: { id: currId, organizationId: auth.organizationId },
-        select: { id: true, name: true, parentId: true },
-      });
+      const folderLookup: { id: string; name: string; parentId: string | null } | null =
+        await prisma.mediaFolder.findFirst({
+          where: { id: currId, organizationId: auth.organizationId },
+          select: { id: true, name: true, parentId: true },
+        });
       if (!folderLookup) break;
       if (currId === folderId) {
         currentFolderDetails = folderLookup;

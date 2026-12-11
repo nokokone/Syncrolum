@@ -1,14 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import {
-  Phone,
-  BarChart3,
-  FileCheck2,
-  ShieldCheck,
-  Sliders,
-  Sparkles,
-} from 'lucide-react';
+import { Phone, BarChart3, FileCheck2, ShieldCheck, Sliders, Sparkles } from 'lucide-react';
 import { ManageNumbersTab } from './ManageNumbersTab';
 import { UsageSummaryTab } from './UsageSummaryTab';
 import { RegulatoryBundlesTab } from './RegulatoryBundlesTab';

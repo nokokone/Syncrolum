@@ -1,8 +1,8 @@
-import React, { Suspense } from 'react';
+﻿import React, { Suspense } from 'react';
 import { AppWorkspaceShell } from '@/components/app/AppWorkspaceShell';
 
 export const metadata = {
-  title: 'Tableau de bord All-in-One — Syncrolum OS V2',
+  title: 'Tableau de bord All-in-One — Syncrolum',
 };
 
 function Fallback() {

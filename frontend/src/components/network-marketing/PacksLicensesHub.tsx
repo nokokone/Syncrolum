@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
@@ -1386,7 +1386,7 @@ function ComplianceStrip() {
           Serializable
         </span>
       </div>
-      <span className="font-mono text-[11px] text-[#6E7A74]">Syncrolum OS v2 · Packs edition</span>
+      <span className="font-mono text-[11px] text-[#6E7A74]">Syncrolum · Packs edition</span>
     </footer>
   );
 }

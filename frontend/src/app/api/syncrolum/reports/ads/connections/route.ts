@@ -36,7 +36,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     const body = await req.json().catch(() => null);
     const parsed = ConnectAdAccountSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: 'Données invalides', details: parsed.error.flatten() }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Données invalides', details: parsed.error.flatten() },
+        { status: 400 },
+      );
     }
 
     const { provider, accountId, accountName, currency } = parsed.data;

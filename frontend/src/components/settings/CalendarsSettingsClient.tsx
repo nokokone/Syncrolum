@@ -19,7 +19,9 @@ import { useToast } from '@/contexts/ToastContext';
 
 export function CalendarsSettingsClient() {
   const { toast } = useToast();
-  const [tab, setTab] = useState<'CALENDARS' | 'PREFERENCES' | 'AVAILABILITY' | 'CONNECTIONS'>('CALENDARS');
+  const [tab, setTab] = useState<'CALENDARS' | 'PREFERENCES' | 'AVAILABILITY' | 'CONNECTIONS'>(
+    'CALENDARS',
+  );
   const [showTypeModal, setShowTypeModal] = useState(false);
 
   const CALENDAR_TYPES = [
@@ -64,7 +66,8 @@ export function CalendarsSettingsClient() {
             <span>Paramètres des Calendriers</span>
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Configurez vos calendriers de prise de rendez-vous en ligne, créneaux de disponibilité et synchronisations Google / Outlook.
+            Configurez vos calendriers de prise de rendez-vous en ligne, créneaux de disponibilité
+            et synchronisations Google / Outlook.
           </p>
         </div>
 
@@ -109,7 +112,9 @@ export function CalendarsSettingsClient() {
                 <CalendarCheck className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">Rendez-vous Découverte (30 min)</h3>
+                <h3 className="text-sm font-bold text-slate-900">
+                  Rendez-vous Découverte (30 min)
+                </h3>
                 <p className="text-xs text-slate-500">
                   Type : Calendrier simple • Durée : 30 min • Lien : /book/rdv-decouverte
                 </p>
@@ -135,7 +140,9 @@ export function CalendarsSettingsClient() {
 
       {tab === 'PREFERENCES' && (
         <div className="p-6 bg-white border border-slate-200 rounded-xl space-y-4 shadow-sm text-xs">
-          <h3 className="text-sm font-bold text-slate-900">Préférences Générales de Planification</h3>
+          <h3 className="text-sm font-bold text-slate-900">
+            Préférences Générales de Planification
+          </h3>
           <div className="space-y-3">
             <label className="flex items-center gap-2">
               <input type="checkbox" defaultChecked className="w-4 h-4 text-teal-600 rounded" />
@@ -160,7 +167,8 @@ export function CalendarsSettingsClient() {
         <div className="p-6 bg-white border border-slate-200 rounded-xl space-y-4 shadow-sm text-xs">
           <h3 className="text-sm font-bold text-slate-900">Synchronisation des Agendas Externes</h3>
           <p className="text-slate-500">
-            Connectez Google Calendar ou Microsoft Outlook pour synchroniser les créneaux occupés en temps réel et éviter les doubles réservations.
+            Connectez Google Calendar ou Microsoft Outlook pour synchroniser les créneaux occupés en
+            temps réel et éviter les doubles réservations.
           </p>
           <button
             type="button"
@@ -177,7 +185,9 @@ export function CalendarsSettingsClient() {
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl">
             <div className="border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900">Sélectionnez le Type de Planification</h3>
+              <h3 className="text-sm font-bold text-slate-900">
+                Sélectionnez le Type de Planification
+              </h3>
               <p className="text-xs text-slate-500">
                 Choisissez l'architecture de prise de rendez-vous adaptée à votre organisation :
               </p>

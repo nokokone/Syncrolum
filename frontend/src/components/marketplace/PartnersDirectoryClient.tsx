@@ -149,7 +149,8 @@ export function PartnersDirectoryClient({ locale }: { locale: string }) {
               Annuaire du Programme Partenaires
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Faites appel à des experts certifiés Syncrolum pour concevoir vos tunnels de vente, configurer vos automatisations n8n ou déléguer la gestion de vos sous-comptes.
+              Faites appel à des experts certifiés Syncrolum pour concevoir vos tunnels de vente,
+              configurer vos automatisations n8n ou déléguer la gestion de vos sous-comptes.
             </p>
           </div>
 
@@ -179,9 +180,7 @@ export function PartnersDirectoryClient({ locale }: { locale: string }) {
       {/* 3 Partner Tiers Comparison Cards */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">
-            Niveaux du Programme Partenaires
-          </h2>
+          <h2 className="text-lg font-bold text-slate-900">Niveaux du Programme Partenaires</h2>
           <p className="text-xs text-slate-500">
             Les avantages et prérequis de nos 3 paliers d'accréditation officielle.
           </p>
@@ -275,11 +274,10 @@ export function PartnersDirectoryClient({ locale }: { locale: string }) {
       <section id="partners-list" className="space-y-6 pt-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-4">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              Annuaire des experts vérifiés
-            </h2>
+            <h2 className="text-lg font-bold text-slate-900">Annuaire des experts vérifiés</h2>
             <p className="text-xs text-slate-500">
-              {partners.length} partenaire{partners.length > 1 ? 's' : ''} disponible{partners.length > 1 ? 's' : ''}
+              {partners.length} partenaire{partners.length > 1 ? 's' : ''} disponible
+              {partners.length > 1 ? 's' : ''}
             </p>
           </div>
 
@@ -328,7 +326,11 @@ export function PartnersDirectoryClient({ locale }: { locale: string }) {
                     <div className="flex items-center gap-3">
                       <div className="h-12 w-12 rounded-full overflow-hidden bg-slate-900 text-white font-bold flex items-center justify-center text-sm shadow-xs">
                         {p.avatarUrl ? (
-                          <img src={p.avatarUrl} alt={p.name} className="h-full w-full object-cover" />
+                          <img
+                            src={p.avatarUrl}
+                            alt={p.name}
+                            className="h-full w-full object-cover"
+                          />
                         ) : (
                           p.name.slice(0, 2).toUpperCase()
                         )}
@@ -424,7 +426,8 @@ export function PartnersDirectoryClient({ locale }: { locale: string }) {
                 Déposer une demande de mission
               </h3>
               <p className="text-xs text-slate-500">
-                Décrivez votre besoin. Les partenaires compétents recevront votre cahier des charges.
+                Décrivez votre besoin. Les partenaires compétents recevront votre cahier des
+                charges.
               </p>
             </div>
 

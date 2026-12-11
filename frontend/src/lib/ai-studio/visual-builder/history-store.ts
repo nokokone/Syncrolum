@@ -91,7 +91,7 @@ export class HistoryStore<T> {
  */
 export function handleHistoryShortcuts(
   event: KeyboardEvent,
-  actions: { onUndo: () => void; onRedo: () => void }
+  actions: { onUndo: () => void; onRedo: () => void },
 ): boolean {
   const isCtrlOrCmd = event.ctrlKey || event.metaKey;
 

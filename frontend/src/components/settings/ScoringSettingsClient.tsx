@@ -85,7 +85,8 @@ export function ScoringSettingsClient() {
             <span>Gestion du Scoring des Leads</span>
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Attribuez des points aux prospects en fonction de leurs interactions (ouvertures d’emails, clics, visites web, formulaires soumis).
+            Attribuez des points aux prospects en fonction de leurs interactions (ouvertures
+            d’emails, clics, visites web, formulaires soumis).
           </p>
         </div>
 
@@ -106,7 +107,8 @@ export function ScoringSettingsClient() {
           </div>
         ) : rules.length === 0 ? (
           <div className="py-16 text-center text-slate-500 text-xs">
-            Aucune règle de scoring configurée. Cliquez sur « + Nouvelle Règle » pour évaluer l'engagement de vos prospects.
+            Aucune règle de scoring configurée. Cliquez sur « + Nouvelle Règle » pour évaluer
+            l'engagement de vos prospects.
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -124,7 +126,9 @@ export function ScoringSettingsClient() {
                 {rules.map((r) => (
                   <tr key={r.id} className="hover:bg-slate-50/60 transition">
                     <td className="py-3 px-4 font-semibold text-slate-900">{r.name}</td>
-                    <td className="py-3 px-4 font-mono text-[11px] text-slate-600">{r.triggerEvent}</td>
+                    <td className="py-3 px-4 font-mono text-[11px] text-slate-600">
+                      {r.triggerEvent}
+                    </td>
                     <td className="py-3 px-4">
                       <span className="font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded text-[11px]">
                         +{r.points} pts
@@ -133,7 +137,9 @@ export function ScoringSettingsClient() {
                     <td className="py-3 px-4">
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          r.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
+                          r.isActive
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-slate-100 text-slate-500'
                         }`}
                       >
                         {r.isActive ? 'Actif' : 'Désactivé'}
@@ -168,7 +174,9 @@ export function ScoringSettingsClient() {
             </h3>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Nom de la règle *</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Nom de la règle *
+              </label>
               <input
                 type="text"
                 required
@@ -180,7 +188,9 @@ export function ScoringSettingsClient() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Événement déclencheur</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Événement déclencheur
+              </label>
               <select
                 value={form.triggerEvent}
                 onChange={(e) => setForm({ ...form, triggerEvent: e.target.value })}
@@ -195,7 +205,9 @@ export function ScoringSettingsClient() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Points attribués (+/-)</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Points attribués (+/-)
+              </label>
               <input
                 type="number"
                 required
@@ -218,7 +230,11 @@ export function ScoringSettingsClient() {
                 disabled={saving}
                 className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50"
               >
-                {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                {saving ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )}
                 <span>Enregistrer la règle</span>
               </button>
             </div>

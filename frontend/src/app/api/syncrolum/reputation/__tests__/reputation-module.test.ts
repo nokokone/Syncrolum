@@ -177,11 +177,24 @@ describe('Module Réputation Syncrolum — Tests Automatisés', () => {
     });
 
     mockTemplateFindMany.mockResolvedValue([
-      { id: 'tpl-1', organizationId: orgA, channel: 'EMAIL', name: 'Email standard', isDefault: true },
+      {
+        id: 'tpl-1',
+        organizationId: orgA,
+        channel: 'EMAIL',
+        name: 'Email standard',
+        isDefault: true,
+      },
     ]);
 
     mockWidgetFindMany.mockResolvedValue([
-      { id: 'wid-1', organizationId: orgA, name: 'Bandeau', templateKey: 'CLASSIC_BAR', isDefault: true, configJson: {} },
+      {
+        id: 'wid-1',
+        organizationId: orgA,
+        name: 'Bandeau',
+        templateKey: 'CLASSIC_BAR',
+        isDefault: true,
+        configJson: {},
+      },
     ]);
 
     mockListingFindMany.mockResolvedValue([]);
@@ -191,7 +204,7 @@ describe('Module Réputation Syncrolum — Tests Automatisés', () => {
   describe('1. Sécurité Multi-Tenant & Authentification', () => {
     it('rejette les accès non authentifiés sur GET /overview', async () => {
       mockRequireUserAndOrg.mockResolvedValueOnce(
-        NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 })
+        NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 }),
       );
 
       const req = new NextRequest('http://localhost:3003/api/syncrolum/reputation/overview');
@@ -218,7 +231,7 @@ describe('Module Réputation Syncrolum — Tests Automatisés', () => {
       expect(mockRequestCount).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({ organizationId: orgB }),
-        })
+        }),
       );
     });
   });
@@ -236,13 +249,13 @@ describe('Module Réputation Syncrolum — Tests Automatisés', () => {
         { id: 't-3', rating: 4, createdAt: new Date() },
       ]);
 
-      mockRequestGroupBy.mockResolvedValue([
-        { channel: 'EMAIL', _count: { id: 5 } },
-      ]);
+      mockRequestGroupBy.mockResolvedValue([{ channel: 'EMAIL', _count: { id: 5 } }]);
 
       mockWidgetCount.mockResolvedValue(1);
 
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/reputation/overview?range=30d');
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/reputation/overview?range=30d',
+      );
       const res = await getOverview(req);
       const json = await res.json();
 
@@ -307,9 +320,12 @@ describe('Module Réputation Syncrolum — Tests Automatisés', () => {
         retries: 1,
       });
 
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/reputation/requests/req-1/retry', {
-        method: 'POST',
-      });
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/reputation/requests/req-1/retry',
+        {
+          method: 'POST',
+        },
+      );
 
       const res = await retryRequest(req, { params: Promise.resolve({ id: 'req-1' }) });
       const json = await res.json();
@@ -320,7 +336,7 @@ describe('Module Réputation Syncrolum — Tests Automatisés', () => {
         expect.objectContaining({
           where: { id: 'req-1' },
           data: expect.objectContaining({ retries: { increment: 1 } }),
-        })
+        }),
       );
     });
   });
@@ -384,7 +400,7 @@ describe('Module Réputation Syncrolum — Tests Automatisés', () => {
             responseBody: 'Merci beaucoup Marc !',
             respondedAt: expect.any(Date),
           }),
-        })
+        }),
       );
     });
 
@@ -394,9 +410,12 @@ describe('Module Réputation Syncrolum — Tests Automatisés', () => {
         { authorName: 'David', rating: 4, body: 'Très satisfait des délais respectés.' },
       ]);
 
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/reputation/reviews/ai-summary', {
-        method: 'POST',
-      });
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/reputation/reviews/ai-summary',
+        {
+          method: 'POST',
+        },
+      );
 
       const res = await getAiSummary(req);
       const json = await res.json();
@@ -453,8 +472,12 @@ describe('Module Réputation Syncrolum — Tests Automatisés', () => {
         },
       ]);
 
-      const req = new NextRequest('http://localhost:3003/api/public/reputation/widget/wid-public-1');
-      const res = await getPublicWidget(req, { params: Promise.resolve({ widgetId: 'wid-public-1' }) });
+      const req = new NextRequest(
+        'http://localhost:3003/api/public/reputation/widget/wid-public-1',
+      );
+      const res = await getPublicWidget(req, {
+        params: Promise.resolve({ widgetId: 'wid-public-1' }),
+      });
       const json = await res.json();
 
       expect(res.status).toBe(200);
@@ -467,7 +490,7 @@ describe('Module Réputation Syncrolum — Tests Automatisés', () => {
             organizationId: orgA,
             status: 'APPROVED',
           }),
-        })
+        }),
       );
     });
   });

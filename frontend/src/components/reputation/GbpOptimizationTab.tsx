@@ -47,7 +47,9 @@ export function GbpOptimizationTab({ data, loading, onReload }: Props) {
     return (
       <div className="py-20 text-center space-y-2">
         <Loader2 className="w-8 h-8 text-teal-600 animate-spin mx-auto" />
-        <p className="text-xs font-medium text-slate-500">Chargement de l'audit Google Business Profile...</p>
+        <p className="text-xs font-medium text-slate-500">
+          Chargement de l'audit Google Business Profile...
+        </p>
       </div>
     );
   }
@@ -117,7 +119,8 @@ export function GbpOptimizationTab({ data, loading, onReload }: Props) {
               Audit & Optimisation Google Business Profile (GBP)
             </h2>
             <p className="text-xs text-slate-600 max-w-xl">
-              Une fiche Google optimisée à plus de 80% génère jusqu’à 5 fois plus d’appels téléphoniques et de visites physiques.
+              Une fiche Google optimisée à plus de 80% génère jusqu’à 5 fois plus d’appels
+              téléphoniques et de visites physiques.
             </p>
           </div>
 
@@ -154,7 +157,9 @@ export function GbpOptimizationTab({ data, loading, onReload }: Props) {
             <div>
               <div className="text-xs font-bold text-slate-900">Score d'optimisation</div>
               <div className="text-[11px] text-slate-500">
-                {data.scorePercent >= 80 ? 'Excellente visibilité' : 'Des axes d’amélioration prioritaires'}
+                {data.scorePercent >= 80
+                  ? 'Excellente visibilité'
+                  : 'Des axes d’amélioration prioritaires'}
               </div>
             </div>
           </div>
@@ -221,7 +226,8 @@ export function GbpOptimizationTab({ data, loading, onReload }: Props) {
         <div>
           <h3 className="text-base font-bold text-slate-900">Checklist des actions prioritaires</h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Cochez les étapes déjà réalisées ou cliquez sur une tâche pour appliquer les bonnes pratiques recommandées par Google.
+            Cochez les étapes déjà réalisées ou cliquez sur une tâche pour appliquer les bonnes
+            pratiques recommandées par Google.
           </p>
         </div>
 

@@ -35,13 +35,15 @@ export function ReplyReviewModal({ review, open, onClose, onSuccess }: Props) {
     try {
       const res = await api<{ ok: boolean; suggestedReply: string }>(
         `/api/syncrolum/reputation/reviews/${review?.id}/ai-reply`,
-        { method: 'POST' }
+        { method: 'POST' },
       );
       if (res?.suggestedReply) {
         setResponse(res.suggestedReply);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Erreur lors de la génération de la réponse IA');
+      setError(
+        err instanceof Error ? err.message : 'Erreur lors de la génération de la réponse IA',
+      );
     } finally {
       setAiGenerating(false);
     }
@@ -61,7 +63,9 @@ export function ReplyReviewModal({ review, open, onClose, onSuccess }: Props) {
       onSuccess();
       onClose();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Erreur lors de l’enregistrement de la réponse');
+      setError(
+        err instanceof Error ? err.message : 'Erreur lors de l’enregistrement de la réponse',
+      );
     } finally {
       setLoading(false);
     }

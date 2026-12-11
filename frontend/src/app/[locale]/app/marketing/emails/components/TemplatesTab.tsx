@@ -211,10 +211,11 @@ export function TemplatesTab() {
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${selectedCategory === cat
-                ? 'bg-teal-600 text-white shadow-sm'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-                }`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                selectedCategory === cat
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+              }`}
             >
               {cat === 'ALL'
                 ? 'Tous les modèles'
@@ -320,8 +321,9 @@ export function TemplatesTab() {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => handleToggleFavorite(tpl)}
-                      className={`p-1 rounded-lg transition cursor-pointer ${tpl.isFavorite ? 'text-amber-500' : 'text-slate-300 hover:text-slate-400'
-                        }`}
+                      className={`p-1 rounded-lg transition cursor-pointer ${
+                        tpl.isFavorite ? 'text-amber-500' : 'text-slate-300 hover:text-slate-400'
+                      }`}
                       title="Mettre en favori"
                     >
                       <Star className="w-4 h-4 fill-current" />
@@ -439,10 +441,11 @@ export function TemplatesTab() {
                   <button
                     type="button"
                     onClick={() => setTemplateMode('DESIGN')}
-                    className={`p-3 rounded-xl border text-left flex items-start gap-3 transition cursor-pointer ${templateMode === 'DESIGN'
-                      ? 'border-teal-600 bg-teal-50 text-teal-900'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                      }`}
+                    className={`p-3 rounded-xl border text-left flex items-start gap-3 transition cursor-pointer ${
+                      templateMode === 'DESIGN'
+                        ? 'border-teal-600 bg-teal-50 text-teal-900'
+                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
                   >
                     <Layout className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
                     <div>
@@ -456,10 +459,11 @@ export function TemplatesTab() {
                   <button
                     type="button"
                     onClick={() => setTemplateMode('CODE')}
-                    className={`p-3 rounded-xl border text-left flex items-start gap-3 transition cursor-pointer ${templateMode === 'CODE'
-                      ? 'border-teal-600 bg-teal-50 text-teal-900'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                      }`}
+                    className={`p-3 rounded-xl border text-left flex items-start gap-3 transition cursor-pointer ${
+                      templateMode === 'CODE'
+                        ? 'border-teal-600 bg-teal-50 text-teal-900'
+                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
                   >
                     <Code2 className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
                     <div>
@@ -536,8 +540,12 @@ export function TemplatesTab() {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900">Importer un modèle d&apos;email</h3>
-                <p className="text-xs text-slate-500">Depuis une URL Mailchimp, ActiveCampaign ou page HTML</p>
+                <h3 className="text-sm font-bold text-slate-900">
+                  Importer un modèle d&apos;email
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Depuis une URL Mailchimp, ActiveCampaign ou page HTML
+                </p>
               </div>
               <button
                 onClick={() => {
@@ -570,7 +578,9 @@ export function TemplatesTab() {
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">URL publique du modèle *</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  URL publique du modèle *
+                </label>
                 <input
                   type="url"
                   required

@@ -1,7 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { CreditCard, Smartphone, CheckCircle, ShieldCheck, Lock, Loader2, AlertCircle } from 'lucide-react';
+import {
+  CreditCard,
+  Smartphone,
+  CheckCircle,
+  ShieldCheck,
+  Lock,
+  Loader2,
+  AlertCircle,
+} from 'lucide-react';
 
 interface ProductInfo {
   id: string;
@@ -40,7 +48,9 @@ export function SiteCheckoutBlock({
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [successOrder, setSuccessOrder] = useState<{ orderId: string; checkoutUrl: string } | null>(null);
+  const [successOrder, setSuccessOrder] = useState<{ orderId: string; checkoutUrl: string } | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!productId) {
@@ -140,7 +150,9 @@ export function SiteCheckoutBlock({
     return (
       <div className="mx-auto max-w-lg rounded-2xl border border-danger/30 bg-danger/5 p-6 text-center text-ink-800">
         <AlertCircle className="mx-auto h-8 w-8 text-danger" />
-        <p className="mt-2 text-sm font-semibold text-danger">{productError ?? 'Offre indisponible'}</p>
+        <p className="mt-2 text-sm font-semibold text-danger">
+          {productError ?? 'Offre indisponible'}
+        </p>
       </div>
     );
   }
@@ -162,9 +174,7 @@ export function SiteCheckoutBlock({
           <span className="text-3xl font-extrabold text-white">
             {formatPrice(product.priceCents, product.currency)}
           </span>
-          {product.isRecurring && (
-            <span className="text-xs font-medium text-ink-300">/ mois</span>
-          )}
+          {product.isRecurring && <span className="text-xs font-medium text-ink-300">/ mois</span>}
         </div>
       </div>
 
@@ -181,7 +191,9 @@ export function SiteCheckoutBlock({
           <div className="rounded-lg bg-success/10 p-4 text-sm text-success text-center space-y-2">
             <CheckCircle className="mx-auto h-6 w-6 text-success" />
             <p className="font-semibold">Commande validée avec succès !</p>
-            <p className="text-xs text-ink-600">Redirection vers votre espace de paiement en cours...</p>
+            <p className="text-xs text-ink-600">
+              Redirection vers votre espace de paiement en cours...
+            </p>
           </div>
         )}
 
@@ -292,9 +304,7 @@ export function SiteCheckoutBlock({
           ) : (
             <>
               <Lock className="h-4 w-4" />
-              <span>
-                Payer {formatPrice(product.priceCents, product.currency)} maintenant
-              </span>
+              <span>Payer {formatPrice(product.priceCents, product.currency)} maintenant</span>
             </>
           )}
         </button>
@@ -312,4 +322,3 @@ export function SiteCheckoutBlock({
     </div>
   );
 }
-

@@ -52,7 +52,9 @@ export function ReportsHeader({
       <div className="px-6 pt-6 pb-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Rapports & Statistiques</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              Rapports & Statistiques
+            </h1>
             <p className="mt-1 text-sm text-slate-500">
               Analysez la performance globale, vos publicités, vos conversions et votre équipe.
             </p>
@@ -65,7 +67,9 @@ export function ReportsHeader({
                 type="button"
                 onClick={() => onDatePresetChange('7d')}
                 className={`rounded px-2.5 py-1 transition-colors ${
-                  datePreset === '7d' ? 'bg-white font-semibold text-teal-700 shadow-sm' : 'hover:text-slate-900'
+                  datePreset === '7d'
+                    ? 'bg-white font-semibold text-teal-700 shadow-sm'
+                    : 'hover:text-slate-900'
                 }`}
               >
                 7 jours
@@ -74,7 +78,9 @@ export function ReportsHeader({
                 type="button"
                 onClick={() => onDatePresetChange('30d')}
                 className={`rounded px-2.5 py-1 transition-colors ${
-                  datePreset === '30d' ? 'bg-white font-semibold text-teal-700 shadow-sm' : 'hover:text-slate-900'
+                  datePreset === '30d'
+                    ? 'bg-white font-semibold text-teal-700 shadow-sm'
+                    : 'hover:text-slate-900'
                 }`}
               >
                 30 jours
@@ -83,7 +89,9 @@ export function ReportsHeader({
                 type="button"
                 onClick={() => onDatePresetChange('90d')}
                 className={`rounded px-2.5 py-1 transition-colors ${
-                  datePreset === '90d' ? 'bg-white font-semibold text-teal-700 shadow-sm' : 'hover:text-slate-900'
+                  datePreset === '90d'
+                    ? 'bg-white font-semibold text-teal-700 shadow-sm'
+                    : 'hover:text-slate-900'
                 }`}
               >
                 90 jours
@@ -92,7 +100,9 @@ export function ReportsHeader({
                 type="button"
                 onClick={() => onDatePresetChange('1y')}
                 className={`rounded px-2.5 py-1 transition-colors ${
-                  datePreset === '1y' ? 'bg-white font-semibold text-teal-700 shadow-sm' : 'hover:text-slate-900'
+                  datePreset === '1y'
+                    ? 'bg-white font-semibold text-teal-700 shadow-sm'
+                    : 'hover:text-slate-900'
                 }`}
               >
                 Cette année

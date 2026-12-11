@@ -36,7 +36,8 @@ export default function PortalLoginPage() {
               Bienvenue sur votre espace d'apprentissage.
             </h1>
             <p className="text-xs text-teal-100/80 leading-relaxed">
-              Accédez à vos modules de formation, suivez votre progression en direct, téléchargez vos certificats et échangez avec votre communauté.
+              Accédez à vos modules de formation, suivez votre progression en direct, téléchargez
+              vos certificats et échangez avec votre communauté.
             </p>
           </div>
         </div>
@@ -60,19 +61,28 @@ export default function PortalLoginPage() {
           {/* Sélecteur de méthode */}
           <div className="flex border border-slate-200 rounded-lg p-1 bg-slate-100 text-xs font-semibold text-slate-600">
             <button
-              onClick={() => { setAuthMode('magic'); setSentSuccess(false); }}
+              onClick={() => {
+                setAuthMode('magic');
+                setSentSuccess(false);
+              }}
               className={`flex-1 py-1.5 rounded-md transition ${authMode === 'magic' ? 'bg-white text-teal-700 shadow-sm' : 'hover:text-slate-900'}`}
             >
               Lien Magique
             </button>
             <button
-              onClick={() => { setAuthMode('password'); setSentSuccess(false); }}
+              onClick={() => {
+                setAuthMode('password');
+                setSentSuccess(false);
+              }}
               className={`flex-1 py-1.5 rounded-md transition ${authMode === 'password' ? 'bg-white text-teal-700 shadow-sm' : 'hover:text-slate-900'}`}
             >
               Mot de passe
             </button>
             <button
-              onClick={() => { setAuthMode('code'); setSentSuccess(false); }}
+              onClick={() => {
+                setAuthMode('code');
+                setSentSuccess(false);
+              }}
               className={`flex-1 py-1.5 rounded-md transition ${authMode === 'code' ? 'bg-white text-teal-700 shadow-sm' : 'hover:text-slate-900'}`}
             >
               Code Unique
@@ -86,7 +96,8 @@ export default function PortalLoginPage() {
               </div>
               <h3 className="text-sm font-bold text-teal-900">Lien de connexion envoyé !</h3>
               <p className="text-xs text-teal-700 leading-relaxed">
-                Un email contenant votre lien d'accès direct a été envoyé à <strong>{email}</strong>. Cliquez dessus pour entrer immédiatement.
+                Un email contenant votre lien d'accès direct a été envoyé à <strong>{email}</strong>
+                . Cliquez dessus pour entrer immédiatement.
               </p>
               <button
                 onClick={() => setSentSuccess(false)}
@@ -98,7 +109,9 @@ export default function PortalLoginPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Adresse Email</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Adresse Email
+                </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
@@ -114,7 +127,9 @@ export default function PortalLoginPage() {
 
               {authMode === 'password' && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Mot de passe</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Mot de passe
+                  </label>
                   <div className="relative">
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                     <input
@@ -131,7 +146,9 @@ export default function PortalLoginPage() {
 
               {authMode === 'code' && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Code temporaire à 6 chiffres</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Code temporaire à 6 chiffres
+                  </label>
                   <div className="relative">
                     <Key className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                     <input
@@ -173,7 +190,10 @@ export default function PortalLoginPage() {
           )}
 
           <div className="pt-4 text-center">
-            <a href={`/portal/${portalSlug}`} className="text-xs text-slate-500 hover:text-teal-600 transition">
+            <a
+              href={`/portal/${portalSlug}`}
+              className="text-xs text-slate-500 hover:text-teal-600 transition"
+            >
               ← Retour au portail public
             </a>
           </div>

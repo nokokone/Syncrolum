@@ -14,7 +14,7 @@ const PostSchema = z.object({
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ portalSlug: string; groupSlug: string }> }
+  { params }: { params: Promise<{ portalSlug: string; groupSlug: string }> },
 ): Promise<Response> {
   const { portalSlug, groupSlug } = await params;
 

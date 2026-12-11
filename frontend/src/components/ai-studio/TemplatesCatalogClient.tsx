@@ -64,7 +64,9 @@ export function TemplatesCatalogClient({ locale }: { locale: string }) {
       const res = await api<{
         templates?: TemplateItem[];
         categories?: string[];
-      }>(`/api/syncrolum/ai-studio/templates?scope=${scope}&category=${filterCategory}&search=${encodeURIComponent(search)}`);
+      }>(
+        `/api/syncrolum/ai-studio/templates?scope=${scope}&category=${filterCategory}&search=${encodeURIComponent(search)}`,
+      );
       setTemplates(res?.templates || []);
     } catch {
       toast('Impossible de charger le catalogue des modèles.', 'error');
@@ -94,7 +96,7 @@ export function TemplatesCatalogClient({ locale }: { locale: string }) {
             templateId: template.id,
             projectName: `${template.name} (${new Date().toLocaleDateString('fr-FR')})`,
           },
-        }
+        },
       );
 
       if (res?.projectId) {
@@ -173,7 +175,8 @@ export function TemplatesCatalogClient({ locale }: { locale: string }) {
               </span>
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Instanciez des sites vitrines, tunnels de vente, boutiques et espaces membres 100% complets en un clic.
+              Instanciez des sites vitrines, tunnels de vente, boutiques et espaces membres 100%
+              complets en un clic.
             </p>
           </div>
         </div>
@@ -233,28 +236,22 @@ export function TemplatesCatalogClient({ locale }: { locale: string }) {
 
         {/* Category Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
-          {[
-            'ALL',
-            'BUSINESS',
-            'MARKETING',
-            'ECOMMERCE',
-            'FORMATION',
-            'MLM',
-            'WEB_APP',
-          ].map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setFilterCategory(cat)}
-              className={`rounded-lg px-2.5 py-1 font-semibold transition whitespace-nowrap ${
-                filterCategory === cat
-                  ? 'bg-teal-50 text-teal-800 border border-teal-200'
-                  : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-50'
-              }`}
-            >
-              {categoryLabels[cat] || cat}
-            </button>
-          ))}
+          {['ALL', 'BUSINESS', 'MARKETING', 'ECOMMERCE', 'FORMATION', 'MLM', 'WEB_APP'].map(
+            (cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setFilterCategory(cat)}
+                className={`rounded-lg px-2.5 py-1 font-semibold transition whitespace-nowrap ${
+                  filterCategory === cat
+                    ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                    : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-50'
+                }`}
+              >
+                {categoryLabels[cat] || cat}
+              </button>
+            ),
+          )}
         </div>
       </div>
 
@@ -332,9 +329,7 @@ export function TemplatesCatalogClient({ locale }: { locale: string }) {
 
                   {/* Title & Desc */}
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 line-clamp-1">
-                      {tpl.name}
-                    </h3>
+                    <h3 className="text-base font-bold text-slate-900 line-clamp-1">{tpl.name}</h3>
                     <p className="mt-1 text-xs text-slate-600 line-clamp-3 leading-relaxed">
                       {tpl.description}
                     </p>
@@ -355,7 +350,8 @@ export function TemplatesCatalogClient({ locale }: { locale: string }) {
                   {/* Pages info */}
                   <div className="text-[11px] text-slate-500 border-t border-slate-100 pt-3">
                     <strong>
-                      {tpl.pagesCount} page{tpl.pagesCount > 1 ? 's' : ''} incluse{tpl.pagesCount > 1 ? 's' : ''} :
+                      {tpl.pagesCount} page{tpl.pagesCount > 1 ? 's' : ''} incluse
+                      {tpl.pagesCount > 1 ? 's' : ''} :
                     </strong>{' '}
                     {tpl.pages.map((p) => p.title).join(', ')}
                   </div>
@@ -415,7 +411,8 @@ export function TemplatesCatalogClient({ locale }: { locale: string }) {
                     Aperçu : {previewTemplate.name}
                   </h3>
                   <p className="text-xs text-slate-500">
-                    {previewTemplate.niche} • {previewTemplate.pagesCount} page{previewTemplate.pagesCount > 1 ? 's' : ''}
+                    {previewTemplate.niche} • {previewTemplate.pagesCount} page
+                    {previewTemplate.pagesCount > 1 ? 's' : ''}
                   </p>
                 </div>
               </div>
@@ -498,8 +495,8 @@ export function TemplatesCatalogClient({ locale }: { locale: string }) {
                   previewDevice === 'desktop'
                     ? 'w-full h-full max-w-4xl'
                     : previewDevice === 'tablet'
-                    ? 'w-[768px] h-full max-h-[700px]'
-                    : 'w-[375px] h-full max-h-[667px]'
+                      ? 'w-[768px] h-full max-h-[700px]'
+                      : 'w-[375px] h-full max-h-[667px]'
                 }`}
               >
                 {/* Browser-like window header */}
@@ -508,7 +505,10 @@ export function TemplatesCatalogClient({ locale }: { locale: string }) {
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
                   <span className="ml-2 text-[10px] text-slate-500 font-mono">
-                    https://mon-domaine.com/{previewTemplate.pages[previewActivePageIndex]?.slug !== 'accueil' ? previewTemplate.pages[previewActivePageIndex]?.slug : ''}
+                    https://mon-domaine.com/
+                    {previewTemplate.pages[previewActivePageIndex]?.slug !== 'accueil'
+                      ? previewTemplate.pages[previewActivePageIndex]?.slug
+                      : ''}
                   </span>
                 </div>
 

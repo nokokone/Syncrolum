@@ -1,4 +1,4 @@
-// src/app/layout.tsx
+﻿// src/app/layout.tsx
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { UniversalBrandEnforcer } from '@/components/brand/UniversalBrandEnforcer';
@@ -18,7 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Syncrolum OS V2 — Plateforme Multi-Métiers',
+  title: 'Syncrolum — Plateforme Multi-Métiers',
   description:
     'Espace opérationnel unifié : CRM, marketing, campagnes email, planification sociale, automatisations et formations.',
 };

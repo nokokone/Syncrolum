@@ -51,7 +51,11 @@ export function SitesHubClient({ locale = 'fr' }: { locale?: string }) {
     setSelectedProjectId(null);
   }
 
-  const tabs: Array<{ id: SitesTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+  const tabs: Array<{
+    id: SitesTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
     { id: 'funnels', label: 'Tunnels', icon: Layers },
     { id: 'websites', label: 'Sites web', icon: Globe },
     { id: 'stores', label: 'Boutiques', icon: Store },
@@ -129,7 +133,10 @@ export function SitesHubClient({ locale = 'fr' }: { locale?: string }) {
       ) : activeTab === 'domains' ? (
         <DomainsView />
       ) : (
-        <SecondaryTabsView tab={activeTab} onNavigateTab={(target) => handleSelectTab(target as SitesTab)} />
+        <SecondaryTabsView
+          tab={activeTab}
+          onNavigateTab={(target) => handleSelectTab(target as SitesTab)}
+        />
       )}
     </div>
   );

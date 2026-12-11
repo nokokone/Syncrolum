@@ -59,7 +59,9 @@ export function ConnectProviderModal({
             </div>
             <div>
               <h2 className="text-base font-semibold text-slate-900">Connexion {providerName}</h2>
-              <p className="text-xs text-slate-500">Intégration directe avec vos actifs de marque</p>
+              <p className="text-xs text-slate-500">
+                Intégration directe avec vos actifs de marque
+              </p>
             </div>
           </div>
           <button
@@ -88,7 +90,9 @@ export function ConnectProviderModal({
               </div>
             </div>
             {isConnected && currentEmail && (
-              <p className="mt-2 text-xs text-slate-600">Compte associé : <span className="font-medium text-slate-900">{currentEmail}</span></p>
+              <p className="mt-2 text-xs text-slate-600">
+                Compte associé : <span className="font-medium text-slate-900">{currentEmail}</span>
+              </p>
             )}
             <p className="mt-2 text-xs text-slate-500 leading-relaxed">
               {isCanva

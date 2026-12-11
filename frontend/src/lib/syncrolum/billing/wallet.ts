@@ -134,7 +134,6 @@ export async function checkAndDebitWallet(params: {
   error?: string;
   autoRechargeTriggered?: boolean;
 }> {
-
   const { organizationId, serviceCategory, amountCents, description, metadata } = params;
 
   if (amountCents <= 0) {
@@ -145,55 +144,57 @@ export async function checkAndDebitWallet(params: {
   const wallet = await getOrCreateWallet(organizationId);
 
   // 2. Débit atomique sous condition balanceCents >= amountCents (évite tout solde négatif)
-  const result = await prisma.$transaction(async (tx) => {
-    const updated = await tx.wallet.updateMany({
-      where: {
-        id: wallet.id,
-        balanceCents: { gte: amountCents },
-      },
-      data: {
-        balanceCents: { decrement: amountCents },
-      },
+  const result = await prisma
+    .$transaction(async (tx) => {
+      const updated = await tx.wallet.updateMany({
+        where: {
+          id: wallet.id,
+          balanceCents: { gte: amountCents },
+        },
+        data: {
+          balanceCents: { decrement: amountCents },
+        },
+      });
+
+      if (updated.count === 0) {
+        // Solde insuffisant : lecture du solde actuel pour le message d'erreur
+        const current = await tx.wallet.findUnique({ where: { id: wallet.id } });
+        const currentBalance = current?.balanceCents ?? 0;
+        throw new WalletFundsExhaustedError(
+          organizationId,
+          amountCents,
+          currentBalance,
+          serviceCategory,
+        );
+      }
+
+      // 3. Écriture immuable dans le Grand Livre (Ledger)
+      const ledger = await tx.ledgerEntry.create({
+        data: {
+          walletId: wallet.id,
+          type: 'DEBIT',
+          status: 'COMPLETED',
+          serviceCategory,
+          amountCents,
+          description,
+          ...(metadata !== undefined ? { metadata: metadata as Prisma.InputJsonValue } : {}),
+        },
+      });
+
+      const refreshed = await tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } });
+
+      return {
+        balanceRemainingCents: refreshed.balanceCents,
+        ledgerEntryId: ledger.id,
+        wallet: refreshed,
+      };
+    })
+    .catch((err) => {
+      if (err instanceof WalletFundsExhaustedError) {
+        return { error: err.message, exhausted: true, currentBalance: err.balanceCents };
+      }
+      throw err;
     });
-
-    if (updated.count === 0) {
-      // Solde insuffisant : lecture du solde actuel pour le message d'erreur
-      const current = await tx.wallet.findUnique({ where: { id: wallet.id } });
-      const currentBalance = current?.balanceCents ?? 0;
-      throw new WalletFundsExhaustedError(
-        organizationId,
-        amountCents,
-        currentBalance,
-        serviceCategory,
-      );
-    }
-
-    // 3. Écriture immuable dans le Grand Livre (Ledger)
-    const ledger = await tx.ledgerEntry.create({
-      data: {
-        walletId: wallet.id,
-        type: 'DEBIT',
-        status: 'COMPLETED',
-        serviceCategory,
-        amountCents,
-        description,
-        ...(metadata !== undefined ? { metadata: metadata as Prisma.InputJsonValue } : {}),
-      },
-    });
-
-    const refreshed = await tx.wallet.findUniqueOrThrow({ where: { id: wallet.id } });
-
-    return {
-      balanceRemainingCents: refreshed.balanceCents,
-      ledgerEntryId: ledger.id,
-      wallet: refreshed,
-    };
-  }).catch((err) => {
-    if (err instanceof WalletFundsExhaustedError) {
-      return { error: err.message, exhausted: true, currentBalance: err.balanceCents };
-    }
-    throw err;
-  });
 
   if ('error' in result && result.exhausted) {
     log.warn('Tentative de débit sur portefeuille épuisé', {
@@ -221,7 +222,7 @@ export async function checkAndDebitWallet(params: {
     successResult.wallet.balanceCents <= successResult.wallet.thresholdCents
   ) {
     autoRechargeTriggered = true;
-    log.info('Seuil d\'auto-recharge franchi', {
+    log.info("Seuil d'auto-recharge franchi", {
       organizationId,
       currentBalance: successResult.wallet.balanceCents,
       threshold: successResult.wallet.thresholdCents,

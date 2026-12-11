@@ -205,8 +205,8 @@ export function TriggerLinksView() {
             <h1 className="text-xl font-bold text-slate-900">Trigger Links (Liens Déclencheurs)</h1>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Liens intelligents avec tracking de clics. Chaque clic met à jour automatiquement le profil
-            du contact et peut déclencher un workflow d&apos;automatisation.
+            Liens intelligents avec tracking de clics. Chaque clic met à jour automatiquement le
+            profil du contact et peut déclencher un workflow d&apos;automatisation.
           </p>
         </div>
 
@@ -277,7 +277,8 @@ export function TriggerLinksView() {
           <Link2 className="w-10 h-10 text-slate-300 mx-auto mb-3" />
           <h3 className="text-sm font-bold text-slate-800">Aucun Trigger Link</h3>
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            Créez votre premier lien traçable pour déclencher des actions CRM dès qu&apos;un contact clique.
+            Créez votre premier lien traçable pour déclencher des actions CRM dès qu&apos;un contact
+            clique.
           </p>
           <button
             onClick={() => handleOpenModal()}
@@ -338,7 +339,9 @@ export function TriggerLinksView() {
                           {`{{trigger_link.${link.slug}}}`}
                         </span>
                         <button
-                          onClick={() => copyText(`{{trigger_link.${link.slug}}}`, `tag-${link.id}`)}
+                          onClick={() =>
+                            copyText(`{{trigger_link.${link.slug}}}`, `tag-${link.id}`)
+                          }
                           className="text-slate-400 hover:text-teal-700 p-0.5 transition cursor-pointer"
                           title="Copier le shortcode"
                         >
@@ -456,7 +459,9 @@ export function TriggerLinksView() {
                       type="text"
                       placeholder="mon-offre"
                       value={slug}
-                      onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                      onChange={(e) =>
+                        setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))
+                      }
                       className="w-full px-3 py-2 rounded-r-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono text-xs"
                     />
                   </div>
@@ -464,7 +469,9 @@ export function TriggerLinksView() {
               )}
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Description (optionnelle)</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Description (optionnelle)
+                </label>
                 <textarea
                   rows={3}
                   placeholder="Note interne sur le rôle de ce lien..."

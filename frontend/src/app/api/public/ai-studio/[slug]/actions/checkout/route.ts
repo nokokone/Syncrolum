@@ -95,10 +95,8 @@ export async function POST(
       currency: result.currency,
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Erreur lors de l’initialisation du paiement.';
-    return NextResponse.json(
-      { ok: false, error: message },
-      { status: 500 },
-    );
+    const message =
+      err instanceof Error ? err.message : 'Erreur lors de l’initialisation du paiement.';
+    return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 }

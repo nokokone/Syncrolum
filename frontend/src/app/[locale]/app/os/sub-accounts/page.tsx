@@ -1,8 +1,8 @@
-import React, { Suspense } from 'react';
+﻿import React, { Suspense } from 'react';
 import { AppWorkspaceShell } from '@/components/app/AppWorkspaceShell';
 
 export const metadata = {
-  title: 'Sous-comptes & Équipes — Syncrolum OS V2',
+  title: 'Sous-comptes & Équipes — Syncrolum',
 };
 
 function Fallback() {

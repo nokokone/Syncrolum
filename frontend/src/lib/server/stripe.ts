@@ -1,8 +1,5 @@
 import 'server-only';
-import {
-  createPortalSession,
-  createCheckoutSession,
-} from '@/lib/syncrolum/billing/stripe-client';
+import { createPortalSession, createCheckoutSession } from '@/lib/syncrolum/billing/stripe-client';
 
 /**
  * Lightweight Stripe facade providing native compatibility with the official
@@ -48,7 +45,9 @@ export const stripe = {
           customerEmail: params.customer_email ?? null,
           successUrl: params.success_url,
           cancelUrl: params.cancel_url,
-          ...(params.trial_period_days !== undefined ? { trialDays: params.trial_period_days } : {}),
+          ...(params.trial_period_days !== undefined
+            ? { trialDays: params.trial_period_days }
+            : {}),
         });
         if (!res.ok) {
           throw new Error(res.error);

@@ -57,7 +57,7 @@ export const AIStudioChatPanel = forwardRef<
   }
 >(function AIStudioChatPanel(
   { projectId, initialMessages = [], projectDesignDna, onProjectUpdated },
-  ref
+  ref,
 ) {
   const { toast } = useToast();
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
@@ -400,8 +400,8 @@ export const AIStudioChatPanel = forwardRef<
               mode === 'EDIT'
                 ? 'Décrivez une modification (ex: Ajoute 3 témoignages, change la couleur...)'
                 : mode === 'PLAN'
-                ? 'Planifier l’architecture et les pages du projet...'
-                : 'Posez une question stratégique au copilote...'
+                  ? 'Planifier l’architecture et les pages du projet...'
+                  : 'Posez une question stratégique au copilote...'
             }
             className="w-full resize-none bg-transparent p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none disabled:opacity-50"
           />

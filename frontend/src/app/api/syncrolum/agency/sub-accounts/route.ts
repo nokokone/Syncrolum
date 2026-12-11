@@ -57,7 +57,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     const body = await req.json();
     const parsed = CreateSubAccountSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: 'INVALID_DATA', details: parsed.error.format() }, { status: 400 });
+      return NextResponse.json(
+        { error: 'INVALID_DATA', details: parsed.error.format() },
+        { status: 400 },
+      );
     }
 
     const subAccount = await createAgencySubAccount(auth.agencyId, auth.userId, parsed.data);

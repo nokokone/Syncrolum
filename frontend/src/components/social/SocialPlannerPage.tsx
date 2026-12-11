@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import { MultiBusinessSocialPlanner } from '@/components/social/MultiBusinessSocialPlanner';
@@ -30,7 +30,7 @@ export default function SocialPlannerPage() {
           </span>
         </div>
         <span className="font-mono text-[11px] text-emerald-300 hidden sm:inline">
-          Syncrolum OS V2 • Multi-Métiers & Multi-Comptes
+          Syncrolum • Multi-Métiers & Multi-Comptes
         </span>
       </div>
 

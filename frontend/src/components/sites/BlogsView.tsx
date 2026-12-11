@@ -79,7 +79,9 @@ export function BlogsView() {
   const loadBlogs = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await api<{ blogs?: BlogSite[]; items?: BlogSite[]; kpi?: BlogKpi }>('/api/syncrolum/sites/blogs');
+      const data = await api<{ blogs?: BlogSite[]; items?: BlogSite[]; kpi?: BlogKpi }>(
+        '/api/syncrolum/sites/blogs',
+      );
       const bList = data.blogs || data.items || [];
       setBlogs(bList);
       if (data.kpi) setKpi(data.kpi);
@@ -94,7 +96,9 @@ export function BlogsView() {
   const loadPosts = useCallback(async (blogId: string) => {
     setLoadingPosts(true);
     try {
-      const data = await api<{ posts?: BlogPost[]; items?: BlogPost[] }>(`/api/syncrolum/sites/blogs/${blogId}/posts`);
+      const data = await api<{ posts?: BlogPost[]; items?: BlogPost[] }>(
+        `/api/syncrolum/sites/blogs/${blogId}/posts`,
+      );
       setPosts(data.posts || data.items || []);
     } finally {
       setLoadingPosts(false);
@@ -198,7 +202,11 @@ export function BlogsView() {
     }
   }
 
-  const liveWordCount = (editingPost?.contentHtml || '').replace(/<[^>]*>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+  const liveWordCount = (editingPost?.contentHtml || '')
+    .replace(/<[^>]*>/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
 
   return (
     <div className="space-y-6">
@@ -227,7 +235,9 @@ export function BlogsView() {
             <span className="text-xs font-semibold text-slate-500">Visiteurs / Semaine</span>
             <Sparkles className="h-4 w-4 text-emerald-600" />
           </div>
-          <p className="text-2xl font-bold text-teal-700 mt-2">{kpi.weeklyVisitors.toLocaleString('fr-FR')}</p>
+          <p className="text-2xl font-bold text-teal-700 mt-2">
+            {kpi.weeklyVisitors.toLocaleString('fr-FR')}
+          </p>
           <p className="text-xs text-emerald-600 font-semibold mt-1">Trafic SEO organique</p>
         </div>
       </div>
@@ -289,7 +299,8 @@ export function BlogsView() {
           <div className="p-8 text-center text-xs text-slate-400">Chargement des articles…</div>
         ) : posts.length === 0 ? (
           <div className="p-12 text-center text-slate-400 text-xs">
-            Aucun article pour ce blog. Cliquez sur &quot;Nouvel Article&quot; pour commencer à publier !
+            Aucun article pour ce blog. Cliquez sur &quot;Nouvel Article&quot; pour commencer à
+            publier !
           </div>
         ) : (
           <div className="overflow-hidden border border-slate-100 rounded-xl">
@@ -360,7 +371,12 @@ export function BlogsView() {
       </div>
 
       {/* Modal Créer un Blog */}
-      <Modal open={showNewBlog} onClose={() => setShowNewBlog(false)} title="Créer un nouveau Blog" maxWidth="md">
+      <Modal
+        open={showNewBlog}
+        onClose={() => setShowNewBlog(false)}
+        title="Créer un nouveau Blog"
+        maxWidth="md"
+      >
         <form onSubmit={handleCreateBlog} className="space-y-4 text-xs">
           <div>
             <label className="block font-bold text-slate-700 mb-1">Nom du Blog</label>
@@ -375,7 +391,9 @@ export function BlogsView() {
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Méta-description (Max 100 caractères)</label>
+            <label className="block font-bold text-slate-700 mb-1">
+              Méta-description (Max 100 caractères)
+            </label>
             <input
               type="text"
               maxLength={100}
@@ -388,7 +406,9 @@ export function BlogsView() {
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Domaine rattaché (Optionnel)</label>
+            <label className="block font-bold text-slate-700 mb-1">
+              Domaine rattaché (Optionnel)
+            </label>
             <input
               type="text"
               value={blogDomain}
@@ -449,7 +469,9 @@ export function BlogsView() {
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Extrait court (Résumé SEO)</label>
+            <label className="block font-bold text-slate-700 mb-1">
+              Extrait court (Résumé SEO)
+            </label>
             <textarea
               rows={2}
               value={editingPost?.excerpt || ''}
@@ -461,7 +483,9 @@ export function BlogsView() {
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="font-bold text-slate-700">Contenu de l&apos;article (HTML / Markdown)</label>
+              <label className="font-bold text-slate-700">
+                Contenu de l&apos;article (HTML / Markdown)
+              </label>
               <span className="font-mono text-teal-700 font-bold bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
                 {liveWordCount} mots
               </span>

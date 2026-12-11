@@ -36,24 +36,28 @@ export async function GET(req: NextRequest): Promise<Response> {
     const linkIds = links.map((l) => l.id);
 
     // Fetch clicks within the date range
-    const clicks = linkIds.length > 0
-      ? await prisma.triggerLinkClick.findMany({
-          where: {
-            triggerLinkId: { in: linkIds },
-            clickedAt: { gte: startDate },
-          },
-          select: {
-            id: true,
-            triggerLinkId: true,
-            clickedAt: true,
-            contactId: true,
-          },
-          orderBy: { clickedAt: 'asc' },
-        })
-      : [];
+    const clicks =
+      linkIds.length > 0
+        ? await prisma.triggerLinkClick.findMany({
+            where: {
+              triggerLinkId: { in: linkIds },
+              clickedAt: { gte: startDate },
+            },
+            select: {
+              id: true,
+              triggerLinkId: true,
+              clickedAt: true,
+              contactId: true,
+            },
+            orderBy: { clickedAt: 'asc' },
+          })
+        : [];
 
     // Aggregate by date using a Map
-    const clicksMap = new Map<string, { date: string; total: number; byLink: Record<string, number> }>();
+    const clicksMap = new Map<
+      string,
+      { date: string; total: number; byLink: Record<string, number> }
+    >();
 
     for (let i = 0; i <= days; i++) {
       const d = new Date(startDate);
@@ -83,18 +87,20 @@ export async function GET(req: NextRequest): Promise<Response> {
     const timeline = Array.from(clicksMap.values()).sort((a, b) => a.date.localeCompare(b.date));
 
     // Summary per link
-    const summary = links.map((l) => {
-      const linkClicksInRange = clicks.filter((c) => c.triggerLinkId === l.id);
-      return {
-        id: l.id,
-        name: l.name,
-        slug: l.slug,
-        destinationUrl: l.destinationUrl,
-        totalClicksAllTime: l.totalClicks,
-        uniqueClicksAllTime: l.uniqueClicks,
-        clicksInRange: linkClicksInRange.length,
-      };
-    }).sort((a, b) => b.totalClicksAllTime - a.totalClicksAllTime);
+    const summary = links
+      .map((l) => {
+        const linkClicksInRange = clicks.filter((c) => c.triggerLinkId === l.id);
+        return {
+          id: l.id,
+          name: l.name,
+          slug: l.slug,
+          destinationUrl: l.destinationUrl,
+          totalClicksAllTime: l.totalClicks,
+          uniqueClicksAllTime: l.uniqueClicks,
+          clicksInRange: linkClicksInRange.length,
+        };
+      })
+      .sort((a, b) => b.totalClicksAllTime - a.totalClicksAllTime);
 
     const totalClicksInRange = clicks.length;
 

@@ -29,14 +29,14 @@ export function AiSummaryModal({ open, onClose }: Props) {
     try {
       const res = await api<{ ok: boolean; summary: SummaryData; totalAnalyzed: number }>(
         '/api/syncrolum/reputation/reviews/ai-summary',
-        { method: 'POST' }
+        { method: 'POST' },
       );
       if (res?.summary) {
         setData(res.summary);
         setTotalAnalyzed(res.totalAnalyzed || 0);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Erreur lors de la génération du résumé");
+      setError(err instanceof Error ? err.message : 'Erreur lors de la génération du résumé');
     } finally {
       setLoading(false);
     }
@@ -49,7 +49,12 @@ export function AiSummaryModal({ open, onClose }: Props) {
   }, [open]);
 
   return (
-    <Modal open={open} onClose={onClose} title="Résumé intelligent des avis (Avis IA)" maxWidth="lg">
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Résumé intelligent des avis (Avis IA)"
+      maxWidth="lg"
+    >
       <div className="space-y-5">
         {error && (
           <div className="flex items-center gap-2 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">

@@ -57,10 +57,7 @@ export async function userHasOrgAccess(userId: string, orgId: string): Promise<b
  * Rôles acceptés : OWNER, ADMIN, ACCOUNT_ADMIN (ou propriétaire d'agence parente).
  * Les membres simples (MEMBER) sont refusés.
  */
-export async function checkUserCanManageOrgApps(
-  userId: string,
-  orgId: string,
-): Promise<boolean> {
+export async function checkUserCanManageOrgApps(userId: string, orgId: string): Promise<boolean> {
   const org = await prisma.organization.findUnique({
     where: { id: orgId },
     select: { id: true, ownerId: true, parentOrganizationId: true, kind: true },
@@ -74,9 +71,7 @@ export async function checkUserCanManageOrgApps(
   });
   if (
     member &&
-    (member.role === 'OWNER' ||
-      member.role === 'ADMIN' ||
-      member.role === 'ACCOUNT_ADMIN')
+    (member.role === 'OWNER' || member.role === 'ADMIN' || member.role === 'ACCOUNT_ADMIN')
   ) {
     return true;
   }
@@ -196,8 +191,7 @@ export async function resolveMarketplaceCallerContext(
       return NextResponse.json(
         {
           error: 'FORBIDDEN',
-          message:
-            'Permissions insuffisantes pour gérer les applications de cette organisation.',
+          message: 'Permissions insuffisantes pour gérer les applications de cette organisation.',
         },
         { status: 403 },
       );

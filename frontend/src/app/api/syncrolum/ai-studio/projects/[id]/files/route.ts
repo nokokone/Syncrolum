@@ -24,7 +24,7 @@ const CreateFileSchema = z.object({
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
@@ -71,7 +71,7 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = makeRequestContext(req.headers);
   return withRequestContext(ctx, async () => {
@@ -123,8 +123,10 @@ export async function POST(
       return jsonError(`Un fichier nommé "${normalizedPath}" existe déjà dans ce projet.`, 409);
     }
 
-    const language = parsed.data.language || pathValidation.language || detectLanguageFromPath(normalizedPath);
-    const fileType = parsed.data.fileType || pathValidation.fileType || detectFileTypeFromPath(normalizedPath);
+    const language =
+      parsed.data.language || pathValidation.language || detectLanguageFromPath(normalizedPath);
+    const fileType =
+      parsed.data.fileType || pathValidation.fileType || detectFileTypeFromPath(normalizedPath);
 
     const newFile = await prisma.aIStudioFile.create({
       data: {

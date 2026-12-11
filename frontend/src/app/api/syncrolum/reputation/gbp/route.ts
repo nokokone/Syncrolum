@@ -38,13 +38,16 @@ export async function GET(req: NextRequest): Promise<Response> {
 
     const isConnected = Boolean(settings?.gbpConnected || listing?.status === 'CONNECTED');
     const gbpConfig = (settings?.gbpConfigJson as Record<string, unknown>) || {};
-    const completedTasks = Array.isArray(gbpConfig.completedTasks) ? (gbpConfig.completedTasks as string[]) : [];
+    const completedTasks = Array.isArray(gbpConfig.completedTasks)
+      ? (gbpConfig.completedTasks as string[])
+      : [];
 
     const checklist = [
       {
         id: 'name_category',
         title: 'Nom et catégories d’activité optimisés',
-        description: 'Vérifiez la catégorie principale et ajoutez jusqu’à 4 catégories secondaires.',
+        description:
+          'Vérifiez la catégorie principale et ajoutez jusqu’à 4 catégories secondaires.',
         weight: 15,
         completed: completedTasks.includes('name_category') || isConnected,
       },
@@ -58,7 +61,8 @@ export async function GET(req: NextRequest): Promise<Response> {
       {
         id: 'photos_gallery',
         title: 'Galerie photos & visite virtuelle',
-        description: 'Ajoutez une photo de couverture, un logo haute définition et au moins 10 photos.',
+        description:
+          'Ajoutez une photo de couverture, un logo haute définition et au moins 10 photos.',
         weight: 15,
         completed: completedTasks.includes('photos_gallery'),
       },
@@ -127,7 +131,8 @@ export async function PATCH(req: NextRequest): Promise<Response> {
       ...(parsed.data.completedTasks ? { completedTasks: parsed.data.completedTasks } : {}),
     };
 
-    const isConnected = parsed.data.connected !== undefined ? parsed.data.connected : settings?.gbpConnected;
+    const isConnected =
+      parsed.data.connected !== undefined ? parsed.data.connected : settings?.gbpConnected;
 
     await Promise.all([
       prisma.reputationSettings.updateMany({

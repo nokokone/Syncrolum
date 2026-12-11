@@ -75,7 +75,12 @@ export async function dispatchExternalWebhook(
   config: WebhookIntegrationConfig,
   payload: Record<string, unknown>,
   secret?: string | null,
-): Promise<{ success: boolean; statusCode?: number | undefined; responseTimeMs: number; error?: string | undefined }> {
+): Promise<{
+  success: boolean;
+  statusCode?: number | undefined;
+  responseTimeMs: number;
+  error?: string | undefined;
+}> {
   const t0 = Date.now();
   try {
     const validatedUrl = assertSafePublicUrl(config.url);
@@ -220,7 +225,9 @@ src="https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1"
       const waConfig = config as unknown as WhatsAppConfig;
       const rawPhone = waConfig.phoneNumber?.replace(/[^0-9]/g, '');
       if (rawPhone && rawPhone.length >= 8) {
-        const defaultMsg = encodeURIComponent(waConfig.defaultMessage || 'Bonjour, je vous contacte depuis votre site web.');
+        const defaultMsg = encodeURIComponent(
+          waConfig.defaultMessage || 'Bonjour, je vous contacte depuis votre site web.',
+        );
         const label = waConfig.buttonLabel || 'Discuter sur WhatsApp';
         const position = waConfig.position === 'bottom-left' ? 'left: 20px;' : 'right: 20px;';
 

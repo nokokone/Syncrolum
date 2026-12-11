@@ -128,7 +128,10 @@ export async function POST(
     const body = await req.json().catch(() => null);
     const parsed = UpsertIntegrationSchema.safeParse(body);
     if (!parsed.success) {
-      return jsonError(parsed.error.issues[0]?.message || 'Configuration d’intégration invalide.', 400);
+      return jsonError(
+        parsed.error.issues[0]?.message || 'Configuration d’intégration invalide.',
+        400,
+      );
     }
 
     const {

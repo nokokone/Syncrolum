@@ -8,7 +8,12 @@ const memberSchema = z.object({
   campaignId: z.string().min(1),
   name: z.string().min(1).max(100),
   email: z.string().email(),
-  referralCode: z.string().min(3).max(30).regex(/^[a-zA-Z0-9_-]+$/).optional(),
+  referralCode: z
+    .string()
+    .min(3)
+    .max(30)
+    .regex(/^[a-zA-Z0-9_-]+$/)
+    .optional(),
   contactId: z.string().optional().nullable(),
   status: z.enum(['ACTIVE', 'PENDING', 'SUSPENDED']).default('ACTIVE'),
 });
@@ -26,7 +31,15 @@ export async function GET(req: NextRequest) {
       ...(campaignId ? { campaignId } : {}),
     },
     include: {
-      campaign: { select: { id: true, name: true, commissionType: true, commissionValue: true, gateway: true } },
+      campaign: {
+        select: {
+          id: true,
+          name: true,
+          commissionType: true,
+          commissionValue: true,
+          gateway: true,
+        },
+      },
       _count: { select: { payouts: true } },
     },
     orderBy: { createdAt: 'desc' },
@@ -57,7 +70,10 @@ export async function POST(req: NextRequest) {
   }
 
   // GÃ©nÃ©rer referralCode si non fourni
-  const baseCode = (parsed.data.referralCode || parsed.data.name.slice(0, 4) + Math.floor(1000 + Math.random() * 9000))
+  const baseCode = (
+    parsed.data.referralCode ||
+    parsed.data.name.slice(0, 4) + Math.floor(1000 + Math.random() * 9000)
+  )
     .toLowerCase()
     .replace(/[^a-z0-9_-]/g, '');
 

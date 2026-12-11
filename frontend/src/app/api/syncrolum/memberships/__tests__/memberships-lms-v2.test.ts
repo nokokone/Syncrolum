@@ -27,16 +27,23 @@ const mockIssuedCreate = vi.fn();
 vi.mock('../../_helpers', () => ({
   requireUserAndOrg: (...args: unknown[]) => mockRequireUserAndOrg(...args),
   jsonError: (msg: string, status = 400) =>
-    new Response(JSON.stringify({ error: msg }), { status, headers: { 'Content-Type': 'application/json' } }),
+    new Response(JSON.stringify({ error: msg }), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    }),
 }));
 
 vi.mock('@/lib/server/prisma', () => ({
   prisma: {
     organization: {
-      findUnique: vi.fn().mockResolvedValue({ id: 'org_abidjan', slug: 'org-abidjan', name: 'Académie Abidjan' }),
+      findUnique: vi
+        .fn()
+        .mockResolvedValue({ id: 'org_abidjan', slug: 'org-abidjan', name: 'Académie Abidjan' }),
     },
     user: {
-      findUnique: vi.fn().mockResolvedValue({ id: 'user_123', email: 'admin@syncrolum.ci', name: 'Admin Test' }),
+      findUnique: vi
+        .fn()
+        .mockResolvedValue({ id: 'user_123', email: 'admin@syncrolum.ci', name: 'Admin Test' }),
     },
     contact: {
       findFirst: vi.fn().mockResolvedValue(null),
@@ -129,7 +136,7 @@ describe('Memberships LMS 2.0 API & Multi-Tenant Tests', () => {
           organizationId: 'org_abidjan',
           primaryColor: '#0d9488',
         }),
-      })
+      }),
     );
   });
 
@@ -146,10 +153,13 @@ describe('Memberships LMS 2.0 API & Multi-Tenant Tests', () => {
     });
 
     const { POST } = await import('../portal/magic-link/route');
-    const req = new NextRequest('http://localhost:3000/api/syncrolum/memberships/portal/magic-link', {
-      method: 'POST',
-      body: JSON.stringify({ email: 'apprenant@syncrolum.ci' }),
-    });
+    const req = new NextRequest(
+      'http://localhost:3000/api/syncrolum/memberships/portal/magic-link',
+      {
+        method: 'POST',
+        body: JSON.stringify({ email: 'apprenant@syncrolum.ci' }),
+      },
+    );
     const res = await POST(req);
 
     expect(res.status).toBe(200);

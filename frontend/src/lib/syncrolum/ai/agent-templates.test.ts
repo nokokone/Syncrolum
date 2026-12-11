@@ -1,9 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  MLM_AGENT_TEMPLATES,
-  findTemplateByKey,
-  type AgentRole,
-} from './agent-templates';
+import { MLM_AGENT_TEMPLATES, findTemplateByKey, type AgentRole } from './agent-templates';
 
 describe('MLM_AGENT_TEMPLATES Registry', () => {
   const EXPECTED_ROLES: AgentRole[] = [
@@ -64,7 +60,7 @@ describe('MLM_AGENT_TEMPLATES Registry', () => {
     const commercial = findTemplateByKey('COMMERCIAL');
     expect(commercial).toBeDefined();
     expect(commercial?.tone).toBe('CHALEUREUX');
-    expect(commercial?.ragThreshold).toBe(0.30);
+    expect(commercial?.ragThreshold).toBe(0.3);
     expect(commercial?.allowedTools).toEqual(['apply_tag', 'handover_to_human']);
 
     // 3. Support Client 24/7
@@ -84,7 +80,7 @@ describe('MLM_AGENT_TEMPLATES Registry', () => {
     const coach = findTemplateByKey('TRAINING');
     expect(coach).toBeDefined();
     expect(coach?.tone).toBe('PEDAGOGUE');
-    expect(coach?.ragThreshold).toBe(0.30);
+    expect(coach?.ragThreshold).toBe(0.3);
     expect(coach?.allowedTools).toEqual(['apply_tag']);
 
     // 6. Studio Copywriter MLM
@@ -103,7 +99,7 @@ describe('MLM_AGENT_TEMPLATES Registry', () => {
     // 8. Assistant Personnel CRM
     const assistant = findTemplateByKey('ASSISTANT');
     expect(assistant).toBeDefined();
-    expect(assistant?.ragThreshold).toBe(0.40);
+    expect(assistant?.ragThreshold).toBe(0.4);
     expect(assistant?.allowedTools).toEqual(['book_appointment', 'apply_tag']);
   });
 

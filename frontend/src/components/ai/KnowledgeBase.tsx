@@ -27,7 +27,14 @@ import {
 import { uploadAndIngestPDF, addManualQA } from '@/app/actions/knowledge';
 
 export type DocType = 'PDF' | 'FAQ_MANUELLE' | 'TXT' | 'WEB' | 'YOUTUBE' | 'DOCX' | 'XLSX';
-export type DocStatus = 'VECTORIZED' | 'READY' | 'PROCESSING' | 'QUEUED' | 'NEEDS_REVIEW' | 'FAILED' | 'ERROR';
+export type DocStatus =
+  | 'VECTORIZED'
+  | 'READY'
+  | 'PROCESSING'
+  | 'QUEUED'
+  | 'NEEDS_REVIEW'
+  | 'FAILED'
+  | 'ERROR';
 
 export interface KnowledgeFolderItem {
   id: string;
@@ -434,9 +441,12 @@ export default function KnowledgeBase({ embedded = false, organizationId }: Know
             <Database className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Centre de Connaissances Multi-Sources</h2>
+            <h2 className="text-xl font-bold text-gray-900">
+              Centre de Connaissances Multi-Sources
+            </h2>
             <p className="text-sm text-gray-500">
-              Gérez les documents, sites web, vidéos, tables et FAQs qui alimentent la mémoire vectorielle de vos agents.
+              Gérez les documents, sites web, vidéos, tables et FAQs qui alimentent la mémoire
+              vectorielle de vos agents.
             </p>
           </div>
         </div>
@@ -594,7 +604,8 @@ export default function KnowledgeBase({ embedded = false, organizationId }: Know
                 <Database className="mx-auto h-10 w-10 text-gray-300" />
                 <h4 className="text-sm font-semibold text-gray-900">Aucune source trouvée</h4>
                 <p className="text-xs text-gray-500 max-w-sm mx-auto">
-                  Importez des fichiers, des pages web, des tables ou des FAQs pour enrichir les réponses de vos agents.
+                  Importez des fichiers, des pages web, des tables ou des FAQs pour enrichir les
+                  réponses de vos agents.
                 </p>
                 <button
                   type="button"
@@ -625,7 +636,9 @@ export default function KnowledgeBase({ embedded = false, organizationId }: Know
                             <div className="flex items-center gap-3">
                               {getSourceIcon(doc.type)}
                               <div>
-                                <p className="font-medium text-gray-900 line-clamp-1">{doc.title}</p>
+                                <p className="font-medium text-gray-900 line-clamp-1">
+                                  {doc.title}
+                                </p>
                                 {doc.question && (
                                   <p className="text-xs text-gray-500 line-clamp-1">
                                     Q: {doc.question}
@@ -767,7 +780,8 @@ export default function KnowledgeBase({ embedded = false, organizationId }: Know
                   </p>
                   {submitting && (
                     <div className="mt-4 flex items-center justify-center gap-2 text-xs font-semibold text-teal-600">
-                      <Loader2 className="h-4 w-4 animate-spin" /> Ingestion et découpage en cours...
+                      <Loader2 className="h-4 w-4 animate-spin" /> Ingestion et découpage en
+                      cours...
                     </div>
                   )}
                 </div>

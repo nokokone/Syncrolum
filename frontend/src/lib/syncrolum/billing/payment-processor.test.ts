@@ -159,7 +159,9 @@ describe('PaymentProcessor (Hybride Produits vs Recharges Wallet)', () => {
 
       // Synchronisation Redis avec le nouveau solde
       expect(mockRedis.set).toHaveBeenCalledWith(`wallet:balance:${orgId}`, '15000', { ex: 60 });
-      expect(mockRedis.set).toHaveBeenCalledWith(`rezoflow:wallet:balance:${orgId}`, '15000', { ex: 60 });
+      expect(mockRedis.set).toHaveBeenCalledWith(`rezoflow:wallet:balance:${orgId}`, '15000', {
+        ex: 60,
+      });
 
       // Aucune automatisation CRM/produit
       expect(mockContactUpdate).not.toHaveBeenCalled();

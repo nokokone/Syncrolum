@@ -59,7 +59,7 @@ export function AIStudioPageSettingsModal({
               keywords: keywords.trim(),
             },
           },
-        }
+        },
       );
 
       toast(res?.message || 'Paramètres de page enregistrés.', 'success');
@@ -85,7 +85,9 @@ export function AIStudioPageSettingsModal({
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900">Paramètres & Référencement (SEO)</h3>
-              <p className="text-xs text-slate-500">Configurez l'adresse URL et l'indexation de la page</p>
+              <p className="text-xs text-slate-500">
+                Configurez l'adresse URL et l'indexation de la page
+              </p>
             </div>
           </div>
           <button
@@ -130,7 +132,9 @@ export function AIStudioPageSettingsModal({
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Balise Title SEO</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Balise Title SEO
+                </label>
                 <input
                   type="text"
                   value={seoTitle}
@@ -141,7 +145,9 @@ export function AIStudioPageSettingsModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Meta Description</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Meta Description
+                </label>
                 <textarea
                   rows={2}
                   value={seoDescription}
@@ -152,7 +158,9 @@ export function AIStudioPageSettingsModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Mots-clés (Keywords)</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Mots-clés (Keywords)
+                </label>
                 <input
                   type="text"
                   value={keywords}
@@ -180,7 +188,11 @@ export function AIStudioPageSettingsModal({
             onClick={handleSave}
             className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-700 transition disabled:opacity-50"
           >
-            {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+            {isSaving ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Check className="h-3.5 w-3.5" />
+            )}
             Enregistrer les modifications
           </button>
         </div>

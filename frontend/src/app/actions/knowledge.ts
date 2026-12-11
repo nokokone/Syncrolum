@@ -67,7 +67,9 @@ export async function uploadAndIngestPDF(formData: FormData): Promise<{
     }
 
     if (!rawText || rawText.trim().length === 0) {
-      throw new Error("Le PDF semble vide ou est composé uniquement d'images sans calque de texte.");
+      throw new Error(
+        "Le PDF semble vide ou est composé uniquement d'images sans calque de texte.",
+      );
     }
 
     // 4. Nettoyage Sémantique
@@ -161,9 +163,7 @@ export async function addManualQA(
 
     const combinedText = `Question: ${question.trim()}\nRéponse: ${answer.trim()}`;
     const title =
-      question.trim().length > 50
-        ? `${question.trim().substring(0, 50)}...`
-        : question.trim();
+      question.trim().length > 50 ? `${question.trim().substring(0, 50)}...` : question.trim();
 
     let queuedDocId: string | undefined;
     try {

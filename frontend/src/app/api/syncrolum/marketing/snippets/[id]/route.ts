@@ -11,10 +11,7 @@ const updateSnippetSchema = z.object({
   folderId: z.string().optional().nullable(),
 });
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;
@@ -30,10 +27,7 @@ export async function GET(
   return NextResponse.json({ item });
 }
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;
@@ -68,10 +62,7 @@ export async function PATCH(
   return NextResponse.json({ item: updated });
 }
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req);
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;

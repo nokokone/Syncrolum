@@ -36,8 +36,14 @@ interface PaymentLinksViewProps {
   onRefresh: () => void;
 }
 
-export function PaymentLinksView({ initialLinks = [], products = [], onRefresh }: PaymentLinksViewProps) {
-  const [links, setLinks] = useState<PaymentLinkRecord[]>(Array.isArray(initialLinks) ? initialLinks : []);
+export function PaymentLinksView({
+  initialLinks = [],
+  products = [],
+  onRefresh,
+}: PaymentLinksViewProps) {
+  const [links, setLinks] = useState<PaymentLinkRecord[]>(
+    Array.isArray(initialLinks) ? initialLinks : [],
+  );
   const [modalOpen, setModalOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -195,10 +201,11 @@ export function PaymentLinksView({ initialLinks = [], products = [], onRefresh }
                     <td className="py-3 px-4 text-center">
                       <button
                         onClick={() => handleToggleActive(link.id, link.active)}
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer ${link.active
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-slate-100 text-slate-600'
-                          }`}
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer ${
+                          link.active
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-slate-100 text-slate-600'
+                        }`}
                       >
                         {link.active ? 'Actif' : 'Inactif'}
                       </button>

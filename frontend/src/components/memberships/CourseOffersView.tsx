@@ -35,8 +35,16 @@ export interface CourseOfferItem {
   requireAddress: boolean;
   termsType: 'NONE' | 'REQUIRED' | 'CUSTOM';
   customTermsText: string | null;
-  products?: Array<{ course: { id: string; title: string; slug: string; thumbnailUrl: string | null } }>;
-  upsells?: Array<{ id: string; title: string; price: number; currency: string; targetProductTitle?: string | null }>;
+  products?: Array<{
+    course: { id: string; title: string; slug: string; thumbnailUrl: string | null };
+  }>;
+  upsells?: Array<{
+    id: string;
+    title: string;
+    price: number;
+    currency: string;
+    targetProductTitle?: string | null;
+  }>;
 }
 
 interface CourseOffersViewProps {
@@ -95,16 +103,19 @@ export function CourseOffersView({
     if (!createTitle.trim()) return;
     setCreating(true);
     try {
-      const res = await api<{ success: boolean; offer: CourseOfferItem }>('/api/syncrolum/memberships/offers', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: createTitle.trim(),
-          pricingType: createType,
-          price: createType === 'FREE' ? 0 : createPrice,
-          currency: createCurrency,
-          productIds: createProductIds,
-        }),
-      });
+      const res = await api<{ success: boolean; offer: CourseOfferItem }>(
+        '/api/syncrolum/memberships/offers',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            title: createTitle.trim(),
+            pricingType: createType,
+            price: createType === 'FREE' ? 0 : createPrice,
+            currency: createCurrency,
+            productIds: createProductIds,
+          }),
+        },
+      );
       if (res.offer) {
         await reloadOffers();
         setCreateModal(false);
@@ -145,7 +156,7 @@ export function CourseOffersView({
             termsType: selectedOffer.termsType,
             customTermsText: selectedOffer.customTermsText,
           }),
-        }
+        },
       );
       if (res.offer) {
         setSelectedOffer({ ...selectedOffer, ...res.offer });
@@ -176,7 +187,9 @@ export function CourseOffersView({
       setUpsellModal(false);
       setUpsellTitle('');
       // Recharger l'offre
-      const res = await api<{ offer: CourseOfferItem }>(`/api/syncrolum/memberships/offers/${selectedOffer.id}`);
+      const res = await api<{ offer: CourseOfferItem }>(
+        `/api/syncrolum/memberships/offers/${selectedOffer.id}`,
+      );
       if (res.offer) setSelectedOffer(res.offer);
     } catch (err) {
       console.error(err);
@@ -188,10 +201,15 @@ export function CourseOffersView({
   async function handleDeleteUpsell(upsellId: string) {
     if (!selectedOffer) return;
     try {
-      await api(`/api/syncrolum/memberships/offers/${selectedOffer.id}/upsells?upsellId=${upsellId}`, {
-        method: 'DELETE',
-      });
-      const res = await api<{ offer: CourseOfferItem }>(`/api/syncrolum/memberships/offers/${selectedOffer.id}`);
+      await api(
+        `/api/syncrolum/memberships/offers/${selectedOffer.id}/upsells?upsellId=${upsellId}`,
+        {
+          method: 'DELETE',
+        },
+      );
+      const res = await api<{ offer: CourseOfferItem }>(
+        `/api/syncrolum/memberships/offers/${selectedOffer.id}`,
+      );
       if (res.offer) setSelectedOffer(res.offer);
     } catch (err) {
       console.error(err);
@@ -224,7 +242,9 @@ export function CourseOffersView({
                   </span>
                 )}
               </div>
-              <div className="text-xs text-slate-500 font-mono mt-0.5 truncate max-w-md">{offerCheckoutUrl}</div>
+              <div className="text-xs text-slate-500 font-mono mt-0.5 truncate max-w-md">
+                {offerCheckoutUrl}
+              </div>
             </div>
           </div>
 
@@ -237,7 +257,11 @@ export function CourseOffersView({
               }}
               className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition flex items-center gap-1.5"
             >
-              {copiedUrl ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedUrl ? (
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
               {copiedUrl ? 'Lien copié !' : 'Copier le lien'}
             </button>
             <a
@@ -254,7 +278,11 @@ export function CourseOffersView({
               disabled={savingOffer}
               className="px-4 py-1.5 bg-teal-600 text-white text-xs font-semibold rounded-lg hover:bg-teal-700 transition flex items-center gap-1.5 shadow-sm"
             >
-              {savingOffer ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+              {savingOffer ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <CheckCircle2 className="w-3.5 h-3.5" />
+              )}
               {savingOffer ? 'Enregistrement...' : 'Enregistrer le Checkout'}
             </button>
           </div>
@@ -276,7 +304,9 @@ export function CourseOffersView({
             </h4>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Titre de l’offre</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Titre de l’offre
+              </label>
               <input
                 type="text"
                 value={selectedOffer.title}
@@ -287,10 +317,17 @@ export function CourseOffersView({
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Type de tarif</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Type de tarif
+                </label>
                 <select
                   value={selectedOffer.pricingType}
-                  onChange={(e) => setSelectedOffer({ ...selectedOffer, pricingType: e.target.value as 'FREE' | 'ONE_TIME' | 'RECURRING' })}
+                  onChange={(e) =>
+                    setSelectedOffer({
+                      ...selectedOffer,
+                      pricingType: e.target.value as 'FREE' | 'ONE_TIME' | 'RECURRING',
+                    })
+                  }
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none bg-white"
                 >
                   <option value="FREE">Gratuit</option>
@@ -304,7 +341,9 @@ export function CourseOffersView({
                   type="number"
                   min="0"
                   value={selectedOffer.price}
-                  onChange={(e) => setSelectedOffer({ ...selectedOffer, price: parseFloat(e.target.value) || 0 })}
+                  onChange={(e) =>
+                    setSelectedOffer({ ...selectedOffer, price: parseFloat(e.target.value) || 0 })
+                  }
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:border-teal-500"
                 />
               </div>
@@ -324,22 +363,30 @@ export function CourseOffersView({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Affiche (Poster URL)</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Affiche (Poster URL)
+                </label>
                 <input
                   type="text"
                   placeholder="https://..."
                   value={selectedOffer.checkoutPosterUrl || ''}
-                  onChange={(e) => setSelectedOffer({ ...selectedOffer, checkoutPosterUrl: e.target.value })}
+                  onChange={(e) =>
+                    setSelectedOffer({ ...selectedOffer, checkoutPosterUrl: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:border-teal-500"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Logo Checkout (URL)</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Logo Checkout (URL)
+                </label>
                 <input
                   type="text"
                   placeholder="https://..."
                   value={selectedOffer.checkoutLogoUrl || ''}
-                  onChange={(e) => setSelectedOffer({ ...selectedOffer, checkoutLogoUrl: e.target.value })}
+                  onChange={(e) =>
+                    setSelectedOffer({ ...selectedOffer, checkoutLogoUrl: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs outline-none focus:border-teal-500"
                 />
               </div>
@@ -347,13 +394,17 @@ export function CourseOffersView({
 
             {/* Champs coordonnées obligatoires */}
             <div className="p-3 bg-slate-50 border border-slate-100 rounded-lg space-y-2">
-              <span className="text-xs font-semibold text-slate-800">Coordonnées du client à la commande :</span>
+              <span className="text-xs font-semibold text-slate-800">
+                Coordonnées du client à la commande :
+              </span>
               <div className="flex items-center gap-4 text-xs text-slate-700">
                 <label className="flex items-center gap-1.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={selectedOffer.requirePhone}
-                    onChange={(e) => setSelectedOffer({ ...selectedOffer, requirePhone: e.target.checked })}
+                    onChange={(e) =>
+                      setSelectedOffer({ ...selectedOffer, requirePhone: e.target.checked })
+                    }
                     className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
                   />
                   <span>Exiger le numéro de téléphone</span>
@@ -362,7 +413,9 @@ export function CourseOffersView({
                   <input
                     type="checkbox"
                     checked={selectedOffer.requireAddress}
-                    onChange={(e) => setSelectedOffer({ ...selectedOffer, requireAddress: e.target.checked })}
+                    onChange={(e) =>
+                      setSelectedOffer({ ...selectedOffer, requireAddress: e.target.checked })
+                    }
                     className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
                   />
                   <span>Exiger l’adresse postale</span>
@@ -374,12 +427,16 @@ export function CourseOffersView({
             <div className="flex items-center justify-between p-3 border border-amber-200 bg-amber-50/50 rounded-lg">
               <div>
                 <div className="text-xs font-semibold text-amber-900">Activer le Mode Test</div>
-                <div className="text-[11px] text-amber-700">Permet de simuler des paiements sans débit réel.</div>
+                <div className="text-[11px] text-amber-700">
+                  Permet de simuler des paiements sans débit réel.
+                </div>
               </div>
               <input
                 type="checkbox"
                 checked={selectedOffer.isTestMode}
-                onChange={(e) => setSelectedOffer({ ...selectedOffer, isTestMode: e.target.checked })}
+                onChange={(e) =>
+                  setSelectedOffer({ ...selectedOffer, isTestMode: e.target.checked })
+                }
                 className="h-4 w-4 rounded border-amber-300 text-amber-600 focus:ring-amber-500"
               />
             </div>
@@ -401,14 +458,21 @@ export function CourseOffersView({
               </div>
 
               {(selectedOffer.upsells || []).length === 0 ? (
-                <div className="text-xs text-slate-400 italic">Aucun upsell configuré pour ce checkout.</div>
+                <div className="text-xs text-slate-400 italic">
+                  Aucun upsell configuré pour ce checkout.
+                </div>
               ) : (
                 <div className="space-y-2">
                   {selectedOffer.upsells?.map((u) => (
-                    <div key={u.id} className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-xs">
+                    <div
+                      key={u.id}
+                      className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-xs"
+                    >
                       <div>
                         <div className="font-semibold text-slate-800">{u.title}</div>
-                        <div className="text-teal-700 font-mono font-bold">+{u.price} {u.currency}</div>
+                        <div className="text-teal-700 font-mono font-bold">
+                          +{u.price} {u.currency}
+                        </div>
                       </div>
                       <button
                         type="button"
@@ -428,14 +492,20 @@ export function CourseOffersView({
           <div className="bg-slate-100 p-5 rounded-xl border border-slate-200 sticky top-4">
             <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center justify-between">
               <span>Aperçu en direct (Apprenant)</span>
-              <span className="text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded">Prévisualisation</span>
+              <span className="text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded">
+                Prévisualisation
+              </span>
             </div>
 
             <div className="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
               {/* Poster ou Image */}
               {selectedOffer.checkoutPosterUrl ? (
                 <div className="h-32 bg-slate-200 overflow-hidden">
-                  <img src={selectedOffer.checkoutPosterUrl} alt="Poster" className="w-full h-full object-cover" />
+                  <img
+                    src={selectedOffer.checkoutPosterUrl}
+                    alt="Poster"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
               ) : (
                 <div className="h-24 bg-gradient-to-r from-teal-600 to-emerald-600 flex items-center justify-center text-white font-bold text-sm">
@@ -451,7 +521,9 @@ export function CourseOffersView({
                   </div>
                   <div className="text-right">
                     <div className="text-base font-bold text-teal-700">
-                      {selectedOffer.pricingType === 'FREE' ? 'Gratuit' : `${selectedOffer.price} ${selectedOffer.currency}`}
+                      {selectedOffer.pricingType === 'FREE'
+                        ? 'Gratuit'
+                        : `${selectedOffer.price} ${selectedOffer.currency}`}
                     </div>
                   </div>
                 </div>
@@ -460,18 +532,33 @@ export function CourseOffersView({
                 <div className="space-y-2 text-xs">
                   <div>
                     <label className="text-slate-500 text-[11px]">Email</label>
-                    <input type="text" disabled placeholder="apprenant@exemple.com" className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded text-slate-600 text-xs" />
+                    <input
+                      type="text"
+                      disabled
+                      placeholder="apprenant@exemple.com"
+                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded text-slate-600 text-xs"
+                    />
                   </div>
                   {selectedOffer.requirePhone && (
                     <div>
                       <label className="text-slate-500 text-[11px]">Numéro de téléphone</label>
-                      <input type="text" disabled placeholder="+225 07 00 00 00 00" className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded text-slate-600 text-xs" />
+                      <input
+                        type="text"
+                        disabled
+                        placeholder="+225 07 00 00 00 00"
+                        className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded text-slate-600 text-xs"
+                      />
                     </div>
                   )}
                   {selectedOffer.requireAddress && (
                     <div>
                       <label className="text-slate-500 text-[11px]">Adresse de facturation</label>
-                      <input type="text" disabled placeholder="Abidjan, Cocody..." className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded text-slate-600 text-xs" />
+                      <input
+                        type="text"
+                        disabled
+                        placeholder="Abidjan, Cocody..."
+                        className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded text-slate-600 text-xs"
+                      />
                     </div>
                   )}
                 </div>
@@ -479,7 +566,9 @@ export function CourseOffersView({
                 {/* Simulation Passerelles de Paiement */}
                 {selectedOffer.pricingType !== 'FREE' && (
                   <div className="pt-2 border-t border-slate-100 space-y-2">
-                    <span className="text-[11px] font-semibold text-slate-700 block">Moyen de paiement :</span>
+                    <span className="text-[11px] font-semibold text-slate-700 block">
+                      Moyen de paiement :
+                    </span>
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="p-2 border-2 border-teal-600 bg-teal-50/50 rounded-lg font-semibold text-teal-800 flex items-center justify-center gap-1.5">
                         <Smartphone className="w-3.5 h-3.5 text-teal-600" />
@@ -498,7 +587,9 @@ export function CourseOffersView({
                   disabled
                   className="w-full py-2.5 bg-teal-600 text-white rounded-lg text-xs font-bold shadow-sm"
                 >
-                  {selectedOffer.pricingType === 'FREE' ? 'Accéder Gratuitement' : `Payer ${selectedOffer.price} ${selectedOffer.currency}`}
+                  {selectedOffer.pricingType === 'FREE'
+                    ? 'Accéder Gratuitement'
+                    : `Payer ${selectedOffer.price} ${selectedOffer.currency}`}
                 </button>
               </div>
             </div>
@@ -511,11 +602,18 @@ export function CourseOffersView({
             <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4 border border-slate-200">
               <div className="flex items-center justify-between">
                 <h4 className="text-base font-semibold text-slate-900">Ajouter une Offre Upsell</h4>
-                <button onClick={() => setUpsellModal(false)} className="text-slate-400 hover:text-slate-600 text-sm">✕</button>
+                <button
+                  onClick={() => setUpsellModal(false)}
+                  className="text-slate-400 hover:text-slate-600 text-sm"
+                >
+                  ✕
+                </button>
               </div>
               <form onSubmit={handleAddUpsell} className="space-y-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Titre de l’Upsell</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Titre de l’Upsell
+                  </label>
                   <input
                     type="text"
                     required
@@ -526,7 +624,9 @@ export function CourseOffersView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Prix additionnel ({selectedOffer.currency})</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Prix additionnel ({selectedOffer.currency})
+                  </label>
                   <input
                     type="number"
                     min="0"
@@ -541,7 +641,11 @@ export function CourseOffersView({
                   disabled={addingUpsell}
                   className="w-full py-2 bg-teal-600 text-white rounded-lg text-xs font-medium hover:bg-teal-700 transition flex items-center justify-center gap-2"
                 >
-                  {addingUpsell ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                  {addingUpsell ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Plus className="w-3.5 h-3.5" />
+                  )}
                   Ajouter au Checkout
                 </button>
               </form>
@@ -581,7 +685,8 @@ export function CourseOffersView({
           <Tag className="w-10 h-10 text-teal-600 mx-auto opacity-70" />
           <h4 className="text-sm font-bold text-slate-900">Aucune offre commerciale</h4>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Créez une offre pour packager une ou plusieurs formations, définir vos tarifs et générer vos pages de paiement personnalisées.
+            Créez une offre pour packager une ou plusieurs formations, définir vos tarifs et générer
+            vos pages de paiement personnalisées.
           </p>
           <button
             onClick={() => setCreateModal(true)}
@@ -646,12 +751,19 @@ export function CourseOffersView({
                 <Tag className="w-4 h-4 text-teal-600" />
                 Nouvelle Offre Commerciale
               </h4>
-              <button onClick={() => setCreateModal(false)} className="text-slate-400 hover:text-slate-600 text-sm">✕</button>
+              <button
+                onClick={() => setCreateModal(false)}
+                className="text-slate-400 hover:text-slate-600 text-sm"
+              >
+                ✕
+              </button>
             </div>
 
             <form onSubmit={handleCreateOffer} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Titre de l’offre</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Titre de l’offre
+                </label>
                 <input
                   type="text"
                   required
@@ -663,7 +775,9 @@ export function CourseOffersView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Tarification</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Tarification
+                </label>
                 <div className="grid grid-cols-3 gap-2 text-xs">
                   {[
                     { id: 'FREE', label: 'Gratuit' },
@@ -714,10 +828,15 @@ export function CourseOffersView({
               )}
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Formations incluses</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Formations incluses
+                </label>
                 <div className="max-h-32 overflow-y-auto space-y-1.5 border border-slate-200 rounded-lg p-2">
                   {availableCourses.map((c) => (
-                    <label key={c.id} className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                    <label
+                      key={c.id}
+                      className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"
+                    >
                       <input
                         type="checkbox"
                         checked={createProductIds.includes(c.id)}
@@ -738,7 +857,11 @@ export function CourseOffersView({
                 disabled={creating}
                 className="w-full py-2.5 bg-teal-600 text-white rounded-lg text-xs font-semibold hover:bg-teal-700 transition flex items-center justify-center gap-2"
               >
-                {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                {creating ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Plus className="w-3.5 h-3.5" />
+                )}
                 Créer l’offre et Ouvrir le Checkout
               </button>
             </form>

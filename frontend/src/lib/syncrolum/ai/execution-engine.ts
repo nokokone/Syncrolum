@@ -2,7 +2,10 @@ import { prisma } from '@/lib/server/prisma';
 import { GoogleGenAI, Type } from '@google/genai';
 import { RebillingEngine } from '@/lib/syncrolum/billing/rebilling-engine';
 import { debitWalletAtomically } from '@/lib/syncrolum/billing/wallet';
-import { sendOmnichannelMessage, type OmnichannelDispatchResult } from '@/lib/syncrolum/communications/dispatcher';
+import {
+  sendOmnichannelMessage,
+  type OmnichannelDispatchResult,
+} from '@/lib/syncrolum/communications/dispatcher';
 import { KnowledgeRetrievalService } from './rag-retrieval';
 import { AiPricingEngine } from './pricing-and-quotas';
 import { AI_PRICING_XOF } from '@/lib/syncrolum/billing/ai-pricing';
@@ -36,10 +39,12 @@ export interface ProcessAgentMessageOptions {
   channel?: 'SMS' | 'WHATSAPP' | undefined;
   forceProvider?: 'google' | 'openrouter' | undefined;
   dryRun?: boolean | undefined;
-  mockReplies?: {
-    textReply?: string | undefined;
-    tokensUsed?: number | undefined;
-  } | undefined;
+  mockReplies?:
+    | {
+        textReply?: string | undefined;
+        tokensUsed?: number | undefined;
+      }
+    | undefined;
 }
 
 /**
@@ -129,7 +134,7 @@ export class AgentExecutionEngine {
         AI_PRICING_XOF.PREFLIGHT_MIN_BALANCE_XOF,
       );
       if (!hasFunds) {
-        log.warn('[ExecutionEngine] Fonds insuffisants pour déclencher l\'IA', {
+        log.warn("[ExecutionEngine] Fonds insuffisants pour déclencher l'IA", {
           organizationId,
           contactId,
         });
@@ -239,10 +244,13 @@ export class AgentExecutionEngine {
           })
         : [];
 
-      const history = (recentLogs ?? []).slice().reverse().map((msg) => ({
-        role: msg.status === 'RECEIVED' ? 'user' : 'assistant',
-        content: msg.body,
-      }));
+      const history = (recentLogs ?? [])
+        .slice()
+        .reverse()
+        .map((msg) => ({
+          role: msg.status === 'RECEIVED' ? 'user' : 'assistant',
+          content: msg.body,
+        }));
 
       // Construction du Prompt Système Unifié
       const contactName =
@@ -259,7 +267,8 @@ ${relevantContext || 'Aucune donnée contextuelle spécifique.'}
 Si la question nécessite une intervention humaine ou sort de ton champ d'action, utilise handover_to_human.`;
 
       // 6. Routeur LLM Agnostique avec Fallback Automatique
-      const primaryProvider = options?.forceProvider ?? (agent.modelProvider as 'google' | 'openrouter');
+      const primaryProvider =
+        options?.forceProvider ?? (agent.modelProvider as 'google' | 'openrouter');
       let usedProvider = primaryProvider;
       let usedModel = agent.modelId;
       let replyText = '';
@@ -297,8 +306,7 @@ Si la question nécessite une intervention humaine ou sort de ton champ d'action
           fallbackTriggered = true;
           // Bascule inverse : google -> openrouter ou openrouter -> google
           usedProvider = primaryProvider === 'google' ? 'openrouter' : 'google';
-          usedModel =
-            usedProvider === 'google' ? 'gemini-1.5-flash' : 'deepseek/deepseek-chat';
+          usedModel = usedProvider === 'google' ? 'gemini-1.5-flash' : 'deepseek/deepseek-chat';
 
           const fallbackResult = await this.invokeModel(
             usedProvider,
@@ -370,7 +378,7 @@ Si la question nécessite une intervention humaine ou sort de ton champ d'action
           },
         })
         .catch((err) => {
-          log.warn('[ExecutionEngine] Échec d\'écriture AiUsageLog', {
+          log.warn("[ExecutionEngine] Échec d'écriture AiUsageLog", {
             error: err instanceof Error ? err.message : String(err),
           });
         });
@@ -389,7 +397,7 @@ Si la question nécessite une intervention humaine ou sort de ton champ d'action
       };
     } catch (error: unknown) {
       const errorMsg = error instanceof Error ? error.message : String(error);
-      log.error('[ExecutionEngine] Erreur fatale dans l\'exécution de l\'agent IA', {
+      log.error("[ExecutionEngine] Erreur fatale dans l'exécution de l'agent IA", {
         error: errorMsg,
         contactId,
         organizationId,
@@ -439,7 +447,8 @@ Si la question nécessite une intervention humaine ou sort de ton champ d'action
         { role: 'user', parts: [{ text: incomingMessage }] },
       ];
 
-      const cleanModelId = (modelId.includes('/') ? modelId.split('/')[1] : modelId) ?? 'gemini-1.5-flash';
+      const cleanModelId =
+        (modelId.includes('/') ? modelId.split('/')[1] : modelId) ?? 'gemini-1.5-flash';
 
       const response = await ai.models.generateContent({
         model: cleanModelId,
@@ -454,7 +463,13 @@ Si la question nécessite une intervention humaine ou sort de ton champ d'action
       const toolResults: ToolCallExecutionResult[] = [];
       if (response.functionCalls && response.functionCalls.length > 0) {
         for (const call of response.functionCalls) {
-          const res = await this.executeToolCall(call, contactId, organizationId, contactPhone, dryRun);
+          const res = await this.executeToolCall(
+            call,
+            contactId,
+            organizationId,
+            contactPhone,
+            dryRun,
+          );
           toolResults.push(res);
         }
       }
@@ -573,7 +588,8 @@ Si la question nécessite une intervention humaine ou sort de ton champ d'action
 
       case 'book_appointment': {
         const datetimeIso = String(args.datetimeIso || '');
-        const durationMinutes = typeof args.durationMinutes === 'number' ? args.durationMinutes : 30;
+        const durationMinutes =
+          typeof args.durationMinutes === 'number' ? args.durationMinutes : 30;
         const startAt = new Date(datetimeIso);
 
         if (Number.isNaN(startAt.getTime())) {

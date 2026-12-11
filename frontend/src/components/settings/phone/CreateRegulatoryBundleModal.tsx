@@ -70,9 +70,12 @@ export function CreateRegulatoryBundleModal({
               <FileText className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">Nouveau dossier réglementaire KYC</h3>
+              <h3 className="text-base font-bold text-slate-900">
+                Nouveau dossier réglementaire KYC
+              </h3>
               <p className="text-xs text-slate-500">
-                Fournissez vos informations légales pour activer des numéros locaux soumis à réglementation.
+                Fournissez vos informations légales pour activer des numéros locaux soumis à
+                réglementation.
               </p>
             </div>
           </div>
@@ -166,9 +169,7 @@ export function CreateRegulatoryBundleModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Ville *
-              </label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Ville *</label>
               <input
                 type="text"
                 required
@@ -179,9 +180,7 @@ export function CreateRegulatoryBundleModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Code postal
-              </label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Code postal</label>
               <input
                 type="text"
                 placeholder="Ex: 01 BP 1000"

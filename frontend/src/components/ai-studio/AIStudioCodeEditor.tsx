@@ -27,10 +27,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import { api } from '@/lib/api';
-import {
-  diagnoseCode,
-  type CodeDiagnostic,
-} from '@/lib/ai-studio/code-editor/code-diagnostics';
+import { diagnoseCode, type CodeDiagnostic } from '@/lib/ai-studio/code-editor/code-diagnostics';
 import {
   formatCode,
   computeCodeDiff,
@@ -71,9 +68,7 @@ export function AIStudioCodeEditor({
     const defaultPath = files[0]?.path || 'index.html';
     return files.length > 0 ? [defaultPath] : ['index.html'];
   });
-  const [activeFilePath, setActiveFilePath] = useState<string>(
-    files[0]?.path || 'index.html'
-  );
+  const [activeFilePath, setActiveFilePath] = useState<string>(files[0]?.path || 'index.html');
 
   // Unsaved changes tracking: path -> boolean
   const [dirtyFiles, setDirtyFiles] = useState<Record<string, boolean>>({});
@@ -141,7 +136,7 @@ export function AIStudioCodeEditor({
   const handleContentChange = (newContent: string) => {
     if (!activeFile) return;
     setFileList((prev) =>
-      prev.map((f) => (f.path === activeFilePath ? { ...f, content: newContent } : f))
+      prev.map((f) => (f.path === activeFilePath ? { ...f, content: newContent } : f)),
     );
     setDirtyFiles((prev) => ({ ...prev, [activeFilePath]: true }));
   };
@@ -230,10 +225,10 @@ export function AIStudioCodeEditor({
             content: normalized.endsWith('.html')
               ? '<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="UTF-8">\n  <title>Titre</title>\n</head>\n<body>\n  <main></main>\n</body>\n</html>'
               : normalized.endsWith('.json')
-              ? '{\n  \n}'
-              : '',
+                ? '{\n  \n}'
+                : '',
           },
-        }
+        },
       );
 
       const createdFile = res.file || {
@@ -388,12 +383,10 @@ export function AIStudioCodeEditor({
   const getFileIcon = (filePath: string) => {
     if (filePath.endsWith('.html') || filePath.endsWith('.htm'))
       return <FileCode className="h-3.5 w-3.5 text-orange-500" />;
-    if (filePath.endsWith('.css'))
-      return <FileCode className="h-3.5 w-3.5 text-teal-500" />;
+    if (filePath.endsWith('.css')) return <FileCode className="h-3.5 w-3.5 text-teal-500" />;
     if (filePath.endsWith('.js') || filePath.endsWith('.ts'))
       return <Code2 className="h-3.5 w-3.5 text-amber-500" />;
-    if (filePath.endsWith('.json'))
-      return <FileJson className="h-3.5 w-3.5 text-emerald-500" />;
+    if (filePath.endsWith('.json')) return <FileJson className="h-3.5 w-3.5 text-emerald-500" />;
     return <FileText className="h-3.5 w-3.5 text-slate-400" />;
   };
 
@@ -711,7 +704,9 @@ export function AIStudioCodeEditor({
               <div className="w-1/2 h-full border-l-2 border-slate-700 bg-white flex flex-col">
                 <div className="flex items-center justify-between bg-slate-100 border-b border-slate-300 px-3 py-1.5 text-[11px] text-slate-700 font-semibold">
                   <span>Aperçu Sandbox Live</span>
-                  <span className="text-[10px] text-teal-700 font-bold">Synchronisé en temps réel</span>
+                  <span className="text-[10px] text-teal-700 font-bold">
+                    Synchronisé en temps réel
+                  </span>
                 </div>
                 <iframe
                   title="Split Preview Sandbox"
@@ -783,8 +778,7 @@ export function AIStudioCodeEditor({
                   </span>
                 ) : (
                   <span className="flex items-center gap-1 text-emerald-400 font-bold">
-                    <Check className="h-3 w-3" />
-                    0 erreur
+                    <Check className="h-3 w-3" />0 erreur
                   </span>
                 )}
               </div>
@@ -861,8 +855,8 @@ export function AIStudioCodeEditor({
                   {aiAction === 'EXPLAIN'
                     ? 'Explication du code'
                     : aiAction === 'FIX_ERRORS'
-                    ? 'Correction des anomalies'
-                    : 'Refactorisation & Optimisation'}
+                      ? 'Correction des anomalies'
+                      : 'Refactorisation & Optimisation'}
                 </h3>
               </div>
               <button
@@ -913,8 +907,8 @@ export function AIStudioCodeEditor({
                               line.type === 'added'
                                 ? 'bg-emerald-950/70 text-emerald-300'
                                 : line.type === 'removed'
-                                ? 'bg-rose-950/70 text-rose-300'
-                                : 'text-slate-400'
+                                  ? 'bg-rose-950/70 text-rose-300'
+                                  : 'text-slate-400'
                             }`}
                           >
                             <span className="select-none inline-block w-4 mr-2 text-slate-600">

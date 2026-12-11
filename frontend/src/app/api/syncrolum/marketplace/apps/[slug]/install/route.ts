@@ -2,10 +2,7 @@ export const runtime = 'nodejs';
 
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import {
-  installMarketplaceApp,
-  uninstallMarketplaceApp,
-} from '@/lib/server/marketplace/service';
+import { installMarketplaceApp, uninstallMarketplaceApp } from '@/lib/server/marketplace/service';
 import { resolveMarketplaceCallerContext } from '@/lib/server/marketplace/auth';
 
 const InstallPayloadSchema = z.object({
@@ -13,10 +10,7 @@ const InstallPayloadSchema = z.object({
   resellPriceCents: z.number().int().nonnegative().optional().nullable(),
 });
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ slug: string }> },
-) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const context = await resolveMarketplaceCallerContext(req, {
     requireManagePermission: true,
   });
@@ -57,10 +51,7 @@ export async function POST(
   }
 }
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ slug: string }> },
-) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const context = await resolveMarketplaceCallerContext(req, {
     requireManagePermission: true,
   });

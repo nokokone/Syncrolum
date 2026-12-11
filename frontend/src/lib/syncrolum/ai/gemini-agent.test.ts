@@ -72,11 +72,7 @@ describe('SyncrolumAIAgent (Gemini 1.5 Flash Tool Calling)', () => {
       ai_settings: { isAiEnabled: false },
     });
 
-    const res = await SyncrolumAIAgent.processInboundConversation(
-      'c_1',
-      'org_disabled',
-      'Bonjour',
-    );
+    const res = await SyncrolumAIAgent.processInboundConversation('c_1', 'org_disabled', 'Bonjour');
 
     expect(res.processed).toBe(false);
     expect(res.reason).toBe('AI_DISABLED');

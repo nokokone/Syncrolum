@@ -6,8 +6,7 @@ mockNextCookies();
 
 vi.mock('@/app/api/syncrolum/_helpers', () => ({
   requireUserAndOrg: vi.fn(),
-  jsonError: (msg: string, status = 400) =>
-    NextResponse.json({ error: msg }, { status }),
+  jsonError: (msg: string, status = 400) => NextResponse.json({ error: msg }, { status }),
 }));
 
 vi.mock('@/lib/server/phone/service', () => ({
@@ -90,12 +89,18 @@ describe('Phone System API Routes — HTTP Contract & Multi-Tenant', () => {
       { id: 'num_1', e164Number: '+22507001122', friendlyName: 'Ligne Support' } as any,
     ]);
 
-    const req = new NextRequest('http://localhost:3003/api/syncrolum/settings/phone/numbers?query=07');
+    const req = new NextRequest(
+      'http://localhost:3003/api/syncrolum/settings/phone/numbers?query=07',
+    );
     const res = await numbersGET(req);
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.numbers.length).toBe(1);
-    expect(mockListNumbers).toHaveBeenCalledWith('org_mock_1', { query: '07', type: undefined, status: undefined });
+    expect(mockListNumbers).toHaveBeenCalledWith('org_mock_1', {
+      query: '07',
+      type: undefined,
+      status: undefined,
+    });
   });
 
   it('POST /numbers valide le payload Zod et achète le numéro', async () => {
@@ -122,10 +127,13 @@ describe('Phone System API Routes — HTTP Contract & Multi-Tenant', () => {
     const body = await res.json();
     expect(body.success).toBe(true);
     expect(body.number.id).toBe('num_new');
-    expect(mockBuyNumber).toHaveBeenCalledWith('org_mock_1', expect.objectContaining({
-      e164Number: '+22507014589',
-      countryCode: 'CI',
-    }));
+    expect(mockBuyNumber).toHaveBeenCalledWith(
+      'org_mock_1',
+      expect.objectContaining({
+        e164Number: '+22507014589',
+        countryCode: 'CI',
+      }),
+    );
   });
 
   it('PATCH /numbers/[id] met à jour la configuration du numéro', async () => {
@@ -134,14 +142,17 @@ describe('Phone System API Routes — HTTP Contract & Multi-Tenant', () => {
       forwardingNumber: '+22507112233',
     } as any);
 
-    const req = new NextRequest('http://localhost:3003/api/syncrolum/settings/phone/numbers/num_1', {
-      method: 'PATCH',
-      body: JSON.stringify({
-        forwardingNumber: '+22507112233',
-        callTimeoutSec: 25,
-      }),
-      headers: { 'Content-Type': 'application/json' },
-    });
+    const req = new NextRequest(
+      'http://localhost:3003/api/syncrolum/settings/phone/numbers/num_1',
+      {
+        method: 'PATCH',
+        body: JSON.stringify({
+          forwardingNumber: '+22507112233',
+          callTimeoutSec: 25,
+        }),
+        headers: { 'Content-Type': 'application/json' },
+      },
+    );
 
     const res = await numberPATCH(req, { params: Promise.resolve({ id: 'num_1' }) });
     expect(res.status).toBe(200);
@@ -152,9 +163,12 @@ describe('Phone System API Routes — HTTP Contract & Multi-Tenant', () => {
   it('DELETE /numbers/[id] libère le numéro', async () => {
     mockDeleteNumber.mockResolvedValueOnce({ success: true, id: 'num_1' });
 
-    const req = new NextRequest('http://localhost:3003/api/syncrolum/settings/phone/numbers/num_1', {
-      method: 'DELETE',
-    });
+    const req = new NextRequest(
+      'http://localhost:3003/api/syncrolum/settings/phone/numbers/num_1',
+      {
+        method: 'DELETE',
+      },
+    );
 
     const res = await numberDELETE(req, { params: Promise.resolve({ id: 'num_1' }) });
     expect(res.status).toBe(200);
@@ -167,13 +181,15 @@ describe('Phone System API Routes — HTTP Contract & Multi-Tenant', () => {
       { e164Number: '+22507014589', countryCode: 'CI', region: 'Abidjan' } as any,
     ]);
 
-    const req = new NextRequest('http://localhost:3003/api/syncrolum/settings/phone/numbers/search-available?countryCode=CI&types=MOBILE');
+    const req = new NextRequest(
+      'http://localhost:3003/api/syncrolum/settings/phone/numbers/search-available?countryCode=CI&types=MOBILE',
+    );
     const res = await searchGET(req);
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.numbers.length).toBe(1);
     expect(mockSearchAvailable).toHaveBeenCalledWith(
-      expect.objectContaining({ countryCode: 'CI', types: ['MOBILE'] })
+      expect.objectContaining({ countryCode: 'CI', types: ['MOBILE'] }),
     );
   });
 
@@ -230,11 +246,14 @@ describe('Phone System API Routes — HTTP Contract & Multi-Tenant', () => {
       missedCallTextBackEnabled: false,
     } as any);
 
-    const patchReq = new NextRequest('http://localhost:3003/api/syncrolum/settings/phone/advanced', {
-      method: 'PATCH',
-      body: JSON.stringify({ missedCallTextBackEnabled: false }),
-      headers: { 'Content-Type': 'application/json' },
-    });
+    const patchReq = new NextRequest(
+      'http://localhost:3003/api/syncrolum/settings/phone/advanced',
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ missedCallTextBackEnabled: false }),
+        headers: { 'Content-Type': 'application/json' },
+      },
+    );
     const patchRes = await advancedPATCH(patchReq);
     expect(patchRes.status).toBe(200);
     const patchBody = await patchRes.json();

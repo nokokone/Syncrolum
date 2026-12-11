@@ -24,7 +24,10 @@ export async function POST(
     const body = await req.json();
     const parsed = DeploySchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: 'INVALID_DATA', details: parsed.error.format() }, { status: 400 });
+      return NextResponse.json(
+        { error: 'INVALID_DATA', details: parsed.error.format() },
+        { status: 400 },
+      );
     }
 
     if (parsed.data.mode === 'CHECK_CONFLICTS') {

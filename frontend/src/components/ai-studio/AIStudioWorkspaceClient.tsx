@@ -49,10 +49,7 @@ import {
   duplicateSection,
   deleteSection,
 } from '@/lib/ai-studio/visual-builder/blocks-library';
-import {
-  HistoryStore,
-  handleHistoryShortcuts,
-} from '@/lib/ai-studio/visual-builder/history-store';
+import { HistoryStore, handleHistoryShortcuts } from '@/lib/ai-studio/visual-builder/history-store';
 
 type WorkspaceProject = {
   id: string;
@@ -138,7 +135,9 @@ export function AIStudioWorkspaceClient({
   const [settingsModalPage, setSettingsModalPage] = useState<any | null>(null);
 
   // Undo / Redo & Auto-save history
-  const historyStoreRef = useRef<HistoryStore<SectionBlock[]>>(new HistoryStore<SectionBlock[]>([]));
+  const historyStoreRef = useRef<HistoryStore<SectionBlock[]>>(
+    new HistoryStore<SectionBlock[]>([]),
+  );
   const [, setHistoryTick] = useState(0);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -157,7 +156,7 @@ export function AIStudioWorkspaceClient({
     setLoading(true);
     try {
       const res = await api<{ project?: WorkspaceProject }>(
-        `/api/syncrolum/ai-studio/projects/${projectId}`
+        `/api/syncrolum/ai-studio/projects/${projectId}`,
       );
       if (res?.project) {
         setProject(res.project);
@@ -182,7 +181,9 @@ export function AIStudioWorkspaceClient({
   }, [loadProject]);
 
   // Current active page
-  const activePage = project?.pages.find((p) => p.slug === activePageSlug || p.path === activePageSlug) || project?.pages[0];
+  const activePage =
+    project?.pages.find((p) => p.slug === activePageSlug || p.path === activePageSlug) ||
+    project?.pages[0];
 
   // Auto-save debounce (1500ms) to PATCH /pages/[pageId]
   const triggerAutoSave = useCallback(
@@ -206,7 +207,7 @@ export function AIStudioWorkspaceClient({
         }
       }, 1500);
     },
-    [projectId, toast]
+    [projectId, toast],
   );
 
   // Undo / Redo handlers
@@ -218,10 +219,12 @@ export function AIStudioWorkspaceClient({
       setProject((p) =>
         p
           ? {
-            ...p,
-            pages: p.pages.map((pg) => (pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg)),
-          }
-          : null
+              ...p,
+              pages: p.pages.map((pg) =>
+                pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg,
+              ),
+            }
+          : null,
       );
       triggerAutoSave(activePage.id, newLayout);
     }
@@ -235,10 +238,12 @@ export function AIStudioWorkspaceClient({
       setProject((p) =>
         p
           ? {
-            ...p,
-            pages: p.pages.map((pg) => (pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg)),
-          }
-          : null
+              ...p,
+              pages: p.pages.map((pg) =>
+                pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg,
+              ),
+            }
+          : null,
       );
       triggerAutoSave(activePage.id, newLayout);
     }
@@ -266,10 +271,12 @@ export function AIStudioWorkspaceClient({
     setProject((prev) =>
       prev
         ? {
-          ...prev,
-          pages: prev.pages.map((pg) => (pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg)),
-        }
-        : null
+            ...prev,
+            pages: prev.pages.map((pg) =>
+              pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg,
+            ),
+          }
+        : null,
     );
 
     triggerAutoSave(activePage.id, newLayout);
@@ -289,10 +296,12 @@ export function AIStudioWorkspaceClient({
     setProject((prev) =>
       prev
         ? {
-          ...prev,
-          pages: prev.pages.map((pg) => (pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg)),
-        }
-        : null
+            ...prev,
+            pages: prev.pages.map((pg) =>
+              pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg,
+            ),
+          }
+        : null,
     );
     triggerAutoSave(activePage.id, newLayout);
   };
@@ -309,10 +318,12 @@ export function AIStudioWorkspaceClient({
     setProject((prev) =>
       prev
         ? {
-          ...prev,
-          pages: prev.pages.map((pg) => (pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg)),
-        }
-        : null
+            ...prev,
+            pages: prev.pages.map((pg) =>
+              pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg,
+            ),
+          }
+        : null,
     );
     triggerAutoSave(activePage.id, newLayout);
     toast('Section dupliquée !', 'success');
@@ -330,10 +341,12 @@ export function AIStudioWorkspaceClient({
     setProject((prev) =>
       prev
         ? {
-          ...prev,
-          pages: prev.pages.map((pg) => (pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg)),
-        }
-        : null
+            ...prev,
+            pages: prev.pages.map((pg) =>
+              pg.id === activePage.id ? { ...pg, layoutTreeJson: newLayout } : pg,
+            ),
+          }
+        : null,
     );
     triggerAutoSave(activePage.id, newLayout);
     toast('Section supprimée.', 'info');
@@ -348,7 +361,7 @@ export function AIStudioWorkspaceClient({
     try {
       const res = await api<{ success: boolean; message: string; project?: WorkspaceProject }>(
         `/api/syncrolum/ai-studio/projects/${projectId}/pages/${pageId}`,
-        { method: 'DELETE' }
+        { method: 'DELETE' },
       );
       if (res?.project) {
         setProject(res.project);
@@ -376,7 +389,12 @@ export function AIStudioWorkspaceClient({
 
   const handleApplyContentChange = (
     nodeId: string,
-    updates: { text?: string | undefined; href?: string | undefined; src?: string | undefined; alt?: string | undefined }
+    updates: {
+      text?: string | undefined;
+      href?: string | undefined;
+      src?: string | undefined;
+      alt?: string | undefined;
+    },
   ) => {
     canvasRef.current?.updateNodeContent(nodeId, updates);
     if (!activePage) return;
@@ -425,7 +443,7 @@ export function AIStudioWorkspaceClient({
     try {
       const res = await api<{ publishedUrl?: string; deployment?: any }>(
         `/api/syncrolum/ai-studio/projects/${projectId}/publish`,
-        { method: 'POST' }
+        { method: 'POST' },
       );
       const url = res.publishedUrl || `${window.location.origin}/ai/${project.slug}`;
       setPublishedUrl(url);
@@ -519,10 +537,11 @@ export function AIStudioWorkspaceClient({
           <button
             type="button"
             onClick={() => setActiveView('CANVAS')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition ${activeView === 'CANVAS'
-              ? 'bg-white text-teal-800 shadow-2xs'
-              : 'text-slate-600 hover:text-slate-900'
-              }`}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition ${
+              activeView === 'CANVAS'
+                ? 'bg-white text-teal-800 shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
             <Eye className="h-3.5 w-3.5" />
             <span>Aperçu Visuel</span>
@@ -531,10 +550,11 @@ export function AIStudioWorkspaceClient({
           <button
             type="button"
             onClick={() => setActiveView('CODE')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition ${activeView === 'CODE'
-              ? 'bg-white text-teal-800 shadow-2xs'
-              : 'text-slate-600 hover:text-slate-900'
-              }`}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition ${
+              activeView === 'CODE'
+                ? 'bg-white text-teal-800 shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
             <Code2 className="h-3.5 w-3.5" />
             <span>Code Source</span>
@@ -543,10 +563,11 @@ export function AIStudioWorkspaceClient({
           <button
             type="button"
             onClick={() => setActiveView('ANALYTICS')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition ${activeView === 'ANALYTICS'
-              ? 'bg-white text-teal-800 shadow-2xs'
-              : 'text-slate-600 hover:text-slate-900'
-              }`}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition ${
+              activeView === 'ANALYTICS'
+                ? 'bg-white text-teal-800 shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
             <BarChart3 className="h-3.5 w-3.5 text-teal-600" />
             <span>Statistiques</span>
@@ -619,10 +640,11 @@ export function AIStudioWorkspaceClient({
             <button
               type="button"
               onClick={() => setLeftTab('CHAT')}
-              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition ${leftTab === 'CHAT'
-                ? 'bg-white text-teal-800 shadow-2xs border border-slate-200/80'
-                : 'text-slate-600 hover:text-slate-900'
-                }`}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition ${
+                leftTab === 'CHAT'
+                  ? 'bg-white text-teal-800 shadow-2xs border border-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
               <MessageSquare className="h-3.5 w-3.5 text-teal-600" />
               <span>Copilote IA</span>
@@ -631,10 +653,11 @@ export function AIStudioWorkspaceClient({
             <button
               type="button"
               onClick={() => setLeftTab('PAGES_LAYERS')}
-              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition ${leftTab === 'PAGES_LAYERS'
-                ? 'bg-white text-teal-800 shadow-2xs border border-slate-200/80'
-                : 'text-slate-600 hover:text-slate-900'
-                }`}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition ${
+                leftTab === 'PAGES_LAYERS'
+                  ? 'bg-white text-teal-800 shadow-2xs border border-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
               <Layers className="h-3.5 w-3.5 text-teal-600" />
               <span>Pages & Calques</span>
@@ -643,10 +666,11 @@ export function AIStudioWorkspaceClient({
             <button
               type="button"
               onClick={() => setLeftTab('BLOCKS')}
-              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition ${leftTab === 'BLOCKS'
-                ? 'bg-white text-teal-800 shadow-2xs border border-slate-200/80'
-                : 'text-slate-600 hover:text-slate-900'
-                }`}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-lg transition ${
+                leftTab === 'BLOCKS'
+                  ? 'bg-white text-teal-800 shadow-2xs border border-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
               <LayoutGrid className="h-3.5 w-3.5 text-teal-600" />
               <span>Blocs</span>
@@ -687,9 +711,7 @@ export function AIStudioWorkspaceClient({
               />
             )}
 
-            {leftTab === 'BLOCKS' && (
-              <AIStudioBlocksLibraryTab onInsertBlock={handleInsertBlock} />
-            )}
+            {leftTab === 'BLOCKS' && <AIStudioBlocksLibraryTab onInsertBlock={handleInsertBlock} />}
           </div>
         </div>
 
@@ -714,7 +736,7 @@ export function AIStudioWorkspaceClient({
               onFixRuntimeError={(err) => {
                 setLeftTab('CHAT');
                 chatPanelRef.current?.setPromptAndFocus(
-                  `Corrige cette anomalie JavaScript détectée dans l'aperçu du projet : "${err}"`
+                  `Corrige cette anomalie JavaScript détectée dans l'aperçu du projet : "${err}"`,
                 );
               }}
             />
@@ -812,11 +834,11 @@ export function AIStudioWorkspaceClient({
           setProject((prev) =>
             prev
               ? {
-                ...prev,
-                status: 'PUBLISHED',
-                publishedUrl: newDeployment.publicUrl,
-              }
-              : null
+                  ...prev,
+                  status: 'PUBLISHED',
+                  publishedUrl: newDeployment.publicUrl,
+                }
+              : null,
           );
         }}
       />

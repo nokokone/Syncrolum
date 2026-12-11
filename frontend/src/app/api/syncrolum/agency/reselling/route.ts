@@ -29,7 +29,11 @@ export async function PUT(req: NextRequest): Promise<Response> {
   try {
     const body = await req.json();
     const { organizationId, configs } = body;
-    const results = await updateAgencyResellingConfigs(auth.agencyId, organizationId || null, configs);
+    const results = await updateAgencyResellingConfigs(
+      auth.agencyId,
+      organizationId || null,
+      configs,
+    );
     return NextResponse.json({ success: true, results });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || 'UPDATE_RESELLING_ERROR' }, { status: 400 });

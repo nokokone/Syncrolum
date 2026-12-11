@@ -1,8 +1,4 @@
-import {
-  checkAndDebitWallet,
-  calculateServiceCost,
-  WalletFundsExhaustedError,
-} from './wallet';
+import { checkAndDebitWallet, calculateServiceCost, WalletFundsExhaustedError } from './wallet';
 import type { ServiceType } from '@prisma/client';
 
 export interface BillingExecutionResult<T> {
@@ -56,12 +52,7 @@ export async function executeWithBilling<T>(params: {
   });
 
   if (!debitRes.success) {
-    throw new WalletFundsExhaustedError(
-      organizationId,
-      cost.billedCents,
-      0,
-      serviceCategory,
-    );
+    throw new WalletFundsExhaustedError(organizationId, cost.billedCents, 0, serviceCategory);
   }
 
   // 3. Exécution de l'action opérateur externe (Twilio, Orange SMS, OpenRouter, Resend)

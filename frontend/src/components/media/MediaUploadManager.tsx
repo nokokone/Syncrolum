@@ -94,7 +94,11 @@ export function MediaUploadManager({ items, onDismiss, onRemoveItem }: MediaUplo
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
-            aria-label={collapsed ? "Agrandir le gestionnaire d'importation" : "Réduire le gestionnaire d'importation"}
+            aria-label={
+              collapsed
+                ? "Agrandir le gestionnaire d'importation"
+                : "Réduire le gestionnaire d'importation"
+            }
             className="rounded p-1 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700"
           >
             {collapsed ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}

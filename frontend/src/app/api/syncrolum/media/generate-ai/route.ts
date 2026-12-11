@@ -29,11 +29,13 @@ function getDimensions(aspect: '1:1' | '16:9' | '9:16'): { width: number; height
 
 function buildEnhancedPrompt(prompt: string, style: string): string {
   const styleKeywords: Record<string, string> = {
-    realistic: 'ultra-realistic, high resolution photography, clean studio lighting, 8k, photorealistic',
+    realistic:
+      'ultra-realistic, high resolution photography, clean studio lighting, 8k, photorealistic',
     '3d': '3D render, octane render, smooth textures, vibrant modern lighting, cinema4d style',
     minimalist: 'clean minimalist composition, subtle elegant colors, modern design aesthetic',
     watercolor: 'artistic watercolor painting, gentle brush strokes, pastel color palette',
-    corporate: 'professional business atmosphere, modern office, executive leadership, crisp lighting',
+    corporate:
+      'professional business atmosphere, modern office, executive leadership, crisp lighting',
     'digital-art': 'digital concept art, high detail, sharp focus, vibrant cinematic illustration',
   };
 
@@ -83,7 +85,11 @@ export async function POST(req: NextRequest) {
 
   const parsed = generateAiSchema.safeParse(body);
   if (!parsed.success) {
-    return jsonError('VALIDATION_ERROR', 400, parsed.error.issues[0]?.message || 'Données invalides');
+    return jsonError(
+      'VALIDATION_ERROR',
+      400,
+      parsed.error.issues[0]?.message || 'Données invalides',
+    );
   }
 
   const { prompt, style, aspect, folderId } = parsed.data;
@@ -163,6 +169,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ asset }, { status: 201 });
   } catch (err: any) {
-    return jsonError('STORAGE_ERROR', 500, err?.message || 'Erreur lors de la sauvegarde du média généré');
+    return jsonError(
+      'STORAGE_ERROR',
+      500,
+      err?.message || 'Erreur lors de la sauvegarde du média généré',
+    );
   }
 }

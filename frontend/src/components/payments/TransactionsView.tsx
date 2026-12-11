@@ -26,9 +26,9 @@ export interface TransactionRecord {
   customerPhone?: string | null | undefined;
   createdAt: string;
   invoice?:
-  | { id: string; invoiceNumber: string; title?: string | null | undefined }
-  | null
-  | undefined;
+    | { id: string; invoiceNumber: string; title?: string | null | undefined }
+    | null
+    | undefined;
 }
 
 interface TransactionsViewProps {
@@ -259,12 +259,13 @@ export function TransactionsView({
                   </td>
                   <td className="py-3 px-4 text-center">
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${tx.status === 'SUCCEEDED' || tx.status === 'PAID'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : tx.status === 'FAILED'
-                          ? 'bg-rose-100 text-rose-800'
-                          : 'bg-amber-100 text-amber-800'
-                        }`}
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
+                        tx.status === 'SUCCEEDED' || tx.status === 'PAID'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : tx.status === 'FAILED'
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-amber-100 text-amber-800'
+                      }`}
                     >
                       {tx.status === 'SUCCEEDED' || tx.status === 'PAID' ? 'Succès' : tx.status}
                     </span>
@@ -389,11 +390,11 @@ export function TransactionsView({
                   onChange={(e) =>
                     setMethod(
                       e.target.value as
-                      | 'CASH'
-                      | 'BANK_TRANSFER'
-                      | 'WAVE_DIRECT'
-                      | 'ORANGE_MONEY_DIRECT'
-                      | 'OTHER',
+                        | 'CASH'
+                        | 'BANK_TRANSFER'
+                        | 'WAVE_DIRECT'
+                        | 'ORANGE_MONEY_DIRECT'
+                        | 'OTHER',
                     )
                   }
                   className="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white"

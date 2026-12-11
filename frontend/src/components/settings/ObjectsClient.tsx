@@ -2,16 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import {
-  Boxes,
-  Kanban,
-  Check,
-  Save,
-  Loader2,
-  ExternalLink,
-  Users,
-  Building,
-} from 'lucide-react';
+import { Boxes, Kanban, Check, Save, Loader2, ExternalLink, Users, Building } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useToast } from '@/contexts/ToastContext';
 
@@ -61,7 +52,8 @@ export function ObjectsClient({ locale }: { locale: string }) {
           <span>Objets Standard & Personnalisés</span>
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Configurez le comportement des entités principales du CRM : Contacts, Opportunités et Entreprises.
+          Configurez le comportement des entités principales du CRM : Contacts, Opportunités et
+          Entreprises.
         </p>
       </div>
 
@@ -103,14 +95,15 @@ export function ObjectsClient({ locale }: { locale: string }) {
             </span>
             <span className="text-[10px] font-medium text-slate-400">Standard</span>
           </div>
-          <p className="text-[11px] text-slate-500">
-            Comptes B2B et regroupements de contacts.
-          </p>
+          <p className="text-[11px] text-slate-500">Comptes B2B et regroupements de contacts.</p>
         </div>
       </div>
 
       {/* Details Box: Opportunités */}
-      <form onSubmit={handleSave} className="p-6 bg-white border border-slate-200 rounded-xl space-y-5 shadow-sm">
+      <form
+        onSubmit={handleSave}
+        className="p-6 bg-white border border-slate-200 rounded-xl space-y-5 shadow-sm"
+      >
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
             <h2 className="text-sm font-bold text-slate-900">Infos Opportunités (Détails)</h2>
@@ -146,7 +139,10 @@ export function ObjectsClient({ locale }: { locale: string }) {
                   Autoriser plusieurs opportunités par contact dans le même pipeline
                 </span>
                 <p className="text-xs text-slate-500 mt-1">
-                  Si activé, un même contact peut posséder plusieurs transactions ouvertes simultanément dans le même cycle de vente (ex: achats répétés, plusieurs biens immobiliers en cours). Si désactivé, toute nouvelle opportunité pour un contact existant mettra à jour son deal existant.
+                  Si activé, un même contact peut posséder plusieurs transactions ouvertes
+                  simultanément dans le même cycle de vente (ex: achats répétés, plusieurs biens
+                  immobiliers en cours). Si désactivé, toute nouvelle opportunité pour un contact
+                  existant mettra à jour son deal existant.
                 </p>
               </div>
             </label>
@@ -157,7 +153,11 @@ export function ObjectsClient({ locale }: { locale: string }) {
                 disabled={saving}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow-sm transition disabled:opacity-50"
               >
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                {saving ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Save className="w-4 h-4" />
+                )}
                 <span>Enregistrer</span>
               </button>
             </div>

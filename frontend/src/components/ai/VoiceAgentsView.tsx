@@ -72,7 +72,9 @@ export default function VoiceAgentsView() {
 
   // Modale de simulation d'appel
   const [simulatingAgent, setSimulatingAgent] = useState<VoiceAgent | null>(null);
-  const [userSpeech, setUserSpeech] = useState('Bonjour, est-il possible de fixer un rendez-vous avec un conseiller ?');
+  const [userSpeech, setUserSpeech] = useState(
+    'Bonjour, est-il possible de fixer un rendez-vous avec un conseiller ?',
+  );
   const [simulationResult, setSimulationResult] = useState<CallSimulation | null>(null);
   const [simulating, setSimulating] = useState(false);
   const [callActive, setCallActive] = useState(false);
@@ -106,7 +108,9 @@ export default function VoiceAgentsView() {
     } else {
       setEditingAgent(null);
       setName('');
-      setGreetingMessage("Bonjour et bienvenue chez Syncrolum ! Comment puis-je vous orienter aujourd'hui ?");
+      setGreetingMessage(
+        "Bonjour et bienvenue chez Syncrolum ! Comment puis-je vous orienter aujourd'hui ?",
+      );
       setVoiceProfile('Alloy');
       setLanguage('fr-FR');
       setPhoneNumber('+225 07 ');
@@ -201,7 +205,8 @@ export default function VoiceAgentsView() {
               <span>Démarrage Guidé : Vos Agents Vocaux IA (Voice AI)</span>
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Configurez des agents capables de décrocher le téléphone, répondre courtoisement en français et planifier des RDV.
+              Configurez des agents capables de décrocher le téléphone, répondre courtoisement en
+              français et planifier des RDV.
             </p>
           </div>
           <button
@@ -221,7 +226,8 @@ export default function VoiceAgentsView() {
             </div>
             <h3 className="text-xs font-bold text-slate-900">1. Créer votre agent vocal</h3>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Choisissez le timbre de voix (Alloy, Nova, Echo) et formulez le message d&apos;accueil téléphonique.
+              Choisissez le timbre de voix (Alloy, Nova, Echo) et formulez le message d&apos;accueil
+              téléphonique.
             </p>
           </div>
 
@@ -232,7 +238,8 @@ export default function VoiceAgentsView() {
             </div>
             <h3 className="text-xs font-bold text-slate-900">2. Tester en appel simulé</h3>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Vérifiez la latence (inférieure à 400 ms) et la fluidité de réponse grâce au simulateur d&apos;appel intégré.
+              Vérifiez la latence (inférieure à 400 ms) et la fluidité de réponse grâce au
+              simulateur d&apos;appel intégré.
             </p>
           </div>
 
@@ -241,9 +248,12 @@ export default function VoiceAgentsView() {
               <span className="text-xs font-bold text-teal-700">Étape 3</span>
               <Phone className="w-4 h-4 text-teal-600" />
             </div>
-            <h3 className="text-xs font-bold text-slate-900">3. Assigner un numéro & passer en direct</h3>
+            <h3 className="text-xs font-bold text-slate-900">
+              3. Assigner un numéro & passer en direct
+            </h3>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Rattachez un numéro VoIP/SIP ou mobile pour router vos appels entrants 24h/24 sans interruption.
+              Rattachez un numéro VoIP/SIP ou mobile pour router vos appels entrants 24h/24 sans
+              interruption.
             </p>
           </div>
         </div>
@@ -260,7 +270,8 @@ export default function VoiceAgentsView() {
           <Phone className="w-10 h-10 text-slate-300 mx-auto mb-3" />
           <h3 className="text-sm font-bold text-slate-800">Aucun agent vocal configuré</h3>
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            Automatisez vos réceptions d&apos;appels et ne manquez plus aucun prospect avec votre premier agent vocal IA.
+            Automatisez vos réceptions d&apos;appels et ne manquez plus aucun prospect avec votre
+            premier agent vocal IA.
           </p>
           <button
             onClick={() => handleOpenModal()}
@@ -291,7 +302,9 @@ export default function VoiceAgentsView() {
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
                           {agent.voiceProfile}
                         </span>
-                        <span className="text-[10px] text-slate-400 font-mono">{agent.language}</span>
+                        <span className="text-[10px] text-slate-400 font-mono">
+                          {agent.language}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -318,7 +331,9 @@ export default function VoiceAgentsView() {
                   <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
                     Message d&apos;accueil téléphonique
                   </span>
-                  <p className="line-clamp-2 italic text-slate-700">&quot;{agent.greetingMessage}&quot;</p>
+                  <p className="line-clamp-2 italic text-slate-700">
+                    &quot;{agent.greetingMessage}&quot;
+                  </p>
                 </div>
 
                 {agent.phoneNumber && (
@@ -360,7 +375,9 @@ export default function VoiceAgentsView() {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" />
-                <h3 className="text-sm font-bold text-slate-900">Simulation d&apos;Appel Téléphonique</h3>
+                <h3 className="text-sm font-bold text-slate-900">
+                  Simulation d&apos;Appel Téléphonique
+                </h3>
               </div>
               <button
                 onClick={() => {
@@ -418,7 +435,11 @@ export default function VoiceAgentsView() {
                 onClick={() => handleStartCallSimulation(simulatingAgent)}
                 className="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                {simulating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mic className="w-3.5 h-3.5" />}
+                {simulating ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Mic className="w-3.5 h-3.5" />
+                )}
                 <span>{simulating ? 'Synthèse en cours...' : 'Envoyer la réplique vocale'}</span>
               </button>
             </div>
@@ -427,7 +448,9 @@ export default function VoiceAgentsView() {
             {simulationResult && (
               <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs space-y-2">
                 <div className="flex items-center justify-between text-[10px] text-slate-500">
-                  <span className="font-bold uppercase tracking-wider text-teal-700">Transcription directe</span>
+                  <span className="font-bold uppercase tracking-wider text-teal-700">
+                    Transcription directe
+                  </span>
                   <span className="font-mono bg-teal-50 text-teal-700 px-1.5 py-0.5 rounded border border-teal-200">
                     Latence : {simulationResult.latencyMs} ms
                   </span>
@@ -459,7 +482,9 @@ export default function VoiceAgentsView() {
 
             <form onSubmit={handleSave} className="space-y-4 text-xs">
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Nom de l&apos;agent vocal *</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Nom de l&apos;agent vocal *
+                </label>
                 <input
                   type="text"
                   required
@@ -500,7 +525,9 @@ export default function VoiceAgentsView() {
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Numéro de téléphone assigné (optionnel)</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Numéro de téléphone assigné (optionnel)
+                </label>
                 <input
                   type="text"
                   placeholder="+225 07 00 00 00 00"
@@ -511,7 +538,9 @@ export default function VoiceAgentsView() {
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Message d&apos;accueil téléphonique *</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Message d&apos;accueil téléphonique *
+                </label>
                 <textarea
                   rows={3}
                   required
@@ -530,7 +559,10 @@ export default function VoiceAgentsView() {
                   onChange={(e) => setIsActive(e.target.checked)}
                   className="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500 cursor-pointer"
                 />
-                <label htmlFor="voiceActiveCheck" className="font-bold text-slate-700 cursor-pointer">
+                <label
+                  htmlFor="voiceActiveCheck"
+                  className="font-bold text-slate-700 cursor-pointer"
+                >
                   Activer immédiatement cet agent vocal pour recevoir des appels
                 </label>
               </div>

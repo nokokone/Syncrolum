@@ -54,7 +54,8 @@ export async function POST(
       `page-${Date.now()}`;
 
     const path = parsed.data.path || `/${slug}`;
-    const nextOrder = project.pages.length > 0 ? Math.max(...project.pages.map((p) => p.order)) + 1 : 0;
+    const nextOrder =
+      project.pages.length > 0 ? Math.max(...project.pages.map((p) => p.order)) + 1 : 0;
 
     // Structure de départ avec section Hero par défaut si non fournie
     const initialSections = [

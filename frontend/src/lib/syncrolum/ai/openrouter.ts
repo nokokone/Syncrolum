@@ -25,7 +25,10 @@ export const OPENROUTER_Wholesale_RATES_CENTS_PER_1K: Record<string, number> = {
 /**
  * Calcule le coût brut fournisseur en centimes (XOF) selon le nombre de tokens et le modèle
  */
-export function calculateTokenCost(totalTokens: number, model: string = 'anthropic/claude-3-haiku'): number {
+export function calculateTokenCost(
+  totalTokens: number,
+  model: string = 'anthropic/claude-3-haiku',
+): number {
   if (totalTokens <= 0) return 0;
   const ratePer1k = OPENROUTER_Wholesale_RATES_CENTS_PER_1K[model] ?? 5;
   const units = Math.max(1, Math.ceil(totalTokens / 1000));
@@ -99,8 +102,7 @@ export async function callOpenRouterAPI(
     prompt_tokens: data.usage?.prompt_tokens ?? Math.ceil(prompt.length / 4),
     completion_tokens: data.usage?.completion_tokens ?? Math.ceil(text.length / 4),
     total_tokens:
-      data.usage?.total_tokens ??
-      (Math.ceil(prompt.length / 4) + Math.ceil(text.length / 4)),
+      data.usage?.total_tokens ?? Math.ceil(prompt.length / 4) + Math.ceil(text.length / 4),
   };
 
   return { text, usage, model };

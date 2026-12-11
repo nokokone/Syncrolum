@@ -43,7 +43,10 @@ export function estimateTokens(text: string): number {
  */
 export async function executeAiWithBilling<T>(
   options: AiTextExecutionOptions,
-  callProvider: () => Promise<{ response: T; usage?: { promptTokens?: number; completionTokens?: number; totalTokens?: number } }>,
+  callProvider: () => Promise<{
+    response: T;
+    usage?: { promptTokens?: number; completionTokens?: number; totalTokens?: number };
+  }>,
 ): Promise<AiTextExecutionResult<T>> {
   const {
     organizationId,
@@ -74,12 +77,7 @@ export async function executeAiWithBilling<T>(
   });
 
   if (!reservation.success) {
-    throw new WalletFundsExhaustedError(
-      organizationId,
-      estimatedCost.billedCents,
-      0,
-      'AI_TEXT',
-    );
+    throw new WalletFundsExhaustedError(organizationId, estimatedCost.billedCents, 0, 'AI_TEXT');
   }
 
   try {
@@ -88,7 +86,7 @@ export async function executeAiWithBilling<T>(
 
     const actualPromptTokens = usage?.promptTokens ?? estimatedPromptTokens;
     const actualCompletionTokens = usage?.completionTokens ?? Math.min(maxTokens, 300);
-    const actualTotalTokens = usage?.totalTokens ?? (actualPromptTokens + actualCompletionTokens);
+    const actualTotalTokens = usage?.totalTokens ?? actualPromptTokens + actualCompletionTokens;
 
     // 4. Calcul du coût réel effectif
     const actualUnits = Math.max(1, Math.ceil(actualTotalTokens / 1000));
@@ -121,7 +119,8 @@ export async function executeAiWithBilling<T>(
       billedCents: netBilledCents,
       providerCostCents: netProviderCost,
       syncrolumProfitCents: netBilledCents - netProviderCost,
-      remainingBalanceCents: (reservation.balanceRemainingCents ?? 0) + Math.max(0, differenceCents),
+      remainingBalanceCents:
+        (reservation.balanceRemainingCents ?? 0) + Math.max(0, differenceCents),
       ledgerEntryId: reservation.ledgerEntryId,
     };
   } catch (err) {
@@ -179,12 +178,7 @@ export async function executeAiImageWithBilling<T>(
   });
 
   if (!debit.success) {
-    throw new WalletFundsExhaustedError(
-      organizationId,
-      cost.billedCents,
-      0,
-      'AI_IMAGE',
-    );
+    throw new WalletFundsExhaustedError(organizationId, cost.billedCents, 0, 'AI_IMAGE');
   }
 
   try {

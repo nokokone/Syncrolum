@@ -46,11 +46,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     // 1. ADD_TAG
     if (action === 'ADD_TAG') {
-      const tagsToAdd = payload?.tags?.length
-        ? payload.tags
-        : payload?.tag
-          ? [payload.tag]
-          : [];
+      const tagsToAdd = payload?.tags?.length ? payload.tags : payload?.tag ? [payload.tag] : [];
 
       if (tagsToAdd.length === 0) {
         return jsonError('MISSING_TAG', 400, 'Au moins un tag est requis pour ADD_TAG.');

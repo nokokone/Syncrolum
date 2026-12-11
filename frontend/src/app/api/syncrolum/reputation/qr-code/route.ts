@@ -25,11 +25,11 @@ export async function GET(req: NextRequest): Promise<Response> {
     const targetUrl = `${origin}/t/${settings.reviewLinkSlug}`;
 
     const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(
-      targetUrl
+      targetUrl,
     )}&size=360x360&color=0d9488&bgcolor=ffffff&format=png`;
 
     const svgQrUrl = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(
-      targetUrl
+      targetUrl,
     )}&size=360x360&color=0d9488&bgcolor=ffffff&format=svg`;
 
     return NextResponse.json({

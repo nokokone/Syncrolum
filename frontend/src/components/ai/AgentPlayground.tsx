@@ -99,7 +99,7 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
         setLoadingAgents(true);
         const [agentsRes, analyticsRes] = await Promise.all([
           api<{ ok: boolean; agents: AgentItem[] }>('/api/syncrolum/ai-agents/agents').catch(() =>
-            api<{ ok: boolean; agents: AgentItem[] }>('/api/syncrolum/ai/agents')
+            api<{ ok: boolean; agents: AgentItem[] }>('/api/syncrolum/ai/agents'),
           ),
           api<{ ok: boolean; stats: AnalyticsStats }>('/api/syncrolum/ai/analytics'),
         ]);
@@ -202,9 +202,7 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
   };
 
   const handleFeedback = (messageId: string, feedback: 'helpful' | 'unhelpful') => {
-    setMessages((prev) =>
-      prev.map((m) => (m.id === messageId ? { ...m, feedback } : m))
-    );
+    setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, feedback } : m)));
   };
 
   const clearChat = () => {
@@ -231,7 +229,9 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
 
         <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Requêtes Exécutées</span>
+            <span className="text-xs font-semibold uppercase tracking-wider">
+              Requêtes Exécutées
+            </span>
             <Activity className="h-4 w-4 text-teal-600" />
           </div>
           <div className="text-2xl font-bold text-gray-900">
@@ -259,7 +259,9 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
             <Bot className="h-4 w-4 text-teal-700" />
           </div>
           <div className="text-2xl font-bold text-gray-900">
-            {analytics ? `${analytics.activeAgents} / ${analytics.totalAgents}` : `${agents.length}`}
+            {analytics
+              ? `${analytics.activeAgents} / ${analytics.totalAgents}`
+              : `${agents.length}`}
           </div>
           <div className="text-[11px] text-gray-400 mt-1">Opérationnels en production</div>
         </div>
@@ -294,10 +296,11 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
           {selectedAgent && (
             <div className="flex items-center gap-1.5">
               <span
-                className={`text-[11px] font-semibold px-2 py-0.5 rounded ${selectedAgent.isActive
+                className={`text-[11px] font-semibold px-2 py-0.5 rounded ${
+                  selectedAgent.isActive
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     : 'bg-gray-100 text-gray-600 border border-gray-200'
-                  }`}
+                }`}
               >
                 {selectedAgent.isActive ? 'En Ligne' : 'En Pause'}
               </span>
@@ -353,7 +356,8 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
                 <Bot className="h-10 w-10 text-gray-300 mb-2" />
                 <p className="text-sm font-semibold text-gray-700">Laboratoire prêt</p>
                 <p className="text-xs text-gray-500 max-w-sm mt-1">
-                  Posez une question ou cliquez sur une suggestion pour tester en direct le raisonnement, le RAG et les actions de l&apos;agent.
+                  Posez une question ou cliquez sur une suggestion pour tester en direct le
+                  raisonnement, le RAG et les actions de l&apos;agent.
                 </p>
 
                 {/* Suggestions de questions rapides */}
@@ -377,8 +381,9 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
                   <div
                     key={m.id}
                     onClick={() => m.xray && setActiveXrayMessage(m)}
-                    className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'} ${m.xray ? 'cursor-pointer group' : ''
-                      }`}
+                    className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'} ${
+                      m.xray ? 'cursor-pointer group' : ''
+                    }`}
                   >
                     {!isUser && (
                       <div className="h-8 w-8 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
@@ -387,16 +392,18 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
                     )}
 
                     <div
-                      className={`max-w-[80%] rounded-2xl p-3.5 text-sm shadow-xs ${isUser
+                      className={`max-w-[80%] rounded-2xl p-3.5 text-sm shadow-xs ${
+                        isUser
                           ? 'bg-teal-600 text-white rounded-br-none'
                           : 'bg-gray-50 border border-gray-200 text-gray-900 rounded-bl-none group-hover:border-teal-300'
-                        }`}
+                      }`}
                     >
                       <div className="whitespace-pre-wrap leading-relaxed">{m.content}</div>
 
                       <div
-                        className={`text-[10px] mt-2 flex items-center justify-between gap-2 ${isUser ? 'text-teal-100' : 'text-gray-400'
-                          }`}
+                        className={`text-[10px] mt-2 flex items-center justify-between gap-2 ${
+                          isUser ? 'text-teal-100' : 'text-gray-400'
+                        }`}
                       >
                         <div className="flex items-center gap-2">
                           <span>{m.createdAt}</span>
@@ -416,8 +423,11 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
                                 e.stopPropagation();
                                 handleFeedback(m.id, 'helpful');
                               }}
-                              className={`p-1 rounded hover:bg-gray-200 transition cursor-pointer ${m.feedback === 'helpful' ? 'text-emerald-600 bg-emerald-50' : 'text-gray-400'
-                                }`}
+                              className={`p-1 rounded hover:bg-gray-200 transition cursor-pointer ${
+                                m.feedback === 'helpful'
+                                  ? 'text-emerald-600 bg-emerald-50'
+                                  : 'text-gray-400'
+                              }`}
                               title="Réponse utile"
                             >
                               <ThumbsUp className="w-3 h-3" />
@@ -428,8 +438,11 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
                                 e.stopPropagation();
                                 handleFeedback(m.id, 'unhelpful');
                               }}
-                              className={`p-1 rounded hover:bg-gray-200 transition cursor-pointer ${m.feedback === 'unhelpful' ? 'text-rose-600 bg-rose-50' : 'text-gray-400'
-                                }`}
+                              className={`p-1 rounded hover:bg-gray-200 transition cursor-pointer ${
+                                m.feedback === 'unhelpful'
+                                  ? 'text-rose-600 bg-rose-50'
+                                  : 'text-gray-400'
+                              }`}
                               title="Réponse pas utile"
                             >
                               <ThumbsDown className="w-3 h-3" />
@@ -481,7 +494,11 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
               disabled={sending || !input.trim() || !selectedAgentId}
               className="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold text-sm transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
-              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {sending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
             </button>
           </form>
         </div>
@@ -506,7 +523,8 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
                 <Search className="h-8 w-8 text-gray-300 mb-2" />
                 <p className="text-xs font-semibold text-gray-700">Aucun diagnostic sélectionné</p>
                 <p className="text-[11px] text-gray-500 max-w-xs mt-1">
-                  Envoyez un message dans le chat pour voir les sources RAG exactes consultées, les outils CRM déclenchés et la télémétrie de coût.
+                  Envoyez un message dans le chat pour voir les sources RAG exactes consultées, les
+                  outils CRM déclenchés et la télémétrie de coût.
                 </p>
               </div>
             ) : (
@@ -541,7 +559,8 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
                     <div className="bg-gray-50 p-2 rounded-lg border border-gray-100">
                       <span className="text-gray-400 block text-[10px]">Tokens / Coût</span>
                       <span className="font-mono font-semibold text-gray-800">
-                        {activeXrayMessage.xray.tokens} tok • {activeXrayMessage.xray.billedCents} cts
+                        {activeXrayMessage.xray.tokens} tok • {activeXrayMessage.xray.billedCents}{' '}
+                        cts
                       </span>
                     </div>
                   </div>
@@ -594,7 +613,8 @@ export default function AgentPlayground({ embedded = false }: { embedded?: boole
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 flex items-center gap-1">
                     <Wrench className="h-3.5 w-3.5 text-emerald-600" />
-                    Outils &amp; Actions CRM Simulés ({activeXrayMessage.xray.simulatedTools.length})
+                    Outils &amp; Actions CRM Simulés ({activeXrayMessage.xray.simulatedTools.length}
+                    )
                   </h4>
 
                   {activeXrayMessage.xray.simulatedTools.length === 0 ? (

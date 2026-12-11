@@ -63,4 +63,3 @@ export async function POST(req: NextRequest): Promise<Response> {
     return NextResponse.json({ smartList }, { status: 201 });
   });
 }
-

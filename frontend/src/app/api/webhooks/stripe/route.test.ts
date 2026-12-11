@@ -27,7 +27,11 @@ vi.mock('@/lib/syncrolum/payments/orders', () => ({
   processOrderPaymentFailure: (...args: unknown[]) => mockProcessOrderPaymentFailure(...args),
 }));
 
-function signPayload(payloadStr: string, secret: string, timestamp = Math.floor(Date.now() / 1000)) {
+function signPayload(
+  payloadStr: string,
+  secret: string,
+  timestamp = Math.floor(Date.now() / 1000),
+) {
   const hmac = crypto
     .createHmac('sha256', secret)
     .update(`${timestamp}.${payloadStr}`, 'utf8')

@@ -44,7 +44,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     const body = await req.json();
     const parsed = CreatePlanSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: 'INVALID_DATA', details: parsed.error.format() }, { status: 400 });
+      return NextResponse.json(
+        { error: 'INVALID_DATA', details: parsed.error.format() },
+        { status: 400 },
+      );
     }
 
     const plan = await createSaasPlan(auth.agencyId, parsed.data);

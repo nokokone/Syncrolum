@@ -1,14 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import {
-  executeAiWithBilling,
-  executeAiImageWithBilling,
-  estimateTokens,
-} from './ai-billing';
-import {
-  checkAndDebitWallet,
-  creditWallet,
-  WalletFundsExhaustedError,
-} from './wallet';
+import { executeAiWithBilling, executeAiImageWithBilling, estimateTokens } from './ai-billing';
+import { checkAndDebitWallet, creditWallet, WalletFundsExhaustedError } from './wallet';
 
 vi.mock('./wallet', async () => {
   const actual = await vi.importActual<typeof import('./wallet')>('./wallet');
@@ -107,7 +99,9 @@ describe('AI SaaS Rebilling Engine', () => {
         ledgerEntryId: 'ledger_refund_all',
       });
 
-      const mockProvider = vi.fn().mockRejectedValue(new Error('OpenRouter 503 Provider Overloaded'));
+      const mockProvider = vi
+        .fn()
+        .mockRejectedValue(new Error('OpenRouter 503 Provider Overloaded'));
 
       await expect(
         executeAiWithBilling(

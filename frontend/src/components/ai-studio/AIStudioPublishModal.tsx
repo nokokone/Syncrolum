@@ -60,7 +60,7 @@ export function AIStudioPublishModal({
     try {
       const res = await api<{ success: boolean; preflight: PreflightCheckResult }>(
         `/api/syncrolum/ai-studio/projects/${projectId}/deploy/preflight`,
-        { method: 'POST' }
+        { method: 'POST' },
       );
       if (res?.preflight) {
         setPreflight(res.preflight);
@@ -128,8 +128,8 @@ export function AIStudioPublishModal({
                 {deployedResult
                   ? 'Déploiement en ligne confirmé'
                   : isAlreadyPublished
-                  ? 'Mettre à jour la version publiée'
-                  : 'Publier votre création sur le Web'}
+                    ? 'Mettre à jour la version publiée'
+                    : 'Publier votre création sur le Web'}
               </h3>
               <p className="text-xs text-slate-500">
                 {projectName} • Hébergement haute performance Syncrolum Edge
@@ -159,13 +159,16 @@ export function AIStudioPublishModal({
                     Votre site est officiellement en ligne !
                   </h4>
                   <p className="text-xs text-emerald-800 mt-1">
-                    Version v{deployedResult.versionNumber} déployée avec succès sur le réseau mondial CDN.
+                    Version v{deployedResult.versionNumber} déployée avec succès sur le réseau
+                    mondial CDN.
                   </p>
                 </div>
 
                 <div className="flex items-center justify-between rounded-xl bg-white border border-emerald-200 px-3 py-2 text-xs">
                   <span className="font-mono text-slate-700 font-semibold truncate">
-                    {typeof window !== 'undefined' ? `${window.location.origin}${deployedResult.publicUrl}` : deployedResult.publicUrl}
+                    {typeof window !== 'undefined'
+                      ? `${window.location.origin}${deployedResult.publicUrl}`
+                      : deployedResult.publicUrl}
                   </span>
                   <button
                     type="button"
@@ -208,7 +211,9 @@ export function AIStudioPublishModal({
                   <span>Règle d&apos;immutabilité garantie</span>
                 </div>
                 <p>
-                  Les futures modifications apportées dans votre espace de travail ne modifieront pas ce site en ligne tant que vous ne cliquerez pas à nouveau sur &quot;Publier&quot;.
+                  Les futures modifications apportées dans votre espace de travail ne modifieront
+                  pas ce site en ligne tant que vous ne cliquerez pas à nouveau sur
+                  &quot;Publier&quot;.
                 </p>
               </div>
             </div>
@@ -222,7 +227,9 @@ export function AIStudioPublishModal({
                 </label>
                 <div className="flex items-center rounded-xl border border-slate-300 bg-white px-3 py-2 focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-100 transition">
                   <span className="font-mono text-xs text-slate-400 select-none mr-1">
-                    {typeof window !== 'undefined' ? `${window.location.host}/p/` : 'https://.../p/'}
+                    {typeof window !== 'undefined'
+                      ? `${window.location.host}/p/`
+                      : 'https://.../p/'}
                   </span>
                   <input
                     type="text"
@@ -250,8 +257,8 @@ export function AIStudioPublishModal({
                         preflight.score >= 80
                           ? 'bg-emerald-100 text-emerald-800'
                           : preflight.score >= 50
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-rose-100 text-rose-800'
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-rose-100 text-rose-800'
                       }`}
                     >
                       Score : {preflight.score}/100

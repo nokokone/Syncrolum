@@ -88,9 +88,12 @@ export function ListingsTab({ listings, loading, onReload }: Props) {
       {/* En-tête */}
       <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Annuaires & Plateformes d'avis connectées</h2>
+          <h2 className="text-base font-bold text-slate-900">
+            Annuaires & Plateformes d'avis connectées
+          </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Synchronisez vos profils d'avis majeurs pour centraliser et afficher vos preuves sociales partout.
+            Synchronisez vos profils d'avis majeurs pour centraliser et afficher vos preuves
+            sociales partout.
           </p>
         </div>
         <button

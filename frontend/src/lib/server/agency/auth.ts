@@ -100,7 +100,8 @@ export async function requireAgencyAccess(
     return NextResponse.json(
       {
         error: 'FORBIDDEN',
-        message: "Accès refusé. Cet espace requiert les privilèges Administrateur ou Propriétaire d'Agence.",
+        message:
+          "Accès refusé. Cet espace requiert les privilèges Administrateur ou Propriétaire d'Agence.",
       },
       { status: 403 },
     );

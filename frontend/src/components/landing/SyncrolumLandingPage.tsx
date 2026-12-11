@@ -1,7 +1,7 @@
-'use client';
+﻿'use client';
 
 /* =======================================================================
-   V33 — Landing publique Syncrolum OS V2.
+   V33 — Landing publique Syncrolum.
 
    Base = composant complet fourni par le user (dictionnaire I18N 5
    langues + 3 paliers USD + toggle Mensuel/Annuel + modale auth).
@@ -81,13 +81,13 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     heroTitlePrefix: 'Remplacez 5 outils par une seule plateforme',
     heroTitleHighlight: 'All-in-One',
     heroSubtitle:
-      'Syncrolum OS V2 est votre Business & Growth OS : CRM, pipelines, tunnels et modèles clonables, automatisations de relance, portefeuille Mobile Money, sous-comptes cloisonnés et module Réseau — tout dans un seul espace. Essayez 14 jours satisfait ou remboursé.',
+      'Syncrolum est votre Business & Growth OS : CRM, pipelines, tunnels et modèles clonables, automatisations de relance, portefeuille Mobile Money, sous-comptes cloisonnés et module Réseau — tout dans un seul espace. Essayez 14 jours satisfait ou remboursé.',
     heroBenefits: [
       'CRM + tunnels + automatisations réunis',
       'Mobile Money natif + Stripe & PayPal',
       'Sous-comptes & module Réseau inclus',
     ],
-    heroCta: 'Démarrer avec Syncrolum OS V2',
+    heroCta: 'Démarrer avec Syncrolum',
     heroTrustLine: '✓ Mise en place rapide · ✓ Agences & sous-comptes inclus · ✓ Garantie 14 jours',
     ratingLabel: '4.9/5 · Déjà adopté par des leaders, agences et équipes commerciales',
     navHowItWorks: 'Comment ça marche',
@@ -113,7 +113,7 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     finalCtaEyebrow: 'PRÊT À DÉMARRER',
     finalCtaTitle: "Centralisez vos opérations et accélérez votre réseau dès aujourd'hui",
     finalCtaSubtitle:
-      'Déployez votre espace Syncrolum OS V2 avec CRM, duplication réseau, tunnels, support multilingue et encaissements Mobile Money.',
+      'Déployez votre espace Syncrolum avec CRM, duplication réseau, tunnels, support multilingue et encaissements Mobile Money.',
     finalCtaButton: 'Accéder aux formules Syncrolum',
     legalCgv: 'CGV',
     legalPrivacy: 'Confidentialité',
@@ -124,13 +124,13 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     heroTitlePrefix: 'Replace 5 tools with one platform',
     heroTitleHighlight: 'All-in-One',
     heroSubtitle:
-      'Syncrolum OS V2 is your Business & Growth OS: CRM, pipelines, clonable funnels and templates, follow-up automations, Mobile Money wallet, isolated sub-accounts, and a built-in Network module — all in one workspace. 14-day money-back guarantee.',
+      'Syncrolum is your Business & Growth OS: CRM, pipelines, clonable funnels and templates, follow-up automations, Mobile Money wallet, isolated sub-accounts, and a built-in Network module — all in one workspace. 14-day money-back guarantee.',
     heroBenefits: [
       'CRM + funnels + automations unified',
       'Native Mobile Money + Stripe & PayPal',
       'Sub-accounts & Network module included',
     ],
-    heroCta: 'Start with Syncrolum OS V2',
+    heroCta: 'Start with Syncrolum',
     heroTrustLine: '✓ Fast setup · ✓ Agencies & sub-accounts included · ✓ 14-day guarantee',
     ratingLabel: '4.9/5 · Trusted by network leaders, agencies, and growth teams',
     navHowItWorks: 'How it works',
@@ -155,7 +155,7 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     finalCtaEyebrow: 'READY TO LAUNCH',
     finalCtaTitle: 'Centralize operations and accelerate your network today',
     finalCtaSubtitle:
-      'Deploy Syncrolum OS V2 with CRM, network duplication, funnels, multilingual support, and Mobile Money payments.',
+      'Deploy Syncrolum with CRM, network duplication, funnels, multilingual support, and Mobile Money payments.',
     finalCtaButton: 'View Syncrolum plans',
     legalCgv: 'Terms of Sale',
     legalPrivacy: 'Privacy',
@@ -166,13 +166,13 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     heroTitlePrefix: 'Gestiona tu crecimiento, tu red y tus cobros',
     heroTitleHighlight: 'en un solo espacio',
     heroSubtitle:
-      'Syncrolum OS V2 centraliza tu CRM, embudos de conversión, duplicación de equipos MLM y cobros con Wave, Orange Money y MTN MoMo para lanzar en menos de 48 horas.',
+      'Syncrolum centraliza tu CRM, embudos de conversión, duplicación de equipos MLM y cobros con Wave, Orange Money y MTN MoMo para lanzar en menos de 48 horas.',
     heroBenefits: [
       'Mobile Money nativo (Wave, Orange, MTN)',
       'Duplicación de equipo y Share Funnels',
       'Aislamiento estricto por organización',
     ],
-    heroCta: 'Empezar con Syncrolum OS V2',
+    heroCta: 'Empezar con Syncrolum',
     heroTrustLine: '✓ Puesta en marcha rápida · ✓ Agencias y subcuentas · ✓ Garantía de 14 días',
     ratingLabel: '4.9/5 · Elegido por líderes de red, agencias y equipos comerciales',
     navHowItWorks: 'Cómo funciona',
@@ -198,7 +198,7 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     finalCtaEyebrow: 'LISTO PARA EMPEZAR',
     finalCtaTitle: 'Centraliza tus operaciones y acelera tu red desde hoy',
     finalCtaSubtitle:
-      'Despliega Syncrolum OS V2 con CRM, duplicación de red, embudos, soporte multilingüe y cobros Mobile Money.',
+      'Despliega Syncrolum con CRM, duplicación de red, embudos, soporte multilingüe y cobros Mobile Money.',
     finalCtaButton: 'Ver planes de Syncrolum',
     legalCgv: 'Términos de Venta',
     legalPrivacy: 'Privacidad',
@@ -209,13 +209,13 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     heroTitlePrefix: 'Steuern Sie Wachstum, Netzwerk und Zahlungen',
     heroTitleHighlight: 'in einem einzigen Bereich',
     heroSubtitle:
-      'Syncrolum OS V2 bündelt CRM, Funnels, MLM-Teamduplizierung sowie Wave, Orange Money und MTN MoMo für den Start in unter 48 Stunden.',
+      'Syncrolum bündelt CRM, Funnels, MLM-Teamduplizierung sowie Wave, Orange Money und MTN MoMo für den Start in unter 48 Stunden.',
     heroBenefits: [
       'Natives Mobile Money (Wave, Orange, MTN)',
       'Teamduplizierung & Share Funnels',
       'Strikt getrennte Organisationsdaten',
     ],
-    heroCta: 'Mit Syncrolum OS V2 starten',
+    heroCta: 'Mit Syncrolum starten',
     heroTrustLine: '✓ Schnelle Einrichtung · ✓ Agenturen & Subkonten · ✓ 14 Tage Garantie',
     ratingLabel: '4.9/5 · Genutzt von Netzwerkleitern, Agenturen und Vertriebsteams',
     navHowItWorks: "So funktioniert's",
@@ -240,7 +240,7 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     finalCtaEyebrow: 'BEREIT ZUM START',
     finalCtaTitle: 'Zentralisieren Sie Abläufe und beschleunigen Sie Ihr Netzwerk',
     finalCtaSubtitle:
-      'Starten Sie Syncrolum OS V2 mit CRM, Netzwerkduplizierung, Funnels, Mehrsprachigkeit und Mobile-Money-Zahlungen.',
+      'Starten Sie Syncrolum mit CRM, Netzwerkduplizierung, Funnels, Mehrsprachigkeit und Mobile-Money-Zahlungen.',
     finalCtaButton: 'Pakete ansehen',
     legalCgv: 'AGB',
     legalPrivacy: 'Datenschutz',
@@ -251,13 +251,13 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     heroTitlePrefix: 'أدِر نموك وشبكتك ومدفوعاتك',
     heroTitleHighlight: 'في مساحة عمل واحدة',
     heroSubtitle:
-      'يجمع Syncrolum OS V2 بين إدارة العملاء CRM ومسارات التحويل ومضاعفة فرق الشبكات ومدفوعات Wave وOrange Money وMTN MoMo للانطلاق خلال أقل من 48 ساعة.',
+      'يجمع Syncrolum بين إدارة العملاء CRM ومسارات التحويل ومضاعفة فرق الشبكات ومدفوعات Wave وOrange Money وMTN MoMo للانطلاق خلال أقل من 48 ساعة.',
     heroBenefits: [
       'دعم أصلي لـ Mobile Money (Wave وOrange وMTN)',
       'مضاعفة الفريق ومشاركة المسارات Share Funnels',
       'عزل صارم لبيانات كل منظمة',
     ],
-    heroCta: 'ابدأ مع Syncrolum OS V2',
+    heroCta: 'ابدأ مع Syncrolum',
     heroTrustLine: '✓ إعداد سريع · ✓ دعم الوكالات والحسابات الفرعية · ✓ ضمان 14 يوماً',
     ratingLabel: '4.9/5 · موثوق من قادة الشبكات والوكالات وفرق المبيعات',
     navHowItWorks: 'كيف يعمل',
@@ -283,7 +283,7 @@ const I18N_DICTIONARY: Record<SupportedLocale, LandingCopy> = {
     finalCtaEyebrow: 'جاهز للانطلاق',
     finalCtaTitle: 'وحّد عملياتك وسرّع نمو شبكتك من اليوم',
     finalCtaSubtitle:
-      'فعّل Syncrolum OS V2 مع CRM ومضاعفة الشبكة والمسارات والدعم متعدد اللغات ومدفوعات Mobile Money.',
+      'فعّل Syncrolum مع CRM ومضاعفة الشبكة والمسارات والدعم متعدد اللغات ومدفوعات Mobile Money.',
     finalCtaButton: 'استعراض الباقات',
     legalCgv: 'شروط البيع',
     legalPrivacy: 'الخصوصية',
@@ -632,7 +632,7 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
                 Syncrolum
               </span>
               <span className="hidden rounded-[10px] bg-[#1FD67A]/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35] sm:inline-block">
-                OS V2
+                ALL-IN-ONE
               </span>
             </div>
           </Link>
@@ -1075,7 +1075,7 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
                     ✓
                   </span>
                   <div>
-                    <h3 className="text-xl font-bold text-white">Avec Syncrolum OS V2</h3>
+                    <h3 className="text-xl font-bold text-white">Avec Syncrolum</h3>
                     <p className="font-mono text-xs text-[#1FD67A]">
                       UN SEUL ESPACE · RAPIDE &amp; STRUCTURÉ
                     </p>
@@ -1187,7 +1187,7 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
               APERÇU PRODUIT
             </span>
             <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#0E1512] sm:text-4xl">
-              Découvrez Syncrolum OS V2 en action en 2 min 30
+              Découvrez Syncrolum en action en 2 min 30
             </h2>
 
             <div className="mx-auto mt-9 max-w-3xl">
@@ -1413,14 +1413,14 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
 
                 <div className="md:col-span-7">
                   <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35]">
-                    POURQUOI SYNCROLUM OS V2
+                    POURQUOI Syncrolum
                   </span>
                   <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0E1512] sm:text-3xl">
                     Un outil né du terrain pour structurer et dupliquer sans friction
                   </h2>
                   <p className="mt-4 text-sm leading-relaxed text-[#4A5550] sm:text-base">
-                    Syncrolum OS V2 rassemble CRM, tunnels, duplication réseau, support multilingue
-                    et encaissements Mobile Money dans un socle clair, multi-tenant et orienté
+                    Syncrolum rassemble CRM, tunnels, duplication réseau, support multilingue et
+                    encaissements Mobile Money dans un socle clair, multi-tenant et orienté
                     exécution.
                   </p>
                 </div>
@@ -1746,7 +1746,7 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
             <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#0E1512] font-mono text-xs font-extrabold text-[#1FD67A]">
               S
             </div>
-            <span className="text-sm font-bold text-[#0E1512]">Syncrolum OS V2</span>
+            <span className="text-sm font-bold text-[#0E1512]">Syncrolum</span>
             <span className="font-mono text-xs text-[#6E7A74]">© 2026 DIGIPROS MEDIA LLP</span>
           </div>
 
@@ -1786,7 +1786,7 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#1FD67A]" />
                 <h3 id="demo-modal-title" className="text-sm font-bold text-white">
-                  Démonstration interactive · Syncrolum OS V2 (02:30)
+                  Démonstration interactive · Syncrolum (02:30)
                 </h3>
               </div>
               <button
@@ -1866,7 +1866,7 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
 
             <h3 id="action-modal-title" className="text-xl font-bold text-[#0E1512]">
               {actionModalType === 'connexion'
-                ? 'Connexion à Syncrolum OS V2'
+                ? 'Connexion à Syncrolum'
                 : actionModalType === 'starter'
                   ? `Starter — $${billingCycle === 'annual' ? 23 : 29}/mo`
                   : actionModalType === 'growth'

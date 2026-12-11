@@ -21,7 +21,9 @@ export function IntegrationsSettingsClient() {
   const loadIntegrations = async () => {
     setLoading(true);
     try {
-      const res = await api<{ integrations: IntegrationItem[] }>('/api/syncrolum/settings/integrations');
+      const res = await api<{ integrations: IntegrationItem[] }>(
+        '/api/syncrolum/settings/integrations',
+      );
       setIntegrations(res?.integrations || []);
     } catch {
       toast('Impossible de charger les intégrations', 'error');
@@ -56,7 +58,8 @@ export function IntegrationsSettingsClient() {
           <span>Intégrations & Passerelles Tierces</span>
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Connectez vos comptes publicitaires, passerelles de paiement, webhooks et automatisations externes.
+          Connectez vos comptes publicitaires, passerelles de paiement, webhooks et automatisations
+          externes.
         </p>
       </div>
 

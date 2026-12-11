@@ -41,7 +41,11 @@ export async function POST(req: NextRequest) {
 
   const parsed = urlActionSchema.safeParse(body);
   if (!parsed.success) {
-    return jsonError('VALIDATION_ERROR', 400, parsed.error.issues[0]?.message || 'Données invalides');
+    return jsonError(
+      'VALIDATION_ERROR',
+      400,
+      parsed.error.issues[0]?.message || 'Données invalides',
+    );
   }
 
   const { url, action, name: customName, folderId } = parsed.data;
@@ -50,7 +54,11 @@ export async function POST(req: NextRequest) {
   try {
     await assertSafeMediaUrl(url);
   } catch (err: any) {
-    return jsonError('SSRF_BLOCKED', 403, err.message || 'URL interdite pour des raisons de sécurité');
+    return jsonError(
+      'SSRF_BLOCKED',
+      403,
+      err.message || 'URL interdite pour des raisons de sécurité',
+    );
   }
 
   // 2. Validate folderId if specified
@@ -117,14 +125,22 @@ export async function POST(req: NextRequest) {
     clearTimeout(timeoutId);
 
     if (!res.ok) {
-      return jsonError('DOWNLOAD_FAILED', 400, `Échec du téléchargement (${res.status} ${res.statusText})`);
+      return jsonError(
+        'DOWNLOAD_FAILED',
+        400,
+        `Échec du téléchargement (${res.status} ${res.statusText})`,
+      );
     }
 
     const mimeType = res.headers.get('content-type') || 'application/octet-stream';
     const buffer = Buffer.from(await res.arrayBuffer());
 
     if (buffer.length > MAX_DOWNLOAD_BYTES) {
-      return jsonError('FILE_TOO_LARGE', 413, 'Le fichier distant dépasse la limite autorisée de 50 Mo');
+      return jsonError(
+        'FILE_TOO_LARGE',
+        413,
+        'Le fichier distant dépasse la limite autorisée de 50 Mo',
+      );
     }
 
     const filename = customName || guessFilenameFromUrl(url);
@@ -157,6 +173,10 @@ export async function POST(req: NextRequest) {
     if (err instanceof SsrfError) {
       return jsonError('SSRF_BLOCKED', 403, err.message);
     }
-    return jsonError('IMPORT_ERROR', 400, err?.message || 'Erreur lors de l’importation depuis l’URL');
+    return jsonError(
+      'IMPORT_ERROR',
+      400,
+      err?.message || 'Erreur lors de l’importation depuis l’URL',
+    );
   }
 }

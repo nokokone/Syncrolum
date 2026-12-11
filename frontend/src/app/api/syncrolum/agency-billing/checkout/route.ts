@@ -51,14 +51,21 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     // 2. CORRECTION P-04 : Si abonnement actif existant -> Redirection Portail Client
     // Empêche la création d'abonnements doublons facturés en parallèle.
-    if (agencySub?.stripeSubscriptionId && agencySub.status === 'ACTIVE' && agencySub.stripeCustomerId) {
+    if (
+      agencySub?.stripeSubscriptionId &&
+      agencySub.status === 'ACTIVE' &&
+      agencySub.stripeCustomerId
+    ) {
       const portalResult = await createPortalSession({
         customerId: agencySub.stripeCustomerId,
         returnUrl,
       });
 
       if (!portalResult.ok) {
-        return NextResponse.json({ error: 'STRIPE_ERROR', message: portalResult.error }, { status: 502 });
+        return NextResponse.json(
+          { error: 'STRIPE_ERROR', message: portalResult.error },
+          { status: 502 },
+        );
       }
 
       return NextResponse.json({ ok: true, url: portalResult.url });

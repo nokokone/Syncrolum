@@ -63,7 +63,7 @@ export function OfferCheckoutClient({
   const [address, setAddress] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(offer.termsType === 'NONE');
   const [selectedGateway, setSelectedGateway] = useState<'BICTORYS' | 'STRIPE' | 'PAYPAL'>(
-    'BICTORYS'
+    'BICTORYS',
   );
   const [selectedUpsellIds, setSelectedUpsellIds] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -184,14 +184,18 @@ export function OfferCheckoutClient({
 
             {/* Formations incluses */}
             <div className="border-t border-slate-100 pt-4 space-y-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Ce que vous débloquez :</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Ce que vous débloquez :
+              </h4>
               <div className="space-y-2">
                 {offer.products.map((p) => (
                   <div key={p.id} className="flex items-start gap-2.5 text-xs">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                     <div>
                       <div className="font-bold text-slate-800">{p.title}</div>
-                      <div className="text-[11px] text-slate-500">{p.lessonsCount} leçons • Accès à vie</div>
+                      <div className="text-[11px] text-slate-500">
+                        {p.lessonsCount} leçons • Accès à vie
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -204,7 +208,8 @@ export function OfferCheckoutClient({
               <span className="text-2xl font-extrabold text-teal-700">
                 {isFree
                   ? '0 FCFA'
-                  : offer.customPriceDisplay || `${grandTotal.toLocaleString('fr-FR')} ${offer.currency}`}
+                  : offer.customPriceDisplay ||
+                    `${grandTotal.toLocaleString('fr-FR')} ${offer.currency}`}
               </span>
             </div>
           </div>
@@ -247,7 +252,9 @@ export function OfferCheckoutClient({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Nom Complet *</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Nom Complet *
+                    </label>
                     <input
                       type="text"
                       required
@@ -259,7 +266,9 @@ export function OfferCheckoutClient({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Adresse Email *</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Adresse Email *
+                    </label>
                     <input
                       type="email"
                       required
@@ -273,7 +282,9 @@ export function OfferCheckoutClient({
 
                 {offer.requirePhone && (
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Numéro WhatsApp / Téléphone *</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Numéro WhatsApp / Téléphone *
+                    </label>
                     <input
                       type="tel"
                       required
@@ -287,7 +298,9 @@ export function OfferCheckoutClient({
 
                 {offer.requireAddress && (
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Adresse Postale / Ville</label>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Adresse Postale / Ville
+                    </label>
                     <input
                       type="text"
                       placeholder="Abidjan, Côte d'Ivoire"
@@ -301,7 +314,9 @@ export function OfferCheckoutClient({
                 {/* Section Upsells optionnels */}
                 {offer.upsells.length > 0 && (
                   <div className="border-t border-slate-100 pt-4 space-y-3">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">Offres Complémentaires Recommandées</h3>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Offres Complémentaires Recommandées
+                    </h3>
                     <div className="space-y-2">
                       {offer.upsells.map((upsell) => {
                         const isChecked = selectedUpsellIds.includes(upsell.id);
@@ -325,7 +340,9 @@ export function OfferCheckoutClient({
                               <div>
                                 <div className="font-bold text-slate-900">{upsell.title}</div>
                                 {upsell.description && (
-                                  <div className="text-[11px] text-slate-500">{upsell.description}</div>
+                                  <div className="text-[11px] text-slate-500">
+                                    {upsell.description}
+                                  </div>
                                 )}
                               </div>
                             </div>
@@ -342,7 +359,9 @@ export function OfferCheckoutClient({
                 {/* Choix de la passerelle de paiement (si payant) */}
                 {!isFree && (
                   <div className="border-t border-slate-100 pt-4 space-y-3">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">Moyen de paiement</h3>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Moyen de paiement
+                    </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <button
                         type="button"

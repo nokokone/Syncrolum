@@ -6,17 +6,17 @@ import { prisma } from '@/lib/server/prisma';
 import { requireUserAndOrg } from '@/app/api/syncrolum/_helpers';
 import { SandboxBundler } from '@/lib/ai-studio/creation-engine/sandbox-bundler';
 
-export async function GET(
-  req: NextRequest,
-  props: { params: Promise<{ slug: string }> }
-) {
+export async function GET(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
   try {
     const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) {
-      return new NextResponse('Accès refusé. Veuillez vous connecter à Syncrolum pour prévisualiser ce projet.', {
-        status: 401,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-      });
+      return new NextResponse(
+        'Accès refusé. Veuillez vous connecter à Syncrolum pour prévisualiser ce projet.',
+        {
+          status: 401,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        },
+      );
     }
 
     const { slug } = await props.params;

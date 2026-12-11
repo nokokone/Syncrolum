@@ -117,9 +117,7 @@ export function IdeasRoadmapClient({ locale }: { locale: string }) {
         // Update local posts
         setPosts((prev) =>
           prev.map((p) =>
-            p.id === postId
-              ? { ...p, votesCount: json.votesCount, userVoted: json.voted }
-              : p,
+            p.id === postId ? { ...p, votesCount: json.votesCount, userVoted: json.voted } : p,
           ),
         );
         // Update roadmap columns
@@ -285,7 +283,8 @@ export function IdeasRoadmapClient({ locale }: { locale: string }) {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <p className="text-xs text-slate-500">
-              Découvrez les fonctionnalités planifiées, en développement actif et récemment déployées.
+              Découvrez les fonctionnalités planifiées, en développement actif et récemment
+              déployées.
             </p>
             <button
               type="button"
@@ -325,9 +324,7 @@ export function IdeasRoadmapClient({ locale }: { locale: string }) {
                       <h4 className="mt-1 text-xs font-bold text-slate-900 leading-snug">
                         {post.title}
                       </h4>
-                      <p className="mt-1 text-[11px] text-slate-500 line-clamp-2">
-                        {post.details}
-                      </p>
+                      <p className="mt-1 text-[11px] text-slate-500 line-clamp-2">{post.details}</p>
                     </div>
 
                     <div className="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-2.5">
@@ -380,9 +377,7 @@ export function IdeasRoadmapClient({ locale }: { locale: string }) {
                       <h4 className="mt-1 text-xs font-bold text-slate-900 leading-snug">
                         {post.title}
                       </h4>
-                      <p className="mt-1 text-[11px] text-slate-500 line-clamp-2">
-                        {post.details}
-                      </p>
+                      <p className="mt-1 text-[11px] text-slate-500 line-clamp-2">{post.details}</p>
                     </div>
 
                     <div className="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-2.5">
@@ -435,9 +430,7 @@ export function IdeasRoadmapClient({ locale }: { locale: string }) {
                       <h4 className="mt-1 text-xs font-bold text-slate-900 leading-snug">
                         {post.title}
                       </h4>
-                      <p className="mt-1 text-[11px] text-slate-500 line-clamp-2">
-                        {post.details}
-                      </p>
+                      <p className="mt-1 text-[11px] text-slate-500 line-clamp-2">{post.details}</p>
                     </div>
 
                     <div className="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-2.5">
@@ -449,9 +442,7 @@ export function IdeasRoadmapClient({ locale }: { locale: string }) {
                         type="button"
                         onClick={() => handleToggleVote(post.id)}
                         className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold transition ${
-                          post.userVoted
-                            ? 'bg-teal-600 text-white'
-                            : 'bg-slate-100 text-slate-600'
+                          post.userVoted ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-600'
                         }`}
                       >
                         <ArrowUp className="h-3 w-3" />
@@ -501,9 +492,7 @@ export function IdeasRoadmapClient({ locale }: { locale: string }) {
                       </div>
 
                       <h3 className="mt-3.5 text-sm font-bold text-slate-900">{b.name}</h3>
-                      <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                        {b.description}
-                      </p>
+                      <p className="mt-1 text-xs text-slate-500 leading-relaxed">{b.description}</p>
                     </div>
 
                     <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-teal-700">
@@ -539,7 +528,11 @@ export function IdeasRoadmapClient({ locale }: { locale: string }) {
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
-                      {s === 'TRENDING' ? 'Tendances' : s === 'NEWEST' ? 'Plus récents' : 'Top votes'}
+                      {s === 'TRENDING'
+                        ? 'Tendances'
+                        : s === 'NEWEST'
+                          ? 'Plus récents'
+                          : 'Top votes'}
                     </button>
                   ))}
                 </div>
@@ -551,9 +544,7 @@ export function IdeasRoadmapClient({ locale }: { locale: string }) {
                 <div className="lg:col-span-4">
                   <div className="sticky top-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900">
-                        Créer une suggestion
-                      </h3>
+                      <h3 className="text-sm font-bold text-slate-900">Créer une suggestion</h3>
                       <p className="text-[11px] text-slate-500 mt-0.5">
                         Partagez votre idée d'amélioration pour la communauté.
                       </p>
@@ -674,7 +665,9 @@ export function IdeasRoadmapClient({ locale }: { locale: string }) {
       {activeNav === 'CHANGELOG' && (
         <div className="max-w-3xl mx-auto space-y-6">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Journal des Mises à Jour (Changelog)</h2>
+            <h2 className="text-lg font-bold text-slate-900">
+              Journal des Mises à Jour (Changelog)
+            </h2>
             <p className="text-xs text-slate-500">
               Découvrez les dernières fonctionnalités et améliorations livrées sur Syncrolum.
             </p>
@@ -693,7 +686,9 @@ export function IdeasRoadmapClient({ locale }: { locale: string }) {
                 Écosystème Marketplace & Portails Partenaires
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Lancement du catalogue d'applications certifiées, des services marketplace avec pack White Label Mobile, de la bibliothèque de modèles globale et du tableau interactif d'idées avec roadmap publique.
+                Lancement du catalogue d'applications certifiées, des services marketplace avec pack
+                White Label Mobile, de la bibliothèque de modèles globale et du tableau interactif
+                d'idées avec roadmap publique.
               </p>
             </div>
 
@@ -709,7 +704,8 @@ export function IdeasRoadmapClient({ locale }: { locale: string }) {
                 Système Téléphonique & Application Mobile
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Gestion des numéros de téléphone et pools de numéros, centre de confiance A2P et nouveau module d'invitation à l'application mobile sous-compte.
+                Gestion des numéros de téléphone et pools de numéros, centre de confiance A2P et
+                nouveau module d'invitation à l'application mobile sous-compte.
               </p>
             </div>
           </div>

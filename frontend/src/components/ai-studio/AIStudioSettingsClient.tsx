@@ -149,7 +149,9 @@ export function AIStudioSettingsClient({ locale }: { locale: string }) {
           <div>
             <h4 className="text-sm font-bold">Accès au Studio IA Suspendu</h4>
             <p className="text-xs text-rose-700 mt-0.5">
-              {usage.suspensionReason || 'Votre organisation a été temporairement suspendue par l’administrateur.'} Contactez le support pour régulariser votre situation.
+              {usage.suspensionReason ||
+                'Votre organisation a été temporairement suspendue par l’administrateur.'}{' '}
+              Contactez le support pour régulariser votre situation.
             </p>
           </div>
         </div>
@@ -164,11 +166,10 @@ export function AIStudioSettingsClient({ locale }: { locale: string }) {
                 <Zap className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">
-                  Consommation Réelle du Forfait
-                </h3>
+                <h3 className="text-sm font-bold text-slate-900">Consommation Réelle du Forfait</h3>
                 <p className="text-xs text-slate-500">
-                  Forfait actuel : <span className="font-bold text-teal-700">{usage?.plan || 'STARTER'}</span>
+                  Forfait actuel :{' '}
+                  <span className="font-bold text-teal-700">{usage?.plan || 'STARTER'}</span>
                 </p>
               </div>
             </div>
@@ -189,20 +190,23 @@ export function AIStudioSettingsClient({ locale }: { locale: string }) {
                   <Zap className="h-3.5 w-3.5 text-teal-600" /> Crédits IA Mensuels
                 </span>
                 <span className="font-mono text-slate-900 font-bold">
-                  {usage?.credits.creditsChargedThisMonth ?? 0} / {usage?.credits.totalAvailable ?? 100}
+                  {usage?.credits.creditsChargedThisMonth ?? 0} /{' '}
+                  {usage?.credits.totalAvailable ?? 100}
                 </span>
               </div>
               <div className="h-2.5 w-full rounded-full bg-slate-200 overflow-hidden">
                 <div
                   className={`h-full transition-all duration-500 rounded-full ${getBarColor(
-                    usage?.credits.usagePercent ?? 0
+                    usage?.credits.usagePercent ?? 0,
                   )}`}
                   style={{ width: `${Math.min(usage?.credits.usagePercent ?? 0, 100)}%` }}
                 />
               </div>
               <div className="flex items-center justify-between text-[11px] text-slate-500">
                 <span>
-                  {usage?.credits.bonusCredits ? `Dont +${usage.credits.bonusCredits} bonus` : 'Renouvelé au 1er du mois'}
+                  {usage?.credits.bonusCredits
+                    ? `Dont +${usage.credits.bonusCredits} bonus`
+                    : 'Renouvelé au 1er du mois'}
                 </span>
                 <span className="font-semibold">{usage?.credits.usagePercent ?? 0}% utilisé</span>
               </div>
@@ -221,7 +225,7 @@ export function AIStudioSettingsClient({ locale }: { locale: string }) {
               <div className="h-2.5 w-full rounded-full bg-slate-200 overflow-hidden">
                 <div
                   className={`h-full transition-all duration-500 rounded-full ${getBarColor(
-                    usage?.projects.usagePercent ?? 0
+                    usage?.projects.usagePercent ?? 0,
                   )}`}
                   style={{ width: `${Math.min(usage?.projects.usagePercent ?? 0, 100)}%` }}
                 />
@@ -245,14 +249,16 @@ export function AIStudioSettingsClient({ locale }: { locale: string }) {
               <div className="h-2.5 w-full rounded-full bg-slate-200 overflow-hidden">
                 <div
                   className={`h-full transition-all duration-500 rounded-full ${getBarColor(
-                    usage?.publishedPages.usagePercent ?? 0
+                    usage?.publishedPages.usagePercent ?? 0,
                   )}`}
                   style={{ width: `${Math.min(usage?.publishedPages.usagePercent ?? 0, 100)}%` }}
                 />
               </div>
               <div className="flex items-center justify-between text-[11px] text-slate-500">
                 <span>Pages en ligne hébergées</span>
-                <span className="font-semibold">{usage?.publishedPages.usagePercent ?? 0}% utilisé</span>
+                <span className="font-semibold">
+                  {usage?.publishedPages.usagePercent ?? 0}% utilisé
+                </span>
               </div>
             </div>
 
@@ -269,14 +275,16 @@ export function AIStudioSettingsClient({ locale }: { locale: string }) {
               <div className="h-2.5 w-full rounded-full bg-slate-200 overflow-hidden">
                 <div
                   className={`h-full transition-all duration-500 rounded-full ${getBarColor(
-                    usage?.customDomains.usagePercent ?? 0
+                    usage?.customDomains.usagePercent ?? 0,
                   )}`}
                   style={{ width: `${Math.min(usage?.customDomains.usagePercent ?? 0, 100)}%` }}
                 />
               </div>
               <div className="flex items-center justify-between text-[11px] text-slate-500">
                 <span>DNS / SSL automatisé</span>
-                <span className="font-semibold">{usage?.customDomains.usagePercent ?? 0}% utilisé</span>
+                <span className="font-semibold">
+                  {usage?.customDomains.usagePercent ?? 0}% utilisé
+                </span>
               </div>
             </div>
           </div>
@@ -287,7 +295,9 @@ export function AIStudioSettingsClient({ locale }: { locale: string }) {
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <History className="h-4 w-4 text-teal-600" />
-              <h3 className="text-sm font-bold text-slate-900">Historique d&apos;Utilisation des Crédits</h3>
+              <h3 className="text-sm font-bold text-slate-900">
+                Historique d&apos;Utilisation des Crédits
+              </h3>
             </div>
             <span className="text-xs text-slate-400">Dernières opérations enregistrées</span>
           </div>
@@ -324,10 +334,10 @@ export function AIStudioSettingsClient({ locale }: { locale: string }) {
                         {u.operation === 'GENERATE_INITIAL'
                           ? 'Génération initiale de projet'
                           : u.operation === 'REVISE_PAGE'
-                          ? 'Itération & retouche par chat'
-                          : u.operation === 'PROJECT_CREATE'
-                          ? 'Création & Architecture'
-                          : u.operation}
+                            ? 'Itération & retouche par chat'
+                            : u.operation === 'PROJECT_CREATE'
+                              ? 'Création & Architecture'
+                              : u.operation}
                       </td>
                       <td className="py-2 px-3 font-mono text-[11px] text-slate-500">{u.model}</td>
                       <td className="py-2 px-3 text-right font-bold text-teal-700">
@@ -348,8 +358,12 @@ export function AIStudioSettingsClient({ locale }: { locale: string }) {
               <Cpu className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Moteur d&apos;Intelligence Artificielle Préféré</h3>
-              <p className="text-xs text-slate-500">Choisissez le modèle de langage pour la génération de code et de contenu</p>
+              <h3 className="text-sm font-bold text-slate-900">
+                Moteur d&apos;Intelligence Artificielle Préféré
+              </h3>
+              <p className="text-xs text-slate-500">
+                Choisissez le modèle de langage pour la génération de code et de contenu
+              </p>
             </div>
           </div>
 
@@ -406,7 +420,9 @@ export function AIStudioSettingsClient({ locale }: { locale: string }) {
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900">Directives Visuelles par Défaut</h3>
-              <p className="text-xs text-slate-500">Couleur et sous-domaine appliqués aux nouvelles créations</p>
+              <p className="text-xs text-slate-500">
+                Couleur et sous-domaine appliqués aux nouvelles créations
+              </p>
             </div>
           </div>
 

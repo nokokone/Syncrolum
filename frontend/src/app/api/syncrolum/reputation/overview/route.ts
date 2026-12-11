@@ -4,7 +4,10 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg } from '../../_helpers';
-import { getOrCreateReputationSettings, calculateOnboardingProgress } from '@/lib/server/reputation/service';
+import {
+  getOrCreateReputationSettings,
+  calculateOnboardingProgress,
+} from '@/lib/server/reputation/service';
 
 function getRangeDates(range: string): { start: Date; prevStart: Date } {
   const now = new Date();
@@ -115,7 +118,7 @@ export async function GET(req: NextRequest): Promise<Response> {
         invitesGoal: settings.invitesMonthlyGoal,
         invitesProgressPercent: Math.min(
           100,
-          Math.round((invitesSent / (settings.invitesMonthlyGoal || 20)) * 100)
+          Math.round((invitesSent / (settings.invitesMonthlyGoal || 20)) * 100),
         ),
         invitesDiff,
         reviewsReceived: reviewsRange.length || allReviews.length,

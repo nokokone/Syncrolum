@@ -46,7 +46,12 @@ export function UsageSummaryTab() {
     );
   }
 
-  const calls = data?.calls || { totalMinutes: 0, inboundMinutes: 0, outboundMinutes: 0, costCents: 0 };
+  const calls = data?.calls || {
+    totalMinutes: 0,
+    inboundMinutes: 0,
+    outboundMinutes: 0,
+    costCents: 0,
+  };
   const sms = data?.sms || { total: 0, sent: 0, received: 0, mmsSent: 0, costCents: 0 };
   const daily = data?.dailyHistory || [];
 
@@ -87,11 +92,15 @@ export function UsageSummaryTab() {
           <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 text-[11px] text-slate-600">
             <div className="flex items-center gap-1.5">
               <ArrowDownLeft className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Entrants : <strong>{calls.inboundMinutes} min</strong></span>
+              <span>
+                Entrants : <strong>{calls.inboundMinutes} min</strong>
+              </span>
             </div>
             <div className="flex items-center gap-1.5">
               <ArrowUpRight className="h-3.5 w-3.5 text-teal-600" />
-              <span>Sortants : <strong>{calls.outboundMinutes} min</strong></span>
+              <span>
+                Sortants : <strong>{calls.outboundMinutes} min</strong>
+              </span>
             </div>
           </div>
         </div>
@@ -148,7 +157,9 @@ export function UsageSummaryTab() {
 
           <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-600 flex justify-between">
             <span>{data?.activeNumbersCount || 0} numéros actifs</span>
-            <span>Abonnements : <strong>${((data?.numbersCostCents || 0) / 100).toFixed(2)}</strong></span>
+            <span>
+              Abonnements : <strong>${((data?.numbersCostCents || 0) / 100).toFixed(2)}</strong>
+            </span>
           </div>
         </div>
       </div>
@@ -199,15 +210,15 @@ export function UsageSummaryTab() {
       {/* Numbers Cost Breakdown */}
       {data?.numbersList?.length > 0 && (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
-          <h3 className="text-sm font-bold text-slate-900">
-            Abonnements mensuels par numéro
-          </h3>
+          <h3 className="text-sm font-bold text-slate-900">Abonnements mensuels par numéro</h3>
           <div className="divide-y divide-slate-100 text-xs">
             {data.numbersList.map((num: any) => (
               <div key={num.id} className="py-2.5 flex items-center justify-between">
                 <div>
                   <span className="font-bold text-slate-900">{num.e164Number}</span>
-                  <span className="text-slate-500 ml-2">({num.friendlyName || num.numberType})</span>
+                  <span className="text-slate-500 ml-2">
+                    ({num.friendlyName || num.numberType})
+                  </span>
                 </div>
                 <div className="font-semibold text-slate-800">
                   ${(num.monthlyPriceCents / 100).toFixed(2)} / mois

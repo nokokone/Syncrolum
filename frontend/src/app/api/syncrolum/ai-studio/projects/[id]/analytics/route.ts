@@ -5,7 +5,10 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../../../_helpers';
 import { prisma } from '@/lib/server/prisma';
-import { getProjectAnalytics, type AnalyticsPeriod } from '@/lib/ai-studio/analytics/analytics-aggregator';
+import {
+  getProjectAnalytics,
+  type AnalyticsPeriod,
+} from '@/lib/ai-studio/analytics/analytics-aggregator';
 
 export async function GET(
   req: NextRequest,

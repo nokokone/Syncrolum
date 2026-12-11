@@ -36,7 +36,8 @@ describe('AI Studio Deployment Engine — Preflight Checker', () => {
       files: [
         {
           path: 'pricing.html',
-          content: '<html><head><meta name="viewport" content="width=device-width"></head><body><h1>Tarifs</h1></body></html>',
+          content:
+            '<html><head><meta name="viewport" content="width=device-width"></head><body><h1>Tarifs</h1></body></html>',
           fileType: 'html',
         },
       ],
@@ -47,7 +48,7 @@ describe('AI Studio Deployment Engine — Preflight Checker', () => {
     expect(res.blockers.some((b) => b.id === 'missing-homepage')).toBe(true);
   });
 
-  it('bloque la publication en cas d\'erreur de syntaxe bloquante dans un fichier', () => {
+  it("bloque la publication en cas d'erreur de syntaxe bloquante dans un fichier", () => {
     const res = runPreflightCheck({
       id: 'proj-bad-code',
       name: 'Projet Code Erroné',
@@ -61,13 +62,15 @@ describe('AI Studio Deployment Engine — Preflight Checker', () => {
           path: '/',
           isHomePage: true,
           seoTitle: 'Accueil Pro',
-          seoDescription: 'Une description complète de plus de cinquante caractères pour tester le SEO.',
+          seoDescription:
+            'Une description complète de plus de cinquante caractères pour tester le SEO.',
         },
       ],
       files: [
         {
           path: 'index.html',
-          content: '<html><head><meta name="viewport" content="width=device-width"></head><body><div><span>Incomplet</div></body></html>',
+          content:
+            '<html><head><meta name="viewport" content="width=device-width"></head><body><div><span>Incomplet</div></body></html>',
           fileType: 'html',
         },
         {
@@ -97,13 +100,15 @@ describe('AI Studio Deployment Engine — Preflight Checker', () => {
           path: '/',
           isHomePage: true,
           seoTitle: 'Capture de prospects',
-          seoDescription: 'Téléchargez notre guide gratuit pour accélérer vos ventes dès aujourd\'hui.',
+          seoDescription:
+            "Téléchargez notre guide gratuit pour accélérer vos ventes dès aujourd'hui.",
         },
       ],
       files: [
         {
           path: 'index.html',
-          content: '<html><head><meta name="viewport" content="width=device-width"></head><body><form data-syncrolum-form="true"><input name="email"/></form></body></html>',
+          content:
+            '<html><head><meta name="viewport" content="width=device-width"></head><body><form data-syncrolum-form="true"><input name="email"/></form></body></html>',
           fileType: 'html',
         },
       ],
@@ -128,7 +133,8 @@ describe('AI Studio Deployment Engine — Preflight Checker', () => {
           path: '/',
           isHomePage: true,
           seoTitle: 'Agence Digitale & Marketing Haute Performance',
-          seoDescription: 'Propulsez votre présence en ligne avec notre expertise digitale sur mesure et nos tunnels optimisés.',
+          seoDescription:
+            'Propulsez votre présence en ligne avec notre expertise digitale sur mesure et nos tunnels optimisés.',
         },
       ],
       files: [

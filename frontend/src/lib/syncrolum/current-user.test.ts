@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
 
 mockNextCookies();
 
-describe('P0 (T-01) : Verrouillage de l\'Authentification SSR', () => {
+describe("P0 (T-01) : Verrouillage de l'Authentification SSR", () => {
   beforeEach(() => {
     __cookieStore.clear();
     vi.clearAllMocks();

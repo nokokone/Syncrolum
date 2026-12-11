@@ -240,4 +240,3 @@ describe('POST /api/syncrolum/conversations', () => {
     );
   });
 });
-

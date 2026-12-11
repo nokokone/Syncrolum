@@ -25,9 +25,7 @@ export interface AiGenerateResult {
   provider: 'gemini' | 'openrouter' | 'offline_fallback';
 }
 
-export async function generateAiCompletion(
-  opts: AiGenerateOptions,
-): Promise<AiGenerateResult> {
+export async function generateAiCompletion(opts: AiGenerateOptions): Promise<AiGenerateResult> {
   const geminiKey = process.env.GEMINI_API_KEY;
   const openrouterKey = process.env.OPENROUTER_API_KEY;
 
@@ -71,7 +69,9 @@ export async function generateAiCompletion(
         provider: 'gemini',
       };
     } catch (err: any) {
-      log.warn('[AI Studio] Erreur Gemini, bascule sur OpenRouter / Fallback', { error: err.message });
+      log.warn('[AI Studio] Erreur Gemini, bascule sur OpenRouter / Fallback', {
+        error: err.message,
+      });
     }
   }
 
@@ -105,7 +105,9 @@ export async function generateAiCompletion(
         provider: 'openrouter',
       };
     } catch (err: any) {
-      log.warn('[AI Studio] Erreur OpenRouter, bascule sur le fallback local', { error: err.message });
+      log.warn('[AI Studio] Erreur OpenRouter, bascule sur le fallback local', {
+        error: err.message,
+      });
     }
   }
 

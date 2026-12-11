@@ -12,7 +12,9 @@ describe('AI Studio Deployment Engine — Domain Verifier', () => {
       expect(validateHostname('mon-site.com').valid).toBe(true);
       expect(validateHostname('app.startup.io').valid).toBe(true);
       expect(validateHostname('boutique.paris.fr').valid).toBe(true);
-      expect(validateHostname('https://espace-client.ci/').normalizedHostname).toBe('espace-client.ci');
+      expect(validateHostname('https://espace-client.ci/').normalizedHostname).toBe(
+        'espace-client.ci',
+      );
     });
 
     it('rejette les domaines réservés par Syncrolum', () => {

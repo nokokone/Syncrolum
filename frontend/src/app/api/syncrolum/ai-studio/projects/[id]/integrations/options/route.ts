@@ -27,52 +27,51 @@ export async function GET(
 
     const orgId = auth.organizationId;
 
-    const [contacts, pipelines, products, workflows, courses, paymentConfigs] =
-      await Promise.all([
-        prisma.contact.findMany({
-          where: { organizationId: orgId },
-          select: { tags: true },
-          take: 100,
-        }),
-        prisma.pipeline.findMany({
-          where: { organizationId: orgId },
-          select: {
-            id: true,
-            name: true,
-            stages: {
-              select: { id: true, name: true, position: true },
-              orderBy: { position: 'asc' },
-            },
+    const [contacts, pipelines, products, workflows, courses, paymentConfigs] = await Promise.all([
+      prisma.contact.findMany({
+        where: { organizationId: orgId },
+        select: { tags: true },
+        take: 100,
+      }),
+      prisma.pipeline.findMany({
+        where: { organizationId: orgId },
+        select: {
+          id: true,
+          name: true,
+          stages: {
+            select: { id: true, name: true, position: true },
+            orderBy: { position: 'asc' },
           },
-        }),
-        prisma.catalogProduct.findMany({
-          where: { organizationId: orgId },
-          select: {
-            id: true,
-            title: true,
-            descriptionHtml: true,
-            prices: {
-              select: { id: true, name: true, amount: true, currency: true },
-              take: 1,
-            },
+        },
+      }),
+      prisma.catalogProduct.findMany({
+        where: { organizationId: orgId },
+        select: {
+          id: true,
+          title: true,
+          descriptionHtml: true,
+          prices: {
+            select: { id: true, name: true, amount: true, currency: true },
+            take: 1,
           },
-          take: 50,
-        }),
-        prisma.automationWorkflow.findMany({
-          where: { organizationId: orgId, status: { in: ['ACTIVE', 'PUBLISHED'] } },
-          select: { id: true, name: true, status: true },
-          take: 50,
-        }),
-        prisma.course.findMany({
-          where: { organizationId: orgId },
-          select: { id: true, title: true },
-          take: 20,
-        }),
-        prisma.paymentProviderConfig.findMany({
-          where: { organizationId: orgId, isEnabled: true },
-          select: { id: true, provider: true, mode: true, isDefault: true },
-        }),
-      ]);
+        },
+        take: 50,
+      }),
+      prisma.automationWorkflow.findMany({
+        where: { organizationId: orgId, status: { in: ['ACTIVE', 'PUBLISHED'] } },
+        select: { id: true, name: true, status: true },
+        take: 50,
+      }),
+      prisma.course.findMany({
+        where: { organizationId: orgId },
+        select: { id: true, title: true },
+        take: 20,
+      }),
+      prisma.paymentProviderConfig.findMany({
+        where: { organizationId: orgId, isEnabled: true },
+        select: { id: true, provider: true, mode: true, isDefault: true },
+      }),
+    ]);
 
     const uniqueTags = Array.from(new Set(contacts.flatMap((c) => c.tags || [])));
 

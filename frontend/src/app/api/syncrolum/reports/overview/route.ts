@@ -11,7 +11,9 @@ export async function GET(req: NextRequest): Promise<Response> {
     const auth = await requireUserAndOrg(req, { needCsrf: false });
     if (auth instanceof NextResponse) return auth;
 
-    const { startDate, endDate, startDateStr, endDateStr } = parseReportsDateRange(new URL(req.url));
+    const { startDate, endDate, startDateStr, endDateStr } = parseReportsDateRange(
+      new URL(req.url),
+    );
     const data = await getReportsOverviewData(auth.organizationId, startDate, endDate);
 
     return NextResponse.json({

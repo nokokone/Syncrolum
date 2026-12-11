@@ -42,7 +42,15 @@ export function AIStudioInspector({
   selectedNode: SelectedVisualNode | null;
   designDna?: any;
   onApplyStyleChange?: (nodeId: string, styleUpdates: Record<string, string>) => void;
-  onApplyContentChange?: (nodeId: string, contentUpdates: { text?: string | undefined; href?: string | undefined; src?: string | undefined; alt?: string | undefined }) => void;
+  onApplyContentChange?: (
+    nodeId: string,
+    contentUpdates: {
+      text?: string | undefined;
+      href?: string | undefined;
+      src?: string | undefined;
+      alt?: string | undefined;
+    },
+  ) => void;
   onAskAiAboutNode?: (prompt: string) => void;
 }) {
   const { toast } = useToast();
@@ -114,7 +122,10 @@ export function AIStudioInspector({
     onAskAiAboutNode?.(prompt);
   }
 
-  const isLinkOrButton = selectedNode?.tag === 'A' || selectedNode?.tag === 'BUTTON' || selectedNode?.classes?.includes('btn');
+  const isLinkOrButton =
+    selectedNode?.tag === 'A' ||
+    selectedNode?.tag === 'BUTTON' ||
+    selectedNode?.classes?.includes('btn');
   const isImage = selectedNode?.tag === 'IMG';
 
   return (
@@ -124,10 +135,11 @@ export function AIStudioInspector({
         <button
           type="button"
           onClick={() => setActiveTab('STYLE')}
-          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-3 text-xs font-bold border-b-2 transition ${activeTab === 'STYLE'
-            ? 'border-teal-600 text-teal-800 bg-white'
-            : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
+          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-3 text-xs font-bold border-b-2 transition ${
+            activeTab === 'STYLE'
+              ? 'border-teal-600 text-teal-800 bg-white'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
         >
           <Paintbrush className="h-3.5 w-3.5" />
           <span>Propriétés & Style</span>
@@ -136,10 +148,11 @@ export function AIStudioInspector({
         <button
           type="button"
           onClick={() => setActiveTab('INTEGRATIONS')}
-          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-3 text-xs font-bold border-b-2 transition ${activeTab === 'INTEGRATIONS'
-            ? 'border-teal-600 text-teal-800 bg-white'
-            : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
+          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-3 text-xs font-bold border-b-2 transition ${
+            activeTab === 'INTEGRATIONS'
+              ? 'border-teal-600 text-teal-800 bg-white'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
         >
           <Plug className="h-3.5 w-3.5" />
           <span>Intégrations Hub</span>
@@ -184,20 +197,22 @@ export function AIStudioInspector({
                   <button
                     type="button"
                     onClick={() => setSubTab('CONTENT')}
-                    className={`flex-1 py-1 text-xs font-bold rounded-md transition ${subTab === 'CONTENT'
-                      ? 'bg-white text-teal-800 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                      }`}
+                    className={`flex-1 py-1 text-xs font-bold rounded-md transition ${
+                      subTab === 'CONTENT'
+                        ? 'bg-white text-teal-800 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
                   >
                     Contenu
                   </button>
                   <button
                     type="button"
                     onClick={() => setSubTab('STYLE')}
-                    className={`flex-1 py-1 text-xs font-bold rounded-md transition ${subTab === 'STYLE'
-                      ? 'bg-white text-teal-800 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                      }`}
+                    className={`flex-1 py-1 text-xs font-bold rounded-md transition ${
+                      subTab === 'STYLE'
+                        ? 'bg-white text-teal-800 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
                   >
                     Styles & Marges
                   </button>
@@ -297,19 +312,21 @@ export function AIStudioInspector({
                               setSelectedBg(c.hex);
                               handleSaveStyle({ backgroundColor: c.hex });
                             }}
-                            className={`h-7 w-7 rounded-lg border flex items-center justify-center transition-all ${selectedBg === c.hex
-                              ? 'border-teal-600 ring-2 ring-teal-200 scale-105'
-                              : 'border-slate-300 hover:scale-105'
-                              }`}
+                            className={`h-7 w-7 rounded-lg border flex items-center justify-center transition-all ${
+                              selectedBg === c.hex
+                                ? 'border-teal-600 ring-2 ring-teal-200 scale-105'
+                                : 'border-slate-300 hover:scale-105'
+                            }`}
                             style={{ backgroundColor: c.hex }}
                             title={c.label}
                           >
                             {selectedBg === c.hex && (
                               <Check
-                                className={`h-3.5 w-3.5 ${c.hex === '#ffffff' || c.hex === '#f8fafc'
-                                  ? 'text-slate-900'
-                                  : 'text-white'
-                                  }`}
+                                className={`h-3.5 w-3.5 ${
+                                  c.hex === '#ffffff' || c.hex === '#f8fafc'
+                                    ? 'text-slate-900'
+                                    : 'text-white'
+                                }`}
                               />
                             )}
                           </button>
@@ -331,19 +348,21 @@ export function AIStudioInspector({
                               setSelectedTextCol(c.hex);
                               handleSaveStyle({ color: c.hex });
                             }}
-                            className={`h-7 w-7 rounded-lg border flex items-center justify-center transition-all ${selectedTextCol === c.hex
-                              ? 'border-teal-600 ring-2 ring-teal-200 scale-105'
-                              : 'border-slate-300 hover:scale-105'
-                              }`}
+                            className={`h-7 w-7 rounded-lg border flex items-center justify-center transition-all ${
+                              selectedTextCol === c.hex
+                                ? 'border-teal-600 ring-2 ring-teal-200 scale-105'
+                                : 'border-slate-300 hover:scale-105'
+                            }`}
                             style={{ backgroundColor: c.hex }}
                             title={c.label}
                           >
                             {selectedTextCol === c.hex && (
                               <Check
-                                className={`h-3.5 w-3.5 ${c.hex === '#ffffff' || c.hex === '#f8fafc'
-                                  ? 'text-slate-900'
-                                  : 'text-white'
-                                  }`}
+                                className={`h-3.5 w-3.5 ${
+                                  c.hex === '#ffffff' || c.hex === '#f8fafc'
+                                    ? 'text-slate-900'
+                                    : 'text-white'
+                                }`}
                               />
                             )}
                           </button>
@@ -363,10 +382,11 @@ export function AIStudioInspector({
                             setTextAlign('left');
                             handleSaveStyle({ textAlign: 'left' });
                           }}
-                          className={`rounded-lg py-1.5 flex items-center justify-center text-xs font-bold transition ${textAlign === 'left'
-                            ? 'bg-teal-600 text-white'
-                            : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                            }`}
+                          className={`rounded-lg py-1.5 flex items-center justify-center text-xs font-bold transition ${
+                            textAlign === 'left'
+                              ? 'bg-teal-600 text-white'
+                              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          }`}
                         >
                           <AlignLeft className="h-3.5 w-3.5 mr-1" /> Gauche
                         </button>
@@ -376,10 +396,11 @@ export function AIStudioInspector({
                             setTextAlign('center');
                             handleSaveStyle({ textAlign: 'center' });
                           }}
-                          className={`rounded-lg py-1.5 flex items-center justify-center text-xs font-bold transition ${textAlign === 'center'
-                            ? 'bg-teal-600 text-white'
-                            : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                            }`}
+                          className={`rounded-lg py-1.5 flex items-center justify-center text-xs font-bold transition ${
+                            textAlign === 'center'
+                              ? 'bg-teal-600 text-white'
+                              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          }`}
                         >
                           <AlignCenter className="h-3.5 w-3.5 mr-1" /> Centre
                         </button>
@@ -389,10 +410,11 @@ export function AIStudioInspector({
                             setTextAlign('right');
                             handleSaveStyle({ textAlign: 'right' });
                           }}
-                          className={`rounded-lg py-1.5 flex items-center justify-center text-xs font-bold transition ${textAlign === 'right'
-                            ? 'bg-teal-600 text-white'
-                            : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                            }`}
+                          className={`rounded-lg py-1.5 flex items-center justify-center text-xs font-bold transition ${
+                            textAlign === 'right'
+                              ? 'bg-teal-600 text-white'
+                              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          }`}
                         >
                           <AlignRight className="h-3.5 w-3.5 mr-1" /> Droite
                         </button>
@@ -418,10 +440,11 @@ export function AIStudioInspector({
                               setBorderRadius(r.id);
                               handleSaveStyle({ borderRadius: r.id });
                             }}
-                            className={`rounded-lg py-1.5 text-[10px] font-bold transition ${borderRadius === r.id
-                              ? 'bg-teal-600 text-white shadow-2xs'
-                              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                              }`}
+                            className={`rounded-lg py-1.5 text-[10px] font-bold transition ${
+                              borderRadius === r.id
+                                ? 'bg-teal-600 text-white shadow-2xs'
+                                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                            }`}
                           >
                             {r.label}
                           </button>
@@ -438,10 +461,13 @@ export function AIStudioInspector({
                   <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
                     <Info className="h-4 w-4" />
                   </div>
-                  <h4 className="text-xs font-bold text-slate-800">Mode Sélection Visuelle Actif</h4>
+                  <h4 className="text-xs font-bold text-slate-800">
+                    Mode Sélection Visuelle Actif
+                  </h4>
                   <p className="text-[11px] text-slate-500 leading-relaxed">
-                    Cliquez sur n&apos;importe quel élément, bouton ou section dans le Canvas central pour
-                    personnaliser directement son texte, ses marges, ses liens et ses couleurs.
+                    Cliquez sur n&apos;importe quel élément, bouton ou section dans le Canvas
+                    central pour personnaliser directement son texte, ses marges, ses liens et ses
+                    couleurs.
                   </p>
                 </div>
 

@@ -36,7 +36,9 @@ export function encryptSecrets(secrets: Record<string, unknown> | string): strin
  * Decrypts sensitive credentials using AES-256-GCM.
  * Returns the parsed JSON or raw string, or null if decryption fails / integrity check fails.
  */
-export function decryptSecrets<T = Record<string, unknown>>(encryptedStr?: string | null): T | null {
+export function decryptSecrets<T = Record<string, unknown>>(
+  encryptedStr?: string | null,
+): T | null {
   if (!encryptedStr || typeof encryptedStr !== 'string') return null;
 
   const parts = encryptedStr.split(':');

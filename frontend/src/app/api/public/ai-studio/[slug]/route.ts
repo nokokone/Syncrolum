@@ -57,7 +57,11 @@ export async function GET(
         type: project.type,
       },
       page: targetPage,
-      allPages: project.pages.map((p) => ({ title: p.title, slug: p.slug, isHomePage: p.isHomePage })),
+      allPages: project.pages.map((p) => ({
+        title: p.title,
+        slug: p.slug,
+        isHomePage: p.isHomePage,
+      })),
       htmlContent: content,
     });
   }

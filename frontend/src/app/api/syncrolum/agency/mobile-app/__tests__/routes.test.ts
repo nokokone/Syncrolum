@@ -23,14 +23,8 @@ import {
   updateWhiteLabelAppDraft,
 } from '@/lib/server/mobile-app/service';
 
-import {
-  GET as configGET,
-  PATCH as configPATCH,
-} from '../config/route';
-import {
-  GET as builderGET,
-  PATCH as builderPATCH,
-} from '../builder/route';
+import { GET as configGET, PATCH as configPATCH } from '../config/route';
+import { GET as builderGET, PATCH as builderPATCH } from '../builder/route';
 
 const mockRequireAgencyAccess = vi.mocked(requireAgencyAccess);
 const mockGetConfig = vi.mocked(getAgencyMobileAppConfig);
@@ -168,11 +162,14 @@ describe('Agency Mobile App API Routes', () => {
 
       expect(res.status).toBe(200);
       expect(json.success).toBe(true);
-      expect(mockUpdateDraft).toHaveBeenCalledWith('agency_test_456', expect.objectContaining({
-        appName: 'Nouveau Nom',
-        primaryColor: '#059669',
-        currentStep: 2,
-      }));
+      expect(mockUpdateDraft).toHaveBeenCalledWith(
+        'agency_test_456',
+        expect.objectContaining({
+          appName: 'Nouveau Nom',
+          primaryColor: '#059669',
+          currentStep: 2,
+        }),
+      );
     });
   });
 });

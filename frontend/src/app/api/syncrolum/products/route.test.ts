@@ -209,4 +209,3 @@ describe('Products API (/api/syncrolum/products)', () => {
     });
   });
 });
-

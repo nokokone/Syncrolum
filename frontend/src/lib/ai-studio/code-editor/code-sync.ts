@@ -101,7 +101,10 @@ export function computeCodeDiff(oldCode: string, newCode: string): CodeDiffLine[
       });
       oldIdx++;
       newIdx++;
-    } else if (oLine !== undefined && (nLine === undefined || !newLines.slice(newIdx).includes(oLine))) {
+    } else if (
+      oLine !== undefined &&
+      (nLine === undefined || !newLines.slice(newIdx).includes(oLine))
+    ) {
       diff.push({
         type: 'removed',
         content: oLine,
@@ -127,7 +130,7 @@ export function computeCodeDiff(oldCode: string, newCode: string): CodeDiffLine[
 export async function createCodeChangeSnapshot(
   projectId: string,
   filePath: string,
-  message?: string
+  message?: string,
 ): Promise<void> {
   const normalized = normalizeFilePath(filePath);
   const commitMsg = message || `Modification du code source : ${normalized}`;

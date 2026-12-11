@@ -106,14 +106,20 @@ export default async function PublicSitePage({
     const cookieStore = await cookies();
     const cookieKey = `syncrolum_ab_${match.page.id}`;
     const variantCookie = cookieStore.get(cookieKey)?.value;
-    const isControl = variantCookie ? variantCookie === 'control' : Math.random() * 100 < match.page.controlTrafficPct;
+    const isControl = variantCookie
+      ? variantCookie === 'control'
+      : Math.random() * 100 < match.page.controlTrafficPct;
 
-    contentToRender = isControl ? match.page.contentJson : (match.page.variationContentJson || match.page.contentJson);
+    contentToRender = isControl
+      ? match.page.contentJson
+      : match.page.variationContentJson || match.page.contentJson;
   } else if (match.type === 'MODERN') {
     contentToRender = match.page.contentJson;
   }
 
-  const legacyBlocks = Array.isArray(match.page.blocksJson) ? (match.page.blocksJson as unknown as Block[]) : [];
+  const legacyBlocks = Array.isArray(match.page.blocksJson)
+    ? (match.page.blocksJson as unknown as Block[])
+    : [];
 
   return (
     <main
@@ -139,8 +145,8 @@ export default async function PublicSitePage({
                       row.columns?.length === 2
                         ? 'grid-cols-1 md:grid-cols-2'
                         : row.columns?.length === 3
-                        ? 'grid-cols-1 md:grid-cols-3'
-                        : 'grid-cols-1'
+                          ? 'grid-cols-1 md:grid-cols-3'
+                          : 'grid-cols-1'
                     }`}
                   >
                     {(row.columns || []).map((col: any, cIdx: number) => (
@@ -149,7 +155,10 @@ export default async function PublicSitePage({
                           <div key={el.id || eIdx}>
                             {el.type === 'HEADING' && (
                               <h1
-                                style={{ textAlign: el.props?.textAlign || 'center', color: el.props?.color || '#0f172a' }}
+                                style={{
+                                  textAlign: el.props?.textAlign || 'center',
+                                  color: el.props?.color || '#0f172a',
+                                }}
                                 className="text-3xl sm:text-4xl font-extrabold tracking-tight"
                               >
                                 {el.props?.text}
@@ -157,7 +166,10 @@ export default async function PublicSitePage({
                             )}
                             {el.type === 'SUBHEADING' && (
                               <h2
-                                style={{ textAlign: el.props?.textAlign || 'center', color: el.props?.color || '#334155' }}
+                                style={{
+                                  textAlign: el.props?.textAlign || 'center',
+                                  color: el.props?.color || '#334155',
+                                }}
                                 className="text-xl sm:text-2xl font-bold tracking-tight"
                               >
                                 {el.props?.text}
@@ -165,7 +177,10 @@ export default async function PublicSitePage({
                             )}
                             {el.type === 'PARAGRAPH' && (
                               <p
-                                style={{ textAlign: el.props?.textAlign || 'center', color: el.props?.color || '#475569' }}
+                                style={{
+                                  textAlign: el.props?.textAlign || 'center',
+                                  color: el.props?.color || '#475569',
+                                }}
                                 className="text-base leading-relaxed"
                               >
                                 {el.props?.text}
@@ -175,7 +190,10 @@ export default async function PublicSitePage({
                               <div style={{ textAlign: el.props?.textAlign || 'center' }}>
                                 <a
                                   href={el.props?.buttonUrl || '#'}
-                                  style={{ backgroundColor: el.props?.backgroundColor || '#0d9488', color: '#ffffff' }}
+                                  style={{
+                                    backgroundColor: el.props?.backgroundColor || '#0d9488',
+                                    color: '#ffffff',
+                                  }}
                                   className="inline-block rounded-xl px-8 py-3.5 font-bold text-sm shadow-md hover:opacity-95 transition"
                                 >
                                   {el.props?.text}
@@ -184,8 +202,12 @@ export default async function PublicSitePage({
                             )}
                             {el.type === 'VIDEO' && (
                               <div className="rounded-2xl border border-slate-200 bg-slate-900 p-8 text-center text-white space-y-2">
-                                <p className="font-bold text-base">{el.props?.text || 'Vidéo de Présentation'}</p>
-                                <p className="text-xs text-slate-400 font-mono">{el.props?.videoUrl || 'https://youtube.com'}</p>
+                                <p className="font-bold text-base">
+                                  {el.props?.text || 'Vidéo de Présentation'}
+                                </p>
+                                <p className="text-xs text-slate-400 font-mono">
+                                  {el.props?.videoUrl || 'https://youtube.com'}
+                                </p>
                               </div>
                             )}
                             {el.type === 'COUNTDOWN' && (
@@ -194,7 +216,8 @@ export default async function PublicSitePage({
                                   {el.props?.text || 'Offre à durée limitée'}
                                 </span>
                                 <div className="flex justify-center gap-4 text-2xl font-mono font-bold text-teal-950 mt-1">
-                                  <span>02j</span>:<span>14h</span>:<span>45m</span>:<span>20s</span>
+                                  <span>02j</span>:<span>14h</span>:<span>45m</span>:
+                                  <span>20s</span>
                                 </div>
                               </div>
                             )}
@@ -202,7 +225,9 @@ export default async function PublicSitePage({
                               <div className="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
                                 <div className="flex justify-between text-xs font-bold text-slate-700">
                                   <span>{el.props?.text}</span>
-                                  <span className="text-teal-700">{el.props?.progressPct || 65}%</span>
+                                  <span className="text-teal-700">
+                                    {el.props?.progressPct || 65}%
+                                  </span>
                                 </div>
                                 <div className="h-2.5 w-full bg-slate-200 rounded-full overflow-hidden">
                                   <div
@@ -214,7 +239,9 @@ export default async function PublicSitePage({
                             )}
                             {el.type === 'FORM' && (
                               <div className="p-6 rounded-2xl border border-teal-200 bg-teal-50/40 space-y-4 max-w-lg mx-auto shadow-sm">
-                                <h3 className="font-bold text-slate-900 text-base text-center">{el.props?.text}</h3>
+                                <h3 className="font-bold text-slate-900 text-base text-center">
+                                  {el.props?.text}
+                                </h3>
                                 <div className="space-y-3 text-xs">
                                   <input
                                     type="text"
@@ -245,9 +272,13 @@ export default async function PublicSitePage({
                                 <span className="rounded bg-teal-50 text-teal-700 text-[11px] font-bold px-2 py-0.5 border border-teal-200">
                                   Produit Officiel
                                 </span>
-                                <h4 className="font-bold text-slate-900 text-base">{el.props?.text}</h4>
+                                <h4 className="font-bold text-slate-900 text-base">
+                                  {el.props?.text}
+                                </h4>
                                 <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-                                  <span className="text-xl font-extrabold text-teal-700">25 000 XOF</span>
+                                  <span className="text-xl font-extrabold text-teal-700">
+                                    25 000 XOF
+                                  </span>
                                   <button
                                     type="button"
                                     className="rounded-xl bg-teal-600 px-5 py-2 text-xs font-bold text-white hover:bg-teal-700 shadow-xs"

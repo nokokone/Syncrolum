@@ -14,7 +14,10 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useToast } from '@/contexts/ToastContext';
-import { MEMBERSHIPS_TEMPLATES_CATALOG, type CourseTemplateItem } from '@/lib/syncrolum/memberships/templates-catalog';
+import {
+  MEMBERSHIPS_TEMPLATES_CATALOG,
+  type CourseTemplateItem,
+} from '@/lib/syncrolum/memberships/templates-catalog';
 
 interface MarketplaceViewProps {
   onOpenCourse?: (courseId: string) => void;
@@ -24,7 +27,9 @@ interface MarketplaceViewProps {
 export function MarketplaceView({ onOpenCourse, onRefreshCourses }: MarketplaceViewProps) {
   const { toast } = useToast();
   const [importingId, setImportingId] = useState<string | null>(null);
-  const [importedCourses, setImportedCourses] = useState<Record<string, { id: string; title: string }>>({});
+  const [importedCourses, setImportedCourses] = useState<
+    Record<string, { id: string; title: string }>
+  >({});
 
   async function handleImportTemplate(template: CourseTemplateItem) {
     setImportingId(template.id);
@@ -46,7 +51,10 @@ export function MarketplaceView({ onOpenCourse, onRefreshCourses }: MarketplaceV
           ...prev,
           [template.id]: { id: res.product.id, title: res.product.title },
         }));
-        toast(`Formation « ${template.title} » importée avec succès avec son offre et son certificat !`, 'success');
+        toast(
+          `Formation « ${template.title} » importée avec succès avec son offre et son certificat !`,
+          'success',
+        );
         onRefreshCourses?.();
       }
     } catch (err: any) {
@@ -71,7 +79,8 @@ export function MarketplaceView({ onOpenCourse, onRefreshCourses }: MarketplaceV
               Marketplace & Bibliothèque de Modèles de Formation
             </h3>
             <p className="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
-              Importez en 1 clic des formations complètes avec modules, leçons riches en français, évaluations, fiches de suivi, offres commerciales et modèles de certificats officiels.
+              Importez en 1 clic des formations complètes avec modules, leçons riches en français,
+              évaluations, fiches de suivi, offres commerciales et modèles de certificats officiels.
             </p>
           </div>
         </div>

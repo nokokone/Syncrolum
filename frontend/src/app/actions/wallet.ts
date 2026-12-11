@@ -40,7 +40,7 @@ export async function fetchWalletOverview(
 ): Promise<{ success: boolean; data?: WalletOverviewData; error?: string }> {
   try {
     if (!organizationId) {
-      return { success: false, error: 'Identifiant d\'organisation requis.' };
+      return { success: false, error: "Identifiant d'organisation requis." };
     }
 
     const { wallet, transactions } = await getWalletStatement(organizationId, 50);
@@ -96,15 +96,15 @@ export async function updateWalletAutoRecharge(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     if (!organizationId) {
-      return { success: false, error: 'Identifiant d\'organisation requis.' };
+      return { success: false, error: "Identifiant d'organisation requis." };
     }
 
     if (settings.thresholdCents < 100) {
-      return { success: false, error: 'Le seuil d\'alerte doit être d\'au moins 100 centimes.' };
+      return { success: false, error: "Le seuil d'alerte doit être d'au moins 100 centimes." };
     }
 
     if (settings.rechargeAmountCents < 500) {
-      return { success: false, error: 'Le montant de recharge doit être d\'au moins 500 centimes.' };
+      return { success: false, error: "Le montant de recharge doit être d'au moins 500 centimes." };
     }
 
     const wallet = await getOrCreateWallet(organizationId);
@@ -123,7 +123,7 @@ export async function updateWalletAutoRecharge(
 
     return { success: true };
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Impossible de mettre à jour l\'auto-recharge.';
+    const msg = err instanceof Error ? err.message : "Impossible de mettre à jour l'auto-recharge.";
     return { success: false, error: msg };
   }
 }
@@ -146,7 +146,7 @@ export async function topUpWallet(params: {
     const { organizationId, amountCents, paymentMethod, phoneNumber } = params;
 
     if (!organizationId) {
-      return { success: false, error: 'Identifiant d\'organisation manquant.' };
+      return { success: false, error: "Identifiant d'organisation manquant." };
     }
 
     if (amountCents < 500) {

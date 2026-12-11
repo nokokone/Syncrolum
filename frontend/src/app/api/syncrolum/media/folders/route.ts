@@ -23,7 +23,11 @@ export async function POST(req: NextRequest) {
 
   const parsed = createFolderSchema.safeParse(body);
   if (!parsed.success) {
-    return jsonError('VALIDATION_ERROR', 400, parsed.error.issues[0]?.message || 'Données invalides');
+    return jsonError(
+      'VALIDATION_ERROR',
+      400,
+      parsed.error.issues[0]?.message || 'Données invalides',
+    );
   }
 
   const { name, parentId } = parsed.data;
@@ -34,7 +38,11 @@ export async function POST(req: NextRequest) {
       where: { id: parentId, organizationId: auth.organizationId, deletedAt: null },
     });
     if (!parentFolder) {
-      return jsonError('PARENT_NOT_FOUND', 404, 'Dossier parent introuvable dans cette organisation');
+      return jsonError(
+        'PARENT_NOT_FOUND',
+        404,
+        'Dossier parent introuvable dans cette organisation',
+      );
     }
   }
 

@@ -131,7 +131,7 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
           nextState
             ? 'Syncrolum AI Studio réactivé pour tous les tenants !'
             : 'Mode maintenance activé : Syncrolum AI Studio est en pause globale.',
-          nextState ? 'success' : 'info'
+          nextState ? 'success' : 'info',
         );
       } else {
         toast(data.error || 'Erreur lors de la mise à jour.', 'error');
@@ -151,7 +151,8 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
         defaultTemperature: Number(config.defaultTemperature) || 0.7,
       };
 
-      if (apiKeys.openrouterApiKey.trim()) payload.openrouterApiKey = apiKeys.openrouterApiKey.trim();
+      if (apiKeys.openrouterApiKey.trim())
+        payload.openrouterApiKey = apiKeys.openrouterApiKey.trim();
       if (apiKeys.geminiApiKey.trim()) payload.geminiApiKey = apiKeys.geminiApiKey.trim();
       if (apiKeys.anthropicApiKey.trim()) payload.anthropicApiKey = apiKeys.anthropicApiKey.trim();
       if (apiKeys.openaiApiKey.trim()) payload.openaiApiKey = apiKeys.openaiApiKey.trim();
@@ -217,14 +218,14 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                   isEnabled: !currentStatus,
                   suspensionReason: !currentStatus ? null : 'Suspendu par le SuperAdmin',
                 }
-              : t
-          )
+              : t,
+          ),
         );
         toast(
           !currentStatus
             ? 'Accès AI Studio réactivé pour ce tenant.'
             : 'Tenant suspendu pour Syncrolum AI Studio.',
-          !currentStatus ? 'success' : 'info'
+          !currentStatus ? 'success' : 'info',
         );
       }
     } catch {
@@ -243,11 +244,14 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
         payload.customQuotasJson = customQuotaInput;
       }
 
-      const res = await fetch(`/api/superadmin/ai-studio/tenants/${selectedTenant.organizationId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const res = await fetch(
+        `/api/superadmin/ai-studio/tenants/${selectedTenant.organizationId}`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        },
+      );
       const data = await res.json();
       if (data.success) {
         setTenants((prev) =>
@@ -258,8 +262,8 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                   bonusCredits: data.override.bonusCredits,
                   customQuotasJson: data.override.customQuotasJson,
                 }
-              : t
-          )
+              : t,
+          ),
         );
         setSelectedTenant(null);
         toast('Surcharges et crédits bonus appliqués avec succès !', 'success');
@@ -273,7 +277,7 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
     (t) =>
       t.organizationName?.toLowerCase().includes(tenantSearch.toLowerCase()) ||
       t.organizationSlug?.toLowerCase().includes(tenantSearch.toLowerCase()) ||
-      t.organizationId?.toLowerCase().includes(tenantSearch.toLowerCase())
+      t.organizationId?.toLowerCase().includes(tenantSearch.toLowerCase()),
   );
 
   if (loading) {
@@ -281,7 +285,9 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
       <div className="flex min-h-[70vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <RefreshCw className="h-8 w-8 animate-spin text-teal-600" />
-          <p className="text-sm font-medium text-slate-600">Chargement de la console SuperAdmin...</p>
+          <p className="text-sm font-medium text-slate-600">
+            Chargement de la console SuperAdmin...
+          </p>
         </div>
       </div>
     );
@@ -305,7 +311,8 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                 Gouvernance, Quotas & Monétisation IA
               </h1>
               <p className="text-sm text-slate-500 mt-1">
-                Supervision multi-tenant, gestion des passerelles IA sécurisées, forfaits et quotas dynamiques.
+                Supervision multi-tenant, gestion des passerelles IA sécurisées, forfaits et quotas
+                dynamiques.
               </p>
             </div>
 
@@ -326,7 +333,9 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                   }`}
                 />
                 <span>
-                  {config?.isGlobalEnabled ? 'Service Actif Globalement' : 'Service en Pause Maintenance'}
+                  {config?.isGlobalEnabled
+                    ? 'Service Actif Globalement'
+                    : 'Service en Pause Maintenance'}
                 </span>
               </button>
 
@@ -336,7 +345,9 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                 disabled={refreshing}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 shadow-2xs transition"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-teal-600' : ''}`} />
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin text-teal-600' : ''}`}
+                />
                 <span>Actualiser</span>
               </button>
             </div>
@@ -384,7 +395,9 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
                 <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-xs font-medium uppercase tracking-wider">Tenants Actifs</span>
+                  <span className="text-xs font-medium uppercase tracking-wider">
+                    Tenants Actifs
+                  </span>
                   <div className="rounded-lg bg-teal-50 p-2 text-teal-600">
                     <Building2 className="h-4 w-4" />
                   </div>
@@ -400,7 +413,9 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
                 <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-xs font-medium uppercase tracking-wider">Crédits (Ce mois)</span>
+                  <span className="text-xs font-medium uppercase tracking-wider">
+                    Crédits (Ce mois)
+                  </span>
                   <div className="rounded-lg bg-teal-50 p-2 text-teal-600">
                     <Zap className="h-4 w-4" />
                   </div>
@@ -409,13 +424,17 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                   {overview?.totalCreditsCharged?.toLocaleString('fr-FR') ?? 0}
                 </div>
                 <div className="mt-1 text-xs text-slate-500">
-                  Moyenne : {(overview?.totalCreditsCharged / Math.max(tenants.length, 1)).toFixed(1)} par tenant
+                  Moyenne :{' '}
+                  {(overview?.totalCreditsCharged / Math.max(tenants.length, 1)).toFixed(1)} par
+                  tenant
                 </div>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
                 <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-xs font-medium uppercase tracking-wider">Projets Créés</span>
+                  <span className="text-xs font-medium uppercase tracking-wider">
+                    Projets Créés
+                  </span>
                   <div className="rounded-lg bg-teal-50 p-2 text-teal-600">
                     <Sparkles className="h-4 w-4" />
                   </div>
@@ -430,7 +449,9 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
                 <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-xs font-medium uppercase tracking-wider">Incidents (24h)</span>
+                  <span className="text-xs font-medium uppercase tracking-wider">
+                    Incidents (24h)
+                  </span>
                   <div className="rounded-lg bg-amber-50 p-2 text-amber-600">
                     <AlertTriangle className="h-4 w-4" />
                   </div>
@@ -459,8 +480,12 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                         PRI
                       </div>
                       <div>
-                        <div className="text-sm font-semibold text-slate-900">Fournisseur Actif</div>
-                        <div className="text-xs text-slate-500 capitalize">{config?.defaultProvider || 'OpenRouter'}</div>
+                        <div className="text-sm font-semibold text-slate-900">
+                          Fournisseur Actif
+                        </div>
+                        <div className="text-xs text-slate-500 capitalize">
+                          {config?.defaultProvider || 'OpenRouter'}
+                        </div>
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
@@ -474,8 +499,12 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                         ENC
                       </div>
                       <div>
-                        <div className="text-sm font-semibold text-slate-900">Chiffrement des Secrets</div>
-                        <div className="text-xs text-slate-500">AES-256-GCM actif — Clés jamais transmises au client</div>
+                        <div className="text-sm font-semibold text-slate-900">
+                          Chiffrement des Secrets
+                        </div>
+                        <div className="text-xs text-slate-500">
+                          AES-256-GCM actif — Clés jamais transmises au client
+                        </div>
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700 border border-teal-200">
@@ -489,8 +518,12 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                         ISO
                       </div>
                       <div>
-                        <div className="text-sm font-semibold text-slate-900">Sandboxing & Déploiement</div>
-                        <div className="text-xs text-slate-500">Hébergement public sous sous-domaine isolé et iframe sandboxed</div>
+                        <div className="text-sm font-semibold text-slate-900">
+                          Sandboxing & Déploiement
+                        </div>
+                        <div className="text-xs text-slate-500">
+                          Hébergement public sous sous-domaine isolé et iframe sandboxed
+                        </div>
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
@@ -504,7 +537,9 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs flex flex-col justify-between">
                 <div>
                   <h3 className="text-base font-bold text-slate-900">Actions SuperAdmin</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">Raccourcis rapides d&apos;administration</p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Raccourcis rapides d&apos;administration
+                  </p>
 
                   <div className="mt-4 space-y-2.5">
                     <button
@@ -547,7 +582,8 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                     <CheckCircle2 className="h-3.5 w-3.5 text-teal-600" /> Syncrolum Compliance
                   </div>
                   <div className="mt-1 text-slate-600">
-                    Les quotas sont vérifiés avant toute génération ou publication par le quota-enforcer.
+                    Les quotas sont vérifiés avant toute génération ou publication par le
+                    quota-enforcer.
                   </div>
                 </div>
               </div>
@@ -563,9 +599,12 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">Passerelle IA & Modèles par Défaut</h3>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Passerelle IA & Modèles par Défaut
+                  </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Sélectionnez le fournisseur principal et les modèles utilisés pour la génération et retouche.
+                    Sélectionnez le fournisseur principal et les modèles utilisés pour la génération
+                    et retouche.
                   </p>
                 </div>
                 <button
@@ -602,7 +641,9 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                   <input
                     type="text"
                     value={config?.defaultGenerationModel || 'claude-3-7-sonnet'}
-                    onChange={(e) => setConfig({ ...config, defaultGenerationModel: e.target.value })}
+                    onChange={(e) =>
+                      setConfig({ ...config, defaultGenerationModel: e.target.value })
+                    }
                     className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-teal-500 focus:bg-white focus:outline-hidden"
                     placeholder="ex: claude-3-7-sonnet"
                   />
@@ -628,10 +669,13 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
               <div className="border-b border-slate-100 pb-4">
                 <div className="flex items-center gap-2">
                   <Lock className="h-4 w-4 text-teal-600" />
-                  <h3 className="text-base font-bold text-slate-900">Coffre-fort des Clés API Fournisseurs</h3>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Coffre-fort des Clés API Fournisseurs
+                  </h3>
                 </div>
                 <p className="text-xs text-slate-500 mt-1">
-                  Les clés sont chiffrées en AES-256-GCM avant stockage en base PostgreSQL. Elles ne sont jamais affichées en clair.
+                  Les clés sont chiffrées en AES-256-GCM avant stockage en base PostgreSQL. Elles ne
+                  sont jamais affichées en clair.
                 </p>
               </div>
 
@@ -715,9 +759,12 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
               <div className="border-b border-slate-100 pb-4">
-                <h3 className="text-base font-bold text-slate-900">Grille des Quotas par Forfait</h3>
+                <h3 className="text-base font-bold text-slate-900">
+                  Grille des Quotas par Forfait
+                </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Ces valeurs sont appliquées automatiquement à chaque tenant selon son plan d&apos;abonnement. Les tarifs ne sont pas figés en dur.
+                  Ces valeurs sont appliquées automatiquement à chaque tenant selon son plan
+                  d&apos;abonnement. Les tarifs ne sont pas figés en dur.
                 </p>
               </div>
 
@@ -747,7 +794,11 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                             value={q.monthlyCredits}
                             onChange={(e) => {
                               const val = Number(e.target.value);
-                              setQuotas(quotas.map((item) => (item.plan === q.plan ? { ...item, monthlyCredits: val } : item)));
+                              setQuotas(
+                                quotas.map((item) =>
+                                  item.plan === q.plan ? { ...item, monthlyCredits: val } : item,
+                                ),
+                              );
                             }}
                             className="w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold focus:border-teal-500 focus:outline-hidden"
                           />
@@ -758,7 +809,11 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                             value={q.maxProjects}
                             onChange={(e) => {
                               const val = Number(e.target.value);
-                              setQuotas(quotas.map((item) => (item.plan === q.plan ? { ...item, maxProjects: val } : item)));
+                              setQuotas(
+                                quotas.map((item) =>
+                                  item.plan === q.plan ? { ...item, maxProjects: val } : item,
+                                ),
+                              );
                             }}
                             className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold focus:border-teal-500 focus:outline-hidden"
                           />
@@ -769,7 +824,11 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                             value={q.maxPublishedPages}
                             onChange={(e) => {
                               const val = Number(e.target.value);
-                              setQuotas(quotas.map((item) => (item.plan === q.plan ? { ...item, maxPublishedPages: val } : item)));
+                              setQuotas(
+                                quotas.map((item) =>
+                                  item.plan === q.plan ? { ...item, maxPublishedPages: val } : item,
+                                ),
+                              );
                             }}
                             className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold focus:border-teal-500 focus:outline-hidden"
                           />
@@ -780,7 +839,11 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                             value={q.maxCustomDomains}
                             onChange={(e) => {
                               const val = Number(e.target.value);
-                              setQuotas(quotas.map((item) => (item.plan === q.plan ? { ...item, maxCustomDomains: val } : item)));
+                              setQuotas(
+                                quotas.map((item) =>
+                                  item.plan === q.plan ? { ...item, maxCustomDomains: val } : item,
+                                ),
+                              );
                             }}
                             className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold focus:border-teal-500 focus:outline-hidden"
                           />
@@ -790,7 +853,11 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                             type="button"
                             onClick={() => {
                               const next = !q.canExportCode;
-                              setQuotas(quotas.map((item) => (item.plan === q.plan ? { ...item, canExportCode: next } : item)));
+                              setQuotas(
+                                quotas.map((item) =>
+                                  item.plan === q.plan ? { ...item, canExportCode: next } : item,
+                                ),
+                              );
                             }}
                             className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold border transition ${
                               q.canExportCode
@@ -830,7 +897,8 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                 <div>
                   <h3 className="text-base font-bold text-slate-900">Gouvernance Multi-Tenant</h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Surveillez la consommation individuelle, appliquez des blocages ciblés et attribuez des crédits bonus.
+                    Surveillez la consommation individuelle, appliquez des blocages ciblés et
+                    attribuez des crédits bonus.
                   </p>
                 </div>
 
@@ -870,7 +938,9 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                         <tr key={t.organizationId} className="hover:bg-slate-50/50 transition">
                           <td className="py-3 px-4">
                             <div className="font-bold text-slate-900">{t.organizationName}</div>
-                            <div className="text-[11px] text-slate-400 font-mono">{t.organizationSlug || t.organizationId}</div>
+                            <div className="text-[11px] text-slate-400 font-mono">
+                              {t.organizationSlug || t.organizationId}
+                            </div>
                           </td>
                           <td className="py-3 px-4">
                             <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
@@ -941,7 +1011,8 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                         Crédits Bonus Spécifiques
                       </label>
                       <p className="text-[11px] text-slate-500 mb-1.5">
-                        S&apos;ajoutent immédiatement au solde mensuel sans impacter le forfait standard.
+                        S&apos;ajoutent immédiatement au solde mensuel sans impacter le forfait
+                        standard.
                       </p>
                       <input
                         type="number"
@@ -961,7 +1032,9 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
 
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <span className="text-[11px] text-slate-600 font-medium">Max Projets</span>
+                          <span className="text-[11px] text-slate-600 font-medium">
+                            Max Projets
+                          </span>
                           <input
                             type="number"
                             placeholder="Par défaut"
@@ -977,7 +1050,9 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                         </div>
 
                         <div>
-                          <span className="text-[11px] text-slate-600 font-medium">Max Domaines</span>
+                          <span className="text-[11px] text-slate-600 font-medium">
+                            Max Domaines
+                          </span>
                           <input
                             type="number"
                             placeholder="Par défaut"
@@ -985,7 +1060,9 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                             onChange={(e) =>
                               setCustomQuotaInput({
                                 ...customQuotaInput,
-                                maxCustomDomains: e.target.value ? Number(e.target.value) : undefined,
+                                maxCustomDomains: e.target.value
+                                  ? Number(e.target.value)
+                                  : undefined,
                               })
                             }
                             className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-semibold focus:border-teal-500 focus:bg-white focus:outline-hidden"
@@ -1025,9 +1102,12 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
             {/* Journal des Incidents AI Studio */}
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
               <div className="border-b border-slate-100 pb-4">
-                <h3 className="text-base font-bold text-slate-900">Journal d&apos;Audit & Incidents IA</h3>
+                <h3 className="text-base font-bold text-slate-900">
+                  Journal d&apos;Audit & Incidents IA
+                </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Traçabilité des blocages de quotas, erreurs de passerelle et alertes de sécurité (AIStudioIncidentLog).
+                  Traçabilité des blocages de quotas, erreurs de passerelle et alertes de sécurité
+                  (AIStudioIncidentLog).
                 </p>
               </div>
 
@@ -1058,25 +1138,21 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
                           <td className="py-3 px-4 font-mono text-[11px] text-slate-700">
                             {inc.organizationId.slice(0, 14)}...
                           </td>
-                          <td className="py-3 px-4 font-bold text-slate-900">
-                            {inc.action}
-                          </td>
+                          <td className="py-3 px-4 font-bold text-slate-900">{inc.action}</td>
                           <td className="py-3 px-4">
                             <span
                               className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
                                 inc.severity === 'ERROR'
                                   ? 'bg-rose-50 text-rose-700 border border-rose-200'
                                   : inc.severity === 'WARN'
-                                  ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                                  : 'bg-teal-50 text-teal-700 border border-teal-200'
+                                    ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                    : 'bg-teal-50 text-teal-700 border border-teal-200'
                               }`}
                             >
                               {inc.severity}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-slate-700">
-                            {inc.errorMessage}
-                          </td>
+                          <td className="py-3 px-4 text-slate-700">{inc.errorMessage}</td>
                         </tr>
                       ))
                     )}
@@ -1088,7 +1164,9 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
             {/* Modèles Officiels du Marketplace */}
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
               <div className="border-b border-slate-100 pb-4">
-                <h3 className="text-base font-bold text-slate-900">Bibliothèque des Modèles Officiels</h3>
+                <h3 className="text-base font-bold text-slate-900">
+                  Bibliothèque des Modèles Officiels
+                </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   {templates.length} modèle(s) présent(s) dans le Marketplace public.
                 </p>
@@ -1096,7 +1174,10 @@ export function AIStudioSuperadminClient({ locale }: { locale: string }) {
 
               <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {templates.map((tpl) => (
-                  <div key={tpl.id} className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                  <div
+                    key={tpl.id}
+                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-4"
+                  >
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-slate-900 text-xs">{tpl.name}</span>
                       <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700 border border-teal-200">

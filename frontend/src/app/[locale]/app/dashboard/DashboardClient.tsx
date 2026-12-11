@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+﻿/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
@@ -422,7 +422,7 @@ export function DashboardClient({ welcomeName: _welcomeName }: { welcomeName: st
       {/* Sélecteur de sous-compte et espace de travail */}
       <PrincipalDashboardSwitcher />
 
-      {/* Panneau de Synthèse Exécutif Syncrolum OS V2 */}
+      {/* Panneau de Synthèse Exécutif Syncrolum */}
       <ExecutiveSummaryPanel
         title="Vue d'ensemble opérationnelle & performance globale"
         subtitle="Suivi unifié de vos opportunités, de la conversion de vos tunnels et de vos encaissements."

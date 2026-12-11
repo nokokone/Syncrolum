@@ -30,7 +30,10 @@ export async function GET(
   });
 
   if (!widget) {
-    return NextResponse.json({ error: 'Widget introuvable' }, { status: 404, headers: corsHeaders });
+    return NextResponse.json(
+      { error: 'Widget introuvable' },
+      { status: 404, headers: corsHeaders },
+    );
   }
 
   return NextResponse.json(
@@ -67,13 +70,19 @@ export async function POST(
   });
 
   if (!widget) {
-    return NextResponse.json({ error: 'Widget introuvable' }, { status: 404, headers: corsHeaders });
+    return NextResponse.json(
+      { error: 'Widget introuvable' },
+      { status: 404, headers: corsHeaders },
+    );
   }
 
   const json = await req.json().catch(() => null);
   const parsed = SubmissionBody.safeParse(json);
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Validation échouée', details: parsed.error.format() }, { status: 400, headers: corsHeaders });
+    return NextResponse.json(
+      { error: 'Validation échouée', details: parsed.error.format() },
+      { status: 400, headers: corsHeaders },
+    );
   }
 
   const orgId = widget.organizationId;

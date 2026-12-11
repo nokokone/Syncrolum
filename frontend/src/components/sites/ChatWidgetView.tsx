@@ -80,10 +80,13 @@ export function ChatWidgetView() {
 
   async function handleCreateNew() {
     try {
-      const res = await api<{ ok: boolean; widget: ChatWidgetConfig }>('/api/syncrolum/sites/chat-widgets', {
-        method: 'POST',
-        body: { name: 'Nouveau Widget Webchat Omnicanal', widgetType: 'ALL_IN_ONE' },
-      });
+      const res = await api<{ ok: boolean; widget: ChatWidgetConfig }>(
+        '/api/syncrolum/sites/chat-widgets',
+        {
+          method: 'POST',
+          body: { name: 'Nouveau Widget Webchat Omnicanal', widgetType: 'ALL_IN_ONE' },
+        },
+      );
       await load();
       setSelectedWidget(res.widget);
       toast('Nouveau widget créé avec succès !', 'success');
@@ -116,9 +119,10 @@ export function ChatWidgetView() {
     }
   }
 
-  const scriptTag = selectedWidget && typeof window !== 'undefined'
-    ? `<script src="${window.location.origin}/api/public/widget/${selectedWidget.id}/loader.js" async></script>`
-    : '';
+  const scriptTag =
+    selectedWidget && typeof window !== 'undefined'
+      ? `<script src="${window.location.origin}/api/public/widget/${selectedWidget.id}/loader.js" async></script>`
+      : '';
 
   const gtmTag = `<!-- Syncrolum Webchat Tag -->\n${scriptTag}\n<!-- Fin Syncrolum Webchat Tag -->`;
 
@@ -133,9 +137,12 @@ export function ChatWidgetView() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">Chat Widget (Webchat Omnicanal)</h2>
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+            Chat Widget (Webchat Omnicanal)
+          </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Capturez les visiteurs de vos tunnels et sites web directement dans vos conversations WhatsApp, SMS et CRM.
+            Capturez les visiteurs de vos tunnels et sites web directement dans vos conversations
+            WhatsApp, SMS et CRM.
           </p>
         </div>
 
@@ -213,10 +220,11 @@ export function ChatWidgetView() {
                   key={tab.id}
                   type="button"
                   onClick={() => setBuilderTab(tab.id as 'STYLE' | 'WINDOW' | 'MESSAGING')}
-                  className={`py-2 px-3 border-b-2 transition ${builderTab === tab.id
+                  className={`py-2 px-3 border-b-2 transition ${
+                    builderTab === tab.id
                       ? 'border-teal-600 text-teal-800'
                       : 'border-transparent text-slate-500 hover:text-slate-800'
-                    }`}
+                  }`}
                 >
                   {tab.label}
                 </button>
@@ -232,31 +240,43 @@ export function ChatWidgetView() {
                     <div className="grid grid-cols-2 gap-3">
                       <button
                         type="button"
-                        onClick={() => setSelectedWidget({ ...selectedWidget, widgetType: 'ALL_IN_ONE' })}
-                        className={`p-3 rounded-xl border text-left transition ${selectedWidget.widgetType === 'ALL_IN_ONE'
+                        onClick={() =>
+                          setSelectedWidget({ ...selectedWidget, widgetType: 'ALL_IN_ONE' })
+                        }
+                        className={`p-3 rounded-xl border text-left transition ${
+                          selectedWidget.widgetType === 'ALL_IN_ONE'
                             ? 'border-teal-600 bg-teal-50/50 text-teal-900'
                             : 'border-slate-200 hover:bg-slate-50'
-                          }`}
+                        }`}
                       >
                         <p className="font-bold">Chat Tout-en-Un</p>
-                        <p className="text-[11px] text-slate-500 mt-0.5">WhatsApp + Live Chat + SMS / Email</p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          WhatsApp + Live Chat + SMS / Email
+                        </p>
                       </button>
                       <button
                         type="button"
-                        onClick={() => setSelectedWidget({ ...selectedWidget, widgetType: 'SMS_EMAIL' })}
-                        className={`p-3 rounded-xl border text-left transition ${selectedWidget.widgetType === 'SMS_EMAIL'
+                        onClick={() =>
+                          setSelectedWidget({ ...selectedWidget, widgetType: 'SMS_EMAIL' })
+                        }
+                        className={`p-3 rounded-xl border text-left transition ${
+                          selectedWidget.widgetType === 'SMS_EMAIL'
                             ? 'border-teal-600 bg-teal-50/50 text-teal-900'
                             : 'border-slate-200 hover:bg-slate-50'
-                          }`}
+                        }`}
                       >
                         <p className="font-bold">Chat SMS / Email</p>
-                        <p className="text-[11px] text-slate-500 mt-0.5">Formulaire léger de rappel direct</p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Formulaire léger de rappel direct
+                        </p>
                       </button>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-800 mb-1">Couleur primaire de marque</label>
+                    <label className="block font-bold text-slate-800 mb-1">
+                      Couleur primaire de marque
+                    </label>
                     <div className="flex items-center gap-3">
                       <input
                         type="color"
@@ -264,7 +284,10 @@ export function ChatWidgetView() {
                         onChange={(e) =>
                           setSelectedWidget({
                             ...selectedWidget,
-                            styleJson: { ...selectedWidget.styleJson, primaryColor: e.target.value },
+                            styleJson: {
+                              ...selectedWidget.styleJson,
+                              primaryColor: e.target.value,
+                            },
                           })
                         }
                         className="h-9 w-12 rounded border border-slate-200 cursor-pointer"
@@ -276,7 +299,9 @@ export function ChatWidgetView() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-800 mb-1">Titre de l&apos;en-tête</label>
+                    <label className="block font-bold text-slate-800 mb-1">
+                      Titre de l&apos;en-tête
+                    </label>
                     <input
                       type="text"
                       value={selectedWidget.styleJson?.headerText || 'Discutez avec nous'}
@@ -291,10 +316,14 @@ export function ChatWidgetView() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-800 mb-1">Sous-titre / Promesse de réponse</label>
+                    <label className="block font-bold text-slate-800 mb-1">
+                      Sous-titre / Promesse de réponse
+                    </label>
                     <input
                       type="text"
-                      value={selectedWidget.styleJson?.subHeaderText || 'Réponse en quelques minutes'}
+                      value={
+                        selectedWidget.styleJson?.subHeaderText || 'Réponse en quelques minutes'
+                      }
                       onChange={(e) =>
                         setSelectedWidget({
                           ...selectedWidget,
@@ -311,14 +340,19 @@ export function ChatWidgetView() {
               {builderTab === 'WINDOW' && (
                 <div className="space-y-4">
                   <div>
-                    <label className="block font-bold text-slate-800 mb-1">Message d&apos;accueil automatique</label>
+                    <label className="block font-bold text-slate-800 mb-1">
+                      Message d&apos;accueil automatique
+                    </label>
                     <textarea
                       rows={3}
                       value={selectedWidget.windowJson?.greetingMessage || ''}
                       onChange={(e) =>
                         setSelectedWidget({
                           ...selectedWidget,
-                          windowJson: { ...selectedWidget.windowJson, greetingMessage: e.target.value },
+                          windowJson: {
+                            ...selectedWidget.windowJson,
+                            greetingMessage: e.target.value,
+                          },
                         })
                       }
                       className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-teal-500"
@@ -333,7 +367,10 @@ export function ChatWidgetView() {
                         onChange={(e) =>
                           setSelectedWidget({
                             ...selectedWidget,
-                            windowJson: { ...selectedWidget.windowJson, requirePhone: e.target.checked },
+                            windowJson: {
+                              ...selectedWidget.windowJson,
+                              requirePhone: e.target.checked,
+                            },
                           })
                         }
                         className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
@@ -348,7 +385,10 @@ export function ChatWidgetView() {
                         onChange={(e) =>
                           setSelectedWidget({
                             ...selectedWidget,
-                            windowJson: { ...selectedWidget.windowJson, requireEmail: e.target.checked },
+                            windowJson: {
+                              ...selectedWidget.windowJson,
+                              requireEmail: e.target.checked,
+                            },
                           })
                         }
                         className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
@@ -363,7 +403,10 @@ export function ChatWidgetView() {
                         onChange={(e) =>
                           setSelectedWidget({
                             ...selectedWidget,
-                            windowJson: { ...selectedWidget.windowJson, showConsentCheckbox: e.target.checked },
+                            windowJson: {
+                              ...selectedWidget.windowJson,
+                              showConsentCheckbox: e.target.checked,
+                            },
                           })
                         }
                         className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
@@ -378,7 +421,9 @@ export function ChatWidgetView() {
               {builderTab === 'MESSAGING' && (
                 <div className="space-y-4">
                   <div>
-                    <label className="block font-bold text-slate-800 mb-1">Numéro WhatsApp Récepteur</label>
+                    <label className="block font-bold text-slate-800 mb-1">
+                      Numéro WhatsApp Récepteur
+                    </label>
                     <input
                       type="text"
                       placeholder="+2250700000000"
@@ -386,25 +431,34 @@ export function ChatWidgetView() {
                       onChange={(e) =>
                         setSelectedWidget({
                           ...selectedWidget,
-                          messagingJson: { ...selectedWidget.messagingJson, whatsappNumber: e.target.value },
+                          messagingJson: {
+                            ...selectedWidget.messagingJson,
+                            whatsappNumber: e.target.value,
+                          },
                         })
                       }
                       className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-teal-500 font-mono"
                     />
                     <p className="text-[11px] text-slate-400 mt-1">
-                      Numéro international avec indicatif (+225, +33, etc.) pour ouvrir la discussion WhatsApp.
+                      Numéro international avec indicatif (+225, +33, etc.) pour ouvrir la
+                      discussion WhatsApp.
                     </p>
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-800 mb-1">Message d&apos;accusé de réception</label>
+                    <label className="block font-bold text-slate-800 mb-1">
+                      Message d&apos;accusé de réception
+                    </label>
                     <textarea
                       rows={3}
                       value={selectedWidget.messagingJson?.acknowledgmentMessage || ''}
                       onChange={(e) =>
                         setSelectedWidget({
                           ...selectedWidget,
-                          messagingJson: { ...selectedWidget.messagingJson, acknowledgmentMessage: e.target.value },
+                          messagingJson: {
+                            ...selectedWidget.messagingJson,
+                            acknowledgmentMessage: e.target.value,
+                          },
                         })
                       }
                       className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-teal-500"
@@ -422,8 +476,11 @@ export function ChatWidgetView() {
               <button
                 type="button"
                 onClick={() => setPreviewDevice('desktop')}
-                className={`p-1.5 rounded-lg transition ${previewDevice === 'desktop' ? 'bg-teal-50 text-teal-700' : 'text-slate-400 hover:text-slate-700'
-                  }`}
+                className={`p-1.5 rounded-lg transition ${
+                  previewDevice === 'desktop'
+                    ? 'bg-teal-50 text-teal-700'
+                    : 'text-slate-400 hover:text-slate-700'
+                }`}
                 title="Aperçu Ordinateur"
               >
                 <Monitor className="h-4 w-4" />
@@ -431,8 +488,11 @@ export function ChatWidgetView() {
               <button
                 type="button"
                 onClick={() => setPreviewDevice('tablet')}
-                className={`p-1.5 rounded-lg transition ${previewDevice === 'tablet' ? 'bg-teal-50 text-teal-700' : 'text-slate-400 hover:text-slate-700'
-                  }`}
+                className={`p-1.5 rounded-lg transition ${
+                  previewDevice === 'tablet'
+                    ? 'bg-teal-50 text-teal-700'
+                    : 'text-slate-400 hover:text-slate-700'
+                }`}
                 title="Aperçu Tablette"
               >
                 <Tablet className="h-4 w-4" />
@@ -440,8 +500,11 @@ export function ChatWidgetView() {
               <button
                 type="button"
                 onClick={() => setPreviewDevice('mobile')}
-                className={`p-1.5 rounded-lg transition ${previewDevice === 'mobile' ? 'bg-teal-50 text-teal-700' : 'text-slate-400 hover:text-slate-700'
-                  }`}
+                className={`p-1.5 rounded-lg transition ${
+                  previewDevice === 'mobile'
+                    ? 'bg-teal-50 text-teal-700'
+                    : 'text-slate-400 hover:text-slate-700'
+                }`}
                 title="Aperçu Mobile"
               >
                 <Smartphone className="h-4 w-4" />
@@ -450,12 +513,13 @@ export function ChatWidgetView() {
 
             {/* Simulated Frame */}
             <div
-              className={`rounded-3xl border-4 border-slate-800 bg-slate-100 shadow-xl overflow-hidden relative transition-all duration-300 flex flex-col ${previewDevice === 'mobile'
+              className={`rounded-3xl border-4 border-slate-800 bg-slate-100 shadow-xl overflow-hidden relative transition-all duration-300 flex flex-col ${
+                previewDevice === 'mobile'
                   ? 'w-[320px] h-[540px]'
                   : previewDevice === 'tablet'
                     ? 'w-[380px] h-[540px]'
                     : 'w-[420px] h-[540px]'
-                }`}
+              }`}
             >
               {/* Simulated website background */}
               <div className="p-4 bg-white border-b border-slate-200 flex items-center justify-between">
@@ -476,7 +540,9 @@ export function ChatWidgetView() {
                     className="p-3 text-white flex items-center justify-between"
                   >
                     <div>
-                      <p className="font-bold">{selectedWidget.styleJson?.headerText || 'Discutez avec nous'}</p>
+                      <p className="font-bold">
+                        {selectedWidget.styleJson?.headerText || 'Discutez avec nous'}
+                      </p>
                       <p className="text-[10px] opacity-90">
                         {selectedWidget.styleJson?.subHeaderText || 'Réponse en quelques minutes'}
                       </p>
@@ -491,7 +557,8 @@ export function ChatWidgetView() {
                   </div>
                   <div className="p-3 bg-slate-50 space-y-2 max-h-48 overflow-y-auto">
                     <div className="bg-white p-2.5 rounded-xl border border-slate-200 text-slate-800 leading-relaxed text-[11px]">
-                      {selectedWidget.windowJson?.greetingMessage || 'Bonjour ! Comment pouvons-nous vous aider ?'}
+                      {selectedWidget.windowJson?.greetingMessage ||
+                        'Bonjour ! Comment pouvons-nous vous aider ?'}
                     </div>
                   </div>
                   <div className="p-2.5 bg-white border-t border-slate-100 flex items-center gap-1.5">
@@ -502,7 +569,9 @@ export function ChatWidgetView() {
                     />
                     <button
                       type="button"
-                      style={{ backgroundColor: selectedWidget.styleJson?.primaryColor || '#0d9488' }}
+                      style={{
+                        backgroundColor: selectedWidget.styleJson?.primaryColor || '#0d9488',
+                      }}
                       className="h-7 w-7 rounded-lg text-white flex items-center justify-center shrink-0"
                     >
                       <Send className="h-3.5 w-3.5" />
@@ -526,22 +595,29 @@ export function ChatWidgetView() {
       )}
 
       {/* Modal Obtenir le Code */}
-      <Modal open={showCodeModal} onClose={() => setShowCodeModal(false)} title="Intégrer le Chat Widget" maxWidth="lg">
+      <Modal
+        open={showCodeModal}
+        onClose={() => setShowCodeModal(false)}
+        title="Intégrer le Chat Widget"
+        maxWidth="lg"
+      >
         <div className="space-y-4 text-xs">
           <div className="flex border-b border-slate-200 gap-4">
             <button
               type="button"
               onClick={() => setCodeTab('SCRIPT')}
-              className={`pb-2 font-bold transition ${codeTab === 'SCRIPT' ? 'border-b-2 border-teal-600 text-teal-800' : 'text-slate-500'
-                }`}
+              className={`pb-2 font-bold transition ${
+                codeTab === 'SCRIPT' ? 'border-b-2 border-teal-600 text-teal-800' : 'text-slate-500'
+              }`}
             >
               1. Code Direct (Script HTML)
             </button>
             <button
               type="button"
               onClick={() => setCodeTab('GTM')}
-              className={`pb-2 font-bold transition ${codeTab === 'GTM' ? 'border-b-2 border-teal-600 text-teal-800' : 'text-slate-500'
-                }`}
+              className={`pb-2 font-bold transition ${
+                codeTab === 'GTM' ? 'border-b-2 border-teal-600 text-teal-800' : 'text-slate-500'
+              }`}
             >
               2. Google Tag Manager (GTM)
             </button>
@@ -550,7 +626,8 @@ export function ChatWidgetView() {
           {codeTab === 'SCRIPT' ? (
             <div className="space-y-2">
               <p className="text-slate-600">
-                Copiez et collez cette balise &lt;script&gt; juste avant la balise fermante &lt;/body&gt; de n&apos;importe quel site web ou tunnel de vente :
+                Copiez et collez cette balise &lt;script&gt; juste avant la balise fermante
+                &lt;/body&gt; de n&apos;importe quel site web ou tunnel de vente :
               </p>
               <div className="relative">
                 <pre className="p-3.5 rounded-xl bg-slate-900 text-teal-300 font-mono text-[11px] overflow-x-auto">
@@ -569,7 +646,9 @@ export function ChatWidgetView() {
           ) : (
             <div className="space-y-2">
               <p className="text-slate-600">
-                Dans votre conteneur Google Tag Manager, créez une nouvelle balise de type <strong>HTML personnalisé</strong> et collez le bloc suivant déclenché sur &quot;Toutes les pages&quot; :
+                Dans votre conteneur Google Tag Manager, créez une nouvelle balise de type{' '}
+                <strong>HTML personnalisé</strong> et collez le bloc suivant déclenché sur
+                &quot;Toutes les pages&quot; :
               </p>
               <div className="relative">
                 <pre className="p-3.5 rounded-xl bg-slate-900 text-teal-300 font-mono text-[11px] overflow-x-auto whitespace-pre-wrap">

@@ -167,7 +167,10 @@ describe('Phone System Service — Business Logic', () => {
         } as any);
 
       prismaMock.phoneNumber.delete.mockResolvedValueOnce({ id: 'num_def' } as any);
-      prismaMock.phoneNumber.update.mockResolvedValueOnce({ id: 'num_next', isDefault: true } as any);
+      prismaMock.phoneNumber.update.mockResolvedValueOnce({
+        id: 'num_next',
+        isDefault: true,
+      } as any);
 
       const res = await deletePhoneNumber(orgId, 'num_def');
       expect(res.success).toBe(true);
@@ -215,7 +218,10 @@ describe('Phone System Service — Business Logic', () => {
     });
 
     it('supprime un pool de numéros', async () => {
-      prismaMock.numberPool.findFirst.mockResolvedValueOnce({ id: 'pool_1', organizationId: orgId } as any);
+      prismaMock.numberPool.findFirst.mockResolvedValueOnce({
+        id: 'pool_1',
+        organizationId: orgId,
+      } as any);
       prismaMock.numberPool.delete.mockResolvedValueOnce({ id: 'pool_1' } as any);
 
       const res = await deleteNumberPool(orgId, 'pool_1');
@@ -310,7 +316,10 @@ describe('Phone System Service — Business Logic', () => {
     });
 
     it('met à jour les paramètres avancés (Missed Call Text Back et conformité STOP)', async () => {
-      prismaMock.phoneAdvancedSettings.findUnique.mockResolvedValueOnce({ id: 'adv_1', organizationId: orgId } as any);
+      prismaMock.phoneAdvancedSettings.findUnique.mockResolvedValueOnce({
+        id: 'adv_1',
+        organizationId: orgId,
+      } as any);
       prismaMock.phoneAdvancedSettings.update.mockResolvedValueOnce({
         id: 'adv_1',
         missedCallTextBackEnabled: true,
@@ -331,8 +340,20 @@ describe('Phone System Service — Business Logic', () => {
   describe('7. Phone Usage Summary', () => {
     it('agrège les statistiques de consommation d’appels et SMS', async () => {
       prismaMock.phoneNumber.findMany.mockResolvedValueOnce([
-        { id: 'num_1', e164Number: '+22507010203', friendlyName: 'Ligne 1', numberType: 'MOBILE', monthlyPriceCents: 115 },
-        { id: 'num_2', e164Number: '+22507040506', friendlyName: 'Ligne 2', numberType: 'LOCAL', monthlyPriceCents: 115 },
+        {
+          id: 'num_1',
+          e164Number: '+22507010203',
+          friendlyName: 'Ligne 1',
+          numberType: 'MOBILE',
+          monthlyPriceCents: 115,
+        },
+        {
+          id: 'num_2',
+          e164Number: '+22507040506',
+          friendlyName: 'Ligne 2',
+          numberType: 'LOCAL',
+          monthlyPriceCents: 115,
+        },
       ] as any);
 
       const usage = await getPhoneUsage(orgId, 30);

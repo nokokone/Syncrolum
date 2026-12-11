@@ -40,7 +40,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     const parsed = CreateBody.safeParse(json);
     if (!parsed.success) return jsonError('VALIDATION_FAILED', 400);
 
-    const cleanHostname = parsed.data.hostname.toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const cleanHostname = parsed.data.hostname
+      .toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/\/$/, '');
 
     const existing = await prisma.siteDomain.findUnique({
       where: { hostname: cleanHostname },

@@ -18,7 +18,7 @@ export type AIStudioPermission = (typeof AI_STUDIO_PERMISSIONS)[number];
 export function hasAIStudioPermission(
   userRole: string,
   permission: AIStudioPermission,
-  userCustomPermissions?: string[]
+  userCustomPermissions?: string[],
 ): boolean {
   // Les propriétaires et administrateurs d'organisation ont tous les droits
   if (userRole === 'OWNER' || userRole === 'ADMIN') return true;

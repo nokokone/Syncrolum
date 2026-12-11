@@ -186,7 +186,9 @@ export function EmailSettingsModal({ isOpen, onClose }: EmailSettingsModalProps)
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-900">Paramètres Email Marketing</h2>
-              <p className="text-xs text-slate-500">Configurez l&apos;attribution, la vérification OTP et le tracking.</p>
+              <p className="text-xs text-slate-500">
+                Configurez l&apos;attribution, la vérification OTP et le tracking.
+              </p>
             </div>
           </div>
           <button
@@ -220,7 +222,8 @@ export function EmailSettingsModal({ isOpen, onClose }: EmailSettingsModalProps)
                 </div>
 
                 <p className="text-slate-600 leading-relaxed">
-                  Pour garantir une délivrabilité maximale et lutter contre le spoofing, vérifiez vos adresses d&apos;envoi par code OTP.
+                  Pour garantir une délivrabilité maximale et lutter contre le spoofing, vérifiez
+                  vos adresses d&apos;envoi par code OTP.
                 </p>
 
                 {/* Formulaire OTP */}

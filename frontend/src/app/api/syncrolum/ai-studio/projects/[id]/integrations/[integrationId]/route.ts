@@ -5,10 +5,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../../../../_helpers';
-import {
-  encryptSecrets,
-  sanitizeIntegrationForClient,
-} from '@/lib/ai-studio/integrations';
+import { encryptSecrets, sanitizeIntegrationForClient } from '@/lib/ai-studio/integrations';
 
 const UpdateIntegrationSchema = z.object({
   name: z.string().min(1).max(100).optional(),

@@ -8,7 +8,11 @@ import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import type { Prisma } from '@prisma/client';
 import { requireUserAndOrg, jsonError } from '../../_helpers';
-import { createHeroSection, createFeaturesSection, createThankYouSection } from '@/lib/syncrolum/sites/templates';
+import {
+  createHeroSection,
+  createFeaturesSection,
+  createThankYouSection,
+} from '@/lib/syncrolum/sites/templates';
 
 function slugify(s: string): string {
   return s
@@ -49,11 +53,11 @@ export async function GET(req: NextRequest): Promise<Response> {
       ...(folderId ? { folderId } : {}),
       ...(search
         ? {
-          OR: [
-            { name: { contains: search, mode: 'insensitive' } },
-            { slug: { contains: search, mode: 'insensitive' } },
-          ],
-        }
+            OR: [
+              { name: { contains: search, mode: 'insensitive' } },
+              { slug: { contains: search, mode: 'insensitive' } },
+            ],
+          }
         : {}),
     };
 
@@ -122,10 +126,19 @@ export async function POST(req: NextRequest): Promise<Response> {
             contentJson: {
               version: 2,
               sections: [
-                createHeroSection(`Découvrez notre offre exclusive`, `Transformez vos résultats dès aujourd’hui avec une solution éprouvée.`),
+                createHeroSection(
+                  `Découvrez notre offre exclusive`,
+                  `Transformez vos résultats dès aujourd’hui avec une solution éprouvée.`,
+                ),
                 createFeaturesSection([
-                  { title: 'Simplicité & Rapidité', desc: 'Mise en place en quelques clics sans compétences techniques.' },
-                  { title: 'Support Continu', desc: 'Une assistance dédiée pour vous accompagner pas à pas.' },
+                  {
+                    title: 'Simplicité & Rapidité',
+                    desc: 'Mise en place en quelques clics sans compétences techniques.',
+                  },
+                  {
+                    title: 'Support Continu',
+                    desc: 'Une assistance dédiée pour vous accompagner pas à pas.',
+                  },
                 ]),
               ],
             } as unknown as Prisma.InputJsonValue,
@@ -170,10 +183,19 @@ export async function POST(req: NextRequest): Promise<Response> {
             contentJson: {
               version: 2,
               sections: [
-                createHeroSection(`Bienvenue sur ${d.name}`, `Votre partenaire de confiance pour des résultats exceptionnels.`),
+                createHeroSection(
+                  `Bienvenue sur ${d.name}`,
+                  `Votre partenaire de confiance pour des résultats exceptionnels.`,
+                ),
                 createFeaturesSection([
-                  { title: 'Excellence & Qualité', desc: 'Nos produits et services répondent aux plus hauts standards.' },
-                  { title: 'Engagement Client', desc: 'Votre satisfaction au cœur de toutes nos démarches.' },
+                  {
+                    title: 'Excellence & Qualité',
+                    desc: 'Nos produits et services répondent aux plus hauts standards.',
+                  },
+                  {
+                    title: 'Engagement Client',
+                    desc: 'Votre satisfaction au cœur de toutes nos démarches.',
+                  },
                 ]),
               ],
             } as unknown as Prisma.InputJsonValue,

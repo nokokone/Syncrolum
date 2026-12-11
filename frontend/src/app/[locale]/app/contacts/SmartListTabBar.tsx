@@ -1,13 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  ListFilter,
-  Plus,
-  Trash2,
-  X,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { ListFilter, Plus, Trash2, X, SlidersHorizontal } from 'lucide-react';
 import type { SmartListRules, FilterRule } from '@/lib/syncrolum/filters/query-builder';
 
 export interface SmartListItem {
@@ -218,7 +212,9 @@ export function SmartListTabBar({
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-medium text-ink-700">Contient le tag</label>
+                    <label className="block text-xs font-medium text-ink-700">
+                      Contient le tag
+                    </label>
                     <input
                       type="text"
                       placeholder="Ex: VIP, Salarié, Relance"
@@ -246,7 +242,9 @@ export function SmartListTabBar({
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-medium text-ink-700">Date de création</label>
+                    <label className="block text-xs font-medium text-ink-700">
+                      Date de création
+                    </label>
                     <select
                       value={selectedDateRange}
                       onChange={(e) => setSelectedDateRange(e.target.value)}

@@ -13,12 +13,7 @@ import {
   type LlmPricingTier,
 } from '@/lib/syncrolum/billing/ai-pricing';
 
-export {
-  AI_PRICING_XOF,
-  calculateLlmChargeXof,
-  detectModelTier,
-  type LlmPricingTier,
-};
+export { AI_PRICING_XOF, calculateLlmChargeXof, detectModelTier, type LlmPricingTier };
 
 export const USD_TO_XOF = AI_PRICING_XOF.USD_TO_XOF_RATE;
 

@@ -54,7 +54,9 @@ export function MoveItemsModal({
               <FolderInput className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-900">Déplacer {itemsCount} élément(s)</h2>
+              <h2 className="text-base font-semibold text-slate-900">
+                Déplacer {itemsCount} élément(s)
+              </h2>
               <p className="text-xs text-slate-500">Sélectionnez le dossier de destination</p>
             </div>
           </div>
@@ -100,8 +102,8 @@ export function MoveItemsModal({
                   selectedFolderId === f.id
                     ? 'bg-teal-50 text-teal-900 border border-teal-200'
                     : isCurrent
-                    ? 'opacity-40 cursor-not-allowed text-slate-400'
-                    : 'text-slate-700 hover:bg-slate-50 border border-transparent'
+                      ? 'opacity-40 cursor-not-allowed text-slate-400'
+                      : 'text-slate-700 hover:bg-slate-50 border border-transparent'
                 }`}
               >
                 <Folder className="h-4 w-4 text-teal-600 shrink-0" />

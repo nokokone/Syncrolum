@@ -94,10 +94,16 @@ describe('Syncrolum Media Module (Media Storage V2)', () => {
 
     it('blocks loopback and cloud metadata endpoints', async () => {
       await expect(assertSafeMediaUrl('http://localhost:3000/api')).rejects.toThrow(SsrfError);
-      await expect(assertSafeMediaUrl('http://127.0.0.1:8080/image.png')).rejects.toThrow(SsrfError);
-      await expect(assertSafeMediaUrl('http://169.254.169.254/latest/meta-data/')).rejects.toThrow(SsrfError);
+      await expect(assertSafeMediaUrl('http://127.0.0.1:8080/image.png')).rejects.toThrow(
+        SsrfError,
+      );
+      await expect(assertSafeMediaUrl('http://169.254.169.254/latest/meta-data/')).rejects.toThrow(
+        SsrfError,
+      );
       await expect(assertSafeMediaUrl('http://10.0.0.1/doc.pdf')).rejects.toThrow(SsrfError);
-      await expect(assertSafeMediaUrl('http://192.168.0.100/private.png')).rejects.toThrow(SsrfError);
+      await expect(assertSafeMediaUrl('http://192.168.0.100/private.png')).rejects.toThrow(
+        SsrfError,
+      );
     });
 
     it('upload-from-url route blocks SSRF attacks with 403 SSRF_BLOCKED', async () => {
@@ -147,11 +153,14 @@ describe('Syncrolum Media Module (Media Storage V2)', () => {
     it('prevents cross-tenant folder modification (404 when not owned by tenant)', async () => {
       mockFolderFindFirst.mockResolvedValueOnce(null);
 
-      const req = new NextRequest('http://localhost:3003/api/syncrolum/media/folders/folder_alien', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: 'Nouveau nom' }),
-      });
+      const req = new NextRequest(
+        'http://localhost:3003/api/syncrolum/media/folders/folder_alien',
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'Nouveau nom' }),
+        },
+      );
 
       const res = await updateFolder(req, { params: Promise.resolve({ id: 'folder_alien' }) });
       expect(res.status).toBe(404);

@@ -16,11 +16,12 @@ vi.mock('@/lib/server/prisma', () => ({
     webhookLog: {
       create: (...args: unknown[]) => mockWebhookLogCreate(...args),
     },
-    $transaction: (fn: (tx: unknown) => Promise<unknown>) => fn({
-      webhookLog: {
-        create: (...args: unknown[]) => mockWebhookLogCreate(...args),
-      },
-    }),
+    $transaction: (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        webhookLog: {
+          create: (...args: unknown[]) => mockWebhookLogCreate(...args),
+        },
+      }),
   },
 }));
 
@@ -77,7 +78,10 @@ describe('POST /api/webhooks/mobile-money', () => {
   });
 
   it('authenticates HMAC-SHA256 Wave/Bictorys signature and passes Order to PAID', async () => {
-    mockProcessOrderPaymentSuccess.mockResolvedValueOnce({ success: true, orderId: 'ord_wave_555' });
+    mockProcessOrderPaymentSuccess.mockResolvedValueOnce({
+      success: true,
+      orderId: 'ord_wave_555',
+    });
 
     const payload = {
       status: 'succeeded',
@@ -133,4 +137,3 @@ describe('POST /api/webhooks/mobile-money', () => {
     expect(data.error).toBe('INVALID_SIGNATURE');
   });
 });
-

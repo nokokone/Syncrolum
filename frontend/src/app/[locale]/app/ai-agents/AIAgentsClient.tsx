@@ -48,12 +48,32 @@ const CATEGORY_META: Record<
   PromptCategory,
   { label: string; icon: React.ComponentType<{ className?: string }>; color: string }
 > = {
-  sales: { label: 'Ventes', icon: TrendingUp, color: 'bg-emerald-50 text-emerald-800 border border-emerald-200' },
-  marketing: { label: 'Marketing', icon: Megaphone, color: 'bg-teal-50 text-teal-800 border border-teal-200' },
-  support: { label: 'Support', icon: MessageSquare, color: 'bg-sky-50 text-sky-800 border border-sky-200' },
-  content: { label: 'Contenu', icon: FileText, color: 'bg-amber-50 text-amber-800 border border-amber-200' },
+  sales: {
+    label: 'Ventes',
+    icon: TrendingUp,
+    color: 'bg-emerald-50 text-emerald-800 border border-emerald-200',
+  },
+  marketing: {
+    label: 'Marketing',
+    icon: Megaphone,
+    color: 'bg-teal-50 text-teal-800 border border-teal-200',
+  },
+  support: {
+    label: 'Support',
+    icon: MessageSquare,
+    color: 'bg-sky-50 text-sky-800 border border-sky-200',
+  },
+  content: {
+    label: 'Contenu',
+    icon: FileText,
+    color: 'bg-amber-50 text-amber-800 border border-amber-200',
+  },
   crm: { label: 'CRM', icon: Users, color: 'bg-teal-50 text-teal-900 border border-teal-300' },
-  strategy: { label: 'Stratégie', icon: Target, color: 'bg-rose-50 text-rose-800 border border-rose-200' },
+  strategy: {
+    label: 'Stratégie',
+    icon: Target,
+    color: 'bg-rose-50 text-rose-800 border border-rose-200',
+  },
 };
 
 const PROMPTS: PromptTemplate[] = [
@@ -302,17 +322,13 @@ export function AIAgentsClient() {
 
       {activeTab === 'knowledge' && <KnowledgeBase embedded />}
 
-      {activeTab === 'studio' && (
-        <AgentStudio embedded preloadedTemplate={templateToDeploy} />
-      )}
+      {activeTab === 'studio' && <AgentStudio embedded preloadedTemplate={templateToDeploy} />}
 
       {activeTab === 'playground' && <AgentPlayground embedded />}
 
       {activeTab === 'voice' && <VoiceAgentsView />}
 
-      {activeTab === 'content' && (
-        <ContentAiView onDeployTemplate={handleDeployTemplate} />
-      )}
+      {activeTab === 'content' && <ContentAiView onDeployTemplate={handleDeployTemplate} />}
 
       {activeTab === 'library' && (
         <div className="space-y-6">
@@ -386,7 +402,10 @@ export function AIAgentsClient() {
                 const meta = CATEGORY_META[p.category];
                 const CatIcon = meta.icon;
                 return (
-                  <li key={p.id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs flex flex-col justify-between">
+                  <li
+                    key={p.id}
+                    className="rounded-xl border border-gray-200 bg-white p-5 shadow-xs flex flex-col justify-between"
+                  >
                     <div>
                       <div className="flex items-start justify-between gap-3">
                         <div>
@@ -436,11 +455,13 @@ export function AIAgentsClient() {
               Astuce pour utiliser ces prompts
             </p>
             <p className="mt-2 text-xs text-teal-800 leading-relaxed">
-              Collez le prompt dans l&apos;IA de votre choix (ChatGPT, Claude, Gemini…), remplacez les{' '}
+              Collez le prompt dans l&apos;IA de votre choix (ChatGPT, Claude, Gemini…), remplacez
+              les{' '}
               <code className="rounded bg-white px-1 py-0.5 text-xs text-teal-900 font-mono">
                 {'{{...}}'}
               </code>{' '}
-              par vos infos, et affinez par itérations : &ldquo;fais plus court&rdquo;, &ldquo;ton plus direct&rdquo;, &ldquo;ajoute une statistique&rdquo;…
+              par vos infos, et affinez par itérations : &ldquo;fais plus court&rdquo;, &ldquo;ton
+              plus direct&rdquo;, &ldquo;ajoute une statistique&rdquo;…
             </p>
           </div>
         </div>
@@ -461,6 +482,6 @@ function highlightPlaceholders(prompt: string): React.ReactNode {
       </span>
     ) : (
       <span key={i}>{part}</span>
-    )
+    ),
   );
 }

@@ -41,7 +41,7 @@ const agentSchema = z.object({
           skipIfFilled: z.boolean().default(true),
         }),
         z.record(z.string(), z.unknown()),
-      ])
+      ]),
     )
     .default([]),
   fallbackNotifyJson: z

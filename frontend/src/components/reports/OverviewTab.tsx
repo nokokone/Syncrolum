@@ -101,8 +101,12 @@ export function OverviewTab({ data, loading = false }: OverviewTabProps) {
     { stage: 'CHURNED', count: 0, pct: 0 },
   ];
 
-  const activityTimeline: Array<{ date: string; contacts: number; wonDeals: number; appointments: number }> =
-    data?.activityTimeline || [];
+  const activityTimeline: Array<{
+    date: string;
+    contacts: number;
+    wonDeals: number;
+    appointments: number;
+  }> = data?.activityTimeline || [];
 
   const maxVal = Math.max(
     1,
@@ -116,7 +120,10 @@ export function OverviewTab({ data, loading = false }: OverviewTabProps) {
         {kpiCards.map((kpi) => {
           const Icon = kpi.icon;
           return (
-            <div key={kpi.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
+            <div
+              key={kpi.label}
+              className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300"
+            >
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   {kpi.label}
@@ -137,7 +144,9 @@ export function OverviewTab({ data, loading = false }: OverviewTabProps) {
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-base font-semibold text-slate-900">Évolution de l'activité</h2>
-            <p className="text-xs text-slate-500">Flux chronologique des nouveaux contacts, opportunités et rendez-vous</p>
+            <p className="text-xs text-slate-500">
+              Flux chronologique des nouveaux contacts, opportunités et rendez-vous
+            </p>
           </div>
           <div className="flex items-center gap-4 text-xs font-medium text-slate-600">
             <span className="flex items-center gap-1.5">
@@ -164,10 +173,14 @@ export function OverviewTab({ data, loading = false }: OverviewTabProps) {
                 const hWon = Math.round((item.wonDeals / maxVal) * 100);
                 const hAppt = Math.round((item.appointments / maxVal) * 100);
                 return (
-                  <div key={item.date} className="group relative flex flex-1 flex-col items-center min-w-[20px] h-full justify-end">
+                  <div
+                    key={item.date}
+                    className="group relative flex flex-1 flex-col items-center min-w-[20px] h-full justify-end"
+                  >
                     {/* Tooltip */}
                     <div className="absolute -top-10 z-10 hidden whitespace-nowrap rounded bg-slate-900 px-2 py-1 text-[10px] text-white shadow group-hover:block">
-                      {item.date} : {item.contacts} contacts, {item.wonDeals} deals, {item.appointments} rdv
+                      {item.date} : {item.contacts} contacts, {item.wonDeals} deals,{' '}
+                      {item.appointments} rdv
                     </div>
                     {/* Bars stack or group */}
                     <div className="flex w-full items-end justify-center gap-0.5">
@@ -185,9 +198,7 @@ export function OverviewTab({ data, loading = false }: OverviewTabProps) {
                       />
                     </div>
                     {i % Math.ceil(activityTimeline.length / 7) === 0 && (
-                      <span className="mt-2 text-[10px] text-slate-400">
-                        {item.date.slice(5)}
-                      </span>
+                      <span className="mt-2 text-[10px] text-slate-400">{item.date.slice(5)}</span>
                     )}
                   </div>
                 );

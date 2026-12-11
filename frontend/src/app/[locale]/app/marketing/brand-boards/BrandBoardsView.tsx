@@ -409,8 +409,9 @@ export function BrandBoardsView() {
             <h1 className="text-xl font-bold text-slate-900">Brand Boards & Voix de Marque IA</h1>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Harmonisez votre identité graphique (logos, 10 couleurs, Google Fonts) et configurez votre
-            voix de marque injectée automatiquement dans les modèles d&apos;emails, le Social Planner et les tunnels.
+            Harmonisez votre identité graphique (logos, 10 couleurs, Google Fonts) et configurez
+            votre voix de marque injectée automatiquement dans les modèles d&apos;emails, le Social
+            Planner et les tunnels.
           </p>
         </div>
 
@@ -448,9 +449,12 @@ export function BrandBoardsView() {
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-slate-900">1. Palettes Stylisées Prédéfinies</h3>
+                <h3 className="text-sm font-bold text-slate-900">
+                  1. Palettes Stylisées Prédéfinies
+                </h3>
                 <p className="text-xs text-slate-500">
-                  Choisissez une palette d&apos;inspiration ou personnalisez directement chaque couleur ci-dessous.
+                  Choisissez une palette d&apos;inspiration ou personnalisez directement chaque
+                  couleur ci-dessous.
                 </p>
               </div>
               <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-xl border border-teal-200">
@@ -472,7 +476,9 @@ export function BrandBoardsView() {
                         : 'border-slate-200 hover:border-slate-300 bg-white'
                     }`}
                   >
-                    <span className="text-[11px] font-bold text-slate-800 line-clamp-1">{p.label}</span>
+                    <span className="text-[11px] font-bold text-slate-800 line-clamp-1">
+                      {p.label}
+                    </span>
                     <div className="flex items-center gap-1 mt-2">
                       {p.colors.slice(0, 4).map((c, i) => (
                         <div
@@ -490,14 +496,20 @@ export function BrandBoardsView() {
 
           {/* 10 Couleurs Hexadécimales */}
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-            <h3 className="text-sm font-bold text-slate-900">2. Nuancier des 10 Couleurs Officielles</h3>
+            <h3 className="text-sm font-bold text-slate-900">
+              2. Nuancier des 10 Couleurs Officielles
+            </h3>
             <p className="text-xs text-slate-500">
-              Ces tokens de couleur sont utilisés dans vos emails, boutons, tunnels de vente et formulaires.
+              Ces tokens de couleur sont utilisés dans vos emails, boutons, tunnels de vente et
+              formulaires.
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2">
               {colors.map((c, idx) => (
-                <div key={idx} className="p-3 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
+                <div
+                  key={idx}
+                  className="p-3 rounded-xl border border-slate-100 bg-slate-50 space-y-2"
+                >
                   <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                     <span>{c.name}</span>
                     <div
@@ -535,7 +547,9 @@ export function BrandBoardsView() {
 
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Police des Titres (Headings)</label>
+                  <label className="font-bold text-slate-700 block mb-1">
+                    Police des Titres (Headings)
+                  </label>
                   <select
                     value={headingFont}
                     onChange={(e) => setHeadingFont(e.target.value)}
@@ -550,7 +564,9 @@ export function BrandBoardsView() {
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Police du Corps (Body)</label>
+                  <label className="font-bold text-slate-700 block mb-1">
+                    Police du Corps (Body)
+                  </label>
                   <select
                     value={bodyFont}
                     onChange={(e) => setBodyFont(e.target.value)}
@@ -577,8 +593,8 @@ export function BrandBoardsView() {
                   Titre Élégant en {headingFont}
                 </div>
                 <div className="text-xs text-slate-600 leading-relaxed">
-                  Voici comment apparaîtront vos textes de vente, emails et formulaires avec la typographie{' '}
-                  <strong className="text-slate-800">{bodyFont}</strong>.
+                  Voici comment apparaîtront vos textes de vente, emails et formulaires avec la
+                  typographie <strong className="text-slate-800">{bodyFont}</strong>.
                 </div>
               </div>
             </div>
@@ -592,7 +608,9 @@ export function BrandBoardsView() {
 
               <div className="space-y-3 text-xs">
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Logo Thème Clair (URL)</label>
+                  <label className="font-bold text-slate-700 block mb-1">
+                    Logo Thème Clair (URL)
+                  </label>
                   <input
                     type="url"
                     placeholder="https://domaine.com/logo-light.png"
@@ -603,7 +621,9 @@ export function BrandBoardsView() {
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Logo Thème Sombre (URL)</label>
+                  <label className="font-bold text-slate-700 block mb-1">
+                    Logo Thème Sombre (URL)
+                  </label>
                   <input
                     type="url"
                     placeholder="https://domaine.com/logo-dark.png"
@@ -659,7 +679,9 @@ export function BrandBoardsView() {
           <div className="bg-teal-50/70 border border-teal-200 rounded-2xl p-4 flex items-start gap-3">
             <Sparkles className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
             <div className="text-xs text-teal-900 leading-relaxed">
-              <span className="font-bold block text-sm mb-0.5">Injection IA Automatique Syncrolum</span>
+              <span className="font-bold block text-sm mb-0.5">
+                Injection IA Automatique Syncrolum
+              </span>
               La voix de marque active est automatiquement transmise à l&apos;assistant IA dans le{' '}
               <strong>Social Planner</strong>, la rédaction des <strong>Emails</strong>, les{' '}
               <strong>Pages de vente</strong> et les réponses de <strong>l&apos;Inbox</strong>.
@@ -680,9 +702,12 @@ export function BrandBoardsView() {
           {voices.length === 0 ? (
             <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center">
               <Sparkles className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <h3 className="text-sm font-bold text-slate-800">Aucune voix de marque IA configurée</h3>
+              <h3 className="text-sm font-bold text-slate-800">
+                Aucune voix de marque IA configurée
+              </h3>
               <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                Créez votre première voix de marque pour que l&apos;IA écrive avec votre ton, vos valeurs et votre style unique.
+                Créez votre première voix de marque pour que l&apos;IA écrive avec votre ton, vos
+                valeurs et votre style unique.
               </p>
               <button
                 onClick={() => handleOpenVoiceModal()}
@@ -782,9 +807,14 @@ export function BrandBoardsView() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveVoice} className="space-y-4 text-xs overflow-y-auto pr-1 flex-1">
+            <form
+              onSubmit={handleSaveVoice}
+              className="space-y-4 text-xs overflow-y-auto pr-1 flex-1"
+            >
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Nom du profil de voix *</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Nom du profil de voix *
+                </label>
                 <input
                   type="text"
                   required
@@ -796,7 +826,9 @@ export function BrandBoardsView() {
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Tonalité d&apos;écriture *</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Tonalité d&apos;écriture *
+                </label>
                 <input
                   type="text"
                   required
@@ -819,7 +851,9 @@ export function BrandBoardsView() {
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Promesse de marque (Mission)</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Promesse de marque (Mission)
+                </label>
                 <textarea
                   rows={2}
                   placeholder="Ex: Nous aidons les entrepreneurs africains à scaler leur business grâce au digital."
@@ -830,7 +864,9 @@ export function BrandBoardsView() {
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Problèmes majeurs résolus (Pain points)</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Problèmes majeurs résolus (Pain points)
+                </label>
                 <textarea
                   rows={2}
                   placeholder="Ex: Perte de temps sur les relances manuelles, encaissement Mobile Money complexe."
@@ -841,7 +877,9 @@ export function BrandBoardsView() {
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Facteur de différenciation unique</label>
+                <label className="font-bold text-slate-700 block mb-1">
+                  Facteur de différenciation unique
+                </label>
                 <input
                   type="text"
                   placeholder="Ex: L'unique plateforme tout-en-un connectée aux opérateurs télécoms locaux."
@@ -859,7 +897,10 @@ export function BrandBoardsView() {
                   onChange={(e) => setVoiceIsDefault(e.target.checked)}
                   className="w-4 h-4 text-teal-600 rounded border-slate-300 focus:ring-teal-500 cursor-pointer"
                 />
-                <label htmlFor="voiceDefault" className="text-xs font-bold text-slate-700 cursor-pointer">
+                <label
+                  htmlFor="voiceDefault"
+                  className="text-xs font-bold text-slate-700 cursor-pointer"
+                >
                   Définir comme voix de marque par défaut de l&apos;organisation
                 </label>
               </div>

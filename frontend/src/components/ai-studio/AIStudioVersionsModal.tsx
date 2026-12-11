@@ -57,7 +57,7 @@ export function AIStudioVersionsModal({
     setIsLoading(true);
     try {
       const res = await api<{ versions: ProjectVersion[] }>(
-        `/api/syncrolum/ai-studio/projects/${projectId}/versions`
+        `/api/syncrolum/ai-studio/projects/${projectId}/versions`,
       );
       if (res?.versions && Array.isArray(res.versions)) {
         setVersions(res.versions);
@@ -79,7 +79,7 @@ export function AIStudioVersionsModal({
         `/api/syncrolum/ai-studio/projects/${projectId}/versions/${version.id}/restore`,
         {
           method: 'POST',
-        }
+        },
       );
 
       toast(res?.message || `Version v${version.versionNumber} restaurée avec succès !`, 'success');
@@ -95,7 +95,7 @@ export function AIStudioVersionsModal({
           {
             method: 'POST',
             body: { versionId: version.id },
-          }
+          },
         );
         toast(fallbackRes?.message || 'Version restaurée avec succès !', 'success');
         if (fallbackRes?.project) {
@@ -120,8 +120,12 @@ export function AIStudioVersionsModal({
               <History className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Historique des Versions & Rollback</h3>
-              <p className="text-xs text-slate-500">Restaurez votre projet à un état antérieur en 1 clic</p>
+              <h3 className="text-sm font-bold text-slate-900">
+                Historique des Versions & Rollback
+              </h3>
+              <p className="text-xs text-slate-500">
+                Restaurez votre projet à un état antérieur en 1 clic
+              </p>
             </div>
           </div>
 

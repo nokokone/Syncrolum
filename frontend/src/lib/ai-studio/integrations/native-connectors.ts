@@ -101,7 +101,8 @@ export async function executeCrmLeadCapture(params: {
           contactId: created.id,
           pipelineId: config.dealPipelineId,
           stageId: config.dealStageId,
-          title: `Lead AI Studio: ${created.firstName || ''} ${created.lastName || created.email || 'Nouveau Prospect'}`.trim(),
+          title:
+            `Lead AI Studio: ${created.firstName || ''} ${created.lastName || created.email || 'Nouveau Prospect'}`.trim(),
           valueCents: 0,
         },
       });
@@ -247,10 +248,7 @@ export async function executeMlmAttribution(params: {
   const sponsor = await prisma.contact.findFirst({
     where: {
       organizationId,
-      OR: [
-        { id: targetSponsor },
-        { email: targetSponsor.toLowerCase() },
-      ],
+      OR: [{ id: targetSponsor }, { email: targetSponsor.toLowerCase() }],
     },
   });
 

@@ -17,7 +17,8 @@ export function WidgetEmbedCodeModal({ widgetId, widgetName, open, onClose }: Pr
 
   if (!widgetId) return null;
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://app.syncrolum.com';
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : 'https://app.syncrolum.com';
   const embedUrl = `${origin}/embed/reputation/${widgetId}`;
 
   const iframeCode = `<iframe
@@ -48,7 +49,8 @@ export function WidgetEmbedCodeModal({ widgetId, widgetName, open, onClose }: Pr
     <Modal open={open} onClose={onClose} title={`Code d’intégration : ${widgetName}`} maxWidth="lg">
       <div className="space-y-6">
         <p className="text-sm text-slate-600">
-          Copiez et collez l’un des codes ci-dessous directement sur votre site web (WordPress, Shopify, Webflow, React, HTML pur) pour afficher vos avis en direct.
+          Copiez et collez l’un des codes ci-dessous directement sur votre site web (WordPress,
+          Shopify, Webflow, React, HTML pur) pour afficher vos avis en direct.
         </p>
 
         {/* Option 1: IFRAME */}

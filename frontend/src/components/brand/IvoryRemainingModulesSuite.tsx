@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import { Users, Workflow, GraduationCap, Settings, Plus } from 'lucide-react';
@@ -20,7 +20,7 @@ export function IvoryRemainingModulesSuite() {
 
   return (
     <IvoryModuleFrame
-      breadcrumb="Syncrolum OS V2 / Espaces Métier"
+      breadcrumb="Syncrolum / Espaces Métier"
       title="CRM, Automatisations, Formations & Paramètres"
       subtitle="Interface harmonisée sur fond ivoire, surfaces blanches, contrastes sombres et vert signature."
       workspaceBadge="Charte Unifiée Active"

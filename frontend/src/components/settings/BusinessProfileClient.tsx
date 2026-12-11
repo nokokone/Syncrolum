@@ -391,7 +391,8 @@ export function BusinessProfileClient() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Profil d’entreprise</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Gérez l’identité commerciale, l’enregistrement légal, l’adresse physique et les règles de conformité de votre sous-compte.
+          Gérez l’identité commerciale, l’enregistrement légal, l’adresse physique et les règles de
+          conformité de votre sous-compte.
         </p>
       </div>
 
@@ -407,13 +408,18 @@ export function BusinessProfileClient() {
             <div className="flex flex-col gap-3 pb-5 border-b border-slate-100 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-base font-semibold text-slate-900">Informations générales</h2>
-                <p className="text-xs text-slate-500">Identité visuelle et coordonnées principales</p>
+                <p className="text-xs text-slate-500">
+                  Identité visuelle et coordonnées principales
+                </p>
               </div>
 
               {/* Location ID Badge & Copy */}
               <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-1.5 border border-slate-200">
                 <span className="text-xs font-medium text-slate-500">ID d’emplacement :</span>
-                <span className="font-mono text-xs font-semibold text-slate-800 truncate max-w-[140px]" title={locationId}>
+                <span
+                  className="font-mono text-xs font-semibold text-slate-800 truncate max-w-[140px]"
+                  title={locationId}
+                >
                   {locationId || '—'}
                 </span>
                 <button
@@ -439,7 +445,11 @@ export function BusinessProfileClient() {
               <div className="flex flex-col sm:flex-row items-center gap-4">
                 <div className="flex h-24 w-44 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 p-2 overflow-hidden">
                   {logoUrl ? (
-                    <img src={logoUrl} alt="Logo" className="max-h-full max-w-full object-contain" />
+                    <img
+                      src={logoUrl}
+                      alt="Logo"
+                      className="max-h-full max-w-full object-contain"
+                    />
                   ) : (
                     <div className="text-center">
                       <Building2 className="mx-auto h-6 w-6 text-slate-400" />
@@ -560,9 +570,7 @@ export function BusinessProfileClient() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Site web
-                  </label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Site web</label>
                   <input
                     type="url"
                     value={website}
@@ -633,7 +641,9 @@ export function BusinessProfileClient() {
           {/* 2. Carte Enregistrement & Zones d'opération */}
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="pb-4 border-b border-slate-100">
-              <h2 className="text-base font-semibold text-slate-900">Enregistrement & Zones d’opération</h2>
+              <h2 className="text-base font-semibold text-slate-900">
+                Enregistrement & Zones d’opération
+              </h2>
               <p className="text-xs text-slate-500">
                 Informations légales de la société et couverture géographique
               </p>
@@ -650,7 +660,11 @@ export function BusinessProfileClient() {
                   value={registrationNumber}
                   onChange={(e) => setRegistrationNumber(e.target.value)}
                   disabled={isNotRegistered}
-                  placeholder={isNotRegistered ? 'Non applicable (entreprise non enregistrée)' : 'Ex: CI-ABJ-2024-B-12345'}
+                  placeholder={
+                    isNotRegistered
+                      ? 'Non applicable (entreprise non enregistrée)'
+                      : 'Ex: CI-ABJ-2024-B-12345'
+                  }
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-1 focus:ring-teal-600 disabled:bg-slate-100 disabled:text-slate-400"
                 />
               </div>
@@ -667,7 +681,10 @@ export function BusinessProfileClient() {
                   }}
                   className="h-4 w-4 rounded border-slate-300 accent-teal-600 focus:ring-teal-500"
                 />
-                <label htmlFor="isNotRegistered" className="text-xs font-medium text-slate-800 cursor-pointer">
+                <label
+                  htmlFor="isNotRegistered"
+                  className="text-xs font-medium text-slate-800 cursor-pointer"
+                >
                   Mon entreprise n’est pas enregistrée
                 </label>
               </div>
@@ -732,7 +749,8 @@ export function BusinessProfileClient() {
                   Vous cherchez les paramètres d’appels & messagerie vocale ?
                 </h3>
                 <p className="text-xs text-amber-800 leading-relaxed">
-                  Vous pouvez désormais trouver ces paramètres sous « Messagerie vocale et SMS sur appel manqué » dans les Paramètres avancés.
+                  Vous pouvez désormais trouver ces paramètres sous « Messagerie vocale et SMS sur
+                  appel manqué » dans les Paramètres avancés.
                 </p>
                 <div className="pt-2">
                   <Link
@@ -754,8 +772,12 @@ export function BusinessProfileClient() {
           {/* 1. Carte Adresse Physique */}
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="pb-4 border-b border-slate-100">
-              <h2 className="text-base font-semibold text-slate-900">Adresse physique de l’entreprise</h2>
-              <p className="text-xs text-slate-500">Localisation officielle et paramètres régionaux</p>
+              <h2 className="text-base font-semibold text-slate-900">
+                Adresse physique de l’entreprise
+              </h2>
+              <p className="text-xs text-slate-500">
+                Localisation officielle et paramètres régionaux
+              </p>
             </div>
 
             <div className="space-y-4 pt-4">
@@ -774,9 +796,7 @@ export function BusinessProfileClient() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Ville
-                  </label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Ville</label>
                   <input
                     type="text"
                     value={city}
@@ -815,9 +835,7 @@ export function BusinessProfileClient() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Pays
-                  </label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Pays</label>
                   <input
                     type="text"
                     value={country}
@@ -930,7 +948,10 @@ export function BusinessProfileClient() {
                   onChange={(e) => setMergeFacebookContactsByName(e.target.checked)}
                   className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-600 focus:ring-teal-500 cursor-pointer"
                 />
-                <label htmlFor="mergeFb" className="text-xs text-slate-700 hover:text-slate-900 leading-normal cursor-pointer flex items-center gap-1">
+                <label
+                  htmlFor="mergeFb"
+                  className="text-xs text-slate-700 hover:text-slate-900 leading-normal cursor-pointer flex items-center gap-1"
+                >
                   <span>Fusionner les contacts Facebook par nom</span>
                   <button
                     type="button"
@@ -944,7 +965,8 @@ export function BusinessProfileClient() {
                 </label>
                 {activeTooltip === 'fb' && (
                   <div className="absolute left-6 bottom-full mb-1 w-64 rounded bg-slate-900 p-2 text-[11px] text-white shadow-lg z-50">
-                    Fusionne automatiquement les contacts Facebook entrants s’ils partagent le même prénom et nom.
+                    Fusionne automatiquement les contacts Facebook entrants s’ils partagent le même
+                    prénom et nom.
                   </div>
                 )}
               </div>
@@ -971,8 +993,14 @@ export function BusinessProfileClient() {
                   onChange={(e) => setBotDetectionEnabled(e.target.checked)}
                   className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-600 focus:ring-teal-500 cursor-pointer"
                 />
-                <label htmlFor="botDetect" className="text-xs text-slate-700 hover:text-slate-900 leading-normal cursor-pointer flex items-center gap-1">
-                  <span>Détection de bots empêchant l’incrémentation des statistiques et l’exécution des automatisations</span>
+                <label
+                  htmlFor="botDetect"
+                  className="text-xs text-slate-700 hover:text-slate-900 leading-normal cursor-pointer flex items-center gap-1"
+                >
+                  <span>
+                    Détection de bots empêchant l’incrémentation des statistiques et l’exécution des
+                    automatisations
+                  </span>
                   <button
                     type="button"
                     onMouseEnter={() => setActiveTooltip('bot')}
@@ -985,7 +1013,8 @@ export function BusinessProfileClient() {
                 </label>
                 {activeTooltip === 'bot' && (
                   <div className="absolute left-6 bottom-full mb-1 w-64 rounded bg-slate-900 p-2 text-[11px] text-white shadow-lg z-50">
-                    Filtre les clics et ouvertures générés par des scanners automatiques et anti-virus.
+                    Filtre les clics et ouvertures générés par des scanners automatiques et
+                    anti-virus.
                   </div>
                 )}
               </div>
@@ -999,8 +1028,13 @@ export function BusinessProfileClient() {
                   onChange={(e) => setMarkEmailsInvalidOnHardBounce(e.target.checked)}
                   className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-600 focus:ring-teal-500 cursor-pointer"
                 />
-                <label htmlFor="hardBounce" className="text-xs text-slate-700 hover:text-slate-900 leading-normal cursor-pointer flex items-center gap-1">
-                  <span>Marquer les emails comme invalides suite à un rebond permanent (Hard Bounce)</span>
+                <label
+                  htmlFor="hardBounce"
+                  className="text-xs text-slate-700 hover:text-slate-900 leading-normal cursor-pointer flex items-center gap-1"
+                >
+                  <span>
+                    Marquer les emails comme invalides suite à un rebond permanent (Hard Bounce)
+                  </span>
                   <button
                     type="button"
                     onMouseEnter={() => setActiveTooltip('bounce')}
@@ -1013,7 +1047,8 @@ export function BusinessProfileClient() {
                 </label>
                 {activeTooltip === 'bounce' && (
                   <div className="absolute left-6 bottom-full mb-1 w-64 rounded bg-slate-900 p-2 text-[11px] text-white shadow-lg z-50">
-                    Empêche les envois futurs vers les adresses inexistantes pour préserver la réputation d’expéditeur.
+                    Empêche les envois futurs vers les adresses inexistantes pour préserver la
+                    réputation d’expéditeur.
                   </div>
                 )}
               </div>
@@ -1027,7 +1062,10 @@ export function BusinessProfileClient() {
                   onChange={(e) => setGatherIntelligenceUnknownPhones(e.target.checked)}
                   className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-600 focus:ring-teal-500 cursor-pointer"
                 />
-                <label htmlFor="intelPhone" className="text-xs text-slate-700 hover:text-slate-900 leading-normal cursor-pointer flex items-center gap-1">
+                <label
+                  htmlFor="intelPhone"
+                  className="text-xs text-slate-700 hover:text-slate-900 leading-normal cursor-pointer flex items-center gap-1"
+                >
                   <span>Collecter des renseignements sur les numéros de téléphone inconnus</span>
                   <button
                     type="button"
@@ -1041,7 +1079,8 @@ export function BusinessProfileClient() {
                 </label>
                 {activeTooltip === 'intel' && (
                   <div className="absolute left-6 bottom-full mb-1 w-64 rounded bg-slate-900 p-2 text-[11px] text-white shadow-lg z-50">
-                    Effectue un enrichissement automatique des coordonnées et de l’opérateur téléphonique.
+                    Effectue un enrichissement automatique des coordonnées et de l’opérateur
+                    téléphonique.
                   </div>
                 )}
               </div>
@@ -1055,13 +1094,18 @@ export function BusinessProfileClient() {
                   onChange={(e) => setVerifyEmailOnFirstSend(e.target.checked)}
                   className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-600 focus:ring-teal-500 cursor-pointer"
                 />
-                <label htmlFor="verifyEmail" className="text-xs text-slate-700 hover:text-slate-900 leading-normal cursor-pointer flex items-center gap-1">
+                <label
+                  htmlFor="verifyEmail"
+                  className="text-xs text-slate-700 hover:text-slate-900 leading-normal cursor-pointer flex items-center gap-1"
+                >
                   <span>Vérifier l’adresse email lors du premier envoi à un nouveau contact</span>
                   <button
                     type="button"
                     onMouseEnter={() => setActiveTooltip('verifyEmail')}
                     onMouseLeave={() => setActiveTooltip(null)}
-                    onClick={() => setActiveTooltip(activeTooltip === 'verifyEmail' ? null : 'verifyEmail')}
+                    onClick={() =>
+                      setActiveTooltip(activeTooltip === 'verifyEmail' ? null : 'verifyEmail')
+                    }
                     className="text-slate-400 hover:text-slate-600 shrink-0"
                   >
                     <Info className="h-3.5 w-3.5" />
@@ -1069,7 +1113,8 @@ export function BusinessProfileClient() {
                 </label>
                 {activeTooltip === 'verifyEmail' && (
                   <div className="absolute left-6 bottom-full mb-1 w-72 rounded bg-slate-900 p-2.5 text-[11px] text-white shadow-xl z-50 leading-relaxed">
-                    Vérifie l’adresse email avant l’envoi. Le tarif standard de 0,0025 $ s’applique par vérification.
+                    Vérifie l’adresse email avant l’envoi. Le tarif standard de 0,0025 $ s’applique
+                    par vérification.
                   </div>
                 )}
               </div>
@@ -1102,7 +1147,8 @@ export function BusinessProfileClient() {
                       Vous cherchez les paramètres de conformité SMS ?
                     </h3>
                     <p className="text-xs text-amber-800 leading-relaxed">
-                      La configuration des profils A2P 10DLC et des mentions de conformité SMS se trouve dans l’espace dédié.
+                      La configuration des profils A2P 10DLC et des mentions de conformité SMS se
+                      trouve dans l’espace dédié.
                     </p>
                     <div className="pt-2">
                       <Link
@@ -1168,7 +1214,9 @@ export function BusinessProfileClient() {
           {/* 3. Carte Préférences de déduplication des contacts */}
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="pb-4 border-b border-slate-100">
-              <h2 className="text-base font-semibold text-slate-900">Préférences de déduplication des contacts</h2>
+              <h2 className="text-base font-semibold text-slate-900">
+                Préférences de déduplication des contacts
+              </h2>
               <p className="text-xs text-slate-500">
                 Définissez la logique de détection et de fusion des contacts existants
               </p>
@@ -1182,7 +1230,8 @@ export function BusinessProfileClient() {
                     Autoriser les contacts en double
                   </span>
                   <span className="text-[11px] text-slate-500 block">
-                    Si désactivé, Syncrolum fusionnera ou bloquera la création de doublons selon les critères ci-dessous.
+                    Si désactivé, Syncrolum fusionnera ou bloquera la création de doublons selon les
+                    critères ci-dessous.
                   </span>
                 </div>
                 <button
@@ -1222,7 +1271,9 @@ export function BusinessProfileClient() {
                     </label>
                     <select
                       value={secondaryField}
-                      onChange={(e) => setSecondaryField(e.target.value as 'NONE' | 'EMAIL' | 'PHONE')}
+                      onChange={(e) =>
+                        setSecondaryField(e.target.value as 'NONE' | 'EMAIL' | 'PHONE')
+                      }
                       className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-1 focus:ring-teal-600"
                     >
                       <option value="NONE">Aucune seconde préférence</option>
@@ -1267,7 +1318,8 @@ export function BusinessProfileClient() {
               Personnaliser le contenu de désinscription
             </h3>
             <p className="mt-1 text-xs text-slate-500">
-              Configurez la mention légale et le lien de désabonnement qui seront automatiquement ajoutés à vos emails.
+              Configurez la mention légale et le lien de désabonnement qui seront automatiquement
+              ajoutés à vos emails.
             </p>
 
             {modalError && (
@@ -1278,9 +1330,7 @@ export function BusinessProfileClient() {
 
             <div className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Contenu *
-                </label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Contenu *</label>
                 <textarea
                   rows={4}
                   value={modalUnsubscribeContent}
@@ -1322,7 +1372,8 @@ export function BusinessProfileClient() {
                       Appliquer ce changement à tous les sous-comptes
                     </span>
                     <span className="text-[11px] text-teal-700 block">
-                      Propagera ce modèle de désinscription à l’ensemble des sous-comptes rattachés à votre agence.
+                      Propagera ce modèle de désinscription à l’ensemble des sous-comptes rattachés
+                      à votre agence.
                     </span>
                   </div>
                 </label>

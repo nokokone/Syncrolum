@@ -1,14 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import {
-  X,
-  Plus,
-  Trash2,
-  Filter,
-  Sparkles,
-  Check,
-} from 'lucide-react';
+import { X, Plus, Trash2, Filter, Sparkles, Check } from 'lucide-react';
 import type {
   SmartListRules,
   FilterGroup,
@@ -73,9 +66,7 @@ function getOperatorsForField(field: FilterField): Array<{ value: FilterOperator
         { value: 'LESS_THAN', label: 'Plus ancien que' },
       ];
     case 'has_orders':
-      return [
-        { value: 'EQUALS', label: 'Est' },
-      ];
+      return [{ value: 'EQUALS', label: 'Est' }];
     case 'deal.value_cents':
       return [
         { value: 'GREATER_THAN', label: 'Supérieur ou égal à (>=)' },
@@ -217,10 +208,16 @@ export function SmartListBuilderModal({
         let val: string | number | boolean | string[] | number[] | undefined = r.value;
         if (r.field === 'has_orders') {
           val = r.value === true || String(r.value) === 'true';
-        } else if (r.field === 'deal.value_cents' || (r.field === 'contact.created_at' && r.operator === 'LAST_X_DAYS')) {
+        } else if (
+          r.field === 'deal.value_cents' ||
+          (r.field === 'contact.created_at' && r.operator === 'LAST_X_DAYS')
+        ) {
           val = Number(r.value);
         } else if (r.operator === 'IN_LIST' && typeof r.value === 'string') {
-          val = r.value.split(',').map((s) => s.trim()).filter(Boolean);
+          val = r.value
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
         }
 
         return {
@@ -249,7 +246,6 @@ export function SmartListBuilderModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-sm">
       <div className="w-full max-w-2xl rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95 font-sans">
-        
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-100 pb-4">
           <div className="flex items-center gap-3">
@@ -343,7 +339,9 @@ export function SmartListBuilderModal({
                     {/* Champ */}
                     <select
                       value={rule.field}
-                      onChange={(e) => handleUpdateRule(rule.id, { field: e.target.value as FilterField })}
+                      onChange={(e) =>
+                        handleUpdateRule(rule.id, { field: e.target.value as FilterField })
+                      }
                       className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-bold text-gray-800 bg-white focus:border-blue-500 focus:outline-none"
                     >
                       {FIELD_OPTIONS.map((f) => (
@@ -356,7 +354,9 @@ export function SmartListBuilderModal({
                     {/* Opérateur */}
                     <select
                       value={rule.operator}
-                      onChange={(e) => handleUpdateRule(rule.id, { operator: e.target.value as FilterOperator })}
+                      onChange={(e) =>
+                        handleUpdateRule(rule.id, { operator: e.target.value as FilterOperator })
+                      }
                       className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-700 bg-white focus:border-blue-500 focus:outline-none"
                     >
                       {availableOps.map((op) => (
@@ -382,7 +382,9 @@ export function SmartListBuilderModal({
                       ) : rule.field === 'has_orders' ? (
                         <select
                           value={String(rule.value)}
-                          onChange={(e) => handleUpdateRule(rule.id, { value: e.target.value === 'true' })}
+                          onChange={(e) =>
+                            handleUpdateRule(rule.id, { value: e.target.value === 'true' })
+                          }
                           className="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-800 bg-white focus:border-blue-500 focus:outline-none"
                         >
                           <option value="true">Oui (Au moins 1 commande payée)</option>
@@ -391,7 +393,9 @@ export function SmartListBuilderModal({
                       ) : rule.field === 'contact.created_at' && rule.operator === 'LAST_X_DAYS' ? (
                         <select
                           value={String(rule.value)}
-                          onChange={(e) => handleUpdateRule(rule.id, { value: Number(e.target.value) })}
+                          onChange={(e) =>
+                            handleUpdateRule(rule.id, { value: Number(e.target.value) })
+                          }
                           className="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-800 bg-white focus:border-blue-500 focus:outline-none"
                         >
                           <option value="1">Ces dernières 24h</option>
@@ -456,7 +460,8 @@ export function SmartListBuilderModal({
           {/* Footer Actions */}
           <div className="flex items-center justify-between border-t border-gray-100 pt-4">
             <span className="text-xs text-gray-400">
-              {rules.length} condition{rules.length > 1 ? 's' : ''} configurée{rules.length > 1 ? 's' : ''}
+              {rules.length} condition{rules.length > 1 ? 's' : ''} configurée
+              {rules.length > 1 ? 's' : ''}
             </span>
             <div className="flex gap-2">
               <button

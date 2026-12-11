@@ -111,17 +111,13 @@ export async function storeMediaBuffer({
   // Check if Cloudinary is configured
   const hasCloudinary = Boolean(
     process.env.CLOUDINARY_CLOUD_NAME &&
-      process.env.CLOUDINARY_API_KEY &&
-      process.env.CLOUDINARY_API_SECRET,
+    process.env.CLOUDINARY_API_KEY &&
+    process.env.CLOUDINARY_API_SECRET,
   );
 
   if (hasCloudinary) {
     try {
-      const uploadRes = await uploadBuffer(
-        `${organizationId}/${fileUuid}`,
-        buffer,
-        mimeType,
-      );
+      const uploadRes = await uploadBuffer(`${organizationId}/${fileUuid}`, buffer, mimeType);
       return {
         url: uploadRes.secureUrl,
         storageKey: uploadRes.publicId,

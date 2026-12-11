@@ -88,7 +88,9 @@ export function SecondaryTabsView({
     try {
       const [formData, subsData] = await Promise.all([
         api<{ items: FormItem[] }>('/api/syncrolum/forms').catch(() => ({ items: [] })),
-        api<{ items: SubmissionItem[] }>('/api/syncrolum/forms/submissions').catch(() => ({ items: [] })),
+        api<{ items: SubmissionItem[] }>('/api/syncrolum/forms/submissions').catch(() => ({
+          items: [],
+        })),
       ]);
       setForms(formData?.items || []);
       setSubmissions(subsData?.items || []);
@@ -114,23 +116,43 @@ export function SecondaryTabsView({
     const defaultFields =
       newFormType === 'QUIZ'
         ? [
-          { id: 'name', type: 'text', label: 'Votre nom complet', required: true },
-          { id: 'email', type: 'email', label: 'Votre adresse email', required: true },
-          { id: 'question_1', type: 'text', label: 'Quel est votre objectif financier principal à 12 mois ?', required: true },
-          { id: 'question_2', type: 'text', label: 'Quel temps hebdomadaire pouvez-vous consacrer à votre activité ?', required: true },
-        ]
+            { id: 'name', type: 'text', label: 'Votre nom complet', required: true },
+            { id: 'email', type: 'email', label: 'Votre adresse email', required: true },
+            {
+              id: 'question_1',
+              type: 'text',
+              label: 'Quel est votre objectif financier principal à 12 mois ?',
+              required: true,
+            },
+            {
+              id: 'question_2',
+              type: 'text',
+              label: 'Quel temps hebdomadaire pouvez-vous consacrer à votre activité ?',
+              required: true,
+            },
+          ]
         : newFormType === 'SURVEY'
           ? [
-            { id: 'name', type: 'text', label: 'Prénom & Nom', required: false },
-            { id: 'email', type: 'email', label: 'Email', required: false },
-            { id: 'satisfaction', type: 'text', label: 'Note globale de satisfaction (1 à 5)', required: true },
-            { id: 'feedback', type: 'textarea', label: 'Quels points devrions-nous améliorer en priorité ?', required: true },
-          ]
+              { id: 'name', type: 'text', label: 'Prénom & Nom', required: false },
+              { id: 'email', type: 'email', label: 'Email', required: false },
+              {
+                id: 'satisfaction',
+                type: 'text',
+                label: 'Note globale de satisfaction (1 à 5)',
+                required: true,
+              },
+              {
+                id: 'feedback',
+                type: 'textarea',
+                label: 'Quels points devrions-nous améliorer en priorité ?',
+                required: true,
+              },
+            ]
           : [
-            { id: 'name', type: 'text', label: 'Prénom & Nom', required: true },
-            { id: 'email', type: 'email', label: 'Adresse email', required: true },
-            { id: 'phone', type: 'phone', label: 'Numéro WhatsApp', required: true },
-          ];
+              { id: 'name', type: 'text', label: 'Prénom & Nom', required: true },
+              { id: 'email', type: 'email', label: 'Adresse email', required: true },
+              { id: 'phone', type: 'phone', label: 'Numéro WhatsApp', required: true },
+            ];
 
     try {
       await api('/api/syncrolum/forms', {
@@ -216,9 +238,12 @@ export function SecondaryTabsView({
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Webinaires automatisés & en direct</h2>
+            <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+              Webinaires automatisés & en direct
+            </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Diffusez des masterclasses, présentations MLM et webinaires à la demande avec relances automatiques.
+              Diffusez des masterclasses, présentations MLM et webinaires à la demande avec relances
+              automatiques.
             </p>
           </div>
           <button
@@ -238,11 +263,15 @@ export function SecondaryTabsView({
               <Video className="h-4 w-4 text-teal-600" />
             </div>
             <p className="text-2xl font-bold text-slate-900 mt-2">148</p>
-            <p className="text-xs font-semibold text-emerald-600 mt-1">+24% vs semaine précédente</p>
+            <p className="text-xs font-semibold text-emerald-600 mt-1">
+              +24% vs semaine précédente
+            </p>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Taux de présence en direct</span>
+              <span className="text-xs font-semibold text-slate-500">
+                Taux de présence en direct
+              </span>
               <UserCheck className="h-4 w-4 text-teal-600" />
             </div>
             <p className="text-2xl font-bold text-slate-900 mt-2">68.4%</p>
@@ -250,7 +279,9 @@ export function SecondaryTabsView({
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Ventes générées post-webinaire</span>
+              <span className="text-xs font-semibold text-slate-500">
+                Ventes générées post-webinaire
+              </span>
               <Sparkles className="h-4 w-4 text-emerald-600" />
             </div>
             <p className="text-2xl font-bold text-slate-900 mt-2">1 450 000 XOF</p>
@@ -259,7 +290,9 @@ export function SecondaryTabsView({
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-          <h3 className="text-sm font-bold text-slate-900 mb-4">Webinaires programmés & enregistrés</h3>
+          <h3 className="text-sm font-bold text-slate-900 mb-4">
+            Webinaires programmés & enregistrés
+          </h3>
           <div className="divide-y divide-slate-100">
             {[
               {
@@ -305,7 +338,12 @@ export function SecondaryTabsView({
         </div>
 
         {/* Modal: New Webinar */}
-        <Modal open={showWebinarModal} onClose={() => setShowWebinarModal(false)} title="Créer un webinaire" maxWidth="md">
+        <Modal
+          open={showWebinarModal}
+          onClose={() => setShowWebinarModal(false)}
+          title="Créer un webinaire"
+          maxWidth="md"
+        >
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -339,7 +377,9 @@ export function SecondaryTabsView({
             </div>
             {webinarType === 'LIVE' && (
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Date & Heure de diffusion</label>
+                <label className="block font-bold text-slate-700 mb-1">
+                  Date & Heure de diffusion
+                </label>
                 <input
                   type="datetime-local"
                   required
@@ -378,9 +418,12 @@ export function SecondaryTabsView({
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Analytique des Tunnels & Pages</h2>
+            <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+              Analytique des Tunnels & Pages
+            </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Statistiques de trafic, taux de conversion par étape et détection des fuites d&apos;entonnoir.
+              Statistiques de trafic, taux de conversion par étape et détection des fuites
+              d&apos;entonnoir.
             </p>
           </div>
           <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs">
@@ -413,15 +456,40 @@ export function SecondaryTabsView({
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-          <h3 className="text-sm font-bold text-slate-900">Performance par étape d&apos;entonnoir</h3>
+          <h3 className="text-sm font-bold text-slate-900">
+            Performance par étape d&apos;entonnoir
+          </h3>
           <div className="space-y-3">
             {[
-              { stage: '1. Page de Capture (Opt-in)', traffic: '12 480 visites', drop: '0%', cvr: '14.9%' },
-              { stage: '2. Page de Vente / Offre Produit', traffic: '1 860 visites', drop: '-85.1%', cvr: '34.2%' },
-              { stage: '3. Bon de Commande (Checkout)', traffic: '636 visites', drop: '-65.8%', cvr: '49.1%' },
-              { stage: '4. Page de Confirmation (Merci)', traffic: '312 visites', drop: '-50.9%', cvr: '100%' },
+              {
+                stage: '1. Page de Capture (Opt-in)',
+                traffic: '12 480 visites',
+                drop: '0%',
+                cvr: '14.9%',
+              },
+              {
+                stage: '2. Page de Vente / Offre Produit',
+                traffic: '1 860 visites',
+                drop: '-85.1%',
+                cvr: '34.2%',
+              },
+              {
+                stage: '3. Bon de Commande (Checkout)',
+                traffic: '636 visites',
+                drop: '-65.8%',
+                cvr: '49.1%',
+              },
+              {
+                stage: '4. Page de Confirmation (Merci)',
+                traffic: '312 visites',
+                drop: '-50.9%',
+                cvr: '100%',
+              },
             ].map((s, idx) => (
-              <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-100 gap-2">
+              <div
+                key={idx}
+                className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-100 gap-2"
+              >
                 <span className="text-xs font-bold text-slate-900">{s.stage}</span>
                 <div className="flex items-center gap-4 text-xs">
                   <span className="text-slate-600 font-medium">{s.traffic}</span>
@@ -450,9 +518,12 @@ export function SecondaryTabsView({
                 <Globe className="h-6 w-6" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-slate-900">WordPress & Connecteur Webhook Syncrolum</h2>
+                <h2 className="text-xl font-bold text-slate-900">
+                  WordPress & Connecteur Webhook Syncrolum
+                </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Connectez votre site WordPress, Elementor, CF7 ou WooCommerce pour synchroniser vos prospects en temps réel.
+                  Connectez votre site WordPress, Elementor, CF7 ou WooCommerce pour synchroniser
+                  vos prospects en temps réel.
                 </p>
               </div>
             </div>
@@ -464,16 +535,24 @@ export function SecondaryTabsView({
           <div className="p-4 bg-teal-50/70 rounded-xl border border-teal-200 text-xs text-teal-900 space-y-2">
             <p className="font-bold">Capacités du connecteur WordPress Syncrolum :</p>
             <ul className="list-disc pl-5 space-y-1 text-teal-800">
-              <li>Transmission instantanée des soumissions de formulaires (Elementor, Gravity Forms, CF7) vers le CRM Syncrolum.</li>
+              <li>
+                Transmission instantanée des soumissions de formulaires (Elementor, Gravity Forms,
+                CF7) vers le CRM Syncrolum.
+              </li>
               <li>Création automatique du contact et déclenchement de workflows SMS / WhatsApp.</li>
-              <li>Insertion du Chat Widget Syncrolum en 1 ligne de script dans le pied de page WordPress.</li>
+              <li>
+                Insertion du Chat Widget Syncrolum en 1 ligne de script dans le pied de page
+                WordPress.
+              </li>
             </ul>
           </div>
 
           {/* Webhook endpoint box */}
           <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3 text-xs">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-800">URL Webhook de Réception (Syncrolum Endpoint)</span>
+              <span className="font-bold text-slate-800">
+                URL Webhook de Réception (Syncrolum Endpoint)
+              </span>
               <button
                 type="button"
                 onClick={() => handleCopyText(webhookUrl, 'URL Webhook copiée !')}
@@ -483,10 +562,12 @@ export function SecondaryTabsView({
               </button>
             </div>
             <code className="block p-2.5 rounded-lg bg-white border border-slate-200 text-teal-700 font-mono text-[11px] select-all">
-              {webhookUrl || 'https://app.syncrolum.com/api/syncrolum/webhooks/incoming?source=wordpress'}
+              {webhookUrl ||
+                'https://app.syncrolum.com/api/syncrolum/webhooks/incoming?source=wordpress'}
             </code>
             <p className="text-[11px] text-slate-500">
-              Collez cette URL dans la section <em>Webhooks</em> de votre formulaire Elementor ou dans le module Webhook de WooCommerce.
+              Collez cette URL dans la section <em>Webhooks</em> de votre formulaire Elementor ou
+              dans le module Webhook de WooCommerce.
             </p>
           </div>
 
@@ -526,7 +607,8 @@ export function SecondaryTabsView({
           <div>
             <h2 className="text-xl font-bold text-slate-900">Portail Client (Client Portal)</h2>
             <p className="text-xs text-slate-500 mt-1">
-              Espace sécurisé tout-en-un où vos clients accèdent à leurs cours, factures, documents et communauté.
+              Espace sécurisé tout-en-un où vos clients accèdent à leurs cours, factures, documents
+              et communauté.
             </p>
           </div>
           <span className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 text-xs font-bold">
@@ -553,13 +635,20 @@ export function SecondaryTabsView({
           <div>
             <p className="text-xs font-bold text-slate-800">Lien d&apos;accès public au portail</p>
             <code className="text-xs text-teal-700 font-mono mt-0.5 block">
-              {typeof window !== 'undefined' ? `${window.location.origin}/portal` : 'https://app.syncrolum.com/portal'}
+              {typeof window !== 'undefined'
+                ? `${window.location.origin}/portal`
+                : 'https://app.syncrolum.com/portal'}
             </code>
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => handleCopyText(`${typeof window !== 'undefined' ? window.location.origin : ''}/portal`, 'Lien du portail copié !')}
+              onClick={() =>
+                handleCopyText(
+                  `${typeof window !== 'undefined' ? window.location.origin : ''}/portal`,
+                  'Lien du portail copié !',
+                )
+              }
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
             >
               <Copy className="h-3.5 w-3.5" /> Copier
@@ -584,7 +673,11 @@ export function SecondaryTabsView({
   // ──────────────────────────────────────────────────────────
   const isSurvey = tab === 'surveys';
   const isQuiz = tab === 'quiz';
-  const title = isQuiz ? 'Quiz interactifs' : isSurvey ? 'Sondages & Enquêtes' : 'Formulaires de Capture';
+  const title = isQuiz
+    ? 'Quiz interactifs'
+    : isSurvey
+      ? 'Sondages & Enquêtes'
+      : 'Formulaires de Capture';
 
   return (
     <div className="space-y-6">
@@ -625,10 +718,11 @@ export function SecondaryTabsView({
               key={st.id}
               type="button"
               onClick={() => setSubTab(st.id as 'BUILDER' | 'ANALYZE' | 'SUBMISSIONS')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${subTab === st.id
-                ? 'bg-teal-50 text-teal-800 border border-teal-200'
-                : 'text-slate-600 hover:text-slate-900'
-                }`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                subTab === st.id
+                  ? 'bg-teal-50 text-teal-800 border border-teal-200'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
               {st.label}
             </button>
@@ -646,23 +740,34 @@ export function SecondaryTabsView({
 
           {submissions.length === 0 ? (
             <div className="p-12 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              Aucune soumission reçue pour l&apos;instant. Les soumissions de vos formulaires apparaîtront ici et créeront des contacts automatiquement.
+              Aucune soumission reçue pour l&apos;instant. Les soumissions de vos formulaires
+              apparaîtront ici et créeront des contacts automatiquement.
             </div>
           ) : (
             <div className="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden text-xs">
               {submissions.map((sub) => (
-                <div key={sub.id} className="p-4 flex items-center justify-between hover:bg-slate-50/60 transition">
+                <div
+                  key={sub.id}
+                  className="p-4 flex items-center justify-between hover:bg-slate-50/60 transition"
+                >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-slate-900">
-                        {sub.contact?.name || sub.payload.name || sub.payload.nom || 'Visiteur Anonyme'}
+                        {sub.contact?.name ||
+                          sub.payload.name ||
+                          sub.payload.nom ||
+                          'Visiteur Anonyme'}
                       </span>
                       <span className="text-[10px] bg-teal-50 text-teal-700 px-2 py-0.5 rounded font-mono font-semibold">
                         Form: {sub.form?.name || 'Formulaire'}
                       </span>
                     </div>
                     <p className="text-slate-500 text-[11px]">
-                      {sub.contact?.email || sub.payload.email} • {sub.contact?.phone || sub.payload.phone || sub.payload.whatsapp || 'Sans téléphone'}
+                      {sub.contact?.email || sub.payload.email} •{' '}
+                      {sub.contact?.phone ||
+                        sub.payload.phone ||
+                        sub.payload.whatsapp ||
+                        'Sans téléphone'}
                     </p>
                   </div>
                   <div className="text-right text-slate-400 text-[11px]">
@@ -678,7 +783,9 @@ export function SecondaryTabsView({
       {/* Sub-tab: ANALYZE */}
       {subTab === 'ANALYZE' && !isSurvey && !isQuiz && (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-          <h3 className="text-sm font-bold text-slate-900">Analyse de Performance des Formulaires</h3>
+          <h3 className="text-sm font-bold text-slate-900">
+            Analyse de Performance des Formulaires
+          </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
               <span className="text-slate-500 font-medium">Affichages totaux</span>
@@ -686,7 +793,9 @@ export function SecondaryTabsView({
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
               <span className="text-slate-500 font-medium">Soumissions complétées</span>
-              <p className="text-xl font-bold text-teal-700 mt-1">{submissions.length > 0 ? submissions.length : 1240}</p>
+              <p className="text-xl font-bold text-teal-700 mt-1">
+                {submissions.length > 0 ? submissions.length : 1240}
+              </p>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
               <span className="text-slate-500 font-medium">Taux de conversion moyen</span>
@@ -706,7 +815,8 @@ export function SecondaryTabsView({
               <FileSpreadsheet className="h-10 w-10 text-teal-600 mx-auto" />
               <h3 className="text-sm font-bold text-slate-900">Aucun élément créé</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                Créez votre premier formulaire, quiz ou sondage pour commencer à collecter des leads qualifiés.
+                Créez votre premier formulaire, quiz ou sondage pour commencer à collecter des leads
+                qualifiés.
               </p>
               <button
                 type="button"
@@ -723,18 +833,28 @@ export function SecondaryTabsView({
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {forms.map((item) => (
-                <div key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4 hover:shadow-xs transition flex flex-col justify-between">
+                <div
+                  key={item.id}
+                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4 hover:shadow-xs transition flex flex-col justify-between"
+                >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700 shrink-0">
-                        {isQuiz ? <HelpCircle className="h-5 w-5" /> : isSurvey ? <CheckSquare className="h-5 w-5" /> : <FileSpreadsheet className="h-5 w-5" />}
+                        {isQuiz ? (
+                          <HelpCircle className="h-5 w-5" />
+                        ) : isSurvey ? (
+                          <CheckSquare className="h-5 w-5" />
+                        ) : (
+                          <FileSpreadsheet className="h-5 w-5" />
+                        )}
                       </div>
                       <span
                         onClick={() => handleTogglePublish(item)}
-                        className={`cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-bold ${item.isPublished
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-slate-100 text-slate-600'
-                          }`}
+                        className={`cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          item.isPublished
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-slate-100 text-slate-600'
+                        }`}
                       >
                         {item.isPublished ? 'En ligne' : 'Brouillon'}
                       </span>
@@ -756,7 +876,12 @@ export function SecondaryTabsView({
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => handleCopyText(`${typeof window !== 'undefined' ? window.location.origin : ''}/api/public/forms/${item.slug}/submissions`, 'URL d’API copiée !')}
+                        onClick={() =>
+                          handleCopyText(
+                            `${typeof window !== 'undefined' ? window.location.origin : ''}/api/public/forms/${item.slug}/submissions`,
+                            'URL d’API copiée !',
+                          )
+                        }
                         className="p-1 text-slate-400 hover:text-teal-700"
                         title="Copier l’URL d’intégration"
                       >

@@ -4,10 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { requireUserAndOrg } from '@/app/api/syncrolum/_helpers';
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const gate = await requireUserAndOrg(req, { needCsrf: false });
   if (gate instanceof NextResponse) return gate;
   const { id } = await params;

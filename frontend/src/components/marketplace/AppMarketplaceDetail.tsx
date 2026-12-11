@@ -126,7 +126,9 @@ export function AppMarketplaceDetail({
       <div className="flex h-96 items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-teal-600" />
-          <p className="text-sm text-slate-500 font-medium">Chargement de la fiche application...</p>
+          <p className="text-sm text-slate-500 font-medium">
+            Chargement de la fiche application...
+          </p>
         </div>
       </div>
     );
@@ -147,20 +149,22 @@ export function AppMarketplaceDetail({
     );
   }
 
-  const screenshots = (Array.isArray(app.screenshots) && app.screenshots.length > 0)
-    ? app.screenshots
-    : [
-        'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
-        'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80',
-      ];
+  const screenshots =
+    Array.isArray(app.screenshots) && app.screenshots.length > 0
+      ? app.screenshots
+      : [
+          'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
+          'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80',
+        ];
 
-  const permissions = Array.isArray(app.permissions) && app.permissions.length > 0
-    ? app.permissions
-    : [
-        'Accès aux contacts et opportunités CRM en lecture et écriture',
-        'Envoi et suivi des messages via les canaux connectés',
-        'Accès aux paramètres de personnalisation de la marque',
-      ];
+  const permissions =
+    Array.isArray(app.permissions) && app.permissions.length > 0
+      ? app.permissions
+      : [
+          'Accès aux contacts et opportunités CRM en lecture et écriture',
+          'Envoi et suivi des messages via les canaux connectés',
+          'Accès aux paramètres de personnalisation de la marque',
+        ];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 font-sans">
@@ -202,9 +206,7 @@ export function AppMarketplaceDetail({
 
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
-                  {app.name}
-                </h1>
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{app.name}</h1>
                 {app.whiteLabelVerified && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-bold text-teal-800 border border-teal-200">
                     <ShieldCheck className="h-3.5 w-3.5 text-teal-600" />
@@ -216,9 +218,7 @@ export function AppMarketplaceDetail({
               <p className="text-xs font-medium text-slate-500">
                 Par <span className="font-semibold text-slate-800">{app.developerName}</span>
               </p>
-              <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
-                {app.tagline}
-              </p>
+              <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">{app.tagline}</p>
 
               {/* Rating & Reviews */}
               <div className="flex items-center gap-3 text-xs pt-1">
@@ -247,7 +247,11 @@ export function AppMarketplaceDetail({
                   disabled={acting}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 transition"
                 >
-                  {acting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                  {acting ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-3.5 w-3.5" />
+                  )}
                   Désinstaller
                 </button>
               </div>
@@ -273,7 +277,9 @@ export function AppMarketplaceDetail({
             )}
 
             <div className="text-[11px] text-slate-400 text-center sm:text-right">
-              {app.pricingType === 'FREE' ? 'Gratuit sans abonnement' : `${(app.priceCents / 100).toFixed(0)} $/mois`}
+              {app.pricingType === 'FREE'
+                ? 'Gratuit sans abonnement'
+                : `${(app.priceCents / 100).toFixed(0)} $/mois`}
             </div>
           </div>
         </div>
@@ -301,7 +307,9 @@ export function AppMarketplaceDetail({
           <div>
             <span className="text-slate-400 block font-medium">Tarification</span>
             <span className="font-semibold text-slate-800 mt-0.5 block">
-              {app.pricingType === 'FREE' ? 'Gratuit' : `${(app.priceCents / 100).toFixed(0)} $/mois`}
+              {app.pricingType === 'FREE'
+                ? 'Gratuit'
+                : `${(app.priceCents / 100).toFixed(0)} $/mois`}
             </span>
           </div>
         </div>
@@ -372,13 +380,13 @@ export function AppMarketplaceDetail({
 
           {/* Description Section */}
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-            <h3 className="text-base font-bold text-slate-900">
-              À propos de cette application
-            </h3>
+            <h3 className="text-base font-bold text-slate-900">À propos de cette application</h3>
             <div className="prose prose-sm max-w-none text-slate-600 text-xs leading-relaxed space-y-3">
               <p>{app.description}</p>
               <p>
-                Cette application a été rigoureusement certifiée par l'équipe produit Syncrolum afin de garantir une étanchéité multi-tenant parfaite, des performances instantanées et le respect de la charte de Marque Blanche.
+                Cette application a été rigoureusement certifiée par l'équipe produit Syncrolum afin
+                de garantir une étanchéité multi-tenant parfaite, des performances instantanées et
+                le respect de la charte de Marque Blanche.
               </p>
             </div>
           </div>
@@ -389,11 +397,10 @@ export function AppMarketplaceDetail({
       {activeTab === 'PERMISSIONS' && (
         <div className="mt-8 rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
           <div>
-            <h3 className="text-base font-bold text-slate-900">
-              Autorisations et accès requis
-            </h3>
+            <h3 className="text-base font-bold text-slate-900">Autorisations et accès requis</h3>
             <p className="mt-1 text-xs text-slate-500">
-              Cette application sollicite les autorisations suivantes pour fonctionner correctement au sein de votre espace de travail.
+              Cette application sollicite les autorisations suivantes pour fonctionner correctement
+              au sein de votre espace de travail.
             </p>
           </div>
 
@@ -404,7 +411,8 @@ export function AppMarketplaceDetail({
                 <div>
                   <p className="text-xs font-semibold text-slate-800">{perm}</p>
                   <p className="text-[11px] text-slate-400 mt-0.5">
-                    Utilisé pour synchroniser les données de manière bidirectionnelle avec vos sous-comptes.
+                    Utilisé pour synchroniser les données de manière bidirectionnelle avec vos
+                    sous-comptes.
                   </p>
                 </div>
               </div>
