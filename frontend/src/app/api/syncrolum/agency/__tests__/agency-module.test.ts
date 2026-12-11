@@ -69,6 +69,20 @@ vi.mock('@/lib/server/agency/auth', async (importOriginal) => {
   };
 });
 
+// Palier de l'agence : Scale / SaaS Pro dans ces tests de parcours, pour
+// que les contrôles de plan (quota de sous-comptes, refacturation)
+// laissent passer. Les refus sont testés dans plan-gates.test.ts.
+vi.mock('@/lib/server/plans/resolve-plan', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/server/plans/resolve-plan')>();
+  return {
+    ...actual,
+    resolveOrganizationPlan: async () => 'agency',
+    resolveAgencyPlan: async () => 'agency',
+    assertAgencySubAccountSlot: async () => undefined,
+    assertParentSubAccountSlot: async () => undefined,
+  };
+});
+
 vi.mock('@/lib/server/middleware', () => ({
   requireAuth: (...args: unknown[]) => mockRequireAuth(...args),
 }));

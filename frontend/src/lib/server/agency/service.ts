@@ -1,6 +1,7 @@
 import 'server-only';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
+import { assertAgencySubAccountSlot } from '@/lib/server/plans/resolve-plan';
 import { createLogger } from '@/lib/server/logger';
 import crypto from 'crypto';
 
@@ -305,6 +306,10 @@ export async function createAgencySubAccount(
     snapshotId?: string | undefined;
   },
 ) {
+  // Quota de sous-comptes dérivé de la matrice d'entitlements : couvre la
+  // création manuelle ET la conversion d'un prospect. Lève PlanLimitError.
+  await assertAgencySubAccountSlot(agencyId);
+
   const baseSlug = payload.name
     .toLowerCase()
     .normalize('NFD')

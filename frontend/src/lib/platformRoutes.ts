@@ -218,6 +218,174 @@ export function getPlan(slug: PlanSlug): PlanMetadata {
   return plan;
 }
 
+/* ──────── Libellés de plans traduits (FR par défaut) ───────── */
+
+/**
+ * Texte d'un plan affiché sur la grille tarifaire : la ligne d'héritage
+ * cumulatif (« Tout le plan … + les autres avantages ») et les avantages.
+ */
+export interface LocalizedPlanCopy {
+  includesPrevious?: string;
+  features: readonly string[];
+}
+
+/**
+ * Traductions EN / ES / DE / AR. Le français n'est PAS recopié ici : il
+ * vient de `PLANS` (source unique). L'ordre des avantages suit `PLANS`.
+ */
+const PLAN_COPY_TRANSLATIONS: Record<
+  Exclude<SupportedLocale, 'fr'>,
+  Record<PlanSlug, LocalizedPlanCopy>
+> = {
+  en: {
+    starter: {
+      features: [
+        'Lead capture & unlimited forms',
+        'Nurture & Close: turn leads into customers',
+        'Online booking, pipelines, social calendar',
+        'Built-in page & website builder',
+        'Unlimited contacts & users',
+        'Up to 3 sub-accounts / workspaces',
+        'Wave / Orange Money / MTN MoMo + Stripe & PayPal',
+      ],
+    },
+    growth: {
+      includesPrevious: 'Everything in Starter + the other benefits',
+      features: [
+        'API access & extended integrations',
+        'Unlimited sub-accounts',
+        'Custom domains',
+        'Advanced workspace customization (branding)',
+        'Full Network module (ranks, simulator, duplication)',
+      ],
+    },
+    agency: {
+      includesPrevious: 'Everything in Unlimited / Growth + the other benefits',
+      features: [
+        'Automated tenant sub-account creation',
+        'Rebilling enabled with dedicated markup',
+        'Rebilling on AI / conversation modules',
+        'Roles & permissions isolated per tenant',
+        'Multi-workspace reporting & priority support',
+      ],
+    },
+  },
+  es: {
+    starter: {
+      features: [
+        'Captación de leads y formularios ilimitados',
+        'Nurture & Close: convertir leads en clientes',
+        'Reservas en línea, pipelines, calendario social',
+        'Creador de páginas y sitios web integrado',
+        'Contactos y usuarios ilimitados',
+        'Hasta 3 subcuentas / espacios',
+        'Wave / Orange Money / MTN MoMo + Stripe y PayPal',
+      ],
+    },
+    growth: {
+      includesPrevious: 'Todo el plan Starter + las demás ventajas',
+      features: [
+        'Acceso API e integraciones ampliadas',
+        'Subcuentas ilimitadas',
+        'Dominios personalizados',
+        'Personalización avanzada del espacio (branding)',
+        'Módulo Red completo (rangos, simulador, duplicación)',
+      ],
+    },
+    agency: {
+      includesPrevious: 'Todo el plan Unlimited / Growth + las demás ventajas',
+      features: [
+        'Creación automatizada de subcuentas de clientes',
+        'Refacturación activada con margen dedicado',
+        'Refacturación de los módulos de IA / conversación',
+        'Roles y permisos aislados por cliente',
+        'Informes multiespacio y soporte prioritario',
+      ],
+    },
+  },
+  de: {
+    starter: {
+      features: [
+        'Lead-Erfassung & unbegrenzte Formulare',
+        'Nurture & Close: Leads in Kunden verwandeln',
+        'Online-Buchung, Pipelines, Social-Media-Kalender',
+        'Integrierter Seiten- & Website-Builder',
+        'Unbegrenzte Kontakte & Nutzer',
+        'Bis zu 3 Unterkonten / Arbeitsbereiche',
+        'Wave / Orange Money / MTN MoMo + Stripe & PayPal',
+      ],
+    },
+    growth: {
+      includesPrevious: 'Der gesamte Starter-Plan + die weiteren Vorteile',
+      features: [
+        'API-Zugang & erweiterte Integrationen',
+        'Unbegrenzte Unterkonten',
+        'Eigene Domains',
+        'Erweiterte Anpassung des Arbeitsbereichs (Branding)',
+        'Vollständiges Netzwerk-Modul (Ränge, Simulator, Duplizierung)',
+      ],
+    },
+    agency: {
+      includesPrevious: 'Der gesamte Unlimited-/Growth-Plan + die weiteren Vorteile',
+      features: [
+        'Automatisierte Anlage von Mandanten-Unterkonten',
+        'Weiterberechnung mit eigenem Aufschlag',
+        'Weiterberechnung der KI-/Konversationsmodule',
+        'Rollen & Berechtigungen je Mandant getrennt',
+        'Bereichsübergreifendes Reporting & Priority-Support',
+      ],
+    },
+  },
+  ar: {
+    starter: {
+      features: [
+        'التقاط العملاء المحتملين ونماذج غير محدودة',
+        'المتابعة والإغلاق: تحويل العملاء المحتملين إلى عملاء',
+        'الحجز عبر الإنترنت ومسارات المبيعات وتقويم التواصل الاجتماعي',
+        'منشئ صفحات ومواقع ويب مدمج',
+        'جهات اتصال ومستخدمون بلا حدود',
+        'حتى 3 حسابات فرعية / مساحات عمل',
+        'Wave / Orange Money / MTN MoMo + Stripe و PayPal',
+      ],
+    },
+    growth: {
+      includesPrevious: 'كل باقة Starter + المزايا الأخرى',
+      features: [
+        'الوصول إلى API وتكاملات موسّعة',
+        'حسابات فرعية غير محدودة',
+        'نطاقات مخصّصة',
+        'تخصيص متقدّم لمساحة العمل (الهوية البصرية)',
+        'وحدة الشبكة الكاملة (الرتب، المحاكي، المضاعفة)',
+      ],
+    },
+    agency: {
+      includesPrevious: 'كل باقة Unlimited / Growth + المزايا الأخرى',
+      features: [
+        'إنشاء تلقائي للحسابات الفرعية للمستأجرين',
+        'إعادة الفوترة مفعّلة مع هامش مخصّص',
+        'إعادة فوترة وحدات الذكاء الاصطناعي / المحادثة',
+        'أدوار وصلاحيات معزولة لكل مستأجر',
+        'تقارير متعددة المساحات ودعم ذو أولوية',
+      ],
+    },
+  },
+};
+
+/**
+ * Ligne d'héritage + avantages d'un plan dans la langue demandée.
+ * FR (défaut) = texte de `PLANS`. Langue inconnue → FR.
+ */
+export function getLocalizedPlanCopy(slug: PlanSlug, locale: SupportedLocale): LocalizedPlanCopy {
+  if (locale !== 'fr') {
+    const translated = PLAN_COPY_TRANSLATIONS[locale]?.[slug];
+    if (translated) return translated;
+  }
+  const plan = getPlan(slug);
+  return plan.includesPrevious
+    ? { includesPrevious: plan.includesPrevious, features: plan.features }
+    : { features: plan.features };
+}
+
 export function planPrice(slug: PlanSlug, cycle: BillingCycle): number {
   const plan = getPlan(slug);
   return cycle === 'annual' ? plan.annualPriceUsd : plan.monthlyPriceUsd;

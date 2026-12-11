@@ -22,11 +22,13 @@ import { makeRequestContext, withRequestContext } from '@/lib/server/observabili
 import { log } from '@/lib/server/observability/log';
 import { captureRouteError } from '@/lib/server/sentry';
 import { emitMetric } from '@/lib/server/metrics';
+import { verifyStripeSignature, planFromPriceId } from '@/lib/syncrolum/billing/stripe-client';
 import {
-  verifyStripeSignature,
-  planFromPriceId,
-  AGENCY_PLANS,
-} from '@/lib/syncrolum/billing/stripe-client';
+  planFromAgencyBillingSlug,
+  PLAN_GRANTING_STATUSES,
+  subAccountQuotaFor,
+  toDbPlan,
+} from '@/lib/plans/entitlements';
 import {
   processOrderPaymentSuccess,
   processOrderPaymentFailure,
@@ -87,7 +89,14 @@ async function applySubscription(
   const priceId = sub.items?.data?.[0]?.price?.id;
   const planDef = priceId ? planFromPriceId(priceId) : null;
   const plan = planDef?.slug ?? 'AGENCY_STARTER';
-  const quota = planDef?.subAccountQuota ?? AGENCY_PLANS[0]!.subAccountQuota;
+  const status = statusMap(sub.status);
+  // Source unique de vérité : le palier de la matrice d'entitlements
+  // donne les droits ET le quota de sous-comptes (héritage cumulatif
+  // Starter ⊂ Growth ⊂ Scale). Aucun quota n'est recopié ailleurs.
+  const tier = planFromAgencyBillingSlug(plan) ?? 'starter';
+  const quota = subAccountQuotaFor(tier);
+  // Un abonnement résilié ramène l'organisation au socle Starter.
+  const effectiveTier = PLAN_GRANTING_STATUSES.has(status) ? tier : 'starter';
 
   await tx.agencySubscription.upsert({
     where: { organizationId: orgId },
@@ -96,7 +105,7 @@ async function applySubscription(
       stripeCustomerId: sub.customer,
       stripeSubscriptionId: sub.id,
       plan,
-      status: statusMap(sub.status),
+      status,
       subAccountQuota: quota,
       renewalAt: toDate(sub.current_period_end),
       trialEndsAt: toDate(sub.trial_end),
@@ -106,12 +115,19 @@ async function applySubscription(
       stripeCustomerId: sub.customer,
       stripeSubscriptionId: sub.id,
       plan,
-      status: statusMap(sub.status),
+      status,
       subAccountQuota: quota,
       renewalAt: toDate(sub.current_period_end),
       trialEndsAt: toDate(sub.trial_end),
       cancelledAt: sub.cancel_at_period_end ? toDate(sub.canceled_at) : null,
     },
+  });
+
+  // Applique le palier à l'organisation dans la même transaction :
+  // c'est `Organization.plan` que lisent les contrôles de droits.
+  await tx.organization.updateMany({
+    where: { id: orgId },
+    data: { plan: toDbPlan(effectiveTier), billingStatus: status },
   });
 }
 

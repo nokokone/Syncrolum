@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 const mockWebhookLogCreate = vi.fn();
 const mockAgencySubscriptionUpsert = vi.fn();
 const mockAgencySubscriptionUpdateMany = vi.fn();
+const mockOrganizationUpdateMany = vi.fn();
 const mockProcessOrderPaymentSuccess = vi.fn();
 const mockProcessOrderPaymentFailure = vi.fn();
 
@@ -15,6 +16,7 @@ const $transaction = vi.fn(async (fn: (tx: unknown) => Promise<unknown>, _opts?:
       upsert: mockAgencySubscriptionUpsert,
       updateMany: mockAgencySubscriptionUpdateMany,
     },
+    organization: { updateMany: mockOrganizationUpdateMany },
   }),
 );
 
@@ -198,8 +200,88 @@ describe('POST /api/webhooks/stripe (Stripe Webhook Hardening & Idempotency P-01
           plan: 'AGENCY_STARTER',
           stripeCustomerId: 'cus_300',
           stripeSubscriptionId: 'sub_stripe_300',
+          // Quota dérivé de la matrice : Starter = jusqu'à 3 sous-comptes.
+          subAccountQuota: 3,
         }),
       }),
     );
+    // Le palier est appliqué à l'organisation dans la même transaction.
+    expect(mockOrganizationUpdateMany).toHaveBeenCalledWith({
+      where: { id: 'org_sub_300' },
+      data: { plan: 'STARTER', billingStatus: 'ACTIVE' },
+    });
+  });
+
+  it('applique Unlimited / Growth (héritage Starter inclus) sur un abonnement Growth', async () => {
+    process.env.STRIPE_AGENCY_PRICE_GROWTH = 'price_growth';
+    const { POST } = await import('./route');
+    const event = {
+      id: 'evt_sub_growth',
+      type: 'customer.subscription.updated',
+      data: {
+        object: {
+          id: 'sub_stripe_400',
+          customer: 'cus_400',
+          status: 'active',
+          items: { data: [{ price: { id: 'price_growth' } }] },
+          metadata: { organizationId: 'org_400' },
+        },
+      },
+    };
+    const bodyStr = JSON.stringify(event);
+    mockWebhookLogCreate.mockResolvedValueOnce({ id: 'wl_400' });
+    mockAgencySubscriptionUpsert.mockResolvedValueOnce({});
+
+    const res = await POST(
+      new NextRequest('http://localhost/api/webhooks/stripe', {
+        method: 'POST',
+        headers: { 'stripe-signature': signPayload(bodyStr, SECRET) },
+        body: bodyStr,
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(mockAgencySubscriptionUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        update: expect.objectContaining({ plan: 'AGENCY_GROWTH', subAccountQuota: 999_999 }),
+      }),
+    );
+    expect(mockOrganizationUpdateMany).toHaveBeenCalledWith({
+      where: { id: 'org_400' },
+      data: { plan: 'GROWTH', billingStatus: 'ACTIVE' },
+    });
+  });
+
+  it('ramène l’organisation au socle Starter quand l’abonnement est résilié', async () => {
+    process.env.STRIPE_AGENCY_PRICE_UNLIMITED = 'price_scale';
+    const { POST } = await import('./route');
+    const event = {
+      id: 'evt_sub_deleted',
+      type: 'customer.subscription.deleted',
+      data: {
+        object: {
+          id: 'sub_stripe_500',
+          customer: 'cus_500',
+          status: 'canceled',
+          items: { data: [{ price: { id: 'price_scale' } }] },
+          metadata: { organizationId: 'org_500' },
+        },
+      },
+    };
+    const bodyStr = JSON.stringify(event);
+    mockWebhookLogCreate.mockResolvedValueOnce({ id: 'wl_500' });
+    mockAgencySubscriptionUpsert.mockResolvedValueOnce({});
+
+    const res = await POST(
+      new NextRequest('http://localhost/api/webhooks/stripe', {
+        method: 'POST',
+        headers: { 'stripe-signature': signPayload(bodyStr, SECRET) },
+        body: bodyStr,
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(mockOrganizationUpdateMany).toHaveBeenCalledWith({
+      where: { id: 'org_500' },
+      data: { plan: 'STARTER', billingStatus: 'CANCELLED' },
+    });
   });
 });

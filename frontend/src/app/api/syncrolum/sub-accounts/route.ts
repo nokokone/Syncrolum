@@ -13,6 +13,8 @@ import { verifyCsrf } from '@/lib/server/auth';
 import { requireAuth } from '@/lib/server/middleware';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { log } from '@/lib/server/observability/log';
+import { planLimitErrorResponse } from '@/lib/server/middleware/require-capability';
+import { assertParentSubAccountSlot } from '@/lib/server/plans/resolve-plan';
 import { importSnapshotIntoOrganization, type SnapshotContent } from '@/lib/syncrolum/snapshots';
 
 function slugify(s: string): string {
@@ -103,6 +105,16 @@ export async function POST(req: NextRequest): Promise<Response> {
     const agency = await resolveAgencyRoot(userId);
     if (!agency) {
       return NextResponse.json({ error: 'NO_AGENCY_ROOT' }, { status: 400 });
+    }
+
+    // Quota de sous-comptes dérivé de la matrice (Starter : 3, Growth et
+    // Scale : illimité). 403 PLAN_REQUIRED quand le plafond est atteint.
+    try {
+      await assertParentSubAccountSlot(agency.id);
+    } catch (err) {
+      const denied = planLimitErrorResponse(err);
+      if (denied) return denied;
+      throw err;
     }
 
     const base = parsed.data.slug ?? slugify(parsed.data.name) ?? '';

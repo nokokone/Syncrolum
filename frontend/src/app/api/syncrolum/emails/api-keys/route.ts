@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../_helpers';
+import { requireOrgCapability } from '@/lib/server/middleware/require-capability';
 import { generateApiKey } from '@/lib/syncrolum/email/smtp-crypto';
 
 export const runtime = 'nodejs';
@@ -51,6 +52,10 @@ export async function POST(req: NextRequest) {
   return withRequestContext(ctxReq, async () => {
     const ctx = await requireUserAndOrg(req, { needCsrf: true });
     if (ctx instanceof NextResponse) return ctx;
+    // Accès API : Unlimited / Growth et au-dessus. La lecture et la
+    // révocation des clés existantes restent ouvertes après un downgrade.
+    const gate = await requireOrgCapability(ctx.organizationId, 'CAN_USE_API');
+    if (gate instanceof NextResponse) return gate;
 
     const body = await req.json().catch(() => null);
     const parsed = CreateKeySchema.safeParse(body);

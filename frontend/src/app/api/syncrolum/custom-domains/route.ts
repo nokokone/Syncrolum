@@ -14,6 +14,7 @@ import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { log } from '@/lib/server/observability/log';
 import { requireUserAndOrg, jsonError } from '../_helpers';
+import { requireOrgCapability } from '@/lib/server/middleware/require-capability';
 import { attachDomain, vercelConfigured } from '@/lib/syncrolum/domains/vercel-client';
 
 const CreateBody = z.object({
@@ -44,6 +45,9 @@ export async function POST(req: NextRequest): Promise<Response> {
   return withRequestContext(ctx, async () => {
     const auth = await requireUserAndOrg(req);
     if (auth instanceof NextResponse) return auth;
+    // Domaines personnalisés : Unlimited / Growth et au-dessus.
+    const gate = await requireOrgCapability(auth.organizationId, 'CAN_CUSTOM_DOMAIN');
+    if (gate instanceof NextResponse) return gate;
     const json = await req.json().catch(() => null);
     const parsed = CreateBody.safeParse(json);
     if (!parsed.success) return jsonError('VALIDATION_FAILED', 400);

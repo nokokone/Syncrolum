@@ -8,6 +8,7 @@ import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { log } from '@/lib/server/observability/log';
 import { requireUserAndOrg, jsonError } from '../../../_helpers';
+import { requireOrgCapability } from '@/lib/server/middleware/require-capability';
 import {
   verifyDomain,
   getDomainStatus,
@@ -23,6 +24,8 @@ export async function POST(
   return withRequestContext(ctx, async () => {
     const auth = await requireUserAndOrg(req);
     if (auth instanceof NextResponse) return auth;
+    const gate = await requireOrgCapability(auth.organizationId, 'CAN_CUSTOM_DOMAIN');
+    if (gate instanceof NextResponse) return gate;
     if (!vercelConfigured()) return jsonError('VERCEL_NOT_CONFIGURED', 503);
     const { id } = await params;
 

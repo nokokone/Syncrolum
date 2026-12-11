@@ -21,6 +21,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, ChevronDown, Globe, Menu, Play, X } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
+import { getLocalizedPlanCopy } from '@/lib/platformRoutes';
 
 export type SupportedLocale = 'fr' | 'en' | 'es' | 'de' | 'ar';
 export type PlanSlug = 'starter' | 'growth' | 'agency';
@@ -299,14 +300,67 @@ interface PricingTier {
   monthlyUsd: number;
   annualUsd: number;
   featured?: boolean;
-  /**
-   * Ligne d'héritage cumulatif affichée en tête de liste
-   * (Growth/Scale) ; absente sur Starter qui est le socle.
-   * Ex. « Tout le plan Starter + les autres avantages ».
-   */
-  includesPrevious?: string;
-  features: readonly string[];
 }
+
+/**
+ * La ligne d'héritage cumulatif (« Tout le plan … + les autres
+ * avantages ») et les avantages de chaque palier viennent de
+ * `getLocalizedPlanCopy` (src/lib/platformRoutes.ts), source unique
+ * traduite en FR / EN / ES / DE / AR.
+ */
+
+/** Badge et public cible traduits ; FR = valeurs de PRICING_TIERS. */
+const PRICING_TIER_TRANSLATIONS: Record<
+  Exclude<SupportedLocale, 'fr'>,
+  Record<PlanSlug, { badge: string; target: string }>
+> = {
+  en: {
+    starter: {
+      badge: 'GET STARTED',
+      target: 'Entrepreneurs, shops, service providers and first workspaces.',
+    },
+    growth: { badge: 'RECOMMENDED', target: 'Sales teams, leaders and fast-growing businesses.' },
+    agency: {
+      badge: 'AGENCY',
+      target: 'Agencies, multi-team organizations and multi-account management.',
+    },
+  },
+  es: {
+    starter: {
+      badge: 'INICIO',
+      target: 'Emprendedores, tiendas, proveedores de servicios y primeros espacios de trabajo.',
+    },
+    growth: {
+      badge: 'RECOMENDADO',
+      target: 'Equipos comerciales, líderes y negocios en fuerte crecimiento.',
+    },
+    agency: {
+      badge: 'AGENCIA',
+      target: 'Agencias, organizaciones multiequipo y gestión multicuenta.',
+    },
+  },
+  de: {
+    starter: { badge: 'EINSTIEG', target: 'Gründer, Shops, Dienstleister und erste Arbeitsbereiche.' },
+    growth: { badge: 'EMPFOHLEN', target: 'Vertriebsteams, Leader und schnell wachsende Unternehmen.' },
+    agency: {
+      badge: 'AGENTUR',
+      target: 'Agenturen, Organisationen mit mehreren Teams und Multi-Account-Verwaltung.',
+    },
+  },
+  ar: {
+    starter: { badge: 'البداية', target: 'روّاد الأعمال والمتاجر ومقدّمو الخدمات ومساحات العمل الأولى.' },
+    growth: { badge: 'موصى به', target: 'فرق المبيعات والقادة والأنشطة سريعة النمو.' },
+    agency: { badge: 'وكالة', target: 'الوكالات والمؤسسات متعددة الفرق وإدارة الحسابات المتعددة.' },
+  },
+};
+
+const CHOOSE_PLAN_LABEL: Record<SupportedLocale, string> = {
+  fr: 'Choisir',
+  en: 'Choose',
+  es: 'Elegir',
+  de: 'Wählen',
+  ar: 'اختر',
+};
 
 const PRICING_TIERS: readonly PricingTier[] = [
   {
@@ -316,15 +370,6 @@ const PRICING_TIERS: readonly PricingTier[] = [
     target: 'Entrepreneurs, boutiques, prestataires et premiers espaces de travail.',
     monthlyUsd: 29,
     annualUsd: 23,
-    features: [
-      'Capture de leads & formulaires illimités',
-      'Nurture & Close : convertir les leads en clients',
-      'Réservation en ligne, pipelines, calendrier social',
-      'Création de pages & sites web intégrée',
-      'Contacts & utilisateurs illimités',
-      'Jusqu’à 3 sous-comptes / espaces',
-      'Wave, Orange Money, MTN MoMo + Stripe & PayPal',
-    ],
   },
   {
     id: 'growth',
@@ -334,14 +379,6 @@ const PRICING_TIERS: readonly PricingTier[] = [
     monthlyUsd: 69,
     annualUsd: 55,
     featured: true,
-    includesPrevious: 'Tout le plan Starter + les autres avantages',
-    features: [
-      'Accès API & intégrations étendues',
-      'Sous-comptes illimités',
-      'Domaines personnalisés',
-      'Personnalisation avancée de l’espace (branding)',
-      'Module Réseau complet (rangs, simulateur, duplication)',
-    ],
   },
   {
     id: 'agency',
@@ -350,14 +387,6 @@ const PRICING_TIERS: readonly PricingTier[] = [
     target: 'Agences, organisations multi-équipes et gestion multi-comptes.',
     monthlyUsd: 129,
     annualUsd: 103,
-    includesPrevious: 'Tout le plan Unlimited / Growth + les autres avantages',
-    features: [
-      'Création automatisée de sous-comptes locataires',
-      'Refacturation activée avec balisage dédié',
-      'Refacturation sur les modules IA / conversation',
-      'Rôles & permissions cloisonnés par locataire',
-      'Reporting multi-espaces & support prioritaire',
-    ],
   },
 ];
 
@@ -1510,6 +1539,11 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
               {PRICING_TIERS.map((tier) => {
                 const displayPrice = billingCycle === 'annual' ? tier.annualUsd : tier.monthlyUsd;
                 const containerClass = tier.featured ? darkPanelClass : cardClass;
+                const planCopy = getLocalizedPlanCopy(tier.id, locale);
+                const tierText =
+                  locale === 'fr'
+                    ? { badge: tier.badge, target: tier.target }
+                    : PRICING_TIER_TRANSLATIONS[locale][tier.id];
 
                 return (
                   <div
@@ -1530,14 +1564,14 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
                               : 'border border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550]'
                           }`}
                         >
-                          {tier.badge}
+                          {tierText.badge}
                         </span>
                       </div>
 
                       <p
                         className={`mt-2 text-sm ${tier.featured ? 'text-[#9AA6A0]' : 'text-[#4A5550]'}`}
                       >
-                        {tier.target}
+                        {tierText.target}
                       </p>
 
                       <div className="mt-6 flex items-baseline gap-2">
@@ -1565,7 +1599,7 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
                           tier.featured ? 'text-[#F4F1EA]/90' : 'text-[#0E1512]'
                         }`}
                       >
-                        {tier.includesPrevious && (
+                        {planCopy.includesPrevious && (
                           <li className="flex items-start gap-2.5 pb-3">
                             <span
                               className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full font-mono text-[11px] font-bold ${
@@ -1582,11 +1616,11 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
                                 tier.featured ? 'text-white' : 'text-[#0E1512]'
                               }`}
                             >
-                              {tier.includesPrevious}
+                              {planCopy.includesPrevious}
                             </span>
                           </li>
                         )}
-                        {tier.features.map((feat) => (
+                        {planCopy.features.map((feat) => (
                           <li key={feat} className="flex items-start gap-2.5">
                             <span
                               className={`mt-0.5 font-mono font-bold ${
@@ -1610,7 +1644,7 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
                           : 'mt-8 w-full rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] py-3.5 text-sm font-bold text-[#0E1512] transition hover:bg-[#F4F1EA]'
                       }
                     >
-                      Choisir {tier.name} (${displayPrice}/mo)
+                      {CHOOSE_PLAN_LABEL[locale]} {tier.name} (${displayPrice}/mo)
                     </button>
                   </div>
                 );

@@ -12,6 +12,7 @@
  */
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { STARTER_SUBACCOUNT_LIMIT, subAccountQuotaFor } from '@/lib/plans/entitlements';
 
 const API = 'https://api.stripe.com';
 
@@ -27,6 +28,11 @@ export function stripeConfigured(): boolean {
   return !!process.env.STRIPE_SECRET_KEY;
 }
 
+/**
+ * Offres Stripe de la facturation agence. Le quota de sous-comptes est
+ * dérivé de la matrice d'entitlements (source unique de vérité) : la
+ * 1re offre = Starter, la 2e = Unlimited / Growth, la 3e = Scale / SaaS Pro.
+ */
 export const AGENCY_PLANS: Array<{
   slug: 'AGENCY_STARTER' | 'AGENCY_GROWTH' | 'AGENCY_UNLIMITED';
   label: string;
@@ -37,23 +43,23 @@ export const AGENCY_PLANS: Array<{
   {
     slug: 'AGENCY_STARTER',
     label: 'Starter',
-    subAccountQuota: 5,
+    subAccountQuota: subAccountQuotaFor('starter'),
     priceEnvVar: 'STRIPE_AGENCY_PRICE_STARTER',
-    tagline: '5 sous-comptes inclus. Idéal pour lancer votre agence.',
+    tagline: `Jusqu’à ${STARTER_SUBACCOUNT_LIMIT} sous-comptes. Idéal pour lancer votre agence.`,
   },
   {
     slug: 'AGENCY_GROWTH',
-    label: 'Growth',
-    subAccountQuota: 20,
+    label: 'Unlimited / Growth',
+    subAccountQuota: subAccountQuotaFor('growth'),
     priceEnvVar: 'STRIPE_AGENCY_PRICE_GROWTH',
-    tagline: '20 sous-comptes. Pour les agences avec un portefeuille établi.',
+    tagline: 'Tout le plan Starter + sous-comptes illimités, API et domaines personnalisés.',
   },
   {
     slug: 'AGENCY_UNLIMITED',
-    label: 'Unlimited',
-    subAccountQuota: 999999,
+    label: 'Scale / SaaS Pro',
+    subAccountQuota: subAccountQuotaFor('agency'),
     priceEnvVar: 'STRIPE_AGENCY_PRICE_UNLIMITED',
-    tagline: "Sous-comptes illimités avec facturation à l'usage.",
+    tagline: 'Tout le plan Unlimited / Growth + refacturation des sous-comptes.',
   },
 ];
 

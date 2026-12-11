@@ -3,6 +3,7 @@ export const runtime = 'nodejs';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { requireAgencyAccess } from '@/lib/server/agency/auth';
+import { planLimitErrorResponse } from '@/lib/server/middleware/require-capability';
 import {
   listAgencySubAccounts,
   createAgencySubAccount,
@@ -66,6 +67,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     const subAccount = await createAgencySubAccount(auth.agencyId, auth.userId, parsed.data);
     return NextResponse.json({ success: true, subAccount }, { status: 201 });
   } catch (err: any) {
+    const denied = planLimitErrorResponse(err);
+    if (denied) return denied;
     return NextResponse.json({ error: err.message || 'CREATE_ERROR' }, { status: 400 });
   }
 }

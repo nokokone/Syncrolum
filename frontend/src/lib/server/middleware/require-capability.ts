@@ -27,6 +27,12 @@ import {
   minPlanForCapability,
   normalizePlanSlug,
 } from '@/lib/plans/entitlements';
+import type { PlanSlug } from '@/lib/platformRoutes';
+import {
+  PlanLimitError,
+  resolveAgencyPlan,
+  resolveOrganizationPlan,
+} from '@/lib/server/plans/resolve-plan';
 
 export interface CapabilityGateContext {
   organizationId: string;
@@ -82,4 +88,61 @@ export async function requireCapability(
     organizationId: membership.organizationId,
     planSlug,
   };
+}
+
+/** Réponse 403 commune à tous les contrôles de plan. */
+export function planRequiredResponse(
+  capability: Capability,
+  currentPlan: PlanSlug | null,
+  reason?: string,
+): NextResponse {
+  return NextResponse.json(
+    {
+      error: 'PLAN_REQUIRED',
+      capability,
+      currentPlan,
+      requiredPlan: minPlanForCapability(capability) ?? 'growth',
+      ...(reason ? { reason } : {}),
+    },
+    { status: 403 },
+  );
+}
+
+/** Traduit une `PlanLimitError` en réponse 403, sinon renvoie `null`. */
+export function planLimitErrorResponse(err: unknown): NextResponse | null {
+  if (err instanceof PlanLimitError) {
+    return NextResponse.json(err.toJSON(), { status: 403 });
+  }
+  return null;
+}
+
+/**
+ * Contrôle de capacité sur l'organisation ACTIVE de la requête (celle
+ * que renvoie `requireUserAndOrg`), quel que soit le rôle du membre.
+ * Un sous-compte hérite du palier de son agence.
+ */
+export async function requireOrgCapability(
+  organizationId: string,
+  capability: Capability,
+): Promise<CapabilityGateContext | NextResponse> {
+  const planSlug = await resolveOrganizationPlan(organizationId);
+  if (!planSlug) {
+    return planRequiredResponse(capability, null, 'NO_ORGANIZATION');
+  }
+  if (!hasCapability(planSlug, capability)) {
+    return planRequiredResponse(capability, planSlug);
+  }
+  return { organizationId, planSlug };
+}
+
+/** Contrôle de capacité sur le palier d'une agence (routes /agency/*). */
+export async function requireAgencyCapability(
+  agencyId: string,
+  capability: Capability,
+): Promise<{ agencyId: string; planSlug: PlanSlug } | NextResponse> {
+  const planSlug = await resolveAgencyPlan(agencyId);
+  if (!planSlug || !hasCapability(planSlug, capability)) {
+    return planRequiredResponse(capability, planSlug, planSlug ? undefined : 'NO_ORGANIZATION');
+  }
+  return { agencyId, planSlug };
 }
