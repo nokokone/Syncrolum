@@ -55,6 +55,35 @@ export const PLATFORM_ROUTES = {
 
 export type PlatformRoute = (typeof PLATFORM_ROUTES)[keyof typeof PLATFORM_ROUTES];
 
+/* ===== LOCALES SUPPORTÉES ===== */
+
+export type SupportedLocale = 'fr' | 'en' | 'es' | 'de' | 'ar';
+
+export interface LocaleMetadata {
+  code: SupportedLocale;
+  label: string;
+  nativeLabel: string;
+  dir: 'ltr' | 'rtl';
+  flag: string;
+}
+
+/**
+ * Locales affichées dans le switcher de la landing. Doit rester en
+ * phase avec `src/i18n/routing.ts` (routing.locales + defaultLocale).
+ */
+export const SUPPORTED_LOCALES: readonly LocaleMetadata[] = [
+  { code: 'fr', label: 'FR', nativeLabel: 'Français', dir: 'ltr', flag: '🇫🇷' },
+  { code: 'en', label: 'EN', nativeLabel: 'English', dir: 'ltr', flag: '🇬🇧' },
+  { code: 'es', label: 'ES', nativeLabel: 'Español', dir: 'ltr', flag: '🇪🇸' },
+  { code: 'de', label: 'DE', nativeLabel: 'Deutsch', dir: 'ltr', flag: '🇩🇪' },
+  { code: 'ar', label: 'AR', nativeLabel: 'العربية', dir: 'rtl', flag: '🇸🇦' },
+] as const;
+
+export function getLocaleMeta(code: string): LocaleMetadata {
+  const match = SUPPORTED_LOCALES.find((l) => l.code === code);
+  return match ?? SUPPORTED_LOCALES[0]!;
+}
+
 /* ===== PLANS TARIFAIRES ===== */
 
 export type PlanSlug = 'starter' | 'growth' | 'agency';

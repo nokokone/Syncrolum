@@ -24,14 +24,17 @@ import {
   PLATFORM_ROUTES,
   annualSavingsPct,
   buildAuthRedirect,
+  getLocaleMeta,
   getPlan,
   planPrice,
   type BillingCycle,
   type PlanSlug,
+  type SupportedLocale,
 } from '@/lib/platformRoutes';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface SyncrolumLandingPageProps {
-  locale: string;
+  locale: SupportedLocale | string;
 }
 
 type ActionType = 'connexion' | PlanSlug;
@@ -75,7 +78,10 @@ const FAQS: readonly FaqItem[] = [
   },
 ];
 
-export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPageProps) {
+export function SyncrolumLandingPage({ locale }: SyncrolumLandingPageProps) {
+  const localeMeta = getLocaleMeta(locale);
+  const activeLocale = localeMeta.code;
+  const dir = localeMeta.dir;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState<number>(0);
   const [demoOpen, setDemoOpen] = useState(false);
@@ -179,7 +185,11 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
   })();
 
   return (
-    <div className="min-h-screen bg-[#F4F1EA] font-sans text-[#0E1512] antialiased selection:bg-[#1FD67A]/25 selection:text-[#0E1512]">
+    <div
+      dir={dir}
+      lang={activeLocale}
+      className="min-h-screen bg-[#F4F1EA] font-sans text-[#0E1512] antialiased selection:bg-[#1FD67A]/25 selection:text-[#0E1512]"
+    >
       {/* ===== NAVBAR STICKY ===== */}
       <header className="sticky top-0 z-40 border-b border-[#E3DDD2] bg-[#F4F1EA]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
@@ -231,6 +241,7 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
+            <LanguageSwitcher locale={activeLocale} tone="light" />
             <button
               type="button"
               onClick={() => openAction('connexion')}
@@ -246,19 +257,22 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
             </a>
           </div>
 
-          <button
-            type="button"
-            aria-label="Ouvrir le menu"
-            aria-expanded={mobileMenuOpen}
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            className="inline-flex items-center justify-center rounded-[12px] border border-[#E3DDD2] bg-white p-2.5 text-[#0E1512] transition hover:bg-[#FAF8F4] md:hidden"
-          >
-            {mobileMenuOpen ? (
-              <X className="h-5 w-5" strokeWidth={2} />
-            ) : (
-              <Menu className="h-5 w-5" strokeWidth={2} />
-            )}
-          </button>
+          <div className="flex items-center gap-2 md:hidden">
+            <LanguageSwitcher locale={activeLocale} tone="light" />
+            <button
+              type="button"
+              aria-label="Ouvrir le menu"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="inline-flex items-center justify-center rounded-[12px] border border-[#E3DDD2] bg-white p-2.5 text-[#0E1512] transition hover:bg-[#FAF8F4]"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" strokeWidth={2} />
+              ) : (
+                <Menu className="h-5 w-5" strokeWidth={2} />
+              )}
+            </button>
+          </div>
         </div>
 
         {mobileMenuOpen && (
@@ -945,6 +959,44 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
                       gérer votre propre activité ou celle de vos clients en toute sécurité.
                     </p>
                   </>
+                }
+              />
+
+              <BentoCard
+                span="md:col-span-12"
+                tone="light"
+                title="Interface & Tunnels Multilingues"
+                body="Basculez instantanément votre espace entre Français, Anglais, Espagnol, Allemand et Arabe (avec support RTL complet). Prospectez vos équipes internationales dans leur langue sans recréer un tunnel par pays."
+                mock={
+                  <div className="grid grid-cols-2 gap-2 font-mono text-[11px] sm:grid-cols-5">
+                    {[
+                      ['🇫🇷', 'FR', 'Défaut', true],
+                      ['🇬🇧', 'EN', 'English', false],
+                      ['🇪🇸', 'ES', 'Español', false],
+                      ['🇩🇪', 'DE', 'Deutsch', false],
+                      ['🇸🇦', 'AR', 'العربية · RTL', false],
+                    ].map(([flag, code, native, isDefault]) => (
+                      <div
+                        key={code as string}
+                        dir={code === 'AR' ? 'rtl' : 'ltr'}
+                        className={`rounded-[10px] border p-2.5 text-center ${
+                          isDefault
+                            ? 'border-[#1FD67A]/40 bg-[#1FD67A]/15'
+                            : 'border-[#E3DDD2] bg-white'
+                        }`}
+                      >
+                        <p className="text-base" aria-hidden="true">
+                          {flag}
+                        </p>
+                        <p
+                          className={`mt-1 font-bold ${isDefault ? 'text-[#0B5D35]' : 'text-[#0E1512]'}`}
+                        >
+                          {code}
+                        </p>
+                        <p className="mt-0.5 text-[10px] text-[#6E7A74]">{native}</p>
+                      </div>
+                    ))}
+                  </div>
                 }
               />
             </div>
