@@ -27,6 +27,8 @@ jobs:
       COOKIE_PREFIX: syncrolum
       NEXT_PUBLIC_COOKIE_PREFIX: syncrolum
       AUTH_FORGOT_TARGET_LATENCY_MS: '0'
+      # next build lance TypeScript, qui dépasse la mémoire par défaut de Node (2 Go).
+      NODE_OPTIONS: --max-old-space-size=4096
       # Quand E2E_BASE_URL est posé, Playwright cible cette URL au lieu
       # de démarrer `pnpm dev` localement.
       E2E_BASE_URL: ${{ inputs.base_url }}
