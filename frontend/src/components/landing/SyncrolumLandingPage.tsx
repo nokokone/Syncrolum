@@ -340,15 +340,24 @@ const PRICING_TIER_TRANSLATIONS: Record<
     },
   },
   de: {
-    starter: { badge: 'EINSTIEG', target: 'Gründer, Shops, Dienstleister und erste Arbeitsbereiche.' },
-    growth: { badge: 'EMPFOHLEN', target: 'Vertriebsteams, Leader und schnell wachsende Unternehmen.' },
+    starter: {
+      badge: 'EINSTIEG',
+      target: 'Gründer, Shops, Dienstleister und erste Arbeitsbereiche.',
+    },
+    growth: {
+      badge: 'EMPFOHLEN',
+      target: 'Vertriebsteams, Leader und schnell wachsende Unternehmen.',
+    },
     agency: {
       badge: 'AGENTUR',
       target: 'Agenturen, Organisationen mit mehreren Teams und Multi-Account-Verwaltung.',
     },
   },
   ar: {
-    starter: { badge: 'البداية', target: 'روّاد الأعمال والمتاجر ومقدّمو الخدمات ومساحات العمل الأولى.' },
+    starter: {
+      badge: 'البداية',
+      target: 'روّاد الأعمال والمتاجر ومقدّمو الخدمات ومساحات العمل الأولى.',
+    },
     growth: { badge: 'موصى به', target: 'فرق المبيعات والقادة والأنشطة سريعة النمو.' },
     agency: { badge: 'وكالة', target: 'الوكالات والمؤسسات متعددة الفرق وإدارة الحسابات المتعددة.' },
   },

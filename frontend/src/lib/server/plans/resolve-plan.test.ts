@@ -88,7 +88,9 @@ describe('resolveOrganizationPlan', () => {
 
 describe('quota de sous-comptes', () => {
   it('Starter : refuse le 4e sous-compte avec PLAN_REQUIRED → growth', async () => {
-    await expect(assertSubAccountSlot({ plan: 'starter', currentCount: 2 })).resolves.toBeUndefined();
+    await expect(
+      assertSubAccountSlot({ plan: 'starter', currentCount: 2 }),
+    ).resolves.toBeUndefined();
     const err = await assertSubAccountSlot({ plan: 'starter', currentCount: 3 }).catch((e) => e);
     expect(err).toBeInstanceOf(PlanLimitError);
     expect(err.toJSON()).toEqual({
@@ -102,8 +104,12 @@ describe('quota de sous-comptes', () => {
   });
 
   it('Growth et Scale : pas de plafond', async () => {
-    await expect(assertSubAccountSlot({ plan: 'growth', currentCount: 500 })).resolves.toBeUndefined();
-    await expect(assertSubAccountSlot({ plan: 'agency', currentCount: 500 })).resolves.toBeUndefined();
+    await expect(
+      assertSubAccountSlot({ plan: 'growth', currentCount: 500 }),
+    ).resolves.toBeUndefined();
+    await expect(
+      assertSubAccountSlot({ plan: 'agency', currentCount: 500 }),
+    ).resolves.toBeUndefined();
   });
 
   it('compte les sous-comptes de l’agence et applique son palier', async () => {

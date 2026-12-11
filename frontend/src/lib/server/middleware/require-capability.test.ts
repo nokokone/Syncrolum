@@ -62,7 +62,10 @@ describe('requireOrgCapability', () => {
 describe('requireAgencyCapability', () => {
   it('Growth : refacturation refusée, Scale requis', async () => {
     resolveAgencyPlan.mockResolvedValueOnce('growth');
-    const res = (await requireAgencyCapability('agency_1', 'CAN_REBILL_SUBACCOUNTS')) as NextResponse;
+    const res = (await requireAgencyCapability(
+      'agency_1',
+      'CAN_REBILL_SUBACCOUNTS',
+    )) as NextResponse;
     expect(res.status).toBe(403);
     expect((await res.json()).requiredPlan).toBe('agency');
   });
