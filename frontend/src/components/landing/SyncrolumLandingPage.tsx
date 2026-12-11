@@ -20,17 +20,21 @@
 import { useEffect, useState } from 'react';
 import { Check, ChevronDown, Menu, Play, X, Zap } from 'lucide-react';
 import {
+  PLANS,
   PLATFORM_ROUTES,
+  annualSavingsPct,
   buildAuthRedirect,
-  defaultNextFor,
-  type PricingPlan,
+  getPlan,
+  planPrice,
+  type BillingCycle,
+  type PlanSlug,
 } from '@/lib/platformRoutes';
 
 interface SyncrolumLandingPageProps {
   locale: string;
 }
 
-type ActionType = 'connexion' | 'essentiel' | 'pro';
+type ActionType = 'connexion' | PlanSlug;
 
 function appendEmailHint(url: string, email: string): string {
   if (!email) return url;
@@ -77,9 +81,10 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
   const [demoOpen, setDemoOpen] = useState(false);
   const [demoSeconds, setDemoSeconds] = useState(0);
   const [actionOpen, setActionOpen] = useState(false);
-  const [actionType, setActionType] = useState<ActionType>('pro');
+  const [actionType, setActionType] = useState<ActionType>('growth');
   const [actionEmail, setActionEmail] = useState('');
   const [toast, setToast] = useState<string | null>(null);
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
 
   // Demo video progress ticker (auto-stop à 2:30 = 150s)
   useEffect(() => {
@@ -143,10 +148,10 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
       window.location.assign(appendEmailHint(target, email));
       return;
     }
-    const plan: PricingPlan = actionType;
     const target = buildAuthRedirect('signup', {
-      plan,
-      next: defaultNextFor(plan),
+      plan: actionType,
+      billingCycle,
+      next: getPlan(actionType).defaultNextPath,
     });
     window.location.assign(appendEmailHint(target, email));
   };
@@ -155,24 +160,23 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
   const demoSecs = String(demoSeconds % 60).padStart(2, '0');
   const demoProgressPct = (demoSeconds / 150) * 100;
 
-  const actionCopy =
-    actionType === 'connexion'
-      ? {
-          title: 'Connexion à Syncrolum OS V2',
-          desc: 'Recevez un lien de connexion sécurisé directement par email.',
-          submit: 'Envoyer mon lien de connexion',
-        }
-      : actionType === 'essentiel'
-        ? {
-            title: 'Offre Essentiel — 49 €',
-            desc: 'Entrez votre email pour préparer votre accès Essentiel.',
-            submit: 'Continuer avec Essentiel (49 €)',
-          }
-        : {
-            title: 'Offre Pro & Leader — 89 €',
-            desc: 'Module Marketing de Réseau complet, duplication & support prioritaire.',
-            submit: 'Continuer avec Pro & Leader (89 €)',
-          };
+  const actionCopy = (() => {
+    if (actionType === 'connexion') {
+      return {
+        title: 'Connexion à Syncrolum OS V2',
+        desc: 'Recevez un lien de connexion sécurisé directement par email.',
+        submit: 'Envoyer mon lien de connexion',
+      };
+    }
+    const plan = getPlan(actionType);
+    const price = planPrice(actionType, billingCycle);
+    const cycleLabel = billingCycle === 'annual' ? '/mois · facturé annuellement' : '/mois';
+    return {
+      title: `Offre ${plan.name} — $${price}${cycleLabel}`,
+      desc: plan.target,
+      submit: `Continuer avec ${plan.name} ($${price}${cycleLabel})`,
+    };
+  })();
 
   return (
     <div className="min-h-screen bg-[#F4F1EA] font-sans text-[#0E1512] antialiased selection:bg-[#1FD67A]/25 selection:text-[#0E1512]">
@@ -1011,111 +1015,230 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
 
         {/* ===== 7. TARIFS ===== */}
         <section id="tarifs" className="px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-5xl">
+          <div className="mx-auto max-w-6xl">
             <div className="text-center">
               <div className="mb-4 inline-flex items-center gap-2 rounded-[10px] border border-[#1FD67A]/40 bg-[#1FD67A]/15 px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[#0B5D35]">
-                <span>OFFRE DE LANCEMENT · FORMULES CLAIRES</span>
+                <span>FORMULES · USD · PAIEMENT MOBILE MONEY &amp; CARTE</span>
               </div>
               <h2 className="text-3xl font-extrabold tracking-tight text-[#0E1512] sm:text-4xl lg:text-5xl">
                 Choisissez la formule adaptée à votre rythme
               </h2>
               <p className="mx-auto mt-3.5 max-w-xl text-base text-[#4A5550]">
-                Démarrez avec l&apos;essentiel ou passez sur la formule complète pour vos équipes,
-                tunnels et sous-comptes.
+                Facturation en <strong className="text-[#0E1512]">dollars américains ($)</strong>{' '}
+                pour stabiliser la valeur face aux fluctuations monétaires — règlement local Wave,
+                Orange Money, MTN MoMo ou international Stripe / PayPal.
               </p>
-            </div>
 
-            <div className="mt-12 grid grid-cols-1 items-stretch gap-8 md:grid-cols-2">
-              <div className="flex flex-col justify-between rounded-[20px] border border-[#E3DDD2] bg-white p-7 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] sm:p-8">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xl font-bold text-[#0E1512]">Essentiel</h3>
-                    <span className="rounded-[10px] border border-[#E3DDD2] bg-[#FAF8F4] px-3 py-1 font-mono text-[11px] font-semibold text-[#4A5550]">
-                      DÉMARRAGE
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm text-[#4A5550]">
-                    Idéal pour structurer vos prospects, tunnels et premiers encaissements.
-                  </p>
-                  <div className="mt-6 flex items-baseline gap-2.5">
-                    <span className="font-mono text-lg tabular-nums text-[#6E7A74] line-through">
-                      79 €
-                    </span>
-                    <span className="font-mono text-4xl font-extrabold tabular-nums text-[#0E1512]">
-                      49 €
-                    </span>
-                    <span className="font-mono text-xs text-[#6E7A74]">/ ACCÈS</span>
-                  </div>
-                  <ul className="mt-6 space-y-3 text-sm text-[#0E1512]">
-                    {[
-                      'CRM & suivi des prospects',
-                      'Tunnels de conversion & scripts de base',
-                      'Encaissements Mobile Money & carte',
-                      'Tableau de bord analytique essentiel',
-                    ].map((f) => (
-                      <li key={f} className="flex items-center gap-2.5">
-                        <span className="font-mono font-bold text-[#0B5D35]">✓</span> {f}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              {/* Toggle Mensuel / Annuel */}
+              <div
+                className="mt-7 inline-flex items-center gap-1 rounded-[12px] border border-[#E3DDD2] bg-white p-1 font-mono text-xs font-semibold"
+                role="tablist"
+                aria-label="Cycle de facturation"
+              >
                 <button
                   type="button"
-                  onClick={() => openAction('essentiel')}
-                  className="mt-8 w-full rounded-[12px] border border-[#E3DDD2] bg-[#FAF8F4] py-3.5 text-sm font-bold text-[#0E1512] transition hover:bg-[#F4F1EA]"
+                  role="tab"
+                  aria-selected={billingCycle === 'monthly'}
+                  onClick={() => setBillingCycle('monthly')}
+                  className={`rounded-[10px] px-4 py-2 transition ${
+                    billingCycle === 'monthly'
+                      ? 'bg-[#0E1512] text-[#F4F1EA]'
+                      : 'text-[#4A5550] hover:text-[#0E1512]'
+                  }`}
                 >
-                  Choisir l&apos;offre Essentiel
+                  MENSUEL
                 </button>
-              </div>
-
-              <div className="flex flex-col justify-between rounded-[20px] border border-[#1F2B26] bg-[#0E1512] p-7 text-[#F4F1EA] shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] sm:p-8">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-2xl font-bold text-white">Pro &amp; Leader</h3>
-                    <span className="rounded-[10px] bg-[#1FD67A]/15 px-3 py-1 font-mono text-[11px] font-semibold text-[#1FD67A]">
-                      RECOMMANDÉ
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm text-[#9AA6A0]">
-                    Pour les leaders MLM, agences et équipes souhaitant la duplication complète.
-                  </p>
-                  <div className="mt-6 flex items-baseline gap-2.5">
-                    <span className="font-mono text-lg tabular-nums text-[#6E7A74] line-through">
-                      149 €
-                    </span>
-                    <span className="font-mono text-4xl font-extrabold tabular-nums text-white">
-                      89 €
-                    </span>
-                    <span className="font-mono text-xs text-[#1FD67A]">/ ACCÈS COMPLET</span>
-                  </div>
-                  <ul className="mt-6 space-y-3 text-sm text-[#F4F1EA]/90">
-                    {[
-                      ['Module Marketing de Réseau complet (12 sous-modules)', true],
-                      ["Duplication d'équipe, codes snapshot & Share Funnels", false],
-                      ['Simulateur de rangs & Prospection IA', false],
-                      ['Portefeuille, retraits & gestion multi-comptes', false],
-                      ['Support prioritaire & mises à jour incluses', false],
-                    ].map(([label, bold], i) => (
-                      <li key={i} className="flex items-center gap-2.5">
-                        <span className="font-mono font-bold text-[#1FD67A]">✓</span>{' '}
-                        {bold ? <strong className="text-white">{label}</strong> : label}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
                 <button
                   type="button"
-                  onClick={() => openAction('pro')}
-                  className="mt-8 w-full rounded-[12px] bg-[#1FD67A] py-4 text-sm font-bold text-[#0E1512] shadow-[0_10px_26px_-6px_rgba(31,214,122,0.35)] transition hover:-translate-y-0.5 hover:bg-[#19BE6B]"
+                  role="tab"
+                  aria-selected={billingCycle === 'annual'}
+                  onClick={() => setBillingCycle('annual')}
+                  className={`flex items-center gap-2 rounded-[10px] px-4 py-2 transition ${
+                    billingCycle === 'annual'
+                      ? 'bg-[#0E1512] text-[#F4F1EA]'
+                      : 'text-[#4A5550] hover:text-[#0E1512]'
+                  }`}
                 >
-                  Débloquer l&apos;offre Pro &amp; Leader
+                  ANNUEL
+                  <span className="rounded-[6px] bg-[#1FD67A]/20 px-1.5 py-0.5 text-[10px] text-[#0B5D35] tabular-nums">
+                    −{annualSavingsPct('growth')}%
+                  </span>
                 </button>
               </div>
             </div>
 
+            {/* 3 cartes */}
+            <div className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+              {PLANS.map((plan) => {
+                const price = planPrice(plan.id, billingCycle);
+                const strike = billingCycle === 'annual' ? plan.monthlyPriceUsd : null;
+                const isDark = plan.featured;
+                return (
+                  <div
+                    key={plan.id}
+                    className={`flex flex-col justify-between rounded-[20px] p-6 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] sm:p-7 ${
+                      isDark
+                        ? 'border border-[#1F2B26] bg-[#0E1512] text-[#F4F1EA]'
+                        : 'border border-[#E3DDD2] bg-white'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <h3
+                          className={`text-xl font-bold ${
+                            isDark ? 'text-white' : 'text-[#0E1512]'
+                          }`}
+                        >
+                          {plan.name}
+                        </h3>
+                        <span
+                          className={`rounded-[10px] px-3 py-1 font-mono text-[11px] font-semibold ${
+                            isDark
+                              ? 'bg-[#1FD67A]/15 text-[#1FD67A]'
+                              : 'border border-[#E3DDD2] bg-[#FAF8F4] text-[#4A5550]'
+                          }`}
+                        >
+                          {plan.featured ? 'RECOMMANDÉ' : plan.tagline.toUpperCase()}
+                        </span>
+                      </div>
+                      <p className={`mt-2 text-sm ${isDark ? 'text-[#9AA6A0]' : 'text-[#4A5550]'}`}>
+                        {plan.target}
+                      </p>
+                      <div className="mt-6 flex items-baseline gap-2.5">
+                        {strike !== null && (
+                          <span className="font-mono text-base tabular-nums text-[#6E7A74] line-through">
+                            ${strike}
+                          </span>
+                        )}
+                        <span
+                          className={`font-mono text-4xl font-extrabold tabular-nums ${
+                            isDark ? 'text-white' : 'text-[#0E1512]'
+                          }`}
+                        >
+                          ${price}
+                        </span>
+                        <span
+                          className={`font-mono text-xs ${
+                            isDark ? 'text-[#1FD67A]' : 'text-[#6E7A74]'
+                          }`}
+                        >
+                          /MOIS
+                        </span>
+                      </div>
+                      {billingCycle === 'annual' && (
+                        <p
+                          className={`mt-1 font-mono text-[11px] ${
+                            isDark ? 'text-[#9AA6A0]' : 'text-[#6E7A74]'
+                          }`}
+                        >
+                          Facturé annuellement · ${price * 12}/an
+                        </p>
+                      )}
+                      <ul
+                        className={`mt-6 space-y-3 text-sm ${
+                          isDark ? 'text-[#F4F1EA]/90' : 'text-[#0E1512]'
+                        }`}
+                      >
+                        {plan.features.map((f, i) => (
+                          <li key={f} className="flex items-start gap-2.5">
+                            <span
+                              className={`mt-0.5 font-mono font-bold ${
+                                isDark ? 'text-[#1FD67A]' : 'text-[#0B5D35]'
+                              }`}
+                            >
+                              ✓
+                            </span>
+                            {i === 0 && plan.featured ? (
+                              <strong className="text-white">{f}</strong>
+                            ) : (
+                              <span>{f}</span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openAction(plan.id)}
+                      className={`mt-8 w-full rounded-[12px] py-3.5 text-sm font-bold transition ${
+                        isDark
+                          ? 'bg-[#1FD67A] py-4 text-[#0E1512] shadow-[0_10px_26px_-6px_rgba(31,214,122,0.35)] hover:-translate-y-0.5 hover:bg-[#19BE6B]'
+                          : 'border border-[#E3DDD2] bg-[#FAF8F4] text-[#0E1512] hover:bg-[#F4F1EA]'
+                      }`}
+                    >
+                      Choisir {plan.name}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Tableau comparatif */}
+            <div className="mt-10 overflow-hidden rounded-[20px] border border-[#E3DDD2] bg-white shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]">
+              <div className="border-b border-[#E3DDD2] bg-[#FAF8F4] px-6 py-4">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#0B5D35]">
+                  COMPARATIF RAPIDE · 3 PALIERS
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E3DDD2] text-left font-mono text-[11px] font-semibold uppercase tracking-wider text-[#6E7A74]">
+                      <th scope="col" className="px-6 py-3">
+                        Fonctionnalité
+                      </th>
+                      {PLANS.map((p) => (
+                        <th
+                          key={p.id}
+                          scope="col"
+                          className={`px-4 py-3 text-center ${
+                            p.featured ? 'bg-[#1FD67A]/10 text-[#0B5D35]' : ''
+                          }`}
+                        >
+                          {p.name}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E3DDD2] text-[#4A5550]">
+                    {(
+                      [
+                        ['Organisations', 'organizations'],
+                        ['CRM & pipelines', 'crm'],
+                        ['Marketing de Réseau', 'network'],
+                        ['Automatisations', 'automations'],
+                        ['Sous-comptes agence', 'subAccounts'],
+                        ['Support', 'support'],
+                      ] as const
+                    ).map(([label, key]) => (
+                      <tr key={key}>
+                        <th
+                          scope="row"
+                          className="px-6 py-3 text-left font-semibold text-[#0E1512]"
+                        >
+                          {label}
+                        </th>
+                        {PLANS.map((p) => (
+                          <td
+                            key={p.id}
+                            className={`px-4 py-3 text-center font-mono text-xs tabular-nums ${
+                              p.featured ? 'bg-[#1FD67A]/5 text-[#0B5D35]' : ''
+                            }`}
+                          >
+                            {p.comparison[key]}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Bandeau garantie + moyens de paiement */}
             <div className="mt-8 rounded-[20px] border border-[#E3DDD2] bg-white p-6 text-center shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)]">
               <p className="font-mono text-xs font-semibold text-[#0B5D35]">
-                ✓ GARANTIE SATISFAIT OU REMBOURSÉ 14 JOURS · PAIEMENT SÉCURISÉ
+                ✓ GARANTIE SATISFAIT OU REMBOURSÉ 14 JOURS · PAIEMENT SÉCURISÉ · USD STABLE
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2 font-mono text-xs font-semibold text-[#0E1512]">
                 {['Wave', 'Orange Money', 'MTN MoMo', 'Carte (Stripe)', 'PayPal'].map((p) => (
