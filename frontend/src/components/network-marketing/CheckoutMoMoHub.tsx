@@ -55,7 +55,7 @@ export function CheckoutMoMoHub({ locale, userName, orgName }: CheckoutMoMoHubPr
   const [step, setStep] = useState<Step>(1);
   const [method, setMethod] = useState<MethodId>('wave');
   const [phone, setPhone] = useState<string>('+225 07 12 34 56 78');
-  const [email, setEmail] = useState<string>('konenoko83@gmail.com');
+  const [email, setEmail] = useState<string>('syncrolum@gmail.com');
   const [acceptTos, setAcceptTos] = useState<boolean>(true);
   const [pushSeconds, setPushSeconds] = useState<number>(0);
   const [orderRef, setOrderRef] = useState<string>(generateTxRef());

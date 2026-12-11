@@ -1782,10 +1782,10 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
               {t.legalNotice}
             </Link>
             <a
-              href="mailto:konenoko83@gmail.com"
+              href="mailto:syncrolum@gmail.com"
               className="font-mono font-semibold text-[#0B5D35] transition hover:underline"
             >
-              konenoko83@gmail.com
+              syncrolum@gmail.com
             </a>
           </div>
         </div>

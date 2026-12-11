@@ -189,10 +189,10 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
                   Toute demande de remboursement dans le cadre de cette garantie doit être adressée
                   à{' '}
                   <a
-                    href="mailto:konenoko83@gmail.com"
+                    href="mailto:syncrolum@gmail.com"
                     className="font-mono text-[#0B5D35] transition hover:underline"
                   >
-                    konenoko83@gmail.com
+                    syncrolum@gmail.com
                   </a>{' '}
                   en précisant l&apos;adresse email du compte et la référence de transaction.
                 </li>
@@ -235,10 +235,10 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
                 impératives de protection du consommateur applicables dans le pays de résidence du
                 client. À défaut de résolution amiable via{' '}
                 <a
-                  href="mailto:konenoko83@gmail.com"
+                  href="mailto:syncrolum@gmail.com"
                   className="font-mono text-[#0B5D35] transition hover:underline"
                 >
-                  konenoko83@gmail.com
+                  syncrolum@gmail.com
                 </a>
                 , tout litige sera soumis aux juridictions compétentes.
               </>
@@ -350,10 +350,10 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
                   la portabilité ou la suppression de vos données personnelles, ainsi que la
                   limitation ou l&apos;opposition à certains traitements, en écrivant à{' '}
                   <a
-                    href="mailto:konenoko83@gmail.com"
+                    href="mailto:syncrolum@gmail.com"
                     className="font-mono text-[#0B5D35] transition hover:underline"
                   >
-                    konenoko83@gmail.com
+                    syncrolum@gmail.com
                   </a>
                   .
                 </li>
@@ -387,8 +387,8 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
               </dt>
               <dd className="mt-1 space-y-1 text-sm">
                 <p className="font-mono text-[#0B5D35]">
-                  <a href="mailto:konenoko83@gmail.com" className="transition hover:underline">
-                    konenoko83@gmail.com
+                  <a href="mailto:syncrolum@gmail.com" className="transition hover:underline">
+                    syncrolum@gmail.com
                   </a>
                 </p>
                 <p className="font-mono text-xs text-[#6E7A74]">
@@ -435,10 +435,10 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
             Pour toute question juridique, demande d&apos;exercice de vos droits ou réclamation :
           </p>
           <a
-            href="mailto:konenoko83@gmail.com"
+            href="mailto:syncrolum@gmail.com"
             className="mt-5 inline-flex items-center gap-2 rounded-[12px] bg-[#1FD67A] px-6 py-3 text-sm font-bold text-[#0E1512] shadow-[0_10px_26px_-6px_rgba(31,214,122,0.35)] transition hover:-translate-y-0.5 hover:bg-[#19BE6B]"
           >
-            konenoko83@gmail.com
+            syncrolum@gmail.com
           </a>
           <p className="mt-5 font-mono text-[11px] text-[#9AA6A0]">
             © 2026 DIGIPROS MEDIA LLP · OC440655 · LONDON, UK
