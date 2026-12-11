@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { SocialAuthButtons } from '@/components/auth/SocialAuthButtons';
 
 export function SignupForm() {
   const t = useTranslations('auth.signup');
@@ -100,7 +101,11 @@ export function SignupForm() {
       <h1 className="text-2xl font-bold text-ink-900">{t('title')}</h1>
       <p className="mt-2 text-sm text-ink-600">{t('subtitle')}</p>
 
-      <form onSubmit={onSubmit} className="mt-6 space-y-4">
+      <div className="mt-6">
+        <SocialAuthButtons mode="signup" />
+      </div>
+
+      <form onSubmit={onSubmit} className="mt-5 space-y-4">
         <div>
           <label className="mb-1 block text-sm font-medium text-ink-800">{t('email')}</label>
           <input required name="email" type="email" className="input" autoComplete="email" />

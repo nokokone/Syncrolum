@@ -558,14 +558,6 @@ export function SyncrolumLandingPage({ locale: localeFromUrl }: SyncrolumLanding
     });
     if (planForOauth) params.set('plan', planForOauth);
 
-    if (provider === 'facebook') {
-      setSubmitting(false);
-      setFormError(
-        "Connexion Facebook : l'intégration backend sera disponible dans la prochaine mise à jour. Utilisez Google ou le formulaire email.",
-      );
-      return;
-    }
-
     window.location.assign(`/api/auth/oauth/${provider}/start?${params.toString()}`);
   };
 

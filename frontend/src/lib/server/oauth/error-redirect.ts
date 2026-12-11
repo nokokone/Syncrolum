@@ -15,6 +15,7 @@ import { NextResponse } from 'next/server';
 
 export type OAuthErrorCode =
   | 'GOOGLE_EMAIL_NOT_VERIFIED'
+  | 'FACEBOOK_EMAIL_MISSING'
   | 'OAUTH_STATE_MISMATCH'
   | 'OAUTH_CODE_EXCHANGE_FAILED'
   | 'OAUTH_PROVIDER_DISABLED'
@@ -22,6 +23,7 @@ export type OAuthErrorCode =
 
 export const OAUTH_ERROR_CODES: readonly OAuthErrorCode[] = [
   'GOOGLE_EMAIL_NOT_VERIFIED',
+  'FACEBOOK_EMAIL_MISSING',
   'OAUTH_STATE_MISMATCH',
   'OAUTH_CODE_EXCHANGE_FAILED',
   'OAUTH_PROVIDER_DISABLED',
