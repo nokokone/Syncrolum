@@ -1,7 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { getCurrentOrg, getCurrentUser } from '@/lib/syncrolum/current-user';
-import { MlmStructuralTabs } from '@/components/network-marketing/MlmStructuralTabs';
 import { MlmToolsClient } from '@/components/network-marketing/MlmToolsClient';
 
 /**
@@ -23,7 +22,6 @@ export default async function MlmToolsPage({ params }: { params: Promise<{ local
   return (
     <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
       <div className="mx-auto w-full max-w-[1600px] space-y-6 px-6 py-8 lg:px-10">
-        <MlmStructuralTabs locale={locale} />
         <MlmToolsClient locale={locale} />
       </div>
     </div>

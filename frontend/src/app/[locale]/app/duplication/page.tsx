@@ -2,7 +2,6 @@ import { setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { getCurrentOrg, getCurrentUser } from '@/lib/syncrolum/current-user';
 import { prisma } from '@/lib/server/prisma';
-import { MlmStructuralTabs } from '@/components/network-marketing/MlmStructuralTabs';
 import { DuplicationClient } from './DuplicationClient';
 
 /**
@@ -60,7 +59,6 @@ export default async function DuplicationPage({ params }: { params: Promise<{ lo
   return (
     <div className="min-h-screen bg-[#F4F1EA] text-[#0E1512]">
       <div className="mx-auto w-full max-w-[1600px] space-y-6 px-6 py-8 lg:px-10">
-        <MlmStructuralTabs locale={locale} />
         <DuplicationClient
           initialSnapshots={snapshots}
           orgSlug={org.slug}

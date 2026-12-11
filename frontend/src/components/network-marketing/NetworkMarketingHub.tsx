@@ -705,27 +705,29 @@ function QuickLinksCard({ locale }: { locale: string }) {
       href: `/${locale}/app/network-marketing/prospection`,
     },
   ];
-  // V16 — Les Accès rapides deviennent une barre d'onglets horizontale
-  // scrollable. Chaque onglet navigue vers une sous-route MLM câblée
-  // V2→V10 ; aucun onglet n'est marqué "actif" sur la page racine (seuls
-  // les descendants /tree /wallet /crm… sont actifs sur leur propre page).
-  // Le header "Accès rapides / Modules du réseau" est retiré — l'aria-label
-  // reste pour l'accessibilité des lecteurs d'écran.
+  // V26 — Refonte en grille responsive flex-wrap : chaque module devient
+  // une pilule indépendante qui wrap sur plusieurs rangées plutôt que
+  // de déborder horizontalement en scroll. Supprime le défaut signalé
+  // par le user (onglet gauche tronqué, scroll latéral obligatoire).
+  // Zéro troncature, zéro scroll horizontal, zéro double barre de nav.
   return (
     <nav
       aria-label="Modules du réseau"
-      className="overflow-hidden rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF]"
+      className="rounded-[20px] border border-[#E3DDD2] bg-[#FFFFFF] p-3"
       style={{ boxShadow: '0 8px 24px -8px rgba(14,21,18,0.06)' }}
     >
-      <div className="flex overflow-x-auto">
+      <div className="flex flex-wrap gap-2">
         {links.map(({ icon: Icon, label, href, count }) => (
           <Link
             key={label}
             href={href}
             prefetch={false}
-            className="group inline-flex min-w-fit items-center gap-2 border-b-2 border-transparent px-4 py-3.5 whitespace-nowrap text-sm font-medium text-[#4A5550] transition-colors hover:border-[#1FD67A] hover:bg-[#1FD67A]/10 hover:text-[#0B5D35]"
+            className="group inline-flex items-center gap-2 rounded-[11px] border border-[#E3DDD2] bg-[#FAF8F4] px-3.5 py-2 text-xs font-medium text-[#4A5550] transition-colors hover:border-[#1FD67A] hover:bg-[#1FD67A]/10 hover:text-[#0B5D35]"
           >
-            <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+            <Icon
+              className="h-3.5 w-3.5 shrink-0 text-[#6E7A74] group-hover:text-[#0B5D35]"
+              strokeWidth={1.5}
+            />
             <span>{label}</span>
             {count && (
               <span className="rounded-full bg-[#1FD67A]/14 px-1.5 font-mono text-[10px] text-[#0B5D35] tabular-nums">
