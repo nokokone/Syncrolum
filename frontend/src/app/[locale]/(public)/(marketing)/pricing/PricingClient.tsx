@@ -38,9 +38,7 @@ export function PricingClient() {
               type="button"
               onClick={() => setPeriod('monthly')}
               className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                period === 'monthly'
-                  ? 'bg-ink-900 text-white'
-                  : 'text-ink-600 hover:text-ink-900'
+                period === 'monthly' ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900'
               }`}
             >
               {t('toggle.monthly')}
@@ -49,9 +47,7 @@ export function PricingClient() {
               type="button"
               onClick={() => setPeriod('yearly')}
               className={`relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                period === 'yearly'
-                  ? 'bg-ink-900 text-white'
-                  : 'text-ink-600 hover:text-ink-900'
+                period === 'yearly' ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900'
               }`}
             >
               {t('toggle.yearly')}
@@ -69,7 +65,11 @@ export function PricingClient() {
             {PLANS.map((plan) => {
               const features = t.raw(`plans.${plan.id}.features`) as string[];
               const price =
-                period === 'monthly' ? plan.monthly : plan.annual ? Math.round(plan.annual / 12) : null;
+                period === 'monthly'
+                  ? plan.monthly
+                  : plan.annual
+                    ? Math.round(plan.annual / 12)
+                    : null;
 
               return (
                 <div
@@ -86,9 +86,7 @@ export function PricingClient() {
                       {t('mostPopular')}
                     </div>
                   )}
-                  <h3 className="text-lg font-bold text-ink-900">
-                    {t(`plans.${plan.id}.name`)}
-                  </h3>
+                  <h3 className="text-lg font-bold text-ink-900">{t(`plans.${plan.id}.name`)}</h3>
                   <p className="mt-1 min-h-[2.5rem] text-sm text-ink-600">
                     {t(`plans.${plan.id}.tagline`)}
                   </p>
@@ -96,19 +94,13 @@ export function PricingClient() {
                   <div className="mt-5">
                     {price !== null ? (
                       <>
-                        <span className="text-4xl font-bold text-ink-900">
-                          ${price}
-                        </span>
+                        <span className="text-4xl font-bold text-ink-900">${price}</span>
                         <span className="ml-1 text-sm text-ink-500">
-                          {period === 'monthly'
-                            ? t('perMonth')
-                            : t('perMonthYearlyBilled')}
+                          {period === 'monthly' ? t('perMonth') : t('perMonthYearlyBilled')}
                         </span>
                       </>
                     ) : (
-                      <span className="text-2xl font-bold text-ink-900">
-                        {t('contactSales')}
-                      </span>
+                      <span className="text-2xl font-bold text-ink-900">{t('contactSales')}</span>
                     )}
                   </div>
 
@@ -135,9 +127,7 @@ export function PricingClient() {
           </div>
 
           <div className="mt-14 rounded-2xl border border-amber-200 bg-amber-50 p-6">
-            <h3 className="text-sm font-semibold text-amber-900">
-              {t('notes.title')}
-            </h3>
+            <h3 className="text-sm font-semibold text-amber-900">{t('notes.title')}</h3>
             <ul className="mt-3 space-y-2 text-sm text-amber-900">
               {(t.raw('notes.items') as string[]).map((item) => (
                 <li key={item} className="flex gap-2">
@@ -148,9 +138,7 @@ export function PricingClient() {
             </ul>
           </div>
 
-          <p className="mt-10 text-center text-sm text-ink-500">
-            {tCta('trialNote')}
-          </p>
+          <p className="mt-10 text-center text-sm text-ink-500">{tCta('trialNote')}</p>
         </div>
       </section>
     </>

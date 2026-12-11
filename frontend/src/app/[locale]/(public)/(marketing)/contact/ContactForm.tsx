@@ -6,9 +6,7 @@ import { Mail, LifeBuoy } from 'lucide-react';
 
 export function ContactForm() {
   const t = useTranslations('contact');
-  const [state, setState] = useState<'idle' | 'sending' | 'success' | 'error'>(
-    'idle',
-  );
+  const [state, setState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -57,9 +55,7 @@ export function ContactForm() {
                     <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">
                       {t('info.emailLabel')}
                     </p>
-                    <p className="mt-1 text-sm font-medium text-ink-900">
-                      {t('info.emailValue')}
-                    </p>
+                    <p className="mt-1 text-sm font-medium text-ink-900">{t('info.emailValue')}</p>
                   </div>
                 </div>
               </div>
@@ -109,12 +105,7 @@ export function ContactForm() {
               <label className="mb-1 block text-sm font-medium text-ink-800">
                 {t('form.message')}
               </label>
-              <textarea
-                required
-                name="message"
-                rows={5}
-                className="input resize-y"
-              />
+              <textarea required name="message" rows={5} className="input resize-y" />
             </div>
             <button
               type="submit"
@@ -126,9 +117,7 @@ export function ContactForm() {
             {state === 'success' && (
               <p className="mt-3 text-sm text-success">{t('form.success')}</p>
             )}
-            {state === 'error' && (
-              <p className="mt-3 text-sm text-danger">{t('form.error')}</p>
-            )}
+            {state === 'error' && <p className="mt-3 text-sm text-danger">{t('form.error')}</p>}
           </form>
         </div>
       </section>

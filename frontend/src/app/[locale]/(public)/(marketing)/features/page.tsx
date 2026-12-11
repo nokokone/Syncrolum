@@ -3,11 +3,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Check, ArrowRight } from 'lucide-react';
 
-export default async function FeaturesPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function FeaturesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   return <FeaturesContent />;
@@ -55,12 +51,8 @@ function FeaturesContent() {
                           <Check className="h-3 w-3" />
                         </div>
                         <div>
-                          <p className="font-semibold text-ink-900">
-                            {item.title}
-                          </p>
-                          <p className="mt-1 text-sm text-ink-600">
-                            {item.description}
-                          </p>
+                          <p className="font-semibold text-ink-900">{item.title}</p>
+                          <p className="mt-1 text-sm text-ink-600">{item.description}</p>
                         </div>
                       </li>
                     ))}
@@ -80,9 +72,7 @@ function FeaturesContent() {
 
       <section className="bg-ink-50 py-20">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold tracking-tight text-ink-900">
-            {tCta('startTrial')}
-          </h2>
+          <h2 className="text-3xl font-bold tracking-tight text-ink-900">{tCta('startTrial')}</h2>
           <p className="mt-3 text-ink-600">{tCta('trialNote')}</p>
           <div className="mt-8">
             <Link href="/signup" className="btn btn-primary">
