@@ -385,10 +385,16 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
               <dt className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#6E7A74]">
                 CONTACT / SUPPORT
               </dt>
-              <dd className="mt-1 font-mono text-[#0B5D35]">
-                <a href="mailto:konenoko83@gmail.com" className="transition hover:underline">
-                  konenoko83@gmail.com
-                </a>
+              <dd className="mt-1 space-y-1 text-sm">
+                <p className="font-mono text-[#0B5D35]">
+                  <a href="mailto:konenoko83@gmail.com" className="transition hover:underline">
+                    konenoko83@gmail.com
+                  </a>
+                </p>
+                <p className="font-mono text-xs text-[#6E7A74]">
+                  Adresses dédiées <em>contact@syncrolum.com</em> et <em>support@syncrolum.com</em>{' '}
+                  activées dès configuration DNS.
+                </p>
               </dd>
             </div>
           </dl>

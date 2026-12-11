@@ -19,12 +19,24 @@
 
 import { useEffect, useState } from 'react';
 import { Check, ChevronDown, Menu, Play, X, Zap } from 'lucide-react';
+import {
+  PLATFORM_ROUTES,
+  buildAuthRedirect,
+  defaultNextFor,
+  type PricingPlan,
+} from '@/lib/platformRoutes';
 
 interface SyncrolumLandingPageProps {
   locale: string;
 }
 
 type ActionType = 'connexion' | 'essentiel' | 'pro';
+
+function appendEmailHint(url: string, email: string): string {
+  if (!email) return url;
+  const sep = url.includes('?') ? '&' : '?';
+  return `${url}${sep}email=${encodeURIComponent(email)}`;
+}
 
 interface FaqItem {
   question: string;
@@ -121,11 +133,22 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
     const email = actionEmail.trim();
     setActionOpen(false);
     setActionEmail('');
+
+    // Redirect vers la page d'auth existante — ne JAMAIS poster
+    // directement vers /api/auth/* depuis la landing (pipeline PROTECTED :
+    // CSRF double-submit, rate-limit par email, verify-email flow).
+    // Les pages /login et /signup consomment ce pipeline via api().
     if (actionType === 'connexion') {
-      setToast(`✓ Lien de connexion préparé pour ${email}`);
-    } else {
-      setToast(`✓ Demande enregistrée pour ${email}`);
+      const target = buildAuthRedirect('login', { next: PLATFORM_ROUTES.home });
+      window.location.assign(appendEmailHint(target, email));
+      return;
     }
+    const plan: PricingPlan = actionType;
+    const target = buildAuthRedirect('signup', {
+      plan,
+      next: defaultNextFor(plan),
+    });
+    window.location.assign(appendEmailHint(target, email));
   };
 
   const demoMins = Math.floor(demoSeconds / 60);
@@ -809,6 +832,7 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
               <BentoCard
                 span="md:col-span-7"
                 tone="light"
+                href={buildAuthRedirect('login', { next: PLATFORM_ROUTES.networkMarketing })}
                 title="Marketing de Réseau & Duplication d'Équipe"
                 body="Généalogie, échelle des 6 paliers, simulateur de volumes et commissions, scripts d'approche et tunnels prêts à cloner en un clic."
                 mock={
@@ -842,6 +866,7 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
               <BentoCard
                 span="md:col-span-5"
                 tone="dark"
+                href={buildAuthRedirect('login', { next: PLATFORM_ROUTES.wallet })}
                 title="Encaissements Mobile Money & Retraits"
                 body="Acceptez les paiements locaux (Wave, Orange Money, MTN MoMo) et internationaux avec suivi du portefeuille et demandes de retrait."
                 mock={
@@ -868,6 +893,7 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
               <BentoCard
                 span="md:col-span-5"
                 tone="light"
+                href={buildAuthRedirect('login', { next: PLATFORM_ROUTES.crm })}
                 title="CRM & Kanban Prospects"
                 body="Suivez chaque contact, opportunité et étape de conversion sur un tableau Kanban clair pour ne laisser aucun prospect sans suivi."
                 mock={
@@ -899,6 +925,7 @@ export function SyncrolumLandingPage({ locale: _locale }: SyncrolumLandingPagePr
               <BentoCard
                 span="md:col-span-7"
                 tone="light"
+                href={buildAuthRedirect('login', { next: PLATFORM_ROUTES.subAccounts })}
                 title="Architecture Multi-Tenant & Mode Agence"
                 body="Déployez et administrez des sous-comptes dédiés pour vos équipes ou clients avec un cloisonnement strict des données par organisation."
                 mock={
@@ -1457,21 +1484,26 @@ function BentoCard({
   title,
   body,
   mock,
+  href,
 }: {
   span: string;
   tone: 'light' | 'dark';
   title: string;
   body: string;
   mock: React.ReactNode;
+  href?: string;
 }) {
   const isDark = tone === 'dark';
+  const Wrapper: 'a' | 'div' = href ? 'a' : 'div';
+  const wrapperProps = href ? { href } : {};
   return (
-    <div
+    <Wrapper
+      {...wrapperProps}
       className={`flex flex-col justify-between rounded-[20px] p-6 shadow-[0_8px_24px_-8px_rgba(14,21,18,0.06)] sm:p-7 ${span} ${
         isDark
           ? 'border border-[#1F2B26] bg-[#0E1512] text-[#F4F1EA]'
           : 'border border-[#E3DDD2] bg-white'
-      }`}
+      } ${href ? 'cursor-pointer transition hover:-translate-y-0.5' : ''}`}
     >
       <div
         className={`mb-6 rounded-[16px] p-4 ${
@@ -1488,6 +1520,6 @@ function BentoCard({
           {body}
         </p>
       </div>
-    </div>
+    </Wrapper>
   );
 }
