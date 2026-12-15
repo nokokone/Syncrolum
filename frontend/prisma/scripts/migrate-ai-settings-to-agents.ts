@@ -46,7 +46,9 @@ export async function runAiSettingsMigration(
   options: { isDryRun?: boolean } = {},
 ): Promise<MigrationResult> {
   const isDryRun = Boolean(options.isDryRun);
-  console.log(`[Migration] Démarrage ai_settings -> AiAgent ${isDryRun ? '(MODE DRY-RUN)' : '(MODE RÉEL)'}`);
+  console.log(
+    `[Migration] Démarrage ai_settings -> AiAgent ${isDryRun ? '(MODE DRY-RUN)' : '(MODE RÉEL)'}`,
+  );
 
   const organizations = await prismaClient.organization.findMany({
     select: {
@@ -68,9 +70,9 @@ export async function runAiSettingsMigration(
       continue;
     }
 
-    const rawSettings = (org.ai_settings && typeof org.ai_settings === 'object'
-      ? org.ai_settings
-      : {}) as LegacyAiSettings;
+    const rawSettings = (
+      org.ai_settings && typeof org.ai_settings === 'object' ? org.ai_settings : {}
+    ) as LegacyAiSettings;
 
     const role = OBJECTIVE_TO_ROLE[rawSettings.objective || ''] || 'CLOSER';
     const agentName = rawSettings.agentName?.trim() || 'Assistant Virtuel';
@@ -79,7 +81,9 @@ export async function runAiSettingsMigration(
     const systemPrompt = buildLegacySystemPrompt(rawSettings);
 
     if (isDryRun) {
-      console.log(`[DRY-RUN] Org ${org.id} (${org.name}) -> Créer AiAgent "${agentName}" [role=${role}, active=${isActive}]`);
+      console.log(
+        `[DRY-RUN] Org ${org.id} (${org.name}) -> Créer AiAgent "${agentName}" [role=${role}, active=${isActive}]`,
+      );
       migratedCount++;
       continue;
     }
@@ -155,7 +159,8 @@ export async function runAiSettingsMigration(
 }
 
 // Auto-run if executed as CLI entry point
-const isCLI = typeof process !== 'undefined' && process.argv[1]?.includes('migrate-ai-settings-to-agents');
+const isCLI =
+  typeof process !== 'undefined' && process.argv[1]?.includes('migrate-ai-settings-to-agents');
 if (isCLI) {
   const prisma = new PrismaClient();
   runAiSettingsMigration(prisma, { isDryRun: process.argv.includes('--dry-run') })

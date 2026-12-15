@@ -124,9 +124,7 @@ export async function main() {
           rulesJson: {
             baseGroup: {
               logicalOperator: 'AND',
-              rules: [
-                { field: 'contact.stage', operator: 'EQUALS', value: 'LEAD_CHAUD' },
-              ],
+              rules: [{ field: 'contact.stage', operator: 'EQUALS', value: 'LEAD_CHAUD' }],
             },
           },
         },
@@ -151,4 +149,3 @@ if (process.argv[1]?.endsWith('seed.ts')) {
       await prisma.$disconnect();
     });
 }
-

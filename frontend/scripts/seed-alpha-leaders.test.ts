@@ -38,7 +38,11 @@ describe('Alpha Leaders Provisioning Script (seed-alpha-leaders.ts)', () => {
   });
 
   it('runs safely in dry-run mode without database mutations', async () => {
-    const result = await seedAlphaLeaders(DEFAULT_ALPHA_LEADERS, { dryRun: true }, { prisma: mockPrisma });
+    const result = await seedAlphaLeaders(
+      DEFAULT_ALPHA_LEADERS,
+      { dryRun: true },
+      { prisma: mockPrisma },
+    );
 
     expect(result.success).toBe(true);
     expect(result.provisioned).toHaveLength(5);
@@ -165,4 +169,3 @@ describe('Alpha Leaders Provisioning Script (seed-alpha-leaders.ts)', () => {
     expect(payload.edges).toHaveLength(6);
   });
 });
-
