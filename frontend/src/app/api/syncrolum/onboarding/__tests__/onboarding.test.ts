@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- Prisma mocks typed loosely, as in routes.test.ts. */
 import { prismaMock } from '@/test-utils/prisma-mock';
 import { mockNextCookies, __cookieStore } from '@/test-utils/mock-cookies';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -23,11 +24,8 @@ vi.mock('@/lib/server/email', () => ({
 
 import {
   processSignup,
-  getOnboardingState,
   setOnboardingPassword,
   verifyEmailOtp,
-  resendEmailOtp,
-  updateOnboardingEmail,
   updateOnboardingStepData,
   completeOnboarding,
 } from '@/lib/server/onboarding/service';
@@ -121,6 +119,57 @@ describe('Syncrolum Onboarding Service', () => {
           acceptedTerms: true,
         }),
       ).rejects.toThrow('Un compte avec cet email existe déjà');
+    });
+
+    it('n’ouvre aucune session pour un compte existant dont l’onboarding n’est pas terminé', async () => {
+      // Sans ce refus, connaître l'email d'un compte en cours d'onboarding
+      // suffisait pour recevoir ses cookies de session et en prendre le contrôle.
+      const auth = await import('@/lib/server/auth');
+      prismaMock.user.findUnique.mockResolvedValueOnce({
+        id: 'usr_victim',
+        email: 'victime@agence.com',
+        onboardingCompleted: false,
+        onboardingStep: 3,
+      } as any);
+
+      await expect(
+        processSignup({
+          companyName: 'Attaquant',
+          fullName: 'Attaquant',
+          email: 'Victime@Agence.com',
+          plan: 'STARTER',
+          acceptedTerms: true,
+        }),
+      ).rejects.toThrow('Un compte avec cet email existe déjà');
+
+      expect(prismaMock.user.update).not.toHaveBeenCalled();
+      expect(prismaMock.user.create).not.toHaveBeenCalled();
+      expect(prismaMock.onboardingProfile.upsert).not.toHaveBeenCalled();
+      expect(auth.createAccessToken).not.toHaveBeenCalled();
+      expect(auth.createRefreshToken).not.toHaveBeenCalled();
+      expect(auth.setAuthCookies).not.toHaveBeenCalled();
+    });
+
+    it('refuse sans session quand une inscription simultanée a déjà créé le compte', async () => {
+      const auth = await import('@/lib/server/auth');
+      prismaMock.user.findUnique.mockResolvedValueOnce(null);
+      prismaMock.user.create.mockRejectedValueOnce(
+        Object.assign(new Error('Unique constraint failed on the fields: (`email`)'), {
+          code: 'P2002',
+        }),
+      );
+
+      await expect(
+        processSignup({
+          companyName: 'Course',
+          fullName: 'Course',
+          email: 'course@agence.com',
+          plan: 'STARTER',
+          acceptedTerms: true,
+        }),
+      ).rejects.toThrow('Un compte avec cet email existe déjà');
+
+      expect(auth.setAuthCookies).not.toHaveBeenCalled();
     });
   });
 

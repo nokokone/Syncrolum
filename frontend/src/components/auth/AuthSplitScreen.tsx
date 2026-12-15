@@ -93,6 +93,13 @@ export function AuthSplitScreen({ initialMode = 'signup' }: AuthSplitScreenProps
         if (res.ok) {
           const data = await res.json().catch(() => ({}));
           window.location.assign(data.redirectUrl || '/fr/onboarding?preview=true');
+        } else if (res.status === 409) {
+          // Compte déjà existant : la personne doit se connecter (ou
+          // réinitialiser son mot de passe), pas repartir dans l'onboarding.
+          const errData = await res.json().catch(() => ({}));
+          setError(
+            errData.error || 'Un compte avec cet email existe déjà. Veuillez vous connecter.',
+          );
         } else {
           // Fallback to /api/auth/signup if onboarding/signup route behaves differently
           const authRes = await fetch('/api/auth/signup', {
