@@ -15,6 +15,15 @@ const mockEmailJobCreate = vi.fn();
 const mockEnqueueOutbox = vi.fn();
 const mockTransaction = vi.fn();
 
+// Isolation multi-tenant : l'action authentifie l'appelant et vérifie son accès
+// à l'organisation. Ici on simule un membre autorisé de l'organisation demandée.
+vi.mock('@/lib/server/tenant/action-org', () => ({
+  requireActionOrg: vi.fn(async (orgId?: string | null) => ({
+    userId: 'user_test',
+    organizationId: orgId || 'org_resolved',
+  })),
+}));
+
 vi.mock('next/cache', () => ({
   revalidatePath: (...args: unknown[]) => mockRevalidatePath(...args),
 }));

@@ -96,8 +96,18 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     const { commentId, replyText } = parsed.data;
 
+    // Isolation multi-tenant : on ne répond qu'à un commentaire de
+    // l'organisation de la session (404 sinon, pour ne rien révéler).
+    const owned = await prisma.socialComment.findFirst({
+      where: { id: commentId, organizationId: auth.organizationId },
+      select: { id: true },
+    });
+    if (!owned) {
+      return jsonError('NOT_FOUND', 404);
+    }
+
     const updated = await prisma.socialComment.update({
-      where: { id: commentId },
+      where: { id: owned.id },
       data: {
         replyText,
         repliedAt: new Date(),

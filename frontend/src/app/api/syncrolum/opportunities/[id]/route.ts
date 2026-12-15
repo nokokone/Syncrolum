@@ -9,6 +9,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../_helpers';
+import { findForeignRef, foreignRefMessage } from '@/lib/server/tenant/ownership';
 import { fireAutomations } from '@/lib/syncrolum/automations';
 
 const UpdateOpportunityBody = z.object({
@@ -110,6 +111,28 @@ export async function PATCH(
     if (!parsed.success) return jsonError('VALIDATION_FAILED', 400, parsed.error.message);
 
     const d = parsed.data;
+
+    // Isolation : tout identifiant envoyé par le client doit appartenir à
+    // l'organisation courante (sinon on rattachait, et renvoyait, la donnée
+    // d'un autre locataire).
+    const targetPipelineId = d.pipelineId ?? existing.pipelineId;
+    const foreign = await findForeignRef(auth.organizationId, {
+      contactId: d.contactId,
+      pipelineId: d.pipelineId,
+      userId: d.ownerId,
+    });
+    if (foreign) return jsonError('INVALID_REFERENCE', 400, foreignRefMessage(foreign));
+    if (d.stageId !== undefined || d.pipelineId !== undefined) {
+      const stageToCheck = d.stageId ?? existing.stageId;
+      const stageForeign = await findForeignRef(auth.organizationId, {
+        pipelineId: targetPipelineId,
+        stageId: stageToCheck,
+      });
+      if (stageForeign) {
+        return jsonError('INVALID_REFERENCE', 400, foreignRefMessage(stageForeign));
+      }
+    }
+
     const updateData: Prisma.OpportunityUpdateInput = {};
 
     if (d.name !== undefined) updateData.name = d.name;

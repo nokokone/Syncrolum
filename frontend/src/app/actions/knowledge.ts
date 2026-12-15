@@ -1,28 +1,23 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { cookies } from 'next/headers';
+import { requireActionOrg } from '@/lib/server/tenant/action-org';
 import { PDFParse } from 'pdf-parse';
 import { KnowledgeIngestionService } from '@/lib/syncrolum/ai/rag-ingestion';
 
 // Limite stricte pour éviter les Timeouts Vercel Serverless
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
-async function resolveActiveOrgId(explicitOrgId?: string | null): Promise<string | null> {
-  if (explicitOrgId && explicitOrgId.trim().length > 0) {
-    return explicitOrgId.trim();
-  }
-
-  try {
-    const cookieStore = await cookies();
-    const cookieVal =
-      cookieStore.get('syncrolum-active-org')?.value ??
-      cookieStore.get('app-active-org')?.value ??
-      null;
-    return cookieVal;
-  } catch {
-    return null;
-  }
+/**
+ * Sécurité multi-tenant : l'organisation envoyée par le navigateur (ou le
+ * cookie active-org) n'est qu'un candidat. requireActionOrg authentifie la
+ * session et vérifie l'accès réel avant toute écriture dans la base de
+ * connaissances (sinon n'importe qui pourrait injecter du contenu dans l'IA
+ * d'un autre client).
+ */
+async function resolveActiveOrgId(explicitOrgId?: string | null): Promise<string> {
+  const { organizationId } = await requireActionOrg(explicitOrgId);
+  return organizationId;
 }
 
 export async function uploadAndIngestPDF(formData: FormData): Promise<{

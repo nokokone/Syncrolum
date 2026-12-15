@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../_helpers';
+import { findForeignRef, foreignRefMessage } from '@/lib/server/tenant/ownership';
 
 const CreateManualTxSchema = z.object({
   invoiceId: z.string().optional().nullable(),
@@ -78,6 +79,14 @@ export async function POST(req: NextRequest): Promise<Response> {
 
     const data = parsed.data;
 
+    // Isolation : le contact et la facture doivent appartenir à l'organisation
+    // (sinon on pouvait marquer « PAYÉE » la facture d'un autre locataire).
+    const foreign = await findForeignRef(auth.organizationId, {
+      contactId: data.contactId,
+      invoiceId: data.invoiceId,
+    });
+    if (foreign) return jsonError('invalid_reference', 400, foreignRefMessage(foreign));
+
     const tx = await prisma.paymentTransaction.create({
       data: {
         organizationId: auth.organizationId,
@@ -96,8 +105,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     });
 
     if (data.invoiceId) {
-      await prisma.invoice.update({
-        where: { id: data.invoiceId },
+      await prisma.invoice.updateMany({
+        where: { id: data.invoiceId, organizationId: auth.organizationId },
         data: {
           status: 'PAID',
           paidAt: new Date(),

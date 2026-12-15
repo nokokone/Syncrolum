@@ -94,7 +94,19 @@ const DEFAULT_FALLBACK_ACCOUNTS = [
   },
 ];
 
-let inMemoryAccounts = [...DEFAULT_FALLBACK_ACCOUNTS];
+// Isolation : avant, une seule liste (et une seule clé de cache) était partagée
+// par toutes les organisations : chacun voyait et pouvait renommer les comptes
+// créés par les autres. On garde désormais une liste et une clé par organisation.
+const inMemoryAccountsByOrg = new Map<string, any[]>();
+
+function orgAccounts(organizationId: string): any[] {
+  let list = inMemoryAccountsByOrg.get(organizationId);
+  if (!list) {
+    list = DEFAULT_FALLBACK_ACCOUNTS.map((acc) => ({ ...acc }));
+    inMemoryAccountsByOrg.set(organizationId, list);
+  }
+  return list;
+}
 
 export async function GET(req: NextRequest) {
   // Fix C-02 (voir .planning/AUDIT_SECURITE.md) : refus de l'énumération
@@ -103,7 +115,7 @@ export async function GET(req: NextRequest) {
   if (auth instanceof NextResponse) return auth;
 
   try {
-    const cacheKey = CACHE_KEYS.workspacesList();
+    const cacheKey = CACHE_KEYS.workspacesList(auth.organizationId);
     const cached = await readCache<unknown[]>(cacheKey);
     if (cached) {
       return NextResponse.json({ accounts: cached, cached: true });
@@ -113,6 +125,7 @@ export async function GET(req: NextRequest) {
     if (prisma.workspaceAccount?.findMany) {
       try {
         accounts = await prisma.workspaceAccount.findMany({
+          where: { organizationId: auth.organizationId },
           orderBy: [{ isFavorite: 'desc' }, { lastUsedAt: 'desc' }],
         });
       } catch (dbErr) {
@@ -121,7 +134,7 @@ export async function GET(req: NextRequest) {
     }
 
     if (!accounts || accounts.length === 0) {
-      accounts = inMemoryAccounts;
+      accounts = orgAccounts(auth.organizationId);
     }
 
     await writeCache(cacheKey, accounts, CACHE_TTL_SECONDS.workspaces);
@@ -159,6 +172,7 @@ export async function POST(req: NextRequest) {
       try {
         created = await prisma.workspaceAccount.create({
           data: {
+            organizationId: auth.organizationId,
             code,
             name,
             level: 'sub_account',
@@ -188,10 +202,10 @@ export async function POST(req: NextRequest) {
         createdAt: new Date(),
         updatedAt: new Date(),
       };
-      inMemoryAccounts.unshift(created);
+      orgAccounts(auth.organizationId).unshift(created);
     }
 
-    await invalidateCacheKeys([CACHE_KEYS.workspacesList()]);
+    await invalidateCacheKeys([CACHE_KEYS.workspacesList(auth.organizationId)]);
 
     return NextResponse.json({ account: created }, { status: 201 });
   } catch (error) {
@@ -222,7 +236,7 @@ export async function PATCH(req: NextRequest) {
     if (prisma.workspaceAccount?.update) {
       try {
         updated = await prisma.workspaceAccount.update({
-          where: { id },
+          where: { id, organizationId: auth.organizationId },
           data: {
             ...(typeof body.name === 'string' ? { name: body.name.trim() } : {}),
             ...(typeof body.sector === 'string' ? { sector: body.sector } : {}),
@@ -238,7 +252,7 @@ export async function PATCH(req: NextRequest) {
 
     if (!updated) {
       let found = false;
-      inMemoryAccounts = inMemoryAccounts.map((acc) => {
+      const nextAccounts = orgAccounts(auth.organizationId).map((acc) => {
         if (acc.id !== id && acc.code !== id) return acc;
         found = true;
         return {
@@ -252,13 +266,14 @@ export async function PATCH(req: NextRequest) {
         };
       });
 
-      updated = inMemoryAccounts.find((a) => a.id === id || a.code === id);
+      inMemoryAccountsByOrg.set(auth.organizationId, nextAccounts);
+      updated = nextAccounts.find((a) => a.id === id || a.code === id);
       if (!found || !updated) {
         return NextResponse.json({ error: 'Compte introuvable.' }, { status: 404 });
       }
     }
 
-    await invalidateCacheKeys([CACHE_KEYS.workspacesList()]);
+    await invalidateCacheKeys([CACHE_KEYS.workspacesList(auth.organizationId)]);
 
     return NextResponse.json({ account: updated });
   } catch (error) {

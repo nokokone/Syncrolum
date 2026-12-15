@@ -144,23 +144,48 @@ export async function POST(req: NextRequest) {
   }
 
   // 1. Resolve Organization:
-  // First match by configured phone number in SmsProviderConfig
-  const matchedConfig = await prisma.smsProviderConfig.findFirst({
+  // Match by configured phone number in SmsProviderConfig. Isolation : si le
+  // même numéro est configuré par plusieurs organisations, on ne devine pas
+  // (findFirst sans ordre renvoyait n'importe laquelle) : le SMS est rejeté.
+  const matchedConfigs = await prisma.smsProviderConfig.findMany({
     where: { fromAddress: normalizedTo, isActive: true },
     select: { id: true, organizationId: true },
+    take: 10,
   });
+  const configOrgIds = [...new Set(matchedConfigs.map((c) => c.organizationId))];
+  if (configOrgIds.length > 1) {
+    log.error(
+      '[Security] SMS entrant rejeté : numéro destinataire partagé par plusieurs organisations.',
+      {
+        toPhone: normalizedTo,
+        organizations: configOrgIds.length,
+      },
+    );
+    return NextResponse.json({ error: 'AMBIGUOUS_TENANT_SMS' }, { status: 422 });
+  }
 
-  let organizationId = matchedConfig?.organizationId;
+  const matchedConfig = matchedConfigs[0];
+  let organizationId = configOrgIds[0];
 
-  // Fallback légitime : corrélation avec un SMS sortant récent vers ce destinataire
+  // Repli : corrélation avec un SMS sortant récent envoyé DEPUIS ce numéro vers
+  // cet expéditeur. Sans filtre sur le numéro d'envoi, la réponse pouvait être
+  // rangée chez n'importe quelle organisation ayant écrit à cette personne.
   if (!organizationId) {
-    const recentOutbound = await prisma.smsMessageLog.findFirst({
-      where: { toNumber: normalizedFrom },
+    const recentOutbound = await prisma.smsMessageLog.findMany({
+      where: { toNumber: normalizedFrom, fromNumber: normalizedTo },
       orderBy: { createdAt: 'desc' },
-      select: { organizationId: true, providerConfigId: true },
+      select: { organizationId: true },
+      take: 10,
     });
-    if (recentOutbound) {
-      organizationId = recentOutbound.organizationId;
+    const outboundOrgIds = [...new Set(recentOutbound.map((m) => m.organizationId))];
+    if (outboundOrgIds.length === 1) {
+      organizationId = outboundOrgIds[0];
+    } else if (outboundOrgIds.length > 1) {
+      log.error('[Security] SMS entrant rejeté : plusieurs organisations possibles.', {
+        toPhone: normalizedTo,
+        organizations: outboundOrgIds.length,
+      });
+      return NextResponse.json({ error: 'AMBIGUOUS_TENANT_SMS' }, { status: 422 });
     }
   }
 

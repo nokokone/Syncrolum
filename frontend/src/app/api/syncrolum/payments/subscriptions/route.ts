@@ -6,6 +6,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../../_helpers';
+import { findForeignRef, foreignRefMessage } from '@/lib/server/tenant/ownership';
 
 const CreateSubscriptionSchema = z.object({
   contactId: z.string().min(1, 'Le contact client est requis'),
@@ -93,6 +94,11 @@ export async function POST(req: NextRequest): Promise<Response> {
     }
 
     const data = parsed.data;
+
+    // Isolation : le contact abonné doit appartenir à l'organisation (sa fiche
+    // complète est renvoyée dans la réponse).
+    const foreign = await findForeignRef(auth.organizationId, { contactId: data.contactId });
+    if (foreign) return jsonError('invalid_reference', 400, foreignRefMessage(foreign));
 
     const price = await prisma.catalogProductPrice.findFirst({
       where: {

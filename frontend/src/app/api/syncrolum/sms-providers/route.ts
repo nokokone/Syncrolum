@@ -75,6 +75,27 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
+    // Isolation : un numéro d'envoi déjà actif dans une autre organisation ne
+    // peut pas être réutilisé, sinon les SMS entrants ne savent plus à qui aller.
+    const trimmedFrom = fromAddress?.trim();
+    if (trimmedFrom) {
+      const taken = await prisma.smsProviderConfig.findFirst({
+        where: {
+          fromAddress: trimmedFrom,
+          isActive: true,
+          organizationId: { not: ctx.organizationId },
+        },
+        select: { id: true },
+      });
+      if (taken) {
+        return jsonError(
+          'FROM_ADDRESS_IN_USE',
+          409,
+          "Ce numéro d'envoi est déjà utilisé par une autre organisation.",
+        );
+      }
+    }
+
     const created = await prisma.smsProviderConfig.create({
       data: {
         organizationId: ctx.organizationId,

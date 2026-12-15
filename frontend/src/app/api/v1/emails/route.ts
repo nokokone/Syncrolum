@@ -21,7 +21,8 @@ const ResendEmailSchema = z.object({
       z.object({
         filename: z.string(),
         content: z.string().optional(),
-        path: z.string().optional(),
+        // Pas de `path` : il laissait le serveur lire un fichier local ou une URL
+        // arbitraire et l'envoyer en pièce jointe. Seul le contenu fourni est accepté.
         contentType: z.string().optional(),
       }),
     )
@@ -56,17 +57,9 @@ export async function POST(req: NextRequest) {
           where: { id: apiKeyRecord.id },
           data: { lastUsedAt: new Date() },
         });
-      } else if (token.startsWith('sk_sync_')) {
-        // Fallback rétrocompatible pour tests locaux ou préfixes connus
-        const orgIdCandidate = token.replace(/^sk_sync_(live_|test_)?/, '');
-        const org = await prisma.organization.findFirst({
-          where: {
-            OR: [{ id: orgIdCandidate }, { slug: orgIdCandidate }],
-          },
-          select: { id: true },
-        });
-        if (org) organizationId = org.id;
       }
+      // Plus de repli « sk_sync_<id ou slug> » : seule une clé enregistrée (hachée)
+      // et non révoquée authentifie une organisation.
     }
 
     if (!organizationId) {

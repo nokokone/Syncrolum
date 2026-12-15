@@ -1,8 +1,18 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { uploadAndIngestPDF, addManualQA } from './knowledge';
+import { requireActionOrg } from '@/lib/server/tenant/action-org';
 import { KnowledgeIngestionService } from '@/lib/syncrolum/ai/rag-ingestion';
 import { revalidatePath } from 'next/cache';
 import { PDFParse } from 'pdf-parse';
+
+// Isolation multi-tenant : l'action authentifie l'appelant et vérifie son accès
+// à l'organisation. Ici on simule un membre autorisé de l'organisation demandée.
+vi.mock('@/lib/server/tenant/action-org', () => ({
+  requireActionOrg: vi.fn(async (orgId?: string | null) => ({
+    userId: 'user_test',
+    organizationId: orgId || 'org_resolved',
+  })),
+}));
 
 // Mock de next/cache
 vi.mock('next/cache', () => ({
@@ -47,7 +57,12 @@ describe('Server Actions: Knowledge Base Ingestion', () => {
       expect(KnowledgeIngestionService.ingestDocument).not.toHaveBeenCalled();
     });
 
-    it('returns error when organizationId is missing from formData', async () => {
+    it('returns error when organizationId is missing and the session has no organization', async () => {
+      // Sans identifiant, l'organisation est résolue depuis la session ;
+      // ici la session n'en a aucune.
+      vi.mocked(requireActionOrg).mockRejectedValueOnce(
+        new Error('Aucune organisation associée à ce compte.'),
+      );
       const file = new File(['dummy content'], 'document.pdf', { type: 'application/pdf' });
       const formData = new FormData();
       formData.append('file', file);
@@ -55,7 +70,7 @@ describe('Server Actions: Knowledge Base Ingestion', () => {
       const res = await uploadAndIngestPDF(formData);
 
       expect(res.success).toBe(false);
-      expect(res.error).toBe("Fichier ou identifiant de l'organisation manquant.");
+      expect(res.error).toBe('Aucune organisation associée à ce compte.');
       expect(KnowledgeIngestionService.ingestDocument).not.toHaveBeenCalled();
     });
 
@@ -153,11 +168,14 @@ describe('Server Actions: Knowledge Base Ingestion', () => {
   });
 
   describe('addManualQA', () => {
-    it('returns error when organizationId is missing', async () => {
+    it('returns error when organizationId is missing and the session has no organization', async () => {
+      vi.mocked(requireActionOrg).mockRejectedValueOnce(
+        new Error('Aucune organisation associée à ce compte.'),
+      );
       const res = await addManualQA('', 'Comment rejoindre ?', 'En achetant le pack de démarrage.');
 
       expect(res.success).toBe(false);
-      expect(res.error).toBe("Identifiant de l'organisation manquant.");
+      expect(res.error).toBe('Aucune organisation associée à ce compte.');
       expect(KnowledgeIngestionService.ingestDocument).not.toHaveBeenCalled();
     });
 
@@ -209,6 +227,20 @@ describe('Server Actions: Knowledge Base Ingestion', () => {
 
       expect(res.success).toBe(false);
       expect(res.error).toBe('Embedding quota exceeded');
+    });
+  });
+
+  describe('isolation multi-tenant', () => {
+    it("refuse d'écrire dans la base de connaissances d'une organisation non autorisée", async () => {
+      vi.mocked(requireActionOrg).mockRejectedValueOnce(
+        new Error('Accès refusé à cette organisation.'),
+      );
+      const res = await addManualQA('org_victime', 'Question piégée ?', 'Réponse injectée.');
+
+      expect(res.success).toBe(false);
+      expect(res.error).toBe('Accès refusé à cette organisation.');
+      expect(requireActionOrg).toHaveBeenCalledWith('org_victime');
+      expect(KnowledgeIngestionService.ingestDocument).not.toHaveBeenCalled();
     });
   });
 });

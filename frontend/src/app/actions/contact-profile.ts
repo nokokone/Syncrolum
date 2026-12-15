@@ -4,6 +4,7 @@ import { prisma } from '@/lib/server/prisma';
 import { sendSmsForOrg } from '@/lib/syncrolum/sms/dispatcher';
 import { enqueueOutbox } from '@/lib/server/outbox';
 import { revalidatePath } from 'next/cache';
+import { requireActionOrg } from '@/lib/server/tenant/action-org';
 
 export interface ProfileTimelineItem {
   id: string;
@@ -59,16 +60,18 @@ function cleanPhone(p: string | null | undefined): string {
  * Récupère le profil 360° complet d'un contact (Identité, Timeline omnicanale, Commandes)
  */
 export async function fetchContactProfile360(
-  organizationId?: string,
+  requestedOrgId?: string,
   contactId?: string,
 ): Promise<{ success: boolean; data?: ContactProfileData; error?: string }> {
   try {
+    // Sécurité multi-tenant : organisation vérifiée côté serveur (session).
+    const { organizationId } = await requireActionOrg(requestedOrgId);
     if (!contactId) {
       return { success: false, error: 'Identifiant du contact manquant.' };
     }
 
     const contact = await prisma.contact.findFirst({
-      where: organizationId ? { id: contactId, organizationId } : { id: contactId },
+      where: { id: contactId, organizationId },
       include: {
         orders: {
           include: {
@@ -92,7 +95,7 @@ export async function fetchContactProfile360(
       return { success: false, error: 'Contact introuvable ou accès refusé.' };
     }
 
-    const resolvedOrgId = organizationId || contact.organizationId;
+    const resolvedOrgId = organizationId;
     const contactCleanPhone = cleanPhone(contact.phone);
 
     // Récupération des SMS liés au numéro du contact
@@ -242,25 +245,27 @@ export async function fetchContactProfile360(
  * Envoie un message omnicanal (SMS / Email) depuis la Fiche Contact 360°
  */
 export async function sendContactMessage(
-  organizationId: string | undefined,
+  requestedOrgId: string | undefined,
   contactId: string,
   channel: 'SMS' | 'EMAIL',
   body: string,
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    // Sécurité multi-tenant : organisation vérifiée côté serveur (session).
+    const { organizationId } = await requireActionOrg(requestedOrgId);
     if (!body || !body.trim()) {
       return { success: false, error: 'Le corps du message ne peut pas être vide.' };
     }
 
     const contact = await prisma.contact.findFirst({
-      where: organizationId ? { id: contactId, organizationId } : { id: contactId },
+      where: { id: contactId, organizationId },
     });
 
     if (!contact) {
       return { success: false, error: 'Contact introuvable.' };
     }
 
-    const targetOrgId = organizationId || contact.organizationId;
+    const targetOrgId = organizationId;
 
     if (channel === 'SMS') {
       if (!contact.phone) {
@@ -334,16 +339,18 @@ export async function sendContactMessage(
  * Ajoute un tag directement au contact
  */
 export async function addContactTag(
-  organizationId: string | undefined,
+  requestedOrgId: string | undefined,
   contactId: string,
   tag: string,
 ): Promise<{ success: boolean; tags?: string[]; error?: string }> {
   try {
+    // Sécurité multi-tenant : organisation vérifiée côté serveur (session).
+    const { organizationId } = await requireActionOrg(requestedOrgId);
     const cleanTag = tag.trim();
     if (!cleanTag) return { success: false, error: 'Tag invalide.' };
 
     const contact = await prisma.contact.findFirst({
-      where: organizationId ? { id: contactId, organizationId } : { id: contactId },
+      where: { id: contactId, organizationId },
     });
 
     if (!contact) return { success: false, error: 'Contact introuvable.' };
@@ -372,13 +379,15 @@ export async function addContactTag(
  * Met à jour le stade de cycle de vie (stage)
  */
 export async function updateContactStage(
-  organizationId: string | undefined,
+  requestedOrgId: string | undefined,
   contactId: string,
   stage: string,
 ): Promise<{ success: boolean; stage?: string; error?: string }> {
   try {
+    // Sécurité multi-tenant : organisation vérifiée côté serveur (session).
+    const { organizationId } = await requireActionOrg(requestedOrgId);
     const contact = await prisma.contact.findFirst({
-      where: organizationId ? { id: contactId, organizationId } : { id: contactId },
+      where: { id: contactId, organizationId },
     });
 
     if (!contact) return { success: false, error: 'Contact introuvable.' };

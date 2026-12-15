@@ -177,6 +177,17 @@ export async function PATCH(
       return jsonError('OFFER_NOT_FOUND', 404, 'Offre introuvable dans ce tunnel.');
     }
 
+    // Isolation : la formation liée doit appartenir à l'organisation (comme au POST).
+    if (courseId) {
+      const course = await prisma.course.findFirst({
+        where: { id: courseId, organizationId: auth.organizationId },
+        select: { id: true },
+      });
+      if (!course) {
+        return jsonError('COURSE_NOT_FOUND', 404, 'Formation introuvable dans votre organisation.');
+      }
+    }
+
     const updateData: Prisma.FunnelOfferUpdateInput = {};
     if (title) updateData.title = title;
     if (offerType) updateData.offerType = offerType;

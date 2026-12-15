@@ -22,7 +22,8 @@ export async function POST(
     include: {
       calendar: true,
       contact: true,
-      assignedUser: true,
+      // Jamais l'utilisateur complet (hash du mot de passe, PIN...).
+      assignedUser: { select: { id: true, name: true, email: true } },
     },
   });
 
@@ -62,7 +63,8 @@ export async function POST(
     include: {
       calendar: true,
       contact: true,
-      assignedUser: true,
+      // Jamais l'utilisateur complet (hash du mot de passe, PIN...).
+      assignedUser: { select: { id: true, name: true, email: true } },
     },
   });
 

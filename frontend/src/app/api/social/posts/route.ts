@@ -48,6 +48,11 @@ async function resolveWorkspaceId(
 
 const prisma = basePrisma as any;
 
+/** Vrai si la publication porte cet id (ou code) ET appartient à l'organisation. */
+function isSameOrgPost(post: any, id: string, organizationId: string): boolean {
+  return (post.id === id || post.externalCode === id) && post.workspaceId === organizationId;
+}
+
 function normalizeStatus(raw: unknown): 'Programmé' | 'Publié' | 'En_attente' | 'Brouillon' {
   if (raw === 'En attente' || raw === 'En_attente') return 'En_attente';
   if (raw === 'Publié') return 'Publié';
@@ -230,30 +235,31 @@ export async function PATCH(req: NextRequest) {
     if (prisma.socialPost?.findFirst) {
       try {
         existing = await prisma.socialPost.findFirst({
-          where: { OR: [{ id }, { externalCode: id }] },
+          where: { id, organizationId: auth.organizationId },
         });
       } catch (dbErr) {
         log.warn('SocialPost DB findFirst fallback:', { dbErr: dbErr });
       }
     }
     if (!existing) {
-      existing = inMemoryPosts.find((p) => p.id === id || p.externalCode === id) ?? null;
+      // Isolation : la mémoire de secours est partagée par tout le processus, on
+      // ne regarde que les publications de l'organisation courante.
+      existing = inMemoryPosts.find((p) => isSameOrgPost(p, id, auth.organizationId)) ?? null;
     }
     if (!existing) {
       return NextResponse.json({ error: 'Publication introuvable.' }, { status: 404 });
     }
-    const postWorkspaceId = String(existing.workspaceId ?? '');
-    if (postWorkspaceId && postWorkspaceId !== auth.organizationId) {
-      if (!(await userHasOrgAccess(auth.userId, postWorkspaceId))) {
-        return NextResponse.json({ error: 'Publication introuvable.' }, { status: 404 });
-      }
+    const postWorkspaceId = String(existing.workspaceId ?? existing.organizationId ?? '');
+    // Une publication sans organisation n'est modifiable par personne.
+    if (postWorkspaceId !== auth.organizationId) {
+      return NextResponse.json({ error: 'Publication introuvable.' }, { status: 404 });
     }
 
     let updated: any = null;
     if (prisma.socialPost?.update) {
       try {
         updated = await prisma.socialPost.update({
-          where: { id },
+          where: { id, organizationId: auth.organizationId },
           data: {
             ...(typeof body.title === 'string' ? { title: body.title.trim() } : {}),
             ...(typeof body.excerpt === 'string' ? { excerpt: body.excerpt.trim() } : {}),
@@ -272,7 +278,7 @@ export async function PATCH(req: NextRequest) {
     if (!updated) {
       let found = false;
       inMemoryPosts = inMemoryPosts.map((p) => {
-        if (p.id !== id && p.externalCode !== id) return p;
+        if (!isSameOrgPost(p, id, auth.organizationId)) return p;
         found = true;
         return {
           ...p,
@@ -287,7 +293,7 @@ export async function PATCH(req: NextRequest) {
         };
       });
 
-      updated = inMemoryPosts.find((p) => p.id === id || p.externalCode === id);
+      updated = inMemoryPosts.find((p) => isSameOrgPost(p, id, auth.organizationId));
       if (!found || !updated) {
         return NextResponse.json({ error: 'Publication introuvable.' }, { status: 404 });
       }
@@ -322,29 +328,32 @@ export async function DELETE(req: NextRequest) {
     if (prisma.socialPost?.findFirst) {
       try {
         existing = await prisma.socialPost.findFirst({
-          where: { OR: [{ id }, { externalCode: id }] },
+          where: { id, organizationId: auth.organizationId },
         });
       } catch (dbErr) {
         log.warn('SocialPost DB findFirst fallback:', { dbErr: dbErr });
       }
     }
     if (!existing) {
-      existing = inMemoryPosts.find((p) => p.id === id || p.externalCode === id) ?? null;
+      // Isolation : la mémoire de secours est partagée par tout le processus, on
+      // ne regarde que les publications de l'organisation courante.
+      existing = inMemoryPosts.find((p) => isSameOrgPost(p, id, auth.organizationId)) ?? null;
     }
     if (!existing) {
       return NextResponse.json({ error: 'Publication introuvable.' }, { status: 404 });
     }
-    const postWorkspaceId = String(existing.workspaceId ?? '');
-    if (postWorkspaceId && postWorkspaceId !== auth.organizationId) {
-      if (!(await userHasOrgAccess(auth.userId, postWorkspaceId))) {
-        return NextResponse.json({ error: 'Publication introuvable.' }, { status: 404 });
-      }
+    const postWorkspaceId = String(existing.workspaceId ?? existing.organizationId ?? '');
+    // Une publication sans organisation n'est modifiable par personne.
+    if (postWorkspaceId !== auth.organizationId) {
+      return NextResponse.json({ error: 'Publication introuvable.' }, { status: 404 });
     }
 
     let deleted: any = null;
     if (prisma.socialPost?.delete) {
       try {
-        deleted = await prisma.socialPost.delete({ where: { id } });
+        deleted = await prisma.socialPost.delete({
+          where: { id, organizationId: auth.organizationId },
+        });
       } catch (dbErr) {
         log.warn('SocialPost DB delete fallback:', { dbErr: dbErr });
       }
@@ -352,7 +361,7 @@ export async function DELETE(req: NextRequest) {
 
     if (!deleted) {
       deleted = existing;
-      inMemoryPosts = inMemoryPosts.filter((p) => p.id !== id && p.externalCode !== id);
+      inMemoryPosts = inMemoryPosts.filter((p) => !isSameOrgPost(p, id, auth.organizationId));
     }
 
     const workspaceId = deleted?.workspaceId ?? postWorkspaceId;

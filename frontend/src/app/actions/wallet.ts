@@ -8,6 +8,7 @@ import {
   DEFAULT_SERVICE_PRICING,
 } from '@/lib/syncrolum/billing/wallet';
 import { revalidatePath } from 'next/cache';
+import { requireActionOrg } from '@/lib/server/tenant/action-org';
 
 export interface WalletOverviewData {
   wallet: {
@@ -36,12 +37,13 @@ export interface WalletOverviewData {
  * Récupère l'état complet du portefeuille virtuel et l'historique comptable
  */
 export async function fetchWalletOverview(
-  organizationId: string,
+  requestedOrgId: string,
 ): Promise<{ success: boolean; data?: WalletOverviewData; error?: string }> {
   try {
-    if (!organizationId) {
+    if (!requestedOrgId) {
       return { success: false, error: "Identifiant d'organisation requis." };
     }
+    const { organizationId } = await requireActionOrg(requestedOrgId);
 
     const { wallet, transactions } = await getWalletStatement(organizationId, 50);
 
@@ -87,7 +89,7 @@ export async function fetchWalletOverview(
  * Met à jour les paramètres d'auto-recharge du portefeuille
  */
 export async function updateWalletAutoRecharge(
-  organizationId: string,
+  requestedOrgId: string,
   settings: {
     autoRechargeEnabled: boolean;
     thresholdCents: number;
@@ -95,9 +97,10 @@ export async function updateWalletAutoRecharge(
   },
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    if (!organizationId) {
+    if (!requestedOrgId) {
       return { success: false, error: "Identifiant d'organisation requis." };
     }
+    const { organizationId } = await requireActionOrg(requestedOrgId);
 
     if (settings.thresholdCents < 100) {
       return { success: false, error: "Le seuil d'alerte doit être d'au moins 100 centimes." };
@@ -143,11 +146,12 @@ export async function topUpWallet(params: {
   error?: string;
 }> {
   try {
-    const { organizationId, amountCents, paymentMethod, phoneNumber } = params;
+    const { amountCents, paymentMethod, phoneNumber } = params;
 
-    if (!organizationId) {
+    if (!params.organizationId) {
       return { success: false, error: "Identifiant d'organisation manquant." };
     }
+    const { organizationId } = await requireActionOrg(params.organizationId);
 
     if (amountCents < 500) {
       return { success: false, error: 'Le montant minimum de recharge est de 500 centimes.' };

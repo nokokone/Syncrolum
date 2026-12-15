@@ -337,6 +337,8 @@ describe('Syncrolum Agency & SaaS Engine Tests', () => {
         agencyId: 'agency-alpha',
       });
 
+      // Isolation : le compte source doit appartenir à l'agence.
+      mockOrgFindFirst.mockResolvedValueOnce({ id: 'org-source-1' });
       mockPipelineFindMany.mockResolvedValue([{ name: 'Tunnel Principal', stages: [] }]);
       mockFormFindMany.mockResolvedValue([{ title: 'Contact VIP' }]);
       mockCustomFieldFindMany.mockResolvedValue([]);
@@ -373,7 +375,8 @@ describe('Syncrolum Agency & SaaS Engine Tests', () => {
         agencyId: 'agency-alpha',
       });
 
-      mockSnapshotFindUnique.mockResolvedValue({
+      // Isolation : snapshot chargé avec le filtre agence, cibles vérifiées.
+      mockSnapshotFindFirst.mockResolvedValueOnce({
         id: 'snap-1',
         name: 'Template Agence Immo',
         assetsPayload: {
@@ -381,6 +384,7 @@ describe('Syncrolum Agency & SaaS Engine Tests', () => {
         },
       });
 
+      mockOrgFindMany.mockResolvedValueOnce([{ id: 'org-target-1' }]);
       mockSnapshotDeploymentCreate.mockResolvedValue({ id: 'deploy-1' });
       mockSnapshotDeploymentUpdate.mockResolvedValue({});
       mockPipelineFindFirst.mockResolvedValue(null);

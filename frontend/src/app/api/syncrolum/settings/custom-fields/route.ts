@@ -10,6 +10,7 @@ import {
   deleteCustomField,
   restoreCustomField,
   checkUserIsAdmin,
+  SettingsNotFoundError,
 } from '@/lib/server/settings/service';
 
 const CreateSchema = z.object({
@@ -153,6 +154,7 @@ export async function PATCH(req: NextRequest) {
     });
     return NextResponse.json({ success: true, field: updated });
   } catch (err: unknown) {
+    if (err instanceof SettingsNotFoundError) return jsonError(404, err.message);
     return jsonError(
       500,
       (err instanceof Error ? err.message : undefined) || 'Impossible de mettre à jour le champ',

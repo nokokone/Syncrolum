@@ -8,6 +8,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/server/prisma';
 import { makeRequestContext, withRequestContext } from '@/lib/server/observability/request-context';
 import { requireUserAndOrg, jsonError } from '../_helpers';
+import { foreignRefMessage, isUserInOrganization } from '@/lib/server/tenant/ownership';
 import { ensureDefaultPipeline } from '@/lib/crm/default-pipeline';
 import { fireAutomations } from '@/lib/syncrolum/automations';
 
@@ -299,6 +300,11 @@ export async function POST(req: NextRequest): Promise<Response> {
         select: { id: true },
       });
       if (!contact) return jsonError('INVALID_CONTACT', 400, 'Contact introuvable');
+    }
+
+    // Isolation : le responsable doit être membre de l'organisation.
+    if (d.ownerId && !(await isUserInOrganization(auth.organizationId, d.ownerId))) {
+      return jsonError('INVALID_OWNER', 400, foreignRefMessage('userId'));
     }
 
     // Position: append to end of stage

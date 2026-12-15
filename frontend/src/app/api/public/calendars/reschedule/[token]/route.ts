@@ -78,7 +78,8 @@ export async function POST(
     include: {
       calendar: true,
       contact: true,
-      assignedUser: true,
+      // Jamais l'utilisateur complet (hash du mot de passe, PIN...).
+      assignedUser: { select: { id: true, name: true, email: true } },
     },
   });
 
@@ -144,15 +145,25 @@ export async function POST(
     include: {
       calendar: true,
       contact: true,
-      assignedUser: true,
+      // Jamais l'utilisateur complet (hash du mot de passe, PIN...).
+      assignedUser: { select: { id: true, name: true, email: true } },
     },
   });
 
   void dispatchAppointmentNotification('RESCHEDULED', updated).catch(() => {});
 
+  // Route publique : on ne renvoie que ce dont la page de reprogrammation a besoin
+  // (pas les réglages internes de l'agenda ni la fiche complète du contact).
   return NextResponse.json({
     ok: true,
-    appointment: updated,
+    appointment: {
+      id: updated.id,
+      title: updated.title,
+      startAt: updated.startAt,
+      endAt: updated.endAt,
+      timezone: updated.timezone,
+      status: updated.status,
+    },
     message: 'Rendez-vous reprogrammé avec succès.',
   });
 }

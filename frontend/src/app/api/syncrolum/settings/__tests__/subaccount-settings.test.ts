@@ -11,6 +11,9 @@ vi.mock('@/app/api/syncrolum/_helpers', () => ({
 }));
 
 vi.mock('@/lib/server/settings/service', () => ({
+  SettingsNotFoundError: class SettingsNotFoundError extends Error {
+    readonly status = 404;
+  },
   checkUserIsAdmin: (...args: any[]) => mockCheckUserIsAdmin(...args),
   isUserAgencyAdmin: vi.fn().mockResolvedValue(true),
   getBusinessProfile: vi.fn().mockImplementation((orgId) =>
