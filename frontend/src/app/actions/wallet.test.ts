@@ -166,23 +166,7 @@ describe('Wallet Server Actions', () => {
   });
 
   describe('topUpWallet', () => {
-    it('rejects recharge amounts below 500 centimes', async () => {
-      const res = await topUpWallet({
-        organizationId: orgId,
-        amountCents: 100,
-        paymentMethod: 'WAVE',
-      });
-      expect(res.success).toBe(false);
-      expect(res.error).toContain('minimum de recharge');
-    });
-
-    it('credits wallet, writes ledger, and revalidates path on successful top-up', async () => {
-      vi.mocked(creditWallet).mockResolvedValueOnce({
-        success: true,
-        newBalanceCents: 25000,
-        ledgerEntryId: 'led_topup_1',
-      });
-
+    it('ne crédite jamais le portefeuille sans paiement réel', async () => {
       const res = await topUpWallet({
         organizationId: orgId,
         amountCents: 25000,
@@ -190,16 +174,10 @@ describe('Wallet Server Actions', () => {
         phoneNumber: '+2250701020304',
       });
 
-      expect(res.success).toBe(true);
-      expect(res.newBalanceCents).toBe(25000);
-      expect(creditWallet).toHaveBeenCalledWith(
-        expect.objectContaining({
-          organizationId: orgId,
-          amountCents: 25000,
-          description: expect.stringContaining('WAVE'),
-        }),
-      );
-      expect(mockRevalidatePath).toHaveBeenCalledWith('/app/settings');
+      expect(res.success).toBe(false);
+      expect(res.error).toContain('pas encore disponible');
+      expect(creditWallet).not.toHaveBeenCalled();
+      expect(mockRevalidatePath).not.toHaveBeenCalled();
     });
   });
 });

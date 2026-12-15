@@ -4,7 +4,6 @@ import { prisma } from '@/lib/server/prisma';
 import {
   getOrCreateWallet,
   getWalletStatement,
-  creditWallet,
   DEFAULT_SERVICE_PRICING,
 } from '@/lib/syncrolum/billing/wallet';
 import { revalidatePath } from 'next/cache';
@@ -132,7 +131,16 @@ export async function updateWalletAutoRecharge(
 }
 
 /**
- * Effectue une recharge (Top-Up) du portefeuille virtuel via Mobile Money ou Carte Bancaire
+ * Recharge (Top-Up) du portefeuille virtuel.
+ *
+ * Désactivée tant qu'aucun paiement réel n'est branché : l'ancienne version
+ * créditait le portefeuille immédiatement, sans encaisser l'argent (Wave,
+ * Orange Money, MTN ou carte n'étaient jamais appelés). N'importe quel membre
+ * pouvait donc se créditer gratuitement des SMS ou services payants.
+ *
+ * Une recharge payée doit créer une commande de recharge (productId TOPUP)
+ * puis rediriger vers la passerelle : le webhook de paiement crédite ensuite
+ * le portefeuille (processOrderPaymentSuccess), une fois l'argent reçu.
  */
 export async function topUpWallet(params: {
   organizationId: string;
@@ -146,37 +154,16 @@ export async function topUpWallet(params: {
   error?: string;
 }> {
   try {
-    const { amountCents, paymentMethod, phoneNumber } = params;
-
     if (!params.organizationId) {
       return { success: false, error: "Identifiant d'organisation manquant." };
     }
-    const { organizationId } = await requireActionOrg(params.organizationId);
-
-    if (amountCents < 500) {
-      return { success: false, error: 'Le montant minimum de recharge est de 500 centimes.' };
-    }
-
-    // Crédit atomique et immuable dans le Grand Livre (Ledger)
-    const result = await creditWallet({
-      organizationId,
-      amountCents,
-      description: `Recharge prépayée via ${paymentMethod}${phoneNumber ? ` (${phoneNumber})` : ''}`,
-      serviceCategory: 'SMS',
-      metadata: {
-        paymentMethod,
-        phoneNumber,
-        timestamp: new Date().toISOString(),
-      },
-    });
-
-    revalidatePath('/app/settings');
-    revalidatePath('/app/agency-billing');
+    // Contrôle d'accès conservé : seul un membre de l'organisation reçoit le message.
+    await requireActionOrg(params.organizationId);
 
     return {
-      success: true,
-      newBalanceCents: result.newBalanceCents,
-      formattedNewBalance: `${(result.newBalanceCents / 100).toLocaleString('fr-FR')} XOF`,
+      success: false,
+      error:
+        "La recharge en ligne n'est pas encore disponible. Contacte le support pour recharger ton portefeuille.",
     };
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Échec lors du rechargement du portefeuille.';
