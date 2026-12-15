@@ -265,7 +265,7 @@ export async function creditWallet(
   const { organizationId, amountCents, description, serviceCategory = 'SMS', metadata } = params;
 
   if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
-    throw new Error('Le montant de crédit doit être un entier supérieur à 0.');
+    throw new Error('Le montant de crédit doit être supérieur à 0.');
   }
 
   if (tx) {

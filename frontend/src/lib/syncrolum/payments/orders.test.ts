@@ -169,6 +169,7 @@ describe('processOrderPaymentSuccess', () => {
         amountCents: 10000,
         description: expect.stringContaining('WAVE'),
       }),
+      prisma,
     );
 
     // Le crédit s'exécute dans la transaction de l'appelant.

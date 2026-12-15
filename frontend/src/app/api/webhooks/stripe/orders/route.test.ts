@@ -31,7 +31,9 @@ vi.mock('@/lib/syncrolum/affiliates/commissions', () => ({
 
 const processOrderPaymentSuccess = vi.fn();
 const processOrderPaymentFailure = vi.fn();
-vi.mock('@/lib/syncrolum/payments/orders', () => ({
+vi.mock('@/lib/syncrolum/payments/orders', async (importOriginal) => ({
+  paidAmountCoversOrder: (await importOriginal<typeof import('@/lib/syncrolum/payments/orders')>())
+    .paidAmountCoversOrder,
   processOrderPaymentSuccess: (...a: unknown[]) => processOrderPaymentSuccess(...a),
   processOrderPaymentFailure: (...a: unknown[]) => processOrderPaymentFailure(...a),
 }));
