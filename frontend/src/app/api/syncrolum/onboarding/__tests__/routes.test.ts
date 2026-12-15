@@ -99,6 +99,30 @@ describe('API Routes : /api/syncrolum/onboarding/*', () => {
     expect(body.redirectUrl).toBe('/fr/onboarding');
   });
 
+  it('POST /signup renvoie 409 si un compte existe déjà pour cet email', async () => {
+    mockProcessSignup.mockRejectedValueOnce(
+      new Error('Un compte avec cet email existe déjà. Veuillez vous connecter.'),
+    );
+
+    const req = new NextRequest('http://localhost:3003/api/syncrolum/onboarding/signup', {
+      method: 'POST',
+      body: JSON.stringify({
+        companyName: 'Acme Corp',
+        fullName: 'John Doe',
+        email: 'john@acme.com',
+        plan: 'STARTER',
+        acceptedTerms: true,
+      }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    const res = await signupPOST(req);
+    expect(res.status).toBe(409);
+    const body = await res.json();
+    expect(body.success).toBeUndefined();
+    expect(body.redirectUrl).toBeUndefined();
+  });
+
   it('GET /state renvoie 401 si non authentifié', async () => {
     mockRequireAuth.mockResolvedValueOnce(
       NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) as any,
