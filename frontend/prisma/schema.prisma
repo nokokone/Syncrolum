@@ -2059,6 +2059,9 @@ model AgencySubscription {
   renewalAt            DateTime?
   trialEndsAt          DateTime?
   cancelledAt          DateTime?
+  /// Date (Stripe `event.created`) du dernier événement d'abonnement appliqué.
+  /// Un événement plus ancien pour le même abonnement est ignoré.
+  lastStripeEventAt    DateTime?
   createdAt            DateTime     @default(now())
   updatedAt            DateTime     @updatedAt
 }

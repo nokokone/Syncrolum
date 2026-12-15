@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { processOrderPaymentSuccess, processOrderPaymentFailure } from './orders';
+import {
+  paidAmountCoversOrder,
+  processOrderPaymentSuccess,
+  processOrderPaymentFailure,
+} from './orders';
 
 const mockOrderFindFirst = vi.fn();
 const mockOrderUpdate = vi.fn();
@@ -167,9 +171,119 @@ describe('processOrderPaymentSuccess', () => {
       }),
     );
 
+    // Le crédit s'exécute dans la transaction de l'appelant.
+    expect(mockCreditWallet.mock.calls[0]?.[1]).toBe(prisma);
+
     // Marketing automation skipped for top-up
     expect(mockFireAutomations).not.toHaveBeenCalled();
     expect(mockContactUpdate).not.toHaveBeenCalled();
+  });
+
+  it('laisse remonter l’échec du crédit portefeuille pour annuler la transaction', async () => {
+    mockOrderFindFirst.mockResolvedValueOnce({
+      id: 'topup_ord_fail',
+      status: 'PENDING',
+      organizationId: 'org_wave',
+      contactId: null,
+      productId: 'TOPUP',
+      amount: 5000,
+      currency: 'XOF',
+    });
+    mockCreditWallet.mockRejectedValueOnce(new Error('db down'));
+
+    const { prisma } = await import('@/lib/server/prisma');
+    await expect(
+      processOrderPaymentSuccess(prisma, { orderId: 'topup_ord_fail', paymentMethod: 'WAVE' }),
+    ).rejects.toThrow('db down');
+  });
+
+  it('refuse un paiement inférieur au montant de la commande', async () => {
+    mockOrderFindFirst.mockResolvedValueOnce({
+      id: 'order_partial',
+      status: 'PENDING',
+      organizationId: 'org_1',
+      contactId: 'contact_1',
+      productId: 'prod_1',
+      amount: 45000,
+      currency: 'XOF',
+    });
+
+    const { prisma } = await import('@/lib/server/prisma');
+    const result = await processOrderPaymentSuccess(prisma, {
+      orderId: 'order_partial',
+      amountPaid: 100,
+      currencyPaid: 'xof',
+    });
+
+    expect(result).toEqual({
+      success: false,
+      orderId: 'order_partial',
+      reason: 'AMOUNT_MISMATCH',
+    });
+    expect(mockOrderUpdate).not.toHaveBeenCalled();
+    expect(mockCreditWallet).not.toHaveBeenCalled();
+    expect(mockFireAutomations).not.toHaveBeenCalled();
+  });
+
+  it('refuse un paiement dans une autre devise', async () => {
+    mockOrderFindFirst.mockResolvedValueOnce({
+      id: 'order_eur',
+      status: 'PENDING',
+      organizationId: 'org_1',
+      contactId: null,
+      productId: 'prod_1',
+      amount: 45000,
+      currency: 'XOF',
+    });
+
+    const { prisma } = await import('@/lib/server/prisma');
+    const result = await processOrderPaymentSuccess(prisma, {
+      orderId: 'order_eur',
+      amountPaid: 45000,
+      currencyPaid: 'eur',
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.reason).toBe('AMOUNT_MISMATCH');
+    expect(mockOrderUpdate).not.toHaveBeenCalled();
+  });
+
+  it('accepte un paiement du bon montant (devise en minuscules côté Stripe)', async () => {
+    mockOrderFindFirst.mockResolvedValueOnce({
+      id: 'order_ok',
+      status: 'PENDING',
+      organizationId: 'org_1',
+      contactId: null,
+      productId: 'prod_1',
+      amount: 45000,
+      currency: 'XOF',
+    });
+
+    const { prisma } = await import('@/lib/server/prisma');
+    const result = await processOrderPaymentSuccess(prisma, {
+      orderId: 'order_ok',
+      amountPaid: 45000,
+      currencyPaid: 'xof',
+    });
+
+    expect(result.success).toBe(true);
+    expect(mockOrderUpdate).toHaveBeenCalled();
+  });
+});
+
+describe('paidAmountCoversOrder', () => {
+  const order = { amount: 1000, currency: 'XOF' };
+  it('accepte quand la passerelle ne donne pas de montant', () => {
+    expect(paidAmountCoversOrder(order, undefined, undefined)).toBe(true);
+  });
+  it('accepte un montant égal ou supérieur', () => {
+    expect(paidAmountCoversOrder(order, 1000, 'xof')).toBe(true);
+    expect(paidAmountCoversOrder(order, 1200, 'XOF')).toBe(true);
+  });
+  it('refuse un montant inférieur, non entier, ou une autre devise', () => {
+    expect(paidAmountCoversOrder(order, 999, 'XOF')).toBe(false);
+    expect(paidAmountCoversOrder(order, 1000.5, 'XOF')).toBe(false);
+    expect(paidAmountCoversOrder(order, 1000, 'EUR')).toBe(false);
   });
 });
 
@@ -177,6 +291,7 @@ describe('processOrderPaymentFailure', () => {
   it('updates Order and Transaction to FAILED', async () => {
     mockOrderFindFirst.mockResolvedValueOnce({
       id: 'order_fail_1',
+      status: 'PENDING',
     });
 
     const { prisma } = await import('@/lib/server/prisma');
@@ -197,5 +312,16 @@ describe('processOrderPaymentFailure', () => {
         errorMessage: 'Solde insuffisant',
       },
     });
+  });
+
+  it('n’annule jamais une commande déjà payée (échec tardif ou rejoué)', async () => {
+    mockOrderFindFirst.mockResolvedValueOnce({ id: 'order_paid', status: 'PAID' });
+
+    const { prisma } = await import('@/lib/server/prisma');
+    const result = await processOrderPaymentFailure(prisma, { orderId: 'order_paid' });
+
+    expect(result).toEqual({ success: true, orderId: 'order_paid', ignored: true });
+    expect(mockOrderUpdate).not.toHaveBeenCalled();
+    expect(mockTransactionUpdateMany).not.toHaveBeenCalled();
   });
 });

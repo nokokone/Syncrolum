@@ -11,9 +11,13 @@ import {
   AGENCY_PLANS,
   createCheckoutSession,
   createPortalSession,
+  planFromPriceId,
   stripeConfigured,
 } from '@/lib/syncrolum/billing/stripe-client';
 import { PLAN_GRANTING_STATUSES } from '@/lib/plans/entitlements';
+
+/** Abonnement encore vivant chez Stripe : on renvoie au portail, jamais un 2e checkout. */
+const PORTAL_STATUSES: ReadonlySet<string> = new Set([...PLAN_GRANTING_STATUSES, 'UNPAID']);
 
 const BodySchema = z
   .object({
@@ -35,6 +39,9 @@ export async function POST(req: NextRequest): Promise<Response> {
     if (!parsed.success) return jsonError('VALIDATION_FAILED', 400);
 
     let priceId = parsed.data.priceId;
+    // N'accepte qu'un prix d'abonnement agence configuré côté serveur : un
+    // prix arbitraire venu du navigateur n'a pas à ouvrir un checkout.
+    if (priceId && !planFromPriceId(priceId)) return jsonError('UNKNOWN_PRICE', 400);
     if (!priceId && parsed.data.plan) {
       const planDef = AGENCY_PLANS.find((p) => p.slug === parsed.data.plan);
       if (!planDef) return jsonError('UNKNOWN_PLAN', 400);
@@ -50,13 +57,14 @@ export async function POST(req: NextRequest): Promise<Response> {
     const base = process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin;
     const returnUrl = `${base.replace(/\/+$/, '')}/app/agency-billing`;
 
-    // 2. CORRECTION P-04 : Si abonnement en cours (essai, actif ou impayé)
-    // -> Redirection Portail Client. Empêche la création d'un second
-    // abonnement facturé en parallèle, dont la résiliation de l'ancien
-    // ferait ensuite perdre ses droits au client.
+    // 2. CORRECTION P-04 : Si un abonnement Stripe existe et n'est pas
+    // résilié (essai, actif, en retard ou impayé) -> Redirection Portail
+    // Client. Empêche la création d'un second abonnement facturé en
+    // parallèle, dont la résiliation de l'ancien ferait ensuite perdre ses
+    // droits au client. Un abonnement UNPAID se régularise dans le portail.
     if (
       agencySub?.stripeSubscriptionId &&
-      PLAN_GRANTING_STATUSES.has(agencySub.status) &&
+      PORTAL_STATUSES.has(agencySub.status) &&
       agencySub.stripeCustomerId
     ) {
       const portalResult = await createPortalSession({

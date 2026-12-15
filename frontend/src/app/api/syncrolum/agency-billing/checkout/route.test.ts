@@ -22,6 +22,12 @@ vi.mock('@/lib/syncrolum/billing/stripe-client', () => ({
   ],
   createCheckoutSession: (...args: unknown[]) => mockCreateCheckoutSession(...args),
   createPortalSession: (...args: unknown[]) => mockCreatePortalSession(...args),
+  planFromPriceId: (priceId: string) =>
+    [
+      { slug: 'AGENCY_STARTER', priceEnvVar: 'STRIPE_AGENCY_PRICE_STARTER' },
+      { slug: 'AGENCY_GROWTH', priceEnvVar: 'STRIPE_AGENCY_PRICE_GROWTH' },
+      { slug: 'AGENCY_UNLIMITED', priceEnvVar: 'STRIPE_AGENCY_PRICE_UNLIMITED' },
+    ].find((p) => process.env[p.priceEnvVar] === priceId) ?? null,
 }));
 
 vi.mock('@/lib/server/prisma', () => ({
@@ -168,7 +174,7 @@ describe('POST /api/syncrolum/agency-billing/checkout (P-04 Unicité des abonnem
     expect(mockCreatePortalSession).not.toHaveBeenCalled();
   });
 
-  it('accepte directement un priceId dans le body', async () => {
+  it('accepte directement un priceId configuré dans le body', async () => {
     const { POST } = await import('./route');
 
     mockAgencySubFindUnique.mockResolvedValue(null);
@@ -180,7 +186,7 @@ describe('POST /api/syncrolum/agency-billing/checkout (P-04 Unicité des abonnem
 
     const req = new NextRequest('https://app.syncrolum.com/api/syncrolum/agency-billing/checkout', {
       method: 'POST',
-      body: JSON.stringify({ priceId: 'price_custom_999' }),
+      body: JSON.stringify({ priceId: 'price_growth_456' }),
       headers: { 'Content-Type': 'application/json' },
     });
 
@@ -191,12 +197,29 @@ describe('POST /api/syncrolum/agency-billing/checkout (P-04 Unicité des abonnem
     expect(data.url).toBe('https://checkout.stripe.com/c/pay/cs_price_direct');
     expect(mockCreateCheckoutSession).toHaveBeenCalledWith(
       expect.objectContaining({
-        priceId: 'price_custom_999',
+        priceId: 'price_growth_456',
       }),
     );
   });
 
-  it.each(['TRIALING', 'PAST_DUE'])(
+  it('refuse un priceId inconnu venu du navigateur', async () => {
+    const { POST } = await import('./route');
+    mockAgencySubFindUnique.mockResolvedValue(null);
+
+    const res = await POST(
+      new NextRequest('https://app.syncrolum.com/api/syncrolum/agency-billing/checkout', {
+        method: 'POST',
+        body: JSON.stringify({ priceId: 'price_custom_999' }),
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe('UNKNOWN_PRICE');
+    expect(mockCreateCheckoutSession).not.toHaveBeenCalled();
+  });
+
+  it.each(['TRIALING', 'PAST_DUE', 'UNPAID'])(
     'redirige aussi vers le Portail Client si l’abonnement est en %s (pas de second abonnement)',
     async (status) => {
       const { POST } = await import('./route');

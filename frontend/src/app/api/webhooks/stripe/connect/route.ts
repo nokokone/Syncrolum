@@ -40,6 +40,9 @@ type StripeWebhookEvent = {
       client_reference_id?: string;
       payment_intent?: string;
       last_payment_error?: { message?: string };
+      amount_total?: number | null;
+      amount_received?: number | null;
+      currency?: string | null;
     };
   };
 };
@@ -118,6 +121,8 @@ export async function POST(req: NextRequest): Promise<Response> {
                 orderId: orderId ?? undefined,
                 gatewayRef: gatewayRef ?? undefined,
                 paymentMethod: 'CARD',
+                amountPaid: obj?.amount_received ?? null,
+                currencyPaid: obj?.currency ?? null,
               });
               break;
             }
@@ -133,6 +138,8 @@ export async function POST(req: NextRequest): Promise<Response> {
                 orderId: orderId ?? undefined,
                 gatewayRef: (pi || gatewayRef) ?? undefined,
                 paymentMethod: 'CARD',
+                amountPaid: obj?.amount_total ?? null,
+                currencyPaid: obj?.currency ?? null,
               });
               break;
             }
