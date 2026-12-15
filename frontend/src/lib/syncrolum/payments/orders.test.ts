@@ -271,6 +271,58 @@ describe('processOrderPaymentSuccess', () => {
   });
 });
 
+describe('processOrderPaymentSuccess : appels des webhooks', () => {
+  it('exécute crédit et automatisations quand l’appelant a déjà passé la commande en PAID', async () => {
+    mockOrderFindFirst.mockResolvedValueOnce({
+      id: 'topup_settled',
+      status: 'PAID',
+      organizationId: 'org_bictorys',
+      contactId: null,
+      productId: 'TOPUP',
+      amount: 5000,
+      currency: 'XOF',
+    });
+    mockCreditWallet.mockResolvedValueOnce({ success: true, newBalanceCents: 5000 });
+
+    const { prisma } = await import('@/lib/server/prisma');
+    const result = await processOrderPaymentSuccess(prisma, {
+      orderId: 'topup_settled',
+      paymentMethod: 'MOBILE_MONEY',
+      settledByCaller: true,
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.alreadyPaid).toBeUndefined();
+    expect(mockCreditWallet).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuse une recharge réglée via un compte Stripe Connect', async () => {
+    mockOrderFindFirst.mockResolvedValueOnce({
+      id: 'topup_connect',
+      status: 'PENDING',
+      organizationId: 'org_x',
+      contactId: null,
+      productId: 'TOPUP',
+      amount: 5000,
+      currency: 'XOF',
+    });
+
+    const { prisma } = await import('@/lib/server/prisma');
+    const result = await processOrderPaymentSuccess(prisma, {
+      orderId: 'topup_connect',
+      refuseWalletTopup: true,
+    });
+
+    expect(result).toEqual({
+      success: false,
+      orderId: 'topup_connect',
+      reason: 'TOPUP_NOT_ALLOWED',
+    });
+    expect(mockOrderUpdate).not.toHaveBeenCalled();
+    expect(mockCreditWallet).not.toHaveBeenCalled();
+  });
+});
+
 describe('paidAmountCoversOrder', () => {
   const order = { amount: 1000, currency: 'XOF' };
   it('accepte quand la passerelle ne donne pas de montant', () => {

@@ -160,8 +160,8 @@ export function verifyStripeSignature(
   rawBody: string | Buffer,
   signatureHeader: string | null,
   toleranceSeconds = 300,
+  secret: string | undefined = process.env.STRIPE_WEBHOOK_SECRET,
 ): { ok: true; timestamp: number } | { ok: false; error: string } {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!secret) return { ok: false, error: 'STRIPE_WEBHOOK_SECRET not set' };
   if (!signatureHeader) return { ok: false, error: 'missing signature header' };
 

@@ -238,9 +238,17 @@ export async function POST(req: NextRequest): Promise<Response> {
                 client_reference_id?: string;
                 amount_total?: number | null;
                 currency?: string | null;
+                payment_status?: string | null;
               };
               const orderId = sessionObj?.metadata?.orderId || sessionObj?.client_reference_id;
-              if (orderId) {
+              if (orderId && sessionObj.payment_status && sessionObj.payment_status !== 'paid') {
+                // Paiement différé : la session est terminée mais l'argent
+                // n'est pas encore reçu. La commande reste en attente.
+                log.info('stripe.webhook.checkout_not_paid_yet', {
+                  orderId,
+                  paymentStatus: sessionObj.payment_status,
+                });
+              } else if (orderId) {
                 log.info('stripe.webhook.sub_account_order_paid', {
                   orderId,
                   sessionId: sessionObj.id,

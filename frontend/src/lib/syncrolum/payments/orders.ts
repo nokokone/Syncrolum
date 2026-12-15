@@ -55,6 +55,19 @@ export async function processOrderPaymentSuccess(
     amountPaid?: number | null | undefined;
     /** Devise réellement payée (si la passerelle la donne). */
     currencyPaid?: string | null | undefined;
+    /**
+     * L'appelant (webhook Bictorys, SasPay, PayPal, Stripe orders) vient lui-même
+     * de passer la commande en PAID dans la même transaction, après ses propres
+     * gardes. Sans ce drapeau, la fonction verrait la commande déjà payée et
+     * sauterait crédit du portefeuille, inscriptions et automatisations.
+     */
+    settledByCaller?: boolean | undefined;
+    /**
+     * Refuse les commandes de recharge du portefeuille. Utilisé par le webhook
+     * Stripe Connect : un paiement encaissé sur le compte connecté d'un
+     * locataire ne doit jamais créditer un portefeuille Syncrolum.
+     */
+    refuseWalletTopup?: boolean | undefined;
   },
 ): Promise<OrderPaymentSuccessResult> {
   let resolvedOrderId = params.orderId;
@@ -94,8 +107,18 @@ export async function processOrderPaymentSuccess(
     return { success: false };
   }
 
-  if (order.status === 'PAID') {
+  if (order.status === 'PAID' && !params.settledByCaller) {
     return { success: true, orderId: order.id, alreadyPaid: true };
+  }
+
+  // 0a. Une recharge du portefeuille ne se règle que sur le compte plateforme.
+  const isTopup = order.productId === 'TOPUP' || order.id.startsWith('topup_');
+  if (isTopup && params.refuseWalletTopup) {
+    log.error('orders.payment_success.topup_refused', {
+      orderId: order.id,
+      gatewayRef: params.gatewayRef,
+    });
+    return { success: false, orderId: order.id, reason: 'TOPUP_NOT_ALLOWED' };
   }
 
   // 0. Le paiement signé doit couvrir la commande (montant et devise).

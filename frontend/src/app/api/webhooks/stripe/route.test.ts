@@ -558,4 +558,24 @@ describe('POST /api/webhooks/stripe (Stripe Webhook Hardening & Idempotency P-01
       expect.objectContaining({ orderId: 'ord_860', amountPaid: 45000, currencyPaid: 'xof' }),
     );
   });
+  it('laisse la commande en attente quand le paiement de la session n’est pas encore reçu', async () => {
+    mockWebhookLogCreate.mockResolvedValueOnce({ id: 'wl_870' });
+
+    const res = await post({
+      id: 'evt_cs_unpaid',
+      type: 'checkout.session.completed',
+      data: {
+        object: {
+          id: 'cs_870',
+          metadata: { orderId: 'ord_870' },
+          payment_status: 'unpaid',
+          amount_total: 45000,
+          currency: 'xof',
+        },
+      },
+    });
+
+    expect(res.status).toBe(200);
+    expect(mockProcessOrderPaymentSuccess).not.toHaveBeenCalled();
+  });
 });

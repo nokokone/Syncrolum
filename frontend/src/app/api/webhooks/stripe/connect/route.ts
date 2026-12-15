@@ -41,6 +41,7 @@ type StripeWebhookEvent = {
       payment_intent?: string;
       last_payment_error?: { message?: string };
       amount_total?: number | null;
+      payment_status?: string | null;
       amount_received?: number | null;
       currency?: string | null;
     };
@@ -67,11 +68,8 @@ export async function POST(req: NextRequest): Promise<Response> {
         return NextResponse.json({ error: 'STRIPE_WEBHOOK_SECRET_NOT_SET' }, { status: 500 });
       }
 
-      // Temporarily set STRIPE_WEBHOOK_SECRET if connect secret is distinct
-      const prevSecret = process.env.STRIPE_WEBHOOK_SECRET;
-      process.env.STRIPE_WEBHOOK_SECRET = connectSecret;
-      const verified = verifyStripeSignature(rawBuf, sigHeader);
-      process.env.STRIPE_WEBHOOK_SECRET = prevSecret;
+      // Secret passé explicitement : plus d'échange de process.env.
+      const verified = verifyStripeSignature(rawBuf, sigHeader, 300, connectSecret);
 
       if (!verified.ok) {
         log.warn('stripe.connect.webhook.verify_failed', { error: verified.error });
@@ -123,6 +121,7 @@ export async function POST(req: NextRequest): Promise<Response> {
                 paymentMethod: 'CARD',
                 amountPaid: obj?.amount_received ?? null,
                 currencyPaid: obj?.currency ?? null,
+                refuseWalletTopup: true,
               });
               break;
             }
@@ -134,12 +133,22 @@ export async function POST(req: NextRequest): Promise<Response> {
                 orderId,
                 eventId: event.id,
               });
+              // Paiement différé (virement, etc.) : la session est terminée
+              // mais l'argent n'est pas encore reçu.
+              if (obj?.payment_status && obj.payment_status !== 'paid') {
+                log.info('stripe.connect.checkout_not_paid_yet', {
+                  orderId,
+                  paymentStatus: obj.payment_status,
+                });
+                break;
+              }
               await processOrderPaymentSuccess(tx, {
                 orderId: orderId ?? undefined,
                 gatewayRef: (pi || gatewayRef) ?? undefined,
                 paymentMethod: 'CARD',
                 amountPaid: obj?.amount_total ?? null,
                 currencyPaid: obj?.currency ?? null,
+                refuseWalletTopup: true,
               });
               break;
             }

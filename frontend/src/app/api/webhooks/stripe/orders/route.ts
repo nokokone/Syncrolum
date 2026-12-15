@@ -214,6 +214,7 @@ export const POST = createWebhookHandler({
         orderId: order.id,
         gatewayRef: nextProviderChargeId || merchantReference,
         paymentMethod: 'CARD',
+        settledByCaller: true,
       });
     }
 
