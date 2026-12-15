@@ -68,8 +68,11 @@ function statusMap(stripeStatus: string): string {
     case 'active':
       return 'ACTIVE';
     case 'past_due':
-    case 'unpaid':
       return 'PAST_DUE';
+    // Relances Stripe épuisées : statut à part, qui ne donne plus de droits
+    // (contrairement à PAST_DUE, période de grâce pendant les relances).
+    case 'unpaid':
+      return 'UNPAID';
     case 'canceled':
     case 'incomplete_expired':
       return 'CANCELLED';

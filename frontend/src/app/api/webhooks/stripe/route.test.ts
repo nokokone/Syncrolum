@@ -461,6 +461,38 @@ describe('POST /api/webhooks/stripe (Stripe Webhook Hardening & Idempotency P-01
     );
   });
 
+  it('retire les droits quand Stripe passe l’abonnement en « unpaid »', async () => {
+    process.env.STRIPE_AGENCY_PRICE_UNLIMITED = 'price_scale';
+    mockWebhookLogCreate.mockResolvedValueOnce({ id: 'wl_830' });
+    mockAgencySubscriptionFindUnique.mockResolvedValueOnce({
+      stripeSubscriptionId: 'sub_830',
+      status: 'PAST_DUE',
+      lastStripeEventAt: null,
+    });
+    mockAgencySubscriptionUpsert.mockResolvedValueOnce({});
+
+    const res = await post({
+      id: 'evt_unpaid',
+      type: 'customer.subscription.updated',
+      created: Math.floor(Date.now() / 1000),
+      data: {
+        object: {
+          id: 'sub_830',
+          customer: 'cus_830',
+          status: 'unpaid',
+          items: { data: [{ price: { id: 'price_scale' } }] },
+          metadata: { organizationId: 'org_830' },
+        },
+      },
+    });
+
+    expect(res.status).toBe(200);
+    expect(mockOrganizationUpdateMany).toHaveBeenCalledWith({
+      where: { id: 'org_830' },
+      data: { plan: 'STARTER', billingStatus: 'UNPAID' },
+    });
+  });
+
   it('invoice.payment_failed aligne aussi le statut de facturation de l’organisation', async () => {
     mockWebhookLogCreate.mockResolvedValueOnce({ id: 'wl_840' });
     mockAgencySubscriptionFindUnique.mockResolvedValueOnce({
