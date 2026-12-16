@@ -143,6 +143,7 @@ export const POST = createWebhookHandler({
         orderId: order.id,
         gatewayRef: providerChargeId || merchantReference,
         paymentMethod,
+        settledByCaller: true,
       });
     }
 
@@ -210,6 +211,8 @@ export const POST = createWebhookHandler({
     }
     if (!order) return {};
     if (order.status === 'FAILED') return {};
+    // Un échec tardif ou rejoué n'annule jamais une commande déjà réglée.
+    if (order.status === 'PAID' || order.status === 'REFUNDED') return {};
 
     await tx.order.update({
       where: { id: order.id },

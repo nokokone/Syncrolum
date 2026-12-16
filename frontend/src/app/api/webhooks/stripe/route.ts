@@ -52,6 +52,8 @@ type StripeSubscription = {
 type StripeEvent = {
   id: string;
   type: string;
+  /** Horodatage Unix (secondes) de création de l'événement côté Stripe. */
+  created?: number;
   data?: { object?: unknown };
 };
 
@@ -66,8 +68,11 @@ function statusMap(stripeStatus: string): string {
     case 'active':
       return 'ACTIVE';
     case 'past_due':
-    case 'unpaid':
       return 'PAST_DUE';
+    // Relances Stripe épuisées : statut à part, qui ne donne plus de droits
+    // (contrairement à PAST_DUE, période de grâce pendant les relances).
+    case 'unpaid':
+      return 'UNPAID';
     case 'canceled':
     case 'incomplete_expired':
       return 'CANCELLED';
@@ -80,6 +85,7 @@ function statusMap(stripeStatus: string): string {
 async function applySubscription(
   tx: Prisma.TransactionClient,
   sub: StripeSubscription,
+  eventCreatedAt: Date | null,
 ): Promise<void> {
   const orgId = sub.metadata?.organizationId;
   if (!orgId) {
@@ -103,8 +109,32 @@ async function applySubscription(
   // l'organisation en Starter.
   const existing = await tx.agencySubscription.findUnique({
     where: { organizationId: orgId },
-    select: { stripeSubscriptionId: true, status: true },
+    select: { stripeSubscriptionId: true, status: true, lastStripeEventAt: true },
   });
+  const sameSubscription = existing?.stripeSubscriptionId === sub.id;
+
+  // Stripe ne garantit pas l'ordre des webhooks et peut rejouer un vieil
+  // événement. Pour le même abonnement :
+  //  1. un abonnement résilié ne revit jamais (Stripe ne réactive pas un
+  //     abonnement `canceled`) ;
+  //  2. un événement plus ancien que le dernier appliqué est ignoré.
+  if (sameSubscription && existing?.status === 'CANCELLED' && status !== 'CANCELLED') {
+    log.info('stripe.webhook.cancelled_subscription_not_revived', { subId: sub.id, status });
+    return;
+  }
+  if (
+    sameSubscription &&
+    eventCreatedAt &&
+    existing?.lastStripeEventAt &&
+    eventCreatedAt.getTime() < existing.lastStripeEventAt.getTime()
+  ) {
+    log.info('stripe.webhook.out_of_order_event_ignored', {
+      subId: sub.id,
+      eventCreatedAt: eventCreatedAt.toISOString(),
+      lastStripeEventAt: existing.lastStripeEventAt.toISOString(),
+    });
+    return;
+  }
   if (
     existing?.stripeSubscriptionId &&
     existing.stripeSubscriptionId !== sub.id &&
@@ -131,6 +161,7 @@ async function applySubscription(
       renewalAt: toDate(sub.current_period_end),
       trialEndsAt: toDate(sub.trial_end),
       cancelledAt: sub.cancel_at_period_end ? toDate(sub.canceled_at) : null,
+      lastStripeEventAt: eventCreatedAt,
     },
     update: {
       stripeCustomerId: sub.customer,
@@ -141,6 +172,7 @@ async function applySubscription(
       renewalAt: toDate(sub.current_period_end),
       trialEndsAt: toDate(sub.trial_end),
       cancelledAt: sub.cancel_at_period_end ? toDate(sub.canceled_at) : null,
+      ...(eventCreatedAt ? { lastStripeEventAt: eventCreatedAt } : {}),
     },
   });
 
@@ -204,9 +236,19 @@ export async function POST(req: NextRequest): Promise<Response> {
                 id?: string;
                 metadata?: { orderId?: string; organizationId?: string };
                 client_reference_id?: string;
+                amount_total?: number | null;
+                currency?: string | null;
+                payment_status?: string | null;
               };
               const orderId = sessionObj?.metadata?.orderId || sessionObj?.client_reference_id;
-              if (orderId) {
+              if (orderId && sessionObj.payment_status && sessionObj.payment_status !== 'paid') {
+                // Paiement différé : la session est terminée mais l'argent
+                // n'est pas encore reçu. La commande reste en attente.
+                log.info('stripe.webhook.checkout_not_paid_yet', {
+                  orderId,
+                  paymentStatus: sessionObj.payment_status,
+                });
+              } else if (orderId) {
                 log.info('stripe.webhook.sub_account_order_paid', {
                   orderId,
                   sessionId: sessionObj.id,
@@ -215,6 +257,8 @@ export async function POST(req: NextRequest): Promise<Response> {
                   orderId,
                   gatewayRef: sessionObj.id,
                   paymentMethod: 'CARD',
+                  amountPaid: sessionObj.amount_total ?? null,
+                  currencyPaid: sessionObj.currency ?? null,
                 });
               } else {
                 log.info('stripe.webhook.checkout_completed', { eventId: event.id });
@@ -225,12 +269,16 @@ export async function POST(req: NextRequest): Promise<Response> {
               const piObj = obj as {
                 id?: string;
                 metadata?: { orderId?: string };
+                amount_received?: number | null;
+                currency?: string | null;
               };
               if (piObj?.metadata?.orderId) {
                 await processOrderPaymentSuccess(tx, {
                   orderId: piObj.metadata.orderId,
                   gatewayRef: piObj.id,
                   paymentMethod: 'CARD',
+                  amountPaid: piObj.amount_received ?? null,
+                  currencyPaid: piObj.currency ?? null,
                 });
               }
               break;
@@ -253,7 +301,11 @@ export async function POST(req: NextRequest): Promise<Response> {
             case 'customer.subscription.created':
             case 'customer.subscription.updated':
             case 'customer.subscription.deleted': {
-              await applySubscription(tx, obj as StripeSubscription);
+              await applySubscription(
+                tx,
+                obj as StripeSubscription,
+                typeof event.created === 'number' ? new Date(event.created * 1000) : null,
+              );
               break;
             }
             case 'invoice.paid': {
@@ -265,10 +317,23 @@ export async function POST(req: NextRequest): Promise<Response> {
             case 'invoice.payment_failed': {
               const inv = obj as { subscription?: string };
               if (inv.subscription) {
-                await tx.agencySubscription.updateMany({
+                // Ne touche qu'un abonnement encore en essai ou actif : un
+                // statut UNPAID ou CANCELLED déjà posé ne doit pas remonter.
+                const current = await tx.agencySubscription.findUnique({
                   where: { stripeSubscriptionId: inv.subscription },
-                  data: { status: 'PAST_DUE' },
+                  select: { organizationId: true, status: true },
                 });
+                if (current && (current.status === 'TRIALING' || current.status === 'ACTIVE')) {
+                  await tx.agencySubscription.updateMany({
+                    where: { stripeSubscriptionId: inv.subscription },
+                    data: { status: 'PAST_DUE' },
+                  });
+                  // Garde Organization.billingStatus aligné sur l'abonnement.
+                  await tx.organization.updateMany({
+                    where: { id: current.organizationId },
+                    data: { billingStatus: 'PAST_DUE' },
+                  });
+                }
               }
               break;
             }

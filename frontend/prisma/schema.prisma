@@ -2053,12 +2053,15 @@ model AgencySubscription {
   stripeCustomerId     String?
   stripeSubscriptionId String?      @unique
   plan                 String       @default("AGENCY_STARTER") // AGENCY_STARTER | AGENCY_GROWTH | AGENCY_UNLIMITED
-  status               String       @default("TRIALING") // TRIALING | ACTIVE | PAST_DUE | CANCELLED
+  status               String       @default("TRIALING") // TRIALING | ACTIVE | PAST_DUE | UNPAID | CANCELLED
   subAccountQuota      Int          @default(5)
   subAccountUsed       Int          @default(0)
   renewalAt            DateTime?
   trialEndsAt          DateTime?
   cancelledAt          DateTime?
+  /// Date (Stripe `event.created`) du dernier événement d'abonnement appliqué.
+  /// Un événement plus ancien pour le même abonnement est ignoré.
+  lastStripeEventAt    DateTime?
   createdAt            DateTime     @default(now())
   updatedAt            DateTime     @updatedAt
 }

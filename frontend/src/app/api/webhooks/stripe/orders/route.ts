@@ -55,11 +55,13 @@ import { stripeWebhookProvider } from '@/lib/server/webhook/stripe';
 import type { StripeWebhookPayload } from '@/lib/server/payments/stripe';
 import { enqueueOutbox } from '@/lib/server/outbox';
 import { prisma } from '@/lib/server/prisma';
+import { log } from '@/lib/server/observability/log';
 import {
   creditAffiliateOnPaid,
   cancelAffiliateOnRefund,
 } from '@/lib/syncrolum/affiliates/commissions';
 import {
+  paidAmountCoversOrder,
   processOrderPaymentSuccess,
   processOrderPaymentFailure,
 } from '@/lib/syncrolum/payments/orders';
@@ -139,6 +141,27 @@ export const POST = createWebhookHandler({
       return {};
     }
 
+    // Le montant signé par Stripe doit couvrir la commande (même unité que
+    // Order.amount : la session est créée avec unit_amount = Order.amount).
+    const paidObj = (payload.data?.object ?? {}) as Record<string, unknown>;
+    const amountPaid =
+      typeof paidObj.amount_total === 'number'
+        ? paidObj.amount_total
+        : typeof paidObj.amount_received === 'number'
+          ? paidObj.amount_received
+          : null;
+    const currencyPaid = typeof paidObj.currency === 'string' ? paidObj.currency : null;
+    if (!paidAmountCoversOrder(order, amountPaid, currencyPaid)) {
+      log.error('stripe.orders.amount_mismatch', {
+        orderId: order.id,
+        expectedAmount: order.amount,
+        expectedCurrency: order.currency,
+        amountPaid,
+        currencyPaid,
+      });
+      return {};
+    }
+
     // Swap cs_* → pi_* on the Order row so refund events (which only
     // carry pi_*) can find the row later.
     const nextProviderChargeId =
@@ -191,6 +214,7 @@ export const POST = createWebhookHandler({
         orderId: order.id,
         gatewayRef: nextProviderChargeId || merchantReference,
         paymentMethod: 'CARD',
+        settledByCaller: true,
       });
     }
 
@@ -239,6 +263,8 @@ export const POST = createWebhookHandler({
     }
     if (!order) return {};
     if (order.status === 'FAILED') return {};
+    // Un échec tardif ou rejoué n'annule jamais une commande déjà réglée.
+    if (order.status === 'PAID' || order.status === 'REFUNDED') return {};
 
     await tx.order.update({
       where: { id: order.id },

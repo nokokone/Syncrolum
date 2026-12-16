@@ -200,6 +200,7 @@ const factoryPost = createWebhookHandler({
         orderId: order.id,
         gatewayRef: nextProviderChargeId || merchantReference,
         paymentMethod: 'PAYPAL',
+        settledByCaller: true,
       });
     }
 
@@ -248,6 +249,8 @@ const factoryPost = createWebhookHandler({
     }
     if (!order) return {};
     if (order.status === 'FAILED') return {};
+    // Un échec tardif ou rejoué n'annule jamais une commande déjà réglée.
+    if (order.status === 'PAID' || order.status === 'REFUNDED') return {};
 
     await tx.order.update({
       where: { id: order.id },

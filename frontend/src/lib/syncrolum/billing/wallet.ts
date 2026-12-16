@@ -93,8 +93,9 @@ export function calculateServiceCost(
 export async function getOrCreateWallet(
   organizationId: string,
   currency: string = 'XOF',
+  db: Prisma.TransactionClient | typeof prisma = prisma,
 ): Promise<Wallet> {
-  const existing = await prisma.wallet.findUnique({
+  const existing = await db.wallet.findUnique({
     where: {
       organizationId_currency: {
         organizationId,
@@ -105,7 +106,7 @@ export async function getOrCreateWallet(
 
   if (existing) return existing;
 
-  return prisma.wallet.create({
+  return db.wallet.create({
     data: {
       organizationId,
       currency,
@@ -241,38 +242,54 @@ export async function checkAndDebitWallet(params: {
 export const debitWalletAtomically = checkAndDebitWallet;
 
 /**
- * Crédite le portefeuille d'une organisation (Recharge / Top-Up)
+ * Crédite le portefeuille d'une organisation (Recharge / Top-Up).
+ *
+ * Avec `tx` (client de transaction Prisma), le crédit s'exécute dans la
+ * transaction de l'appelant : il est validé ou annulé avec elle (cas des
+ * webhooks de paiement). Sans `tx`, il ouvre sa propre transaction.
  */
-export async function creditWallet(params: {
-  organizationId: string;
-  amountCents: number;
-  description: string;
-  serviceCategory?: ServiceType;
-  metadata?: Record<string, unknown>;
-}): Promise<{
+export async function creditWallet(
+  params: {
+    organizationId: string;
+    amountCents: number;
+    description: string;
+    serviceCategory?: ServiceType;
+    metadata?: Record<string, unknown>;
+  },
+  tx?: Prisma.TransactionClient | typeof prisma,
+): Promise<{
   success: boolean;
   newBalanceCents: number;
   ledgerEntryId: string;
 }> {
   const { organizationId, amountCents, description, serviceCategory = 'SMS', metadata } = params;
 
-  if (amountCents <= 0) {
+  if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
     throw new Error('Le montant de crédit doit être supérieur à 0.');
   }
 
-  const wallet = await getOrCreateWallet(organizationId);
+  if (tx) {
+    const wallet = await getOrCreateWallet(organizationId, 'XOF', tx);
+    return applyCredit(tx, wallet.id);
+  }
 
-  return prisma.$transaction(async (tx) => {
-    const updatedWallet = await tx.wallet.update({
-      where: { id: wallet.id },
+  const wallet = await getOrCreateWallet(organizationId);
+  return prisma.$transaction((innerTx) => applyCredit(innerTx, wallet.id));
+
+  async function applyCredit(
+    db: Prisma.TransactionClient | typeof prisma,
+    walletId: string,
+  ): Promise<{ success: boolean; newBalanceCents: number; ledgerEntryId: string }> {
+    const updatedWallet = await db.wallet.update({
+      where: { id: walletId },
       data: {
         balanceCents: { increment: amountCents },
       },
     });
 
-    const ledger = await tx.ledgerEntry.create({
+    const ledger = await db.ledgerEntry.create({
       data: {
-        walletId: wallet.id,
+        walletId,
         type: 'CREDIT',
         status: 'COMPLETED',
         serviceCategory,
@@ -293,7 +310,7 @@ export async function creditWallet(params: {
       newBalanceCents: updatedWallet.balanceCents,
       ledgerEntryId: ledger.id,
     };
-  });
+  }
 }
 
 /**
