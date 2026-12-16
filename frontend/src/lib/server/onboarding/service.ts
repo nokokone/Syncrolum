@@ -47,20 +47,26 @@ export interface SignupInput {
   acceptedTerms: boolean;
 }
 
+const ACCOUNT_EXISTS_MESSAGE = 'Un compte avec cet email existe déjà. Veuillez vous connecter.';
+
 export async function processSignup(data: SignupInput) {
   const email = data.email.trim().toLowerCase();
+  // Sécurité : cette route est publique et ouvre une session. Elle ne doit
+  // donc JAMAIS le faire pour un compte qui existe déjà, quel que soit son
+  // état d'onboarding : sinon il suffirait de connaître l'e-mail de
+  // quelqu'un pour se connecter à son compte. Un compte existant passe par
+  // la connexion (ou « mot de passe oublié »), qui prouve la possession.
   const existingUser = await prisma.user.findUnique({
     where: { email },
-    include: { onboardingProfile: true },
+    select: { id: true },
   });
 
-  if (existingUser && existingUser.onboardingCompleted) {
-    throw new Error('Un compte avec cet email existe déjà. Veuillez vous connecter.');
+  if (existingUser) {
+    throw new Error(ACCOUNT_EXISTS_MESSAGE);
   }
 
-  let user = existingUser;
-
-  if (!user) {
+  let user;
+  try {
     user = await prisma.user.create({
       data: {
         email,
@@ -72,15 +78,13 @@ export async function processSignup(data: SignupInput) {
       },
       include: { onboardingProfile: true },
     });
-  } else {
-    user = await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        name: data.fullName.trim(),
-        onboardingStep: Math.max(user.onboardingStep, 1),
-      },
-      include: { onboardingProfile: true },
-    });
+  } catch (err) {
+    // Deux inscriptions simultanées avec le même e-mail : la contrainte
+    // d'unicité refuse la seconde. Même réponse que ci-dessus, sans session.
+    if ((err as { code?: unknown } | null)?.code === 'P2002') {
+      throw new Error(ACCOUNT_EXISTS_MESSAGE);
+    }
+    throw err;
   }
 
   const profile = await prisma.onboardingProfile.upsert({

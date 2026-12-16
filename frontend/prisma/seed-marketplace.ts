@@ -424,7 +424,8 @@ export async function seedMarketplace() {
       services: ['Création de tunnels', 'Automatisation n8n', 'Meta Ads'],
       bio: 'Cabinet certifié Syncrolum accompagnant les agences dans l’onboarding technique et l’optimisation du MRR de leurs sous-comptes.',
       website: 'https://webboost-digital.com',
-      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+      avatarUrl:
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
       email: 'contact@webboost-digital.com',
       rating: 4.9,
       completedJobsCount: 42,
@@ -436,7 +437,8 @@ export async function seedMarketplace() {
       services: ['WhatsApp CRM', 'Passerelles SMS SIM', 'Intégrations API'],
       bio: 'Spécialistes reconnus de l’automatisation conversationnelle en Afrique de l’Ouest et Europe francophone.',
       website: 'https://flowautomate.io',
-      avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
+      avatarUrl:
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
       email: 'hello@flowautomate.io',
       rating: 4.8,
       completedJobsCount: 28,
@@ -448,7 +450,8 @@ export async function seedMarketplace() {
       services: ['Configurateur SaaS', 'Stratégie Offre', 'Webinaires'],
       bio: 'Accompagnement des prestataires de services pour packager leur expertise en abonnements récurrents via le Mode Agence Syncrolum.',
       website: 'https://nexusscale.agency',
-      avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
+      avatarUrl:
+        'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
       email: 'partner@nexusscale.agency',
       rating: 4.7,
       completedJobsCount: 16,
@@ -524,7 +527,8 @@ export async function seedMarketplace() {
     {
       boardKey: 'conversations',
       title: 'Traduction automatique en temps réel des messages entrants WhatsApp',
-      details: 'Permettre aux équipes de répondre en français avec traduction instantanée dans la langue du client étranger.',
+      details:
+        'Permettre aux équipes de répondre en français avec traduction instantanée dans la langue du client étranger.',
       status: 'IN_PROGRESS',
       votesCount: 34,
       authorId: 'usr_community_1',
@@ -532,7 +536,8 @@ export async function seedMarketplace() {
     {
       boardKey: 'crm',
       title: 'Détection intelligente des doublons par numéro WhatsApp normalisé',
-      details: 'Fusionner automatiquement les fiches contacts lors d’un premier échange WhatsApp entrant si le numéro correspond.',
+      details:
+        'Fusionner automatiquement les fiches contacts lors d’un premier échange WhatsApp entrant si le numéro correspond.',
       status: 'PLANNED',
       votesCount: 28,
       authorId: 'usr_community_2',
@@ -556,7 +561,8 @@ export async function seedMarketplace() {
     {
       boardKey: 'billing',
       title: 'Paiement en plusieurs fois (3x sans frais) via SasPay Mobile Money',
-      details: 'Offrir le fractionnement de paiement sur les offres haut de gamme pour les clients en Afrique de l’Ouest.',
+      details:
+        'Offrir le fractionnement de paiement sur les offres haut de gamme pour les clients en Afrique de l’Ouest.',
       status: 'PLANNED',
       votesCount: 52,
       authorId: 'usr_community_5',

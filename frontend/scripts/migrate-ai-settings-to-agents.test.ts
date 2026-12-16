@@ -27,7 +27,7 @@ describe('migrate-ai-settings-to-agents (Unit Tests)', () => {
       expect(prompt).toContain('Tu es Mamadou Closer');
       expect(prompt).toContain('Ton de communication : DIRECT.');
       expect(prompt).toContain('Objectif principal : CALL.');
-      expect(prompt).toContain('Règles spécifiques de l\'organisation :');
+      expect(prompt).toContain("Règles spécifiques de l'organisation :");
       expect(prompt).toContain('Prix toujours en XOF. Jamais de promesse de gain.');
     });
   });
